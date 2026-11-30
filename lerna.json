@@ -14,7 +14,7 @@
     },
     "publish": {
       "graphType": "all",
-      "stripPackageKeys": ["devDependencies", "scripts"]
+      "stripPackageKeys": ["scripts"]
     }
   },
   "changelogPreset": {
