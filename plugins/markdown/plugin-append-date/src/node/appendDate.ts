@@ -1,4 +1,3 @@
-import { startsWith } from '@vuepress/helper'
 import type { GitPluginPageData } from '@vuepress/plugin-git'
 import type { Page } from 'vuepress/core'
 import { fs } from 'vuepress/utils'
@@ -43,11 +42,32 @@ export const appendDateToPage = async (
 
   const markdownContent = await fs.readFile(filePath, 'utf-8')
 
+  // Match the opening frontmatter delimiter, tolerating a BOM and CRLF
+  const frontmatterMatch = /^(?<bom>\uFEFF)?---(?<eol>\r?\n)/u.exec(
+    markdownContent,
+  )
+
+  if (frontmatterMatch) {
+    const { bom = '', eol = '\n' } = frontmatterMatch.groups ?? {}
+
+    // Insert the date as the first frontmatter line, keeping the BOM, the
+    // file's own EOL style and the rest of the document untouched
+    await fs.writeFile(
+      filePath,
+      `${bom}---${eol}${key}: ${text}${eol}${markdownContent.slice(frontmatterMatch[0].length)}`,
+      'utf-8',
+    )
+
+    return
+  }
+
+  // Move a leading BOM in front of the new frontmatter block
+  const bom = markdownContent.startsWith('\uFEFF') ? '\uFEFF' : ''
+  const content = bom ? markdownContent.slice(1) : markdownContent
+
   await fs.writeFile(
     filePath,
-    startsWith(markdownContent, '---\n')
-      ? `---\n${key}: ${text}\n${markdownContent.slice(4)}`
-      : `---\n${key}: ${text}\n---\n\n${markdownContent}`,
+    `${bom}---\n${key}: ${text}\n---\n\n${content}`,
     'utf-8',
   )
 }
