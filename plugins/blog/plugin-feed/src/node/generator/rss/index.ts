@@ -1,10 +1,9 @@
 import { isLinkWithProtocol } from '@vuepress/helper'
-import { js2xml } from 'xml-js'
 
 import type { FeedCategory, FeedEnclosure } from '../../../typings/index.js'
 import type { FeedItem } from '../../feed/item.js'
 import type { FeedStore } from '../../feed/store.js'
-import { FEED_GENERATOR, encodeXML } from '../../utils/index.js'
+import { FEED_GENERATOR, serializeXML } from '../../utils/index.js'
 import type {
   RSSCategory,
   RSSContent,
@@ -54,7 +53,6 @@ const getRSSEnclosure = (enclosure: FeedEnclosure): RSSEnclosure => ({
  * @returns RSS feed content / RSS Feed 内容
  * @see https://validator.w3.org/feed/docs/rss2.html
  */
-// oxlint-disable-next-line max-lines-per-function
 export const getRssFeed = (feedStore: FeedStore): string => {
   const { channel, links } = feedStore
   let hasContent = false as boolean
@@ -193,9 +191,5 @@ export const getRssFeed = (feedStore: FeedStore): string => {
     content.rss._attributes['xmlns:dc'] = 'http://purl.org/dc/elements/1.1/'
   }
 
-  return js2xml(encodeXML(content), {
-    compact: true,
-    ignoreComment: true,
-    spaces: 2,
-  })
+  return serializeXML(content)
 }

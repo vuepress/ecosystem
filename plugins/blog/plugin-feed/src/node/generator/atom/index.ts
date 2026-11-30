@@ -1,9 +1,8 @@
 import { isArray } from '@vuepress/helper'
-import { js2xml } from 'xml-js'
 
 import type { FeedAuthor, FeedCategory } from '../../../typings/index.js'
 import type { FeedStore } from '../../feed/store.js'
-import { FEED_GENERATOR, encodeXML } from '../../utils/index.js'
+import { FEED_GENERATOR, serializeXML } from '../../utils/index.js'
 import type {
   AtomAuthor,
   AtomCategory,
@@ -41,7 +40,6 @@ const getAtomCategory = (category: FeedCategory): AtomCategory => {
  * @returns Atom feed content / Atom Feed 内容
  * @see http://www.atomenabled.org/developers/syndication/
  */
-// oxlint-disable-next-line max-lines-per-function
 export const getAtomFeed = (feedStore: FeedStore): string => {
   const { channel, links } = feedStore
 
@@ -167,9 +165,5 @@ export const getAtomFeed = (feedStore: FeedStore): string => {
     return entry
   })
 
-  return js2xml(encodeXML(content), {
-    compact: true,
-    ignoreComment: true,
-    spaces: 2,
-  })
+  return serializeXML(content)
 }
