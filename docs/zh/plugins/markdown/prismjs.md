@@ -265,7 +265,7 @@ console.log('hello')
 
 :::
 
-你可以向 `codeBlockTitle` 传入一个 `CodeBlockTitleRender` 函数来自定义标题的渲染方式。
+你可以向 `codeBlockTitle` 传入一个 `CodeBlockTitleRender` 函数来自定义标题的渲染方式。`title` 参数是取自代码围栏信息串的原始文本，插入标记前请先转义。
 
 ### 标记 {#notation}
 
@@ -514,6 +514,8 @@ console.log(msg) // 打印 你好世界
 是否为信息描述中带有 `title="标题"` 的代码块渲染标题栏。
 
 传入 `CodeBlockTitleRender` 函数以自定义标题渲染方式。
+
+`title` 参数是取自代码围栏信息串的原始文本，插入标记前请先转义。
 
 ```ts
 type CodeBlockTitleRender = (title: string, code: string) => string

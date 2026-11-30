@@ -251,7 +251,7 @@ console.log('hello')
 
 :::
 
-You can pass a `CodeBlockTitleRender` function to `codeBlockTitle` to customize how the title is rendered.
+You can pass a `CodeBlockTitleRender` function to `codeBlockTitle` to customize how the title is rendered. The `title` argument is raw text taken from the fence info, so escape it before interpolating it into markup.
 
 ### Remove Comments
 
@@ -547,6 +547,8 @@ Pass a `CodeBlockTitleRender` function to customize the title rendering.
 ```ts
 type CodeBlockTitleRender = (title: string, code: string) => string
 ```
+
+The `title` argument is raw text taken from the fence info, so escape it before interpolating it into markup.
 
 See also: [Code Block Title](#code-block-title).
 
