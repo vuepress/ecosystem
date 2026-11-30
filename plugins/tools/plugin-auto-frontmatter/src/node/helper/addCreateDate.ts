@@ -57,15 +57,29 @@ const getFullDateString = (date: Date): string =>
 const getGitCreateDate = (filepath: string): Date | undefined => {
   try {
     const cwd = process.cwd()
+
+    // The path is derived from a file in the source directory, so any
+    // contributor controls it through the name of a Markdown file submitted in
+    // a pull request. It must never reach a shell, and it must not be able to
+    // change how git interprets it:
+    //
+    // - the arguments are passed as an array, so no shell expands the name;
+    // - `--` stops a name that starts with `-` from being read as an option;
+    // - `--literal-pathspecs` stops a name such as `:(exclude)*` from being
+    //   read as pathspec magic;
+    // - only a positive integer is accepted afterwards, so whatever git prints
+    //   cannot end up in the generated frontmatter;
+    // - stdout is the only stream that is read, so a git failure cannot leak
+    //   the environment into the build log.
     const output = execFileSync(
       'git',
       [
         '--no-pager',
+        '--literal-pathspecs',
         'log',
         '--follow',
         '--diff-filter=A',
         '--format=%at',
-        // `--` keeps a path that starts with `-` from being parsed as an option
         '--',
         path.relative(cwd, filepath),
       ],

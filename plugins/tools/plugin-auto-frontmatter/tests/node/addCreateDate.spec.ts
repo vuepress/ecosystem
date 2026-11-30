@@ -124,6 +124,7 @@ describe('addCreateDate git creation date', () => {
       expect(command).toBe('git')
       expect(args).toStrictEqual([
         '--no-pager',
+        '--literal-pathspecs',
         'log',
         '--follow',
         '--diff-filter=A',
@@ -155,6 +156,48 @@ describe('addCreateDate git creation date', () => {
       expect(args.at(-2)).toBe('--')
       expect(args.at(-1)).toBe(relativePath)
       expect(relativePath.endsWith(filename)).toBe(true)
+    })
+  })
+
+  it('should keep a file name with a line break a single argument', () => {
+    const filename = 'line\nbreak.md'
+
+    withTempFile(filename, (filepath, relativePath) => {
+      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+
+      const data: Record<string, unknown> = {}
+
+      addCreateDate(data, createContext(filepath))
+
+      const [[, args]] = execFileSyncMock.mock.calls
+
+      // A shell would split this name into two commands, an argument array
+      // keeps it whole.
+      expect(args).toHaveLength(8)
+      expect(args.at(-1)).toBe(relativePath)
+      expect(relativePath).toContain('\n')
+      expect(data.date).toBe(EXPECTED_DATE)
+    })
+  })
+
+  it('should disable pathspec magic so a file name cannot change what git reads', () => {
+    const filename = ':(exclude)*.md'
+
+    withTempFile(filename, (filepath, relativePath) => {
+      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+
+      const data: Record<string, unknown> = {}
+
+      addCreateDate(data, createContext(filepath))
+
+      const [[, args]] = execFileSyncMock.mock.calls
+
+      expect(args.indexOf('--literal-pathspecs')).toBeGreaterThanOrEqual(0)
+      expect(args.indexOf('--literal-pathspecs')).toBeLessThan(
+        args.indexOf('log'),
+      )
+      expect(args.at(-1)).toBe(relativePath)
+      expect(data.date).toBe(EXPECTED_DATE)
     })
   })
 
