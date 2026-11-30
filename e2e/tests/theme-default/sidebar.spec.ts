@@ -1,108 +1,108 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('has heading sidebar', () => {
-  test('frontmatter', async ({ page }) => {
-    await page.goto('sidebar/frontmatter/heading.html')
+import { BASE } from '../../utils/env.js'
 
-    const sidebarItems = page.locator('a.vp-sidebar-item')
+test.describe('default theme sidebar', () => {
+  test('renders the nested groups', async ({ page }) => {
+    await page.goto('guide/code.html')
 
-    await expect(sidebarItems.nth(0)).toContainText('Sidebar Heading 1')
-    await expect(sidebarItems.nth(1)).toContainText('Sidebar Heading 2')
+    const sidebar = page.locator('.vp-sidebar')
+    await expect(sidebar).toBeVisible()
+
+    await expect(sidebar.locator('.vp-sidebar-item.level-0')).toHaveCount(1)
+    await expect(sidebar.locator('.vp-sidebar-item.level-1')).toHaveCount(3)
+    // the nested item is rendered inside the collapsible group
+    await expect(
+      sidebar
+        .locator('.vp-sidebar-item.level-1')
+        .filter({ has: page.locator('button.caret') })
+        .locator('.vp-sidebar-item.level-2'),
+    ).toHaveCount(1)
   })
 
-  test('config', async ({ page }) => {
-    await page.goto('sidebar/heading/1.html')
+  test('marks the active item', async ({ page }) => {
+    await page.goto('guide/code.html')
 
-    const sidebarHeadings = page.locator('.vp-sidebar-heading')
-    const pageTitle = page.locator('[vp-content] h1')
-    const sidebarItems = page.locator('.vp-sidebar-item.route-link')
+    const sidebar = page.locator('.vp-sidebar')
+    const current = sidebar.locator('a.link[aria-current="page"]')
 
-    const pageTitleText = ((await pageTitle.textContent()) ?? '').replace(
-      '#',
-      '',
+    await expect(current).toHaveCount(1)
+    await expect(current).toHaveText('Code Blocks')
+
+    // the ancestors of the active item are marked as containing it
+    await expect(sidebar.locator('.vp-sidebar-item.level-0')).toHaveClass(
+      /\bhas-active\b/u,
     )
 
-    await expect(pageTitle).not.toBeEmpty()
-    await expect(sidebarHeadings).toContainText(pageTitleText)
-
-    const h2 = page.locator('[vp-content] h2').first()
-    const h2Text = ((await h2.textContent()) ?? '').replace('#', '')
-
-    await expect(h2).not.toBeEmpty()
-    await expect(sidebarItems.first()).toContainText(h2Text)
-  })
-})
-
-test.describe('has configured sidebar', () => {
-  test('theme config', async ({ page }) => {
-    await page.goto('sidebar/config/1.html')
-
-    const sidebarItems = page.locator('a.vp-sidebar-item')
-
-    await expect(sidebarItems.nth(1)).toContainText('sidebar 1')
-    await expect(sidebarItems.nth(4)).toContainText('sidebar 2')
+    await expect(
+      sidebar.locator('a.link').filter({ hasText: 'Getting Started' }),
+    ).not.toHaveAttribute('aria-current', 'page')
   })
 
-  test('frontmatter', async ({ page }) => {
-    await page.goto('sidebar/frontmatter/config.html')
+  test('navigates between the sidebar links', async ({ page }) => {
+    await page.goto('guide/code.html')
 
-    const sidebarItems = page.locator('a.vp-sidebar-item')
+    await page
+      .locator('.vp-sidebar a.link')
+      .filter({ hasText: 'Getting Started' })
+      .click()
 
-    await expect(sidebarItems.nth(0)).toContainText('Home')
-    await expect(sidebarItems.nth(1)).toContainText('主页')
-  })
-})
+    await expect(page.locator('.vp-doc h1')).toHaveText('Getting Started')
+    await expect(
+      page.locator('.vp-sidebar a.link[aria-current="page"]'),
+    ).toHaveText('Getting Started')
 
-test('frontmatter disable', async ({ page }) => {
-  await page.goto('sidebar/frontmatter/disable.html')
-
-  const sidebarItems = page.locator('a.vp-sidebar-item')
-
-  expect(await sidebarItems.count()).toBe(0)
-})
-
-test('toggles a collapsible sidebar group with the keyboard', async ({
-  page,
-}) => {
-  await page.goto('sidebar/frontmatter/collapsible.html', {
-    waitUntil: 'domcontentloaded',
+    expect(new URL(page.url()).pathname).toBe(
+      `${BASE}guide/getting-started.html`,
+    )
   })
 
-  const group = page.locator('.vp-sidebar-item', {
-    hasText: 'Collapsible group',
+  test('expands and collapses the collapsible group', async ({ page }) => {
+    await page.goto('guide/code.html')
+
+    const advanced = page
+      .locator('.vp-sidebar .vp-sidebar-item.level-1')
+      .filter({ has: page.locator('button.caret') })
+    const caret = advanced.locator('button.caret').first()
+    const nested = advanced.locator('.vp-sidebar-item.level-2')
+
+    await expect(caret).toHaveAttribute('aria-expanded', 'false')
+    await expect(advanced).toHaveClass(/\bcollapsed\b/u)
+    await expect(nested).toBeHidden()
+
+    await caret.click()
+
+    await expect(caret).toHaveAttribute('aria-expanded', 'true')
+    await expect(advanced).not.toHaveClass(/\bcollapsed\b/u)
+    await expect(nested).toBeVisible()
+
+    await caret.click()
+
+    await expect(caret).toHaveAttribute('aria-expanded', 'false')
+    await expect(nested).toBeHidden()
   })
-  const child = page.locator('.vp-sidebar-children a', {
-    hasText: 'Example page',
+
+  test('renders the README directory page', async ({ page }) => {
+    await page.goto('guide/')
+
+    await expect(page.locator('.vp-doc h1')).toHaveText('Guide')
+
+    const guideLink = page
+      .locator('.vp-sidebar a.link')
+      .filter({ hasText: 'Guide' })
+      .first()
+
+    await expect(guideLink).toHaveAttribute('href', `${BASE}guide/`)
+
+    await guideLink.click()
+
+    await expect(page.locator('.vp-doc h1')).toHaveText('Guide')
+    expect(new URL(page.url()).pathname).toBe(`${BASE}guide/`)
   })
 
-  await expect(child).toBeHidden()
-  await group.focus()
-  await page.keyboard.press('Space')
-  await expect(child).toBeVisible()
-  await expect(group).toHaveRole('button')
-  await expect(group).toHaveAttribute('aria-expanded', 'true')
+  test('is not rendered with items on the home page', async ({ page }) => {
+    await page.goto('')
 
-  await page.keyboard.press('Tab')
-  await expect(child).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
-  await expect(group).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(child).toBeHidden()
-  await expect(group).toHaveAttribute('aria-expanded', 'false')
-})
-
-test('marks the current page link', async ({ page }) => {
-  await page.goto('sidebar/config/1.html')
-
-  const link1 = page.locator('a.vp-sidebar-item[aria-label="sidebar 1"]')
-  const link2 = page.locator('a.vp-sidebar-item[aria-label="sidebar 2"]')
-
-  await expect(link1).toHaveAttribute('aria-current', 'page')
-  await expect(link2).not.toHaveAttribute('aria-current', 'page')
-
-  await link2.click()
-
-  await expect(page).toHaveURL(/\/sidebar\/config\/2\.html$/u)
-  await expect(link2).toHaveAttribute('aria-current', 'page')
-  await expect(link1).not.toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('.vp-sidebar .vp-sidebar-item')).toHaveCount(0)
+  })
 })

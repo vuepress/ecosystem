@@ -3,6 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "docs-default:build": "vuepress build docs-default --clean-cache --clean-temp",
+    "docs-default:build-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs-default:build",
+    "docs-default:build-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs-default:build",
+    "docs-default:clean": "rimraf docs-default/.vuepress/.temp docs-default/.vuepress/.cache docs-default/.vuepress/dist",
+    "docs-default:dev": "vuepress dev docs-default --clean-cache --clean-temp",
+    "docs-default:dev-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs-default:dev",
+    "docs-default:dev-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs-default:dev",
+    "docs-default:serve": "serve -l 9081 docs-default/.vuepress/dist",
     "docs:build": "vuepress build docs --clean-cache --clean-temp",
     "docs:build-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs:build",
     "docs:build-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs:build",
@@ -52,6 +60,7 @@
     "vuepress": "catalog:"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "@vuepress/theme-default": "workspace:*"
   }
 }

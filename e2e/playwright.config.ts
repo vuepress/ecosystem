@@ -2,9 +2,22 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { BASE, BUNDLER, IS_CI, IS_DEV } from './utils/env.js'
 
-const commandPart1 = IS_DEV ? 'docs:dev' : 'docs:build'
+const CLASSIC_PORT = 9080
+const DEFAULT_THEME_PORT = 9081
+
 const commandPart2 = BUNDLER === 'vite' ? '' : `-${BUNDLER}`
-const commandPart3 = IS_DEV ? '' : ' && pnpm docs:serve'
+
+/**
+ * Build the command that starts one of the two test sites
+ *
+ * @param prefix - The `docs` or `docs-default` script prefix / `docs` 或
+ *   `docs-default` 脚本前缀
+ * @returns The command to start the site / 启动站点的命令
+ */
+const createServerCommand = (prefix: string): string =>
+  `pnpm ${prefix}:clean && pnpm ${prefix}:${
+    IS_DEV ? 'dev' : 'build'
+  }${commandPart2}${IS_DEV ? '' : ` && pnpm ${prefix}:serve`}`
 
 export default defineConfig({
   testDir: 'tests',
@@ -15,16 +28,34 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testDir: 'tests',
+      testIgnore: '**/theme-default/**',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'chromium-default-theme',
+      testDir: 'tests/theme-default',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://127.0.0.1:${DEFAULT_THEME_PORT}${BASE}`,
+        colorScheme: 'light',
+      },
     },
   ],
   use: {
-    baseURL: `http://127.0.0.1:9080${BASE}`,
+    baseURL: `http://127.0.0.1:${CLASSIC_PORT}${BASE}`,
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: `pnpm docs:clean && pnpm ${commandPart1}${commandPart2}${commandPart3}`,
-    url: 'http://127.0.0.1:9080',
-    reuseExistingServer: !IS_CI,
-  },
+  webServer: [
+    {
+      command: createServerCommand('docs'),
+      url: `http://127.0.0.1:${CLASSIC_PORT}`,
+      reuseExistingServer: !IS_CI,
+    },
+    {
+      command: createServerCommand('docs-default'),
+      url: `http://127.0.0.1:${DEFAULT_THEME_PORT}`,
+      reuseExistingServer: !IS_CI,
+    },
+  ],
 })
