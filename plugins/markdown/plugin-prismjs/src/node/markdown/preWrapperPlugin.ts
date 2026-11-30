@@ -47,12 +47,16 @@ export const preWrapperPlugin = (
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     // resolve language from token info
     const language = resolveLanguage(info)
-    const languageClass = `${langPrefix}${language.name}`
+    // The language comes from the fence info, so it must be escaped before it
+    // is used as an attribute value.
+    const languageName = md.utils.escapeHtml(language.name)
+    const languageExt = md.utils.escapeHtml(language.ext)
+    const languageClass = `${langPrefix}${languageName}`
 
     result = result.replace(/<code[^]*?>/u, `<code class="${languageClass}">`)
     if (!preWrapper || !result.startsWith('<pre')) return result
 
     /** Add information to dataset for current code block. */
-    return `<div class="${languageClass}" data-highlighter="prismjs" data-ext="${language.ext}">${result.replace(` class="${languageClass}"`, '')}</div>`
+    return `<div class="${languageClass}" data-highlighter="prismjs" data-ext="${languageExt}">${result.replace(` class="${languageClass}"`, '')}</div>`
   }
 }
