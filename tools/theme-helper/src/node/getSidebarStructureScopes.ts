@@ -67,13 +67,29 @@ const collectScopes = (
 
   if (isPlainObject(sidebar)) {
     for (const [key, value] of Object.entries(sidebar)) {
+      const entryScope = resolveScope(prefix, key)
+
       if (value === 'structure') {
-        scopes.add(resolveScope(prefix, key))
+        scopes.add(entryScope)
       } else if (Array.isArray(value)) {
-        collectScopes(value, resolveScope(prefix, key), scopes, {
-          childrenKey,
-          prefixKey,
-        })
+        collectScopes(value, entryScope, scopes, { childrenKey, prefixKey })
+      } else if (isPlainObject(value)) {
+        // a group-like value, e.g. `{ items: 'structure' }` or
+        // `{ base: '/guide/', items: [...] }`
+        const groupScope = resolveScope(
+          entryScope,
+          String(value[prefixKey] ?? ''),
+        )
+        const children: unknown = value[childrenKey]
+
+        if (children === 'structure') {
+          scopes.add(groupScope)
+        } else if (Array.isArray(children)) {
+          collectScopes(children, groupScope, scopes, {
+            childrenKey,
+            prefixKey,
+          })
+        }
       }
     }
   }

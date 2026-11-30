@@ -81,6 +81,121 @@ describe(getSidebarStructureScopes, () => {
     ).toStrictEqual(['/foo/', '/bar/'])
   })
 
+  it('should resolve a structure group used as the value of an object config', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/guide/': { items: 'structure' },
+          },
+        },
+        childrenKey: 'items',
+        prefixKey: 'base',
+      }),
+    ).toStrictEqual(['/guide/'])
+  })
+
+  it('should resolve a structure group with a base used as the value of an object config', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/guide/': { base: '/guide/advanced/', items: 'structure' },
+          },
+        },
+        childrenKey: 'items',
+        prefixKey: 'base',
+      }),
+    ).toStrictEqual(['/guide/advanced/'])
+  })
+
+  it('should resolve the structure items of a group used as the value of an object config', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/guide/': {
+              base: '/guide/',
+              items: [
+                { text: 'Guide', items: 'structure' },
+                {
+                  text: 'Advanced',
+                  base: '/guide/advanced/',
+                  items: [{ text: 'Deep', items: 'structure' }],
+                },
+              ],
+            },
+          },
+        },
+        childrenKey: 'items',
+        prefixKey: 'base',
+      }),
+    ).toStrictEqual(['/guide/', '/guide/advanced/'])
+  })
+
+  it('should resolve a relative base inside a scoped object config', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/guide/': {
+              base: 'advanced/',
+              items: [
+                { text: 'Deep', items: 'structure' },
+                { text: 'Deeper', base: 'deeper/', items: 'structure' },
+              ],
+            },
+          },
+        },
+        childrenKey: 'items',
+        prefixKey: 'base',
+      }),
+    ).toStrictEqual(['/guide/advanced/', '/guide/advanced/deeper/'])
+  })
+
+  it('should resolve the object config of the classic theme', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/classic/': {
+              children: [
+                { text: 'Guide', children: 'structure' },
+                { text: 'Deep', prefix: 'deep/', children: 'structure' },
+              ],
+            },
+          },
+        },
+        childrenKey: 'children',
+        prefixKey: 'prefix',
+      }),
+    ).toStrictEqual(['/classic/', '/classic/deep/'])
+  })
+
+  it('should merge the locale config with the object form', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/': { items: 'structure' },
+          },
+          locales: {
+            '/zh/': {
+              sidebar: {
+                '/zh/guide/': {
+                  base: '/zh/guide/',
+                  items: [{ text: 'Guide', items: 'structure' }],
+                },
+              },
+            },
+          },
+        },
+        childrenKey: 'items',
+        prefixKey: 'base',
+      }),
+    ).toStrictEqual(['/', '/zh/guide/'])
+  })
+
   it('should merge the root config with the locale config', () => {
     expect(
       getSidebarStructureScopes({
