@@ -1,2 +1,5 @@
+export * from './resolveAutoLink.js'
 export * from './resolveEditLink.js'
+export * from './resolveLinkMeta.js'
 export * from './resolveRepoType.js'
+export * from '../../shared/scope.js'

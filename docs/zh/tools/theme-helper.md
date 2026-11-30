@@ -330,6 +330,48 @@ const items = getSidebarStructure<MyThemeItem>('/guide/')
 
 从生成模块读取的原始 `SidebarStructureData`，以规范化后的范围为键。
 
+### resolveAutoLink
+
+```ts
+const { link, notFound, text, icon } = resolveAutoLink('/guide/README.md')
+// { link: '/guide/', notFound: false, text: 'Guide', icon: 'lucide:book' }
+```
+
+它使用路由表解析链接，因此 `README.md`、`*.md` 与不带扩展名的路径会指向真实路由。文本回退为目标页面的标题，只有页面元信息包含图标时才会返回 `icon`，路由缺失时链接原样保留。
+
+### resolveLinkMeta
+
+```ts
+const { text, icon } = resolveLinkMeta('/guide/README.md')
+```
+
+它只返回目标页面的文本与图标，路由缺失时返回空对象。
+
+### resolveScopedLink
+
+```ts
+const link = resolveScopedLink('config.md', '/guide/')
+// '/guide/config.md'
+```
+
+它把相对链接放入作用域。绝对链接、外部链接、协议链接、哈希与查询链接保持原样，空链接解析为作用域本身。相同逻辑也以 `resolvePrefix(prefix, path)` 提供，参数顺序对应经典主题的 `prefix` 选项。
+
+### resolveDirectoryScope
+
+```ts
+const scope = resolveDirectoryScope('guide')
+// '/guide/'
+```
+
+### resolveGroupScope
+
+```ts
+const scope = resolveGroupScope('api/', '/guide/')
+// '/guide/api/'
+```
+
+它从分组的 `base` 解析分组的作用域，不以斜杠开头的 base 相对于父分组的作用域。
+
 ### useEditLink
 
 ```ts

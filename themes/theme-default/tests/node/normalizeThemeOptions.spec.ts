@@ -298,3 +298,193 @@ describe(normalizeThemeConfig, () => {
     })
   })
 })
+
+describe('links', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('should resolve the sidebar links against the locale scope', () => {
+    expect(
+      normalizeThemeConfig(
+        {
+          sidebar: [
+            'guide/',
+            '',
+            '/absolute.md',
+            'https://example.com/',
+            '#hash',
+            '?query',
+          ],
+        },
+        '/zh/',
+      ).sidebar,
+    ).toStrictEqual([
+      { link: '/zh/guide/' },
+      { link: '/zh/' },
+      { link: '/absolute.md' },
+      { link: 'https://example.com/' },
+      { link: '#hash' },
+      { link: '?query' },
+    ])
+  })
+
+  it('should resolve the sidebar links against the matched key scope', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: {
+          '/guide/': [
+            '',
+            'install.md',
+            {
+              text: 'API',
+              base: 'api/',
+              items: ['index.md', '/root.md'],
+            },
+          ],
+        },
+      }).sidebar,
+    ).toStrictEqual({
+      '/guide/': [
+        { link: '/guide/' },
+        { link: '/guide/install.md' },
+        {
+          text: 'API',
+          base: 'api/',
+          items: [{ link: '/guide/api/index.md' }, { link: '/root.md' }],
+        },
+      ],
+    })
+  })
+
+  it('should resolve the nested sidebar group scopes', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: [
+          {
+            text: 'Guide',
+            base: '/guide/',
+            items: [
+              {
+                text: 'API',
+                base: 'api/',
+                items: ['reference.md', ''],
+              },
+            ],
+          },
+        ],
+      }).sidebar,
+    ).toStrictEqual([
+      {
+        text: 'Guide',
+        base: '/guide/',
+        items: [
+          {
+            text: 'API',
+            base: 'api/',
+            items: [
+              { link: '/guide/api/reference.md' },
+              { link: '/guide/api/' },
+            ],
+          },
+        ],
+      },
+    ])
+  })
+
+  it('should resolve the deprecated prefix of a sidebar group', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: [
+          { text: 'Guide', prefix: '/guide/', children: ['install.md', ''] },
+        ],
+      }).sidebar,
+    ).toStrictEqual([
+      {
+        text: 'Guide',
+        base: '/guide/',
+        items: [{ link: '/guide/install.md' }, { link: '/guide/' }],
+      },
+    ])
+  })
+
+  it('should keep the structure sidebar scope untouched', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: {
+          '/guide/': { base: 'api/', items: 'structure' },
+          '/config/': false,
+        } as never,
+      }).sidebar,
+    ).toStrictEqual({
+      '/guide/': { base: 'api/', items: 'structure' },
+      '/config/': false,
+    })
+  })
+
+  it('should resolve the navbar links against the locale scope', () => {
+    expect(
+      normalizeThemeConfig(
+        {
+          navbar: [
+            'guide/',
+            '',
+            '/absolute.md',
+            'https://example.com/',
+            '#hash',
+            '?query',
+          ],
+        },
+        '/zh/',
+      ).navbar,
+    ).toStrictEqual([
+      { link: '/zh/guide/' },
+      { link: '/zh/' },
+      { link: '/absolute.md' },
+      { link: 'https://example.com/' },
+      { link: '#hash' },
+      { link: '?query' },
+    ])
+  })
+
+  it('should resolve the nested navbar group scopes', () => {
+    expect(
+      normalizeThemeConfig({
+        navbar: [
+          {
+            text: 'Plugins',
+            prefix: '/plugins/',
+            children: [
+              {
+                text: 'Features',
+                prefix: 'features/',
+                children: ['icon.md', ''],
+              },
+              { text: 'Help', link: 'help.md' },
+            ],
+          },
+        ],
+      }).navbar,
+    ).toStrictEqual([
+      {
+        text: 'Plugins',
+        base: '/plugins/',
+        items: [
+          {
+            text: 'Features',
+            base: 'features/',
+            items: [
+              { link: '/plugins/features/icon.md' },
+              { link: '/plugins/features/' },
+            ],
+          },
+          { text: 'Help', link: '/plugins/help.md' },
+        ],
+      },
+    ])
+  })
+})

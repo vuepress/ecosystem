@@ -1,7 +1,8 @@
-import { ensureEndingSlash, removeLeadingSlash } from '@vuepress/helper'
+import { removeLeadingSlash } from '@vuepress/helper'
 import type { App, Page } from 'vuepress/core'
 import type { PageData } from 'vuepress/shared'
 
+import { resolveDirectoryScope } from '../shared/index.js'
 import type {
   SidebarDirInfo,
   SidebarFileInfo,
@@ -112,7 +113,7 @@ export interface SidebarStructureDataOptions<
  * @returns The normalized route scope / 规范化后的路由范围
  */
 export const normalizeScope = (scope: string): string =>
-  ensureEndingSlash(scope.startsWith('/') ? scope : `/${scope}`)
+  resolveDirectoryScope(scope)
 
 /**
  * Get the sidebar structure data for route scopes from the file structure

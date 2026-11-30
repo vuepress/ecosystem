@@ -35,7 +35,10 @@ const { structureData } = vi.hoisted(
   }),
 )
 
-vi.mock(import('@vuepress/theme-helper/client'), () => ({
+// the link resolvers and the scope helpers are shared with the helper, only
+// the structure data is replaced here
+vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => ({
+  ...(await importOriginal()),
   getSidebarStructure: <Item>(scope: string): Item[] =>
     (structureData[scope] ?? []) as unknown as Item[],
 }))

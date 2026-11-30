@@ -213,6 +213,26 @@ describe(defaultTheme, () => {
     expect(page.routeMeta.icon).toBe('lucide:book')
   })
 
+  it('should resolve the frontmatter sidebar against the page directory', async () => {
+    const app = await createTestApp({
+      locales: { '/': { lang: 'en-US' }, '/zh/': { lang: 'zh-CN' } },
+    })
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'zh/guide/install.md'),
+      frontmatter: {
+        sidebar: ['', 'usage.md', '/absolute.md'],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toStrictEqual([
+      { link: '/zh/guide/' },
+      { link: '/zh/guide/usage.md' },
+      { link: '/absolute.md' },
+    ])
+  })
+
   it('should only save a string icon into the route meta', async () => {
     const app = await createTestApp()
     const page = await createTestPage(app, {
@@ -373,12 +393,36 @@ describe('navbar', () => {
         text: 'Themes',
         base: '/themes/',
         items: [
-          { link: 'default/' },
+          { link: '/themes/default/' },
           { text: 'Help', link: 'https://vuepress.vuejs.org/' },
         ],
       },
       { component: 'MyNavbarComponent' },
     ])
+  })
+
+  it('should resolve the links of a locale config against its own scope', () => {
+    const themeData = resolveThemeData({
+      sidebar: ['guide/'],
+      navbar: ['guide/'],
+      locales: {
+        root: { sidebar: ['guide/'], navbar: ['guide/'] },
+        zh: { sidebar: ['guide/'], navbar: ['guide/'] },
+      },
+    })
+
+    expect(themeData.sidebar).toStrictEqual([{ link: '/guide/' }])
+    expect(themeData.navbar).toStrictEqual([{ link: '/guide/' }])
+    expect(themeData.locales).toStrictEqual({
+      '/': {
+        sidebar: [{ link: '/guide/' }],
+        navbar: [{ link: '/guide/' }],
+      },
+      '/zh/': {
+        sidebar: [{ link: '/zh/guide/' }],
+        navbar: [{ link: '/zh/guide/' }],
+      },
+    })
   })
 
   it('should keep `false` to hide the navbar', () => {
