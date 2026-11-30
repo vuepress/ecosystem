@@ -177,11 +177,14 @@ Generate redirect site for current VuePress project
   --temp [temp]          设置临时文件的目录
   --clean-cache          生成前清理缓存文件
   --clean-temp           生成前清理临时文件
+  -f, --force            覆盖非空的输出文件夹
   -V, --version          输出版本号
   -h, --help             显示帮助信息
 ```
 
 你需要传入 VuePress 项目源目录并设置 `hostname` 选项。重定向助手脚手架将初始化你的 VuePress 项目以获取页面，然后在输出目录生成重定向 html 文件。
+
+为避免数据丢失，脚手架会拒绝将源文件夹、当前工作目录、配置文件所在目录或其上级目录作为输出文件夹。除默认的 `.vuepress/redirect` 外，非空的输出文件夹只有传入 `--force` 时才会被覆盖。
 
 默认情况下，插件将输出到源文件夹下的 `.vuepress/redirect` 目录。你应该将其上传到你的原始站点以提供重定向。
 

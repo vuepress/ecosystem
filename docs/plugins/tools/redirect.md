@@ -177,11 +177,14 @@ Options:
   --temp [temp]          Set the directory of the temporary files
   --clean-cache          Clean the cache files before generation
   --clean-temp           Clean the temporary files before generation
+  -f, --force            Overwrite a non-empty output directory
   -V, --version          output the version number
   -h, --help             display help for command
 ```
 
 You need to pass in VuePress project source dir and also set the `hostname` option. The redirect helper cli will initialize your VuePress project to get pages, then generate and output the redirect html files to the output directory.
+
+To prevent data loss, the cli refuses to use an output directory that is the source directory, the working directory, the directory of the config file, or an ancestor of them. A non-empty output directory other than the default `.vuepress/redirect` is only overwritten when `--force` is passed.
 
 By default, the plugin will output to `.vuepress/redirect` directory under source directory. And you should upload it to your original site to provide redirection.
 
