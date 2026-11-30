@@ -17,8 +17,10 @@ export const tabs: PluginSimple = (md) => {
     openRenderer: ({ active, data }, tokens, index) => {
       const meta = tokens[index].meta ?? {}
       const titles = data.map(({ title }) => md.renderInline(title))
-      const tabsData = data.map((item, dataIndex) => {
-        const { id = titles[dataIndex] } = item
+      const tabsData = data.map((item) => {
+        // The default id must be the plain title: the rendered HTML would be
+        // decoded by the HTML parser before Vue compiles the expression.
+        const { id = item.title } = item
 
         return { id }
       })

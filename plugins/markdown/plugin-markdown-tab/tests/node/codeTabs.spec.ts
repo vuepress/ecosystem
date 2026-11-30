@@ -3,8 +3,19 @@ import { describe, expect, it } from 'vitest'
 import { createMarkdown } from 'vuepress/markdown'
 
 import { codeTabs } from '../../src/node/codeTabs.js'
+import { extractTabsData } from './helpers.js'
 
 const md = markdownIt({ linkify: true }).use(codeTabs)
+
+const renderCodeTabs = (titles: string[]): string =>
+  md.render(
+    `::: code-tabs\n\n${titles
+      .map(
+        (title, index) =>
+          `@tab ${title}\n\n\`\`\`js\nconst a = ${index};\n\`\`\``,
+      )
+      .join('\n\n')}\n\n:::`,
+  )
 
 describe('code tabs', () => {
   it('should render single block', () => {
@@ -349,5 +360,27 @@ const a = 1;
 :::
 `),
     ).toMatchSnapshot()
+  })
+
+  it('should keep special characters in default ids', () => {
+    const cases = ['A "x"', "it's", 'Tom & Jerry', '**bold**']
+    const output = renderCodeTabs(cases)
+    const { raw, data } = extractTabsData(output, 'VPCodeTabs')
+
+    expect(output.startsWith("<VPCodeTabs :data='")).toBe(true)
+    expect(output).toContain('</VPCodeTabs>')
+    expect(data.map(({ id }) => id)).toStrictEqual(cases)
+
+    // Titles are still rendered as inline markdown in the title slots.
+    expect(output).toContain('<strong>bold</strong>')
+
+    // A title quote is JSON-escaped instead of entity-encoded, and every `&`
+    // left in the attribute starts an entity emitted by stringifyProp.
+    expect(raw).not.toContain('&quot;')
+    expect(raw).not.toContain('&amp;')
+    expect(raw).toContain(String.raw`A \"x\"`)
+    expect(raw.replaceAll('&#38;', '').replaceAll('&#39;', '')).not.toContain(
+      '&',
+    )
   })
 })

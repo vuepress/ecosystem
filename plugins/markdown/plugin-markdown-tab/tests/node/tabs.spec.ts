@@ -2,8 +2,16 @@ import markdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
 import { tabs } from '../../src/node/tabs.js'
+import { extractTabsData } from './helpers.js'
 
 const md = markdownIt({ linkify: true }).use(tabs)
+
+const renderTabs = (titles: string[]): string =>
+  md.render(
+    `::: tabs\n\n${titles
+      .map((title) => `@tab ${title}\n\ncontent`)
+      .join('\n\n')}\n\n:::`,
+  )
 
 describe(tabs, () => {
   it('should render single block', () => {
@@ -220,5 +228,27 @@ const a = 1;
 :::
     `),
     ).toMatchSnapshot('tight')
+  })
+
+  it('should keep special characters in default ids', () => {
+    const cases = ['A "x"', "it's", 'Tom & Jerry', '**bold**']
+    const output = renderTabs(cases)
+    const { raw, data } = extractTabsData(output, 'VPTabs')
+
+    expect(output.startsWith("<VPTabs :data='")).toBe(true)
+    expect(output).toContain('</VPTabs>')
+    expect(data.map(({ id }) => id)).toStrictEqual(cases)
+
+    // Titles are still rendered as inline markdown in the title slots.
+    expect(output).toContain('<strong>bold</strong>')
+
+    // A title quote is JSON-escaped instead of entity-encoded, and every `&`
+    // left in the attribute starts an entity emitted by stringifyProp.
+    expect(raw).not.toContain('&quot;')
+    expect(raw).not.toContain('&amp;')
+    expect(raw).toContain(String.raw`A \"x\"`)
+    expect(raw.replaceAll('&#38;', '').replaceAll('&#39;', '')).not.toContain(
+      '&',
+    )
   })
 })
