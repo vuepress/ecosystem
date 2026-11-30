@@ -64,6 +64,13 @@ jobs:
         run: |
           pnpm exec lerna version ${{ inputs.dryrun == true && '--dry-run' || '' }} ${{ inputs.graduate == true && '--conventional-graduate' || inputs.prerelease == true && '--conventional-prerelease' || '' }} --yes
 
+      # `lerna version` rewrites the versions after the early build above, and
+      # `tools/vp-update`, `plugin-redirect` and `plugin-meilisearch` inline
+      # their `package.json` version at build time, so the bundles must be
+      # rebuilt before publishing or their `--version` output stays stale.
+      - name: Rebuild project
+        run: pnpm run bundle
+
       - name: Publish packages${{ inputs.dryrun == true && ' with dry run' || '' }}
         run: |
           pnpm exec lerna publish --dist-tag next from-package --force-publish --yes${{ inputs.dryrun == true && ' --dry-run' || '' }}
