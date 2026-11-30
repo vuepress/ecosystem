@@ -197,8 +197,8 @@ ${codeFence}{{ inlineCode }}${codeFence}
     }
 
     const PRE_OPENING_TAG_REGEXP = /^<pre [^>]*>/u
-    const V_PRE_CLASS_REGEXP =
-      /^<pre [^>]*\bv-pre\b[^>]*class="(?<classes>[^"]*)"[^>]*>/u
+    const V_PRE_REGEXP = /^<pre [^>]*\bv-pre\b/u
+    const CLASS_ATTR_REGEXP = /^<pre [^>]*\bclass="(?<classes>[^"]*)"[^>]*>/u
 
     it('should keep `v-pre` and the class attribute intact', () => {
       const md = createMarkdownWithRealTransformers({}, true)
@@ -209,30 +209,32 @@ ${codeFence}{{ inlineCode }}${codeFence}
       // The class attribute must not be cut as before.
       expect(result).not.toContain('language-ts lass=')
 
-      const classes = V_PRE_CLASS_REGEXP.exec(result)?.groups?.classes
+      const classes = CLASS_ATTR_REGEXP.exec(result)?.groups?.classes
 
+      expect(result).toMatch(V_PRE_REGEXP)
       expect(classes).toContain('language-ts')
       expect(classes).toContain('shiki')
       expect(PRE_OPENING_TAG_REGEXP.test(result)).toBe(true)
     })
 
-    it('should keep the class attribute when `v-pre` is absent', () => {
+    it('should keep both `v-pre` and the class attribute of a plain fence', () => {
       const md = createMarkdownWithRealTransformers()
       const result = md.render(
         `${codeFence}ts\nconst foo = 'foo'\n${codeFence}\n`,
       )
 
-      expect(
-        result.startsWith('<pre class="language-ts shiki nord vp-code" '),
-      ).toBe(true)
+      expect(result).toMatch(
+        /^<pre class="language-ts shiki nord vp-code" [^>]*v-pre=""[^>]*>/u,
+      )
     })
 
-    it('should keep the class attribute without extra transformers', () => {
+    it('should keep the class attribute of a fence without `v-pre`', () => {
       const md = createMarkdown({ preWrapper: false })
       const result = md.render(
         `${codeFence}ts\nconst foo = 'foo'\n${codeFence}\n`,
       )
 
+      expect(result).not.toContain('v-pre')
       expect(
         result.startsWith('<pre class="language-ts shiki nord vp-code" '),
       ).toBe(true)
@@ -254,6 +256,61 @@ ${codeFence}{{ inlineCode }}${codeFence}
       expect(result).toMatch(
         /^<pre class="language-ts" [^>]*style="background-color:#2e3440ff;color:#d8dee9ff"[^>]*v-pre=""[^>]*>/u,
       )
+    })
+  })
+
+  describe('attribute handling with `preWrapper: false`', () => {
+    // Render a fixed `<pre>` tag, so the attribute handling can be checked
+    // against markup that the highlighter itself never emits.
+    const renderPre = (pre: string): string => {
+      const md = markdownIt()
+
+      md.renderer.rules.fence = (): string => pre
+      md.use(preWrapperPlugin, { preWrapper: false })
+
+      return md.render(`${codeFence}ts\nRaw text\n${codeFence}\n`)
+    }
+
+    it.each([
+      {
+        description: 'keep every other attribute intact',
+        pre: '<pre v-pre class="shiki nord vp-code" style="color:#fff"></pre>',
+        expected:
+          '<pre v-pre class="language-ts shiki nord vp-code" style="color:#fff"></pre>',
+      },
+      {
+        description: 'keep the quote style of the class attribute',
+        pre: "<pre class='shiki vp-code'></pre>",
+        expected: "<pre class='language-ts shiki vp-code'></pre>",
+      },
+      {
+        description: 'quote an unquoted class value',
+        pre: '<pre class=shiki tabindex="0"></pre>',
+        expected: '<pre class="language-ts shiki" tabindex="0"></pre>',
+      },
+      {
+        description: 'fill in an empty class value',
+        pre: '<pre class=""></pre>',
+        expected: '<pre class="language-ts"></pre>',
+      },
+      {
+        description: 'fill in a class attribute without a value',
+        pre: '<pre v-pre class style="color:#fff"></pre>',
+        expected: '<pre v-pre class="language-ts" style="color:#fff"></pre>',
+      },
+      {
+        description: 'lowercase an uppercase attribute name',
+        pre: '<pre CLASS="vp-code"></pre>',
+        expected: '<pre class="language-ts vp-code"></pre>',
+      },
+      {
+        description: 'ignore `class=` inside another attribute value',
+        pre: '<pre data-note="class=shiki" class="vp-code"></pre>',
+        expected:
+          '<pre data-note="class=shiki" class="language-ts vp-code"></pre>',
+      },
+    ])('should $description', ({ pre, expected }) => {
+      expect(renderPre(pre)).toBe(expected)
     })
   })
 

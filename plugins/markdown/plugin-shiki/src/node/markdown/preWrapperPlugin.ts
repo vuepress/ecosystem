@@ -10,22 +10,123 @@ const PRE_ATTRS_REGEXP =
 /** Match the opening `<pre>` tag without breaking its quoted attribute values. */
 const PRE_OPEN_TAG_REGEXP = /^<pre(?<attrs>(?:[^>"']|"[^"]*"|'[^']*')*)>/u
 
-/** Match the `class` attribute of the opening `<pre>` tag. */
-const PRE_CLASS_ATTR_REGEXP =
-  /^(?<before>(?:\s+[^\s=/>]+(?:="[^"]*"|='[^']*'|=[^\s>]+)?)*?)(?<attr>\s+class\s*=\s*)(?<quote>["'])(?<classes>[^"']*)\k<quote>/iu
+/** The characters HTML treats as whitespace inside a tag. */
+const WHITESPACE_CHARS = new Set([' ', '\t', '\n', '\v', '\f', '\r'])
+
+interface AttributeValue {
+  /** The quote around the value, empty when the value is unquoted. */
+  quote: string
+  /** The parsed value. */
+  value: string
+  /** The index right after the value in the attribute list. */
+  end: number
+}
+
+interface TagAttribute {
+  /** The index where the attribute name starts in the attribute list. */
+  start: number
+  /** The index right after the attribute in the attribute list. */
+  end: number
+  /** The lowercase name of the attribute. */
+  name: string
+  /** The value of the attribute, missing when it has none. */
+  value?: AttributeValue
+}
+
+// Read the value of an attribute, starting right after its `=`.
+const readAttributeValue = (attrs: string, index: number): AttributeValue => {
+  let cursor = index
+
+  while (cursor < attrs.length && WHITESPACE_CHARS.has(attrs[cursor]))
+    cursor += 1
+
+  const opening = attrs[cursor]
+  const quote = opening === '"' || opening === "'" ? opening : ''
+  const start = quote ? cursor + 1 : cursor
+
+  cursor = start
+
+  while (
+    cursor < attrs.length &&
+    (quote ? attrs[cursor] !== quote : !WHITESPACE_CHARS.has(attrs[cursor]))
+  )
+    cursor += 1
+
+  // The closing quote is part of the attribute, but not of the value.
+  return {
+    quote,
+    value: attrs.slice(start, cursor),
+    end: quote ? cursor + 1 : cursor,
+  }
+}
+
+// Read the attribute starting at or after `index`. An attribute without a name
+// still ends after one character, so that the caller always makes progress.
+const readAttribute = (attrs: string, index: number): TagAttribute => {
+  let cursor = index
+
+  while (cursor < attrs.length && WHITESPACE_CHARS.has(attrs[cursor]))
+    cursor += 1
+
+  const start = cursor
+
+  // An attribute name ends at whitespace, `=`, `/` or the end of the tag.
+  while (
+    cursor < attrs.length &&
+    !WHITESPACE_CHARS.has(attrs[cursor]) &&
+    attrs[cursor] !== '=' &&
+    attrs[cursor] !== '/'
+  )
+    cursor += 1
+
+  const name = attrs.slice(start, cursor).toLowerCase()
+
+  // Only the whitespace between the name and `=` belongs to the attribute.
+  let equal = cursor
+
+  while (equal < attrs.length && WHITESPACE_CHARS.has(attrs[equal])) equal += 1
+
+  if (attrs[equal] !== '=')
+    return { start, end: Math.max(cursor, start + 1), name }
+
+  const value = readAttributeValue(attrs, equal + 1)
+
+  return { start, end: value.end, name, value }
+}
+
+// Find the `class` attribute of an opening tag, with or without a value.
+//
+// The attribute list is tokenized by hand, because a regexp able to skip quoted
+// attribute values needs nested quantifiers, which backtrack exponentially on
+// crafted input.
+const findClassAttribute = (attrs: string): TagAttribute | undefined => {
+  let index = 0
+
+  while (index < attrs.length) {
+    const attribute = readAttribute(attrs, index)
+
+    if (attribute.name === 'class') return attribute
+
+    index = attribute.end
+  }
+
+  return undefined
+}
 
 // Prepend the language class to the `class` attribute of an opening `<pre>`
 // tag, or add the attribute if it is missing.
 const addLanguageClass = (tag: string, languageClass: string): string => {
   const attrs = tag.slice('<pre'.length, -1)
-  const match = PRE_CLASS_ATTR_REGEXP.exec(attrs)
+  const attribute = findClassAttribute(attrs)
 
-  if (!match?.groups) return `<pre class="${languageClass}"${attrs}>`
+  if (!attribute) return `<pre class="${languageClass}"${attrs}>`
 
-  const { before, attr, quote, classes } = match.groups
-  const value = classes ? `${languageClass} ${classes}` : languageClass
+  const quote = attribute.value?.quote || '"'
+  const classes = attribute.value?.value
+    ? `${languageClass} ${attribute.value.value}`
+    : languageClass
 
-  return `<pre${before}${attr}${quote}${value}${quote}${attrs.slice(match[0].length)}>`
+  return `<pre${attrs.slice(0, attribute.start)}class=${quote}${classes}${quote}${attrs.slice(attribute.end)}>`
 }
 
 export interface MarkdownItPreWrapperOptions {
