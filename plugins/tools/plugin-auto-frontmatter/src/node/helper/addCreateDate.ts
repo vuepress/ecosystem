@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -57,8 +57,32 @@ const getFullDateString = (date: Date): string =>
 const getGitCreateDate = (filepath: string): Date | undefined => {
   try {
     const cwd = process.cwd()
-    const time = execSync(
-      `git -no-pager log --follow --diff-filter=A --format=%at ${path.relative(cwd, filepath)}`,
+
+    // The path is derived from a file in the source directory, so any
+    // contributor controls it through the name of a Markdown file submitted in
+    // a pull request. It must never reach a shell, and it must not be able to
+    // change how git interprets it:
+    //
+    // - the arguments are passed as an array, so no shell expands the name;
+    // - `--` stops a name that starts with `-` from being read as an option;
+    // - `--literal-pathspecs` stops a name such as `:(exclude)*` from being
+    //   read as pathspec magic;
+    // - only a positive integer is accepted afterwards, so whatever git prints
+    //   cannot end up in the generated frontmatter;
+    // - stdout is the only stream that is read, so a git failure cannot leak
+    //   the environment into the build log.
+    const output = execFileSync(
+      'git',
+      [
+        '--no-pager',
+        '--literal-pathspecs',
+        'log',
+        '--follow',
+        '--diff-filter=A',
+        '--format=%at',
+        '--',
+        path.relative(cwd, filepath),
+      ],
       {
         cwd,
         encoding: 'utf-8',
@@ -66,7 +90,20 @@ const getGitCreateDate = (filepath: string): Date | undefined => {
         stdio: ['pipe', 'pipe', 'ignore'],
       },
     )
-    return new Date(Number(time) * 1000)
+    const timestamp = output.trim()
+
+    // An untracked file yields empty output, and `Number('')` is `0`, which
+    // would silently turn into 1970-01-01. Only a positive integer number of
+    // seconds is a valid git timestamp.
+    if (!/^\d+$/u.test(timestamp)) return undefined
+
+    const seconds = Number(timestamp)
+
+    if (!Number.isSafeInteger(seconds) || seconds <= 0) return undefined
+
+    const date = new Date(seconds * 1000)
+
+    return Number.isNaN(date.getTime()) ? undefined : date
   } catch {
     return undefined
   }
