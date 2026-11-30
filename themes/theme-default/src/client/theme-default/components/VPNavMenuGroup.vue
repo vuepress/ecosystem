@@ -23,12 +23,7 @@ const page = useThemePageData()
 
 const isActiveGroup = computed(() => {
   if (props.item.activeMatch) {
-    return isActive(
-      page.value.filePathRelative ?? '',
-      route.hash,
-      props.item.activeMatch,
-      true,
-    )
+    return isActive(route.path, route.hash, props.item.activeMatch, true)
   }
   return isChildActive(props.item)
 })
@@ -42,7 +37,7 @@ function isChildActive(navItem: NavItem): boolean {
         ? navItem.link(page.value)
         : navItem.link
 
-    return isLinkActive(page.value.filePathRelative ?? '', route.hash, href, {
+    return isLinkActive(route.path, route.hash, href, {
       activeMatch: navItem.activeMatch,
       exact: navItem.exact,
     })

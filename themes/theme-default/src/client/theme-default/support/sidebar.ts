@@ -1,12 +1,13 @@
-import { ensureEndingSlash } from '@vuepress/helper/client'
+import { ensureLeadingSlash } from '@vuepress/helper/client'
 import {
   getSidebarStructure,
   resolveAutoLink,
+  resolveDirectoryScope,
+  resolveGroupScope,
 } from '@vuepress/theme-helper/client'
 
 import type { Sidebar, SidebarArray, SidebarItem } from '../shared.js'
 import { isExternal, isLinkActive } from '../shared.js'
-import { ensureStartingSlash } from './utils.js'
 
 export interface SidebarLink {
   text: string
@@ -15,21 +16,6 @@ export interface SidebarLink {
   rel?: string
   target?: string
 }
-
-/**
- * Normalize the route scope of an item to start and end with a slash
- *
- * 将条目的路由范围规范化为以斜线开头和结尾
- *
- * @param base - The `base` of the item, which may be relative to `scope` / 条目的
- *   `base`，可能相对于 `scope`
- * @param scope - The route scope of the parent / 父级的路由范围
- * @returns The normalized route scope / 规范化后的路由范围
- */
-const resolveItemScope = (base: string | undefined, scope: string): string =>
-  base
-    ? ensureEndingSlash(base.startsWith('/') ? base : `${scope}${base}`)
-    : scope
 
 /**
  * Get the sidebar generated from the file structure of a route scope
@@ -58,7 +44,7 @@ export function getSidebar(
   if (Array.isArray(_sidebar))
     return resolveStructureItems(_sidebar, routeLocale)
 
-  path = ensureStartingSlash(path)
+  path = ensureLeadingSlash(path)
 
   const dir = Object.keys(_sidebar)
     .sort((a, b) => {
@@ -66,12 +52,10 @@ export function getSidebar(
     })
     .find((dir) => {
       // make sure the multi sidebar key starts with slash too
-      return path.startsWith(ensureStartingSlash(dir))
+      return path.startsWith(ensureLeadingSlash(dir))
     })
 
-  const dirScope = dir
-    ? ensureEndingSlash(dir.startsWith('/') ? dir : `/${dir}`)
-    : '/'
+  const dirScope = resolveDirectoryScope(dir ?? '/')
   const sidebar = dir ? (_sidebar[dir] ?? []) : []
 
   if (sidebar === false) return []
@@ -82,7 +66,7 @@ export function getSidebar(
 
   // the base of the object value is relative to the matched scope, the same
   // way the node side resolves the links of its items
-  const itemScope = resolveItemScope(sidebar.base, dirScope)
+  const itemScope = resolveGroupScope(sidebar.base ?? '', dirScope)
 
   // tolerate `{ items: 'structure' }`, which is not part of the public types
   // but may come from a hand written config
@@ -190,7 +174,7 @@ const resolveStructureItems = (
   scope = '/',
 ): SidebarItem[] =>
   items.map((_item) => {
-    const itemScope = resolveItemScope(_item.base, scope)
+    const itemScope = resolveGroupScope(_item.base ?? '', scope)
 
     if ('items' in _item && _item.items === 'structure') {
       const { items: _children, ...item } = _item

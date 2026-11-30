@@ -9,6 +9,7 @@ import type {
   SidebarSorterFunction,
 } from '../shared/index.js'
 import { getStructureInfo } from './getStructureInfo.js'
+import type { StructureInfo } from './getStructureInfo.js'
 import { getTitleFromFilename } from './getTitleFromFilename.js'
 
 /**
@@ -41,6 +42,41 @@ export interface SidebarInfoOptions {
 }
 
 type SidebarPage = Page<Record<string, unknown>, SidebarFrontmatter>
+
+// both files are published as the index of their directory, `README.md` is
+// preferred when a directory contains both of them
+const INDEX_FILE_NAMES = ['readme.md', 'index.md']
+
+/**
+ * Whether a file is the index page of its directory
+ *
+ * VuePress publishes both `README.md` and `index.md` as the index of a
+ * directory, resolving them to the path of the directory.
+ *
+ * 判断文件是否为所在目录的索引页
+ *
+ * VuePress 会将 `README.md` 和 `index.md` 都作为目录的索引页发布，解析为目录的路径。
+ *
+ * @param filename - Name of the file / 文件名
+ * @returns Whether the file is a directory index / 文件是否为目录索引页
+ */
+export const isIndexFile = (filename: string): boolean =>
+  INDEX_FILE_NAMES.includes(filename.toLowerCase())
+
+// the names are tested in order, so that `README.md` wins over `index.md`
+const findIndexFile = (
+  children: StructureInfo[],
+): StructureInfo | undefined => {
+  for (const name of INDEX_FILE_NAMES) {
+    const indexFile = children.find(
+      (child) => child.type === 'file' && child.filename.toLowerCase() === name,
+    )
+
+    if (indexFile) return indexFile
+  }
+
+  return undefined
+}
 
 /**
  * Normalize a frontmatter date to a `Date` instance
@@ -128,29 +164,24 @@ const getSidebarInfoFromStructure = (
   const relatedPages = sidebarPages.filter(({ filePathRelative }) =>
     startsWith(filePathRelative, `${scope}${info.path}/`),
   )
-  const READMEFile = info.children.find(
-    (child) =>
-      child.type === 'file' && child.filename.toLowerCase() === 'readme.md',
-  )
+  const indexFile = findIndexFile(info.children)
 
-  if (READMEFile) {
-    const readmePage = relatedPages.find(
+  if (indexFile) {
+    const indexPage = relatedPages.find(
       ({ filePathRelative }) =>
-        filePathRelative === `${scope}${READMEFile.path}`,
+        filePathRelative === `${scope}${indexFile.path}`,
     )
 
-    if (readmePage) {
+    if (indexPage) {
       // get dir information
-      const dirOptions = readmePage.frontmatter.dir
+      const dirOptions = indexPage.frontmatter.dir
 
       if (dirOptions?.index === false) return null
 
       const text =
-        dirOptions?.text ??
-        readmePage.frontmatter.shortTitle ??
-        readmePage.title
-      const icon = dirOptions?.icon ?? readmePage.frontmatter.icon
-      const date = normalizeDate(readmePage.frontmatter.date)
+        dirOptions?.text ?? indexPage.frontmatter.shortTitle ?? indexPage.title
+      const icon = dirOptions?.icon ?? indexPage.frontmatter.icon
+      const date = normalizeDate(indexPage.frontmatter.date)
       const collapsible = dirOptions?.collapsible ?? true
       const expanded = collapsible && dirOptions?.expanded === true
 
@@ -161,16 +192,15 @@ const getSidebarInfoFromStructure = (
           { pages: relatedPages, scope, sorters },
           dirOptions?.link
             ? info.children.filter(
-                // filter README.md
-                (item) =>
-                  item.type !== 'file' ||
-                  item.filename.toLowerCase() !== 'readme.md',
+                // the index page becomes the link of the group, whichever
+                // index file a directory provides
+                (item) => item.type !== 'file' || !isIndexFile(item.filename),
               )
             : info.children,
         ),
 
         text,
-        link: dirOptions?.link ? readmePage.path : undefined,
+        link: dirOptions?.link ? indexPage.path : undefined,
         ...(icon ? { icon } : {}),
         order: dirOptions?.order ?? null,
         ...(date ? { date } : {}),
@@ -178,7 +208,7 @@ const getSidebarInfoFromStructure = (
         collapsible,
         expanded,
 
-        pageData: readmePage.data,
+        pageData: indexPage.data,
       }
 
       return dirInfo

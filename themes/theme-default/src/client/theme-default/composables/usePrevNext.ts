@@ -1,11 +1,8 @@
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
-import { useRouteLocale } from 'vuepress/client'
+import { useRouteLocale, useRoutePath } from 'vuepress/client'
 
-import {
-  usePageRelativePath,
-  useThemePageFrontmatter,
-} from '../../composables/useThemePageData.js'
+import { useThemePageFrontmatter } from '../../composables/useThemePageData.js'
 import { isActive, normalize, type ThemeConfig } from '../shared.js'
 import {
   getFlatSideBarLinks,
@@ -16,7 +13,7 @@ import { uniqBy } from '../support/utils.js'
 
 export function usePrevNext() {
   const theme = useThemeLocaleData<ThemeConfig>()
-  const relativePath = usePageRelativePath()
+  const routePath = useRoutePath()
   const frontmatter = useThemePageFrontmatter()
   const routeLocale = useRouteLocale()
 
@@ -25,7 +22,7 @@ export function usePrevNext() {
     next?: { text?: string; link?: string; target?: string; rel?: string }
   }>(() => {
     const sidebar = resolveSidebarData(
-      getSidebar(theme.value.sidebar, relativePath.value, routeLocale.value),
+      getSidebar(theme.value.sidebar, routePath.value, routeLocale.value),
     )
     const links = getFlatSideBarLinks(sidebar)
 
@@ -33,7 +30,7 @@ export function usePrevNext() {
     const candidates = uniqBy(links, (link) => normalize(link.link))
 
     const index = candidates.findIndex((link) => {
-      return isActive(relativePath.value, '', link.link, false, true)
+      return isActive(routePath.value, '', link.link, false, true)
     })
 
     const hidePrev =

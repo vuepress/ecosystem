@@ -269,7 +269,7 @@ The `target` attribute of the link.
 The sidebar configuration. It accepts four shapes:
 
 - an array of [sidebar items](#sidebar-items): the same sidebar on every page.
-- an object keyed by path: a different sidebar for each path. The key is matched as a path prefix and the longest matching key wins. The value is a sidebar array, `'structure'`, `false` or `{ items, base }`.
+- an object keyed by path: a different sidebar for each path. The key is matched as a path prefix and the longest matching key wins. The key is a route path from the site root, so it is never relative to a locale. The value is a sidebar array, `'structure'`, `false` or `{ items, base }`.
 - `'structure'`: generate the sidebar from the file structure. See [Generate from the file structure](#generate-from-the-file-structure).
 - `false`: no sidebar.
 
@@ -384,7 +384,7 @@ The items are read from the pages under the scope, and they are nested by direct
 - `order` puts the page before (positive) or after (negative) the pages without an order.
 - `shortTitle` overrides the item text.
 - `icon` sets the item icon.
-- the `dir` field of a `README.md` configures the group of its directory: `text`, `icon`, `collapsible`, `expanded`, `link`, `index` and `order`.
+- the `dir` field of the index page of a directory (`README.md` or `index.md`) configures its group: `text`, `icon`, `collapsible`, `expanded`, `link`, `index` and `order`.
 
 ```md title="guide/a.md"
 ---

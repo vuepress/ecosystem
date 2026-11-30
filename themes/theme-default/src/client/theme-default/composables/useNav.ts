@@ -92,21 +92,16 @@ export function useNavItemLink(item: MaybeRefOrGetter<NavItemWithLink>) {
   const isActiveLink = computed(() => {
     const { activeMatch, exact } = toValue(item)
 
-    return isLinkActive(
-      page.value.filePathRelative ?? '',
-      route.hash,
-      href.value,
-      {
-        activeMatch,
-        exact,
-      },
-    )
+    return isLinkActive(route.path, route.hash, href.value, {
+      activeMatch,
+      exact,
+    })
   })
 
   // exact match only — a broad activeMatch keeps the visual active state
   // without claiming aria-current
   const isCurrentLink = computed(() => {
-    return isActive(page.value.filePathRelative ?? '', route.hash, href.value)
+    return isActive(route.path, route.hash, href.value)
   })
 
   return { href, isActiveLink, isCurrentLink }

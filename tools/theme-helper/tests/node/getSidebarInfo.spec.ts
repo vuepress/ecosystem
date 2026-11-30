@@ -101,6 +101,70 @@ describe(getSidebarInfo, () => {
     }
   })
 
+  it('should resolve the normalized group of a directory from its index.md', async () => {
+    const app = await createTestApp({
+      files: {
+        'guide/index.md':
+          '---\ntitle: Index Guide\ndir:\n  text: Index Group\n  link: true\n---\n',
+        'guide/a.md': '---\ntitle: A\n---\n',
+      },
+    })
+
+    try {
+      // VuePress publishes `index.md` as the index of its directory, so it
+      // provides the information of the group like `README.md` does
+      expect(
+        getSidebarInfo({ pages: app.pages, sorters, scope: '' }),
+      ).toMatchObject([
+        {
+          type: 'dir',
+          dirname: 'guide',
+          text: 'Index Group',
+          link: '/guide/',
+          children: [
+            {
+              type: 'file',
+              filename: 'a.md',
+              text: 'A',
+              link: '/guide/a.html',
+            },
+          ],
+        },
+      ])
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should prefer README.md over index.md as the index of a directory', async () => {
+    const app = await createTestApp({
+      files: {
+        'guide/README.md':
+          '---\ntitle: Readme Guide\ndir:\n  link: true\n---\n',
+        'guide/index.md': '---\ntitle: Index Guide\ndir:\n  link: true\n---\n',
+        'guide/a.md': '',
+      },
+    })
+
+    try {
+      const [dir] = getSidebarInfo({ pages: app.pages, sorters, scope: '' })
+
+      expect(dir).toMatchObject({
+        type: 'dir',
+        dirname: 'guide',
+        text: 'Readme Guide',
+        link: '/guide/',
+      })
+      // the index page is the link of the group, whichever index file the
+      // directory provides
+      expect((dir as SidebarDirInfo).children).toMatchObject([
+        { type: 'file', filename: 'a.md' },
+      ])
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should expand a collapsible group only when it is requested', async () => {
     const app = await createTestApp({
       files: {

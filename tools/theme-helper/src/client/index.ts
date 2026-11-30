@@ -1,4 +1,4 @@
-import { ensureEndingSlash } from '@vuepress/helper/client'
+import { ensureEndingSlash, ensureLeadingSlash } from '@vuepress/helper/client'
 
 import { sidebarData } from '@temp/theme-helper/sidebar.js'
 
@@ -37,9 +37,7 @@ export { sidebarData } from '@temp/theme-helper/sidebar.js'
 export const getSidebarStructure = <Item = SidebarStructureItem>(
   scope: string,
 ): Item[] => {
-  const normalizedScope = ensureEndingSlash(
-    scope.startsWith('/') ? scope : `/${scope}`,
-  )
+  const normalizedScope = ensureEndingSlash(ensureLeadingSlash(scope))
 
   const data = sidebarData as unknown as SidebarStructureData
 

@@ -99,4 +99,42 @@ describe(getSidebarStructureScopes, () => {
       }),
     ).toStrictEqual(['/', '/zh/guide/'])
   })
+
+  it('should use the keys of the default theme by default', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: [{ text: 'Guide', items: 'structure', base: '/guide/' }],
+        },
+      }),
+    ).toStrictEqual(['/guide/'])
+  })
+
+  it('should resolve a structure sidebar of a group object', () => {
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          sidebar: {
+            '/guide/': { items: 'structure' },
+            '/config/': { text: 'Config', base: 'nested/', items: 'structure' },
+            '/array/': {
+              items: [{ text: 'Deep', items: 'structure', base: 'deep/' }],
+            },
+          },
+        },
+      }),
+    ).toStrictEqual(['/guide/', '/config/nested/', '/array/deep/'])
+  })
+
+  it('should resolve the keys of a locale config from the site root', () => {
+    // the client matches the keys against the route path, which always starts
+    // from the site root
+    expect(
+      getSidebarStructureScopes({
+        themeData: {
+          locales: { '/zh/': { sidebar: { 'guide/': 'structure' } } },
+        },
+      }),
+    ).toStrictEqual(['/guide/'])
+  })
 })

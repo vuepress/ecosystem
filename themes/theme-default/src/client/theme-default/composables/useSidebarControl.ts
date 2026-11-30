@@ -10,7 +10,6 @@ import {
 } from 'vue'
 import { useRoute } from 'vuepress/client'
 
-import { useThemePageData } from '../../composables/useThemePageData.js'
 import type { SidebarItem } from '../shared.js'
 import { isActive, isLinkActive } from '../shared.js'
 import { hasActiveLink as containsActiveLink } from '../support/sidebar.js'
@@ -73,7 +72,6 @@ export function useSidebarControl() {
 
 export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
   const route = useRoute()
-  const page = useThemePageData()
 
   const collapsed = ref(false)
 
@@ -91,7 +89,7 @@ export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
   function updateActiveLink(skipHashCheck = false): void {
     if (item.value.link) {
       isActiveLink.value = isLinkActive(
-        page.value.filePathRelative ?? '',
+        route.path,
         route.hash,
         item.value.link,
         {
@@ -115,7 +113,7 @@ export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
       return
     }
     hasActiveLink.value = containsActiveLink(
-      page.value.filePathRelative ?? '',
+      route.path,
       route.hash,
       item.value.items,
       skipHashCheck,
@@ -141,7 +139,7 @@ export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
 
     return item.value.link.startsWith('#')
       ? route.hash === item.value.link
-      : isActive(page.value.filePathRelative ?? '', route.hash, item.value.link)
+      : isActive(route.path, route.hash, item.value.link)
   })
 
   const hasChildren = computed(() => {

@@ -13,10 +13,10 @@ import {
   usePageData,
   useRoute,
   useRouteLocale,
+  useRoutePath,
 } from 'vuepress/client'
 
 import {
-  usePageRelativePath,
   usePageType,
   useThemePageFrontmatter,
 } from '../../composables/useThemePageData.js'
@@ -95,7 +95,7 @@ interface RegisterWatchersOptions {
 export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
   const frontmatter = useThemePageFrontmatter()
   const theme = useThemeLocaleData<ThemeConfig>()
-  const relativePath = usePageRelativePath()
+  const routePath = useRoutePath()
   const page = usePageData()
   const routeLocale = useRouteLocale()
 
@@ -113,18 +113,14 @@ export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
       sidebarConfig.value === false
         ? []
         : resolveSidebarData(
-            getSidebar(
-              sidebarConfig.value,
-              relativePath.value,
-              routeLocale.value,
-            ),
+            getSidebar(sidebarConfig.value, routePath.value, routeLocale.value),
           )
 
     if (JSON.stringify(newSidebar) !== JSON.stringify(sidebar.value))
       sidebar.value = newSidebar
   }
 
-  watch([sidebarConfig, relativePath, () => page.value.title], updateSidebar, {
+  watch([sidebarConfig, routePath, () => page.value.title], updateSidebar, {
     immediate: true,
     deep: true,
     flush: 'sync',

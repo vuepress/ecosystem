@@ -5,11 +5,16 @@ import type {
   SidebarSorter,
   SidebarSorterFunction,
 } from '../shared/index.js'
+import { isIndexFile } from './getSidebarInfo.js'
 
 /**
- * Put the `README.md` of a directory in front of the other items
+ * Put the index page of a directory in front of the other items
  *
- * 将目录的 `README.md` 排在其它条目之前
+ * Both `README.md` and `index.md` are the index page of their directory.
+ *
+ * 将目录的索引页排在其它条目之前
+ *
+ * `README.md` 与 `index.md` 都是目录的索引页。
  *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
@@ -19,13 +24,12 @@ export const sidebarReadmeSorter = (
   infoA: SidebarInfo,
   infoB: SidebarInfo,
 ): number => {
-  if (infoA.type === 'file' && infoA.filename.toLowerCase() === 'readme.md')
-    return -1
+  const isIndexA = infoA.type === 'file' && isIndexFile(infoA.filename)
+  const isIndexB = infoB.type === 'file' && isIndexFile(infoB.filename)
 
-  if (infoB.type === 'file' && infoB.filename.toLowerCase() === 'readme.md')
-    return 1
+  if (isIndexA === isIndexB) return 0
 
-  return 0
+  return isIndexA ? -1 : 1
 }
 
 /**

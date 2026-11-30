@@ -36,7 +36,7 @@ describe(getSidebarStructureData, () => {
             icon: 'guide-icon',
             collapsible: false,
             expanded: false,
-            children: [
+            items: [
               { text: 'Guide', link: '/guide/' },
               { text: 'B', link: '/guide/b.html' },
               { text: 'A', link: '/guide/a.html', icon: 'a-icon' },

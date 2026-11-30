@@ -40,7 +40,7 @@ describe(createSidebarStructureHelper, () => {
             icon: 'guide-icon',
             collapsible: false,
             expanded: false,
-            children: [
+            items: [
               { text: 'Guide', link: '/guide/' },
               { text: 'B', link: '/guide/b.html' },
               { text: 'A', link: '/guide/a.html', icon: 'a-icon' },
@@ -72,7 +72,7 @@ describe(createSidebarStructureHelper, () => {
             collapsible: false,
             expanded: false,
             badge: 'guide-badge',
-            children: [
+            items: [
               { text: 'Guide', link: '/guide/', badge: 'guide-badge' },
               { text: 'B', link: '/guide/b.html' },
               {
@@ -112,14 +112,14 @@ describe(createSidebarStructureHelper, () => {
     }
   })
 
-  it('should use the custom children key and prefix key', async () => {
+  it('should use the children key and prefix key of the classic theme', async () => {
     const app = await createApp()
     const helper = createSidebarStructureHelper<TestItem>({
       themeData: {
-        sidebar: [{ text: 'Docs', base: '/guide/', items: 'structure' }],
+        sidebar: [{ text: 'Docs', prefix: '/guide/', children: 'structure' }],
       },
-      childrenKey: 'items',
-      prefixKey: 'base',
+      childrenKey: 'children',
+      prefixKey: 'prefix',
     })
 
     try {
@@ -171,7 +171,7 @@ describe(createSidebarStructureHelper, () => {
           icon: 'guide-icon',
           collapsible: false,
           expanded: false,
-          children: [
+          items: [
             { text: 'A', link: '/guide/a.html', icon: 'a-icon' },
             { text: 'B', link: '/guide/b.html' },
             { text: 'Guide', link: '/guide/' },

@@ -1,22 +1,25 @@
 import type { PageData, PageFrontmatter } from 'vuepress/shared'
 
 /**
- * Options of a directory group, read from the frontmatter of its `README.md`
+ * Options of a directory group, read from the frontmatter of its index page
+ * (`README.md` or `index.md`)
  *
- * 目录分组的选项，从目录 `README.md` 的 frontmatter 中读取
+ * 目录分组的选项，从目录索引页（`README.md` 或 `index.md`）的 frontmatter 中读取
  */
 export interface SidebarDirOptions {
   /**
-   * Text of the group, falls back to the title of the `README.md` page
+   * Text of the group, falls back to the title of the index page of the
+   * directory
    *
-   * 分组的文本，省略时回退到 `README.md` 页面的标题
+   * 分组的文本，省略时回退到目录索引页的标题
    */
   text?: string
 
   /**
-   * Icon of the group, falls back to the icon of the `README.md` page
+   * Icon of the group, falls back to the icon of the index page of the
+   * directory
    *
-   * 分组的图标，省略时回退到 `README.md` 页面的图标
+   * 分组的图标，省略时回退到目录索引页的图标
    */
   icon?: string
 
@@ -40,10 +43,10 @@ export interface SidebarDirOptions {
   expanded?: boolean
 
   /**
-   * Whether the `README.md` page is the link of the group instead of a child
-   * item
+   * Whether the index page of the directory is the link of the group instead of
+   * a child item
    *
-   * `README.md` 页面是否是分组的链接，而不是分组的子项
+   * 目录索引页是否是分组的链接，而不是分组的子项
    *
    * @default false
    */
@@ -91,9 +94,9 @@ export interface SidebarFrontmatter extends PageFrontmatter {
   date?: Date | string
 
   /**
-   * Options of the directory group, only used in the `README.md` of a directory
+   * Options of the directory group, only used in the index page of a directory
    *
-   * 目录分组的选项，仅在目录的 `README.md` 中使用
+   * 目录分组的选项，仅在目录的索引页中使用
    */
   dir?: SidebarDirOptions
 
@@ -250,9 +253,9 @@ export interface SidebarDirInfo extends SidebarItemInfo {
   children: SidebarInfo[]
 
   /**
-   * Data of the `README.md` page, `null` when the directory has no `README.md`
+   * Data of the index page of the directory, `null` when it has none
    *
-   * `README.md` 页面的数据，目录没有 `README.md` 时为 `null`
+   * 目录索引页的数据，目录没有索引页时为 `null`
    */
   pageData: PageData | null
 }

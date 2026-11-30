@@ -94,6 +94,14 @@ describe(getSidebarSorter, () => {
     expect(
       sort([createFile('a.md'), createFile('README.md')], 'readme'),
     ).toStrictEqual(['README.md', 'a.md'])
+    // VuePress publishes `index.md` as the index of its directory as well
+    expect(
+      sort([createFile('a.md'), createFile('index.md')], 'readme'),
+    ).toStrictEqual(['index.md', 'a.md'])
+    // two index files of a directory are equal, so that the sort is stable
+    expect(
+      sidebarReadmeSorter(createFile('README.md'), createFile('index.md')),
+    ).toBe(0)
   })
 
   it('should sort by the order', () => {

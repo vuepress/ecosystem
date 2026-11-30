@@ -38,9 +38,9 @@ const sidebarHelper = createSidebarStructureHelper<MyThemeItem>({
   // 主题数据，用于找到使用 `'structure'` 的范围
   themeData: resolveThemeData(options),
 
-  // 主题选项中分组条目的形状
-  childrenKey: 'children',
-  prefixKey: 'prefix',
+  // 主题选项中分组条目的形状，默认为默认主题的键名
+  childrenKey: 'items',
+  prefixKey: 'base',
 
   sorter: options.sidebarSorter,
 
@@ -68,13 +68,13 @@ export const myTheme = (options: MyThemeOptions = {}): Theme => ({
 })
 ```
 
-工具会根据主题数据自动查找范围，即侧边栏选项中的 `'structure'` 值与 `children: 'structure'` 的分组条目。如果侧边栏选项的结构不同，可以通过 `getScopes()` 自定义。
+工具会根据主题数据自动查找范围，即侧边栏选项（多语言、多侧边栏键或分组对象）中的 `'structure'` 值与 `items: 'structure'` 的分组条目。`childrenKey` 与 `prefixKey` 默认使用默认主题的 `'items'` 与 `'base'`，经典主题传入 `'children'` 与 `'prefix'`。如果侧边栏选项的结构不同，可以通过 `getScopes()` 自定义。
 
-getter 会收到条目规范化的 `SidebarInfo`、它对应的页面（目录为 `README.md` 页面）以及工具默认生成的条目。默认条目由规范化字段构建，见[规范化的侧边栏信息](#normalized-sidebar-information)。getter 可以添加主题自己的字段，也可以返回 `null` 以跳过该条目。目录的子项由工具按 `childrenKey` 附加。
+getter 会收到条目规范化的 `SidebarInfo`、它对应的页面（目录为索引页）以及工具默认生成的条目。默认条目由规范化字段构建，见[规范化的侧边栏信息](#normalized-sidebar-information)。getter 可以添加主题自己的字段，也可以返回 `null` 以跳过该条目。目录的子项由工具按 `childrenKey` 附加。
 
 `prepare()` 会写入 `@temp/theme-helper/sidebar.js`，它按路由范围导出生成的数据。即使没有任何范围也必须调用，以保证生成模块存在。`watch()` 会在开发模式下监听生成的页面并重新生成数据，且只在至少有一个范围时注册监听器。
 
-在客户端，`getSidebarStructure()` 读取某个范围的数据，并返回经过 getter 自定义的条目：
+在客户端，`getSidebarStructure()` 读取某个范围的数据，并返回经过 getter 自定义的条目。范围会被规范化，因此开头与结尾的斜线都可以省略：
 
 ```ts title="src/client/composables/useSidebar.ts"
 import { getSidebarStructure } from '@vuepress/theme-helper/client'
@@ -84,14 +84,12 @@ import type { MyThemeItem } from '../shared/index.js'
 const guideItems = getSidebarStructure<MyThemeItem>('/guide/')
 ```
 
-范围会被规范化，因此 `'/guide/'`、`'/guide'` 与 `'guide/'` 都会解析到同一份数据。
-
 ### 规范化的侧边栏信息 {#normalized-sidebar-information}
 
 `getSidebarInfo()` 读取页面并把每个页面与目录规范化为同一种数据结构，因此主题不需要自己遍历页面：
 
 - 页面会成为 `SidebarFileInfo`，包含 `text`、`link`、`icon`、`date`（规范化为 `Date`）、`order` 与 `pageData`；
-- 目录会成为 `SidebarDirInfo`，包含相同的字段，外加 `collapsible`、`expanded`、`children`，以及其 `README.md` 的 `pageData`（没有 `README.md` 时为 `null`）。
+- 目录会成为 `SidebarDirInfo`，包含相同的字段，外加 `collapsible`、`expanded`、`children`，以及其索引页的 `pageData`（没有索引页时为 `null`）。
 
 工具生成的默认条目由这些字段构建：它始终包含 `text`，页面或目录有链接与图标时会包含 `link` 与 `icon`，目录条目还包含 `collapsible` 与 `expanded`。主题在 getter 中把规范化字段映射为自己的字段，例如默认主题把 `collapsible` 与 `expanded` 转换为自己的 `collapsed`。
 
@@ -99,16 +97,16 @@ const guideItems = getSidebarStructure<MyThemeItem>('/guide/')
 
 内置的信息构建器会读取一些 frontmatter 字段，并把它们规范化到同名的内部 key。它们只是工具的默认约定，而不是主题的要求：主题可以在自己的 getter 中读取任意其他 frontmatter，规范化后的数据也不依赖这些字段。
 
-| 字段         | 位置        | 规范化结果                   |
-| ------------ | ----------- | ---------------------------- |
-| `shortTitle` | 任意页面    | `text`，没有时回退到页面标题 |
-| `icon`       | 任意页面    | `icon`                       |
-| `order`      | 任意页面    | `order`，未设置时为 `null`   |
-| `date`       | 任意页面    | `date`，解析为 `Date`        |
-| `index`      | 任意页面    | 为 `false` 时跳过该页面      |
-| `dir`        | `README.md` | 分组的字段，见下文           |
+| 字段         | 位置     | 规范化结果                   |
+| ------------ | -------- | ---------------------------- |
+| `shortTitle` | 任意页面 | `text`，没有时回退到页面标题 |
+| `icon`       | 任意页面 | `icon`                       |
+| `order`      | 任意页面 | `order`，未设置时为 `null`   |
+| `date`       | 任意页面 | `date`，解析为 `Date`        |
+| `index`      | 任意页面 | 为 `false` 时跳过该页面      |
+| `dir`        | 索引页   | 分组的字段，见下文           |
 
-目录的 `dir` 选项从其 `README.md` 的 frontmatter 中读取：
+目录的 `dir` 选项从其索引页的 frontmatter 中读取，索引页为 `README.md` 或 `index.md`，VuePress 会将它们都发布在目录路径上：
 
 ```md title="guide/README.md"
 ---
@@ -123,11 +121,11 @@ dir:
 ---
 ```
 
-- `text`：规范化为分组的 `text`，没有时回退到 `README.md` 页面的标题。
+- `text`：规范化为分组的 `text`，没有时回退到索引页的标题。
 - `icon`：规范化为分组的 `icon`。
 - `collapsible`：规范化为分组的 `collapsible`，默认为 `true`。
 - `expanded`：规范化为分组的 `expanded`，默认为 `false`。仅在分组可折叠时生效。
-- `link`：`README.md` 页面是否作为分组的链接而不是子条目，默认为 `false`。
+- `link`：索引页是否作为分组的链接而不是子条目，默认为 `false`。
 - `index`：设为 `false` 可将整个目录从侧边栏中隐藏。
 - `order`：规范化为分组的 `order`，未设置时为 `null`。
 
@@ -145,7 +143,7 @@ export default defineUserConfig({
 
 关键字有：
 
-- `'readme'`：把目录的 `README.md` 页面排在最前。
+- `'readme'`：把目录的索引页排在最前。
 - `'order'`：按规范化后的 `order` 排序：正数升序，其次是没有 order 的条目，最后是负数升序，因此 `-2` 排在 `-1` 之前。
 - `'date'` 与 `'date-desc'`：按规范化后的 `date` 升序、降序排序。
 - `'filename'`：按文件名自然排序，同名时文件排在目录之前。
@@ -204,11 +202,11 @@ const editLink = useEditLink()
 
 自定义返回需要生成的路由范围的函数，它会取代根据侧边栏选项检测到的范围。
 
-@`childrenKey` type=string default=`'children'`
+@`childrenKey` type=string default=`'items'`
 
 分组条目中保存子项的字段名。
 
-@`prefixKey` type=string default=`'prefix'`
+@`prefixKey` type=string default=`'base'`
 
 分组条目中保存前缀的字段名。
 
@@ -220,7 +218,7 @@ const editLink = useEditLink()
 
 自定义页面的条目。它接收默认条目，可以返回 `null` 以跳过该页面。
 
-@`dirInfoGetter` type=`(info: SidebarDirInfo, readmePage: Page | null, defaults: Item) => Partial<Item> | null`
+@`dirInfoGetter` type=`(info: SidebarDirInfo, indexPage: Page | null, defaults: Item) => Partial<Item> | null`
 
 自定义目录的条目。它接收默认条目，可以返回 `null` 以跳过该目录。
 :::
@@ -239,16 +237,16 @@ const editLink = useEditLink()
 
 主题数据，即主题的根配置与 `locales` 配置。根配置会与匹配的语言配置合并，与客户端的行为一致。
 
-@`childrenKey` type=string required
+@`childrenKey` type=string default=`'items'`
 
 分组条目中保存子项的字段名，如 `'items'` 或 `'children'`。
 
-@`prefixKey` type=string required
+@`prefixKey` type=string default=`'base'`
 
 分组条目中保存前缀的字段名，如 `'base'` 或 `'prefix'`。
 :::
 
-它返回规范化后的范围，如 `['/', '/guide/']`。侧边栏选项接受特殊值 `'structure'`，分组条目接受 `children: 'structure'`（或 `items: 'structure'`），并以其前缀作为范围。
+它返回规范化后的范围，如 `['/', '/guide/']`。侧边栏选项接受特殊值 `'structure'`，分组条目接受 `children: 'structure'`（或 `items: 'structure'`），并以其前缀作为范围。多侧边栏的键是相对站点根目录的路由范围，因此相对语言的键永远不会匹配。
 
 ### getStructureInfo
 
@@ -282,6 +280,10 @@ const editLink = useEditLink()
 
 它把该范围的结构转换为规范化的 `SidebarInfo` 条目：隐藏的页面会被跳过，每个条目的文本、链接、图标、日期、顺序与分组状态由默认的 frontmatter 映射解析。
 
+### isIndexFile
+
+它判断文件名是否是目录的索引页，即 `README.md` 或 `index.md`。VuePress 会将这两者都发布到其所在目录的路径上。
+
 ### getSidebarStructureData
 
 ::: fields
@@ -293,7 +295,7 @@ const editLink = useEditLink()
 
 主题的排序器选项。
 
-@`childrenKey` type=string default=`'children'`
+@`childrenKey` type=string default=`'items'`
 
 分组条目中保存子项的字段名。
 
@@ -363,6 +365,8 @@ const scope = resolveDirectoryScope('guide')
 // '/guide/'
 ```
 
+它将目录的作用域规范化为以斜线开头和结尾。不以斜线开头的值始终相对于站点根目录解析，与页面路由路径的处理方式一致。
+
 ### resolveGroupScope
 
 ```ts
@@ -414,18 +418,6 @@ const repoType: RepoType = resolveRepoType('vuepress/ecosystem') // 'GitHub'
 ```
 
 它解析仓库的类型：`'GitHub'`、`'GitLab'`、`'Gitee'`、`'Bitbucket'` 或 `null`。
-
-### useData
-
-```ts
-const { theme, frontmatter, page } = useData<
-  MyThemeData,
-  MyFrontmatter,
-  MyPageData
->()
-```
-
-它将 `useThemeLocaleData()`、`usePageFrontmatter()` 与 `usePageData()` 组合到一个对象中。泛型参数用于标注主题多语言数据、页面 frontmatter 与页面数据的类型。
 
 ## 类型
 

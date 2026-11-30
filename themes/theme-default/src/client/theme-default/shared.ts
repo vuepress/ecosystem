@@ -1,3 +1,5 @@
+import { ensureLeadingSlash } from '@vuepress/helper/client'
+
 import type { HeadConfig, SiteData } from '../../shared/types.js'
 
 export type {
@@ -112,7 +114,7 @@ export function isActive(
   asRegex: boolean = false,
   skipHashCheck: boolean = false,
 ): boolean {
-  currentPath = normalize(`/${currentPath}`)
+  currentPath = normalize(ensureLeadingSlash(currentPath))
 
   if (asRegex) {
     return new RegExp(matchPath).test(currentPath)
@@ -146,7 +148,7 @@ export function isActive(
  *
  * 行为与客户端 `AutoLink` 解析器一致：未启用 `exact` 时子路径同样算激活，`activeMatch` 则用正则匹配当前路由。
  *
- * @param currentPath - The relative path of the current page / 当前页面的相对路径
+ * @param currentPath - The route path of the current page / 当前页面的路由路径
  * @param currentHash - The hash of the current route / 当前路由的 hash
  * @param link - The link to test / 需要判断的链接
  * @param options - The active options / 激活选项
@@ -168,7 +170,7 @@ export function isLinkActive(
 
   if (link.startsWith('#')) return link === currentHash
 
-  const normalizedPath = normalize(`/${currentPath}`)
+  const normalizedPath = normalize(ensureLeadingSlash(currentPath))
 
   if (activeMatch) return new RegExp(activeMatch, 'u').test(normalizedPath)
 
