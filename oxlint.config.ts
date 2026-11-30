@@ -16,6 +16,7 @@ export default defineHopeConfig(
       'plugins/*/*/tests/**/*.spec.ts',
       'themes/*/tests/**/*.spec.ts',
       'tools/*/tests/**/*.spec.ts',
+      'scripts/**/tests/**/*.spec.ts',
     ],
     playwright: true,
 

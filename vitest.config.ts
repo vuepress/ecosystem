@@ -143,6 +143,7 @@ export default defineConfig({
       'plugins/**/tests/**/*.spec.ts',
       'themes/**/tests/**/*.spec.ts',
       'tools/**/tests/**/*.spec.ts',
+      'scripts/**/tests/**/*.spec.ts',
     ],
     typecheck: {
       enabled: true,
