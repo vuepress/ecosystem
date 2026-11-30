@@ -29,7 +29,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/client/**/*.css"
+    "./dist/client/**/*.css",
+    "./dist/client/**/*.vue"
   ],
   "main": "./dist/node/index.js",
   "types": "./dist/node/index.d.ts",
