@@ -7,6 +7,27 @@ import { resolveLanguage } from '../utils.js'
 const PRE_ATTRS_REGEXP =
   /<pre(?<before>[\s\S]*?)style="(?<style>[^"]*)"(?<after>[^>]*)>/u
 
+/** Match the opening `<pre>` tag without breaking its quoted attribute values. */
+const PRE_OPEN_TAG_REGEXP = /^<pre(?<attrs>(?:[^>"']|"[^"]*"|'[^']*')*)>/u
+
+/** Match the `class` attribute of the opening `<pre>` tag. */
+const PRE_CLASS_ATTR_REGEXP =
+  /^(?<before>(?:\s+[^\s=/>]+(?:="[^"]*"|='[^']*'|=[^\s>]+)?)*?)(?<attr>\s+class\s*=\s*)(?<quote>["'])(?<classes>[^"']*)\k<quote>/iu
+
+// Prepend the language class to the `class` attribute of an opening `<pre>`
+// tag, or add the attribute if it is missing.
+const addLanguageClass = (tag: string, languageClass: string): string => {
+  const attrs = tag.slice('<pre'.length, -1)
+  const match = PRE_CLASS_ATTR_REGEXP.exec(attrs)
+
+  if (!match?.groups) return `<pre class="${languageClass}"${attrs}>`
+
+  const { before, attr, quote, classes } = match.groups
+  const value = classes ? `${languageClass} ${classes}` : languageClass
+
+  return `<pre${before}${attr}${quote}${value}${quote}${attrs.slice(match[0].length)}>`
+}
+
 export interface MarkdownItPreWrapperOptions {
   /**
    * Wrap the `<pre>` tag with an extra `<div>` or not. Do not disable it unless
@@ -48,8 +69,9 @@ export const preWrapperPlugin = (
 
     result = result.replace(/<code[^]*?>/u, `<code class="${languageClass}">`)
     if (!preWrapper) {
-      result = `<pre class="${languageClass} ${result.slice('<pre class="'.length)}`
-      return result
+      return result.replace(PRE_OPEN_TAG_REGEXP, (tag) =>
+        addLanguageClass(tag, languageClass),
+      )
     }
     let styles = ''
 

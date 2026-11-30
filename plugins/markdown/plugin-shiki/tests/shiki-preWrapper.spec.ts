@@ -6,8 +6,10 @@ import {
 } from '@vuepress/highlighter-helper'
 import markdownIt from 'markdown-it'
 import type { MarkdownIt } from 'markdown-it'
+import type { ShikiTransformer } from 'shiki'
 import { describe, expect, it } from 'vitest'
 import type { App } from 'vuepress'
+import { createMarkdown as createVuePressMarkdown } from 'vuepress/markdown'
 
 import {
   createMarkdownFilePathGetter,
@@ -18,7 +20,8 @@ import {
 } from '../src/node/markdown/index.js'
 import type { ShikiPluginOptions } from '../src/node/options.js'
 
-const { highlighter, loadLang } = await createShikiHighlighter({} as App)
+const { highlighter, loadLang, extraTransformers } =
+  await createShikiHighlighter({} as App)
 
 const createMarkdown = ({
   preWrapper = true,
@@ -164,6 +167,92 @@ ${codeFence}{{ inlineCode }}${codeFence}
 
       expect(mdWithCollapsedLines.render(source)).toBe(
         mdWithoutCollapsedLines.render(source),
+      )
+    })
+  })
+
+  describe('`v-pre` with `preWrapper: false`', () => {
+    // Build markdown-it with the real transformer list that the plugin passes
+    // in production, instead of the empty list used above.
+    const createMarkdownWithRealTransformers = (
+      options: ShikiPluginOptions = {},
+      enableVPre = false,
+    ): MarkdownIt => {
+      const md = enableVPre
+        ? createVuePressMarkdown({ vPre: { block: false } })
+        : markdownIt()
+      const markdownFilePathGetter = createMarkdownFilePathGetter(md)
+
+      md.options.highlight = getHighLightFunction(
+        highlighter,
+        options,
+        extraTransformers,
+        loadLang,
+        markdownFilePathGetter,
+      )
+
+      md.use(preWrapperPlugin, { preWrapper: false })
+
+      return md
+    }
+
+    const PRE_OPENING_TAG_REGEXP = /^<pre [^>]*>/u
+    const V_PRE_CLASS_REGEXP =
+      /^<pre [^>]*\bv-pre\b[^>]*class="(?<classes>[^"]*)"[^>]*>/u
+
+    it('should keep `v-pre` and the class attribute intact', () => {
+      const md = createMarkdownWithRealTransformers({}, true)
+      const result = md.render(
+        `${codeFence}ts :v-pre\nconst foo = 'foo'\n${codeFence}\n`,
+      )
+
+      // The class attribute must not be cut as before.
+      expect(result).not.toContain('language-ts lass=')
+
+      const classes = V_PRE_CLASS_REGEXP.exec(result)?.groups?.classes
+
+      expect(classes).toContain('language-ts')
+      expect(classes).toContain('shiki')
+      expect(PRE_OPENING_TAG_REGEXP.test(result)).toBe(true)
+    })
+
+    it('should keep the class attribute when `v-pre` is absent', () => {
+      const md = createMarkdownWithRealTransformers()
+      const result = md.render(
+        `${codeFence}ts\nconst foo = 'foo'\n${codeFence}\n`,
+      )
+
+      expect(
+        result.startsWith('<pre class="language-ts shiki nord vp-code" '),
+      ).toBe(true)
+    })
+
+    it('should keep the class attribute without extra transformers', () => {
+      const md = createMarkdown({ preWrapper: false })
+      const result = md.render(
+        `${codeFence}ts\nconst foo = 'foo'\n${codeFence}\n`,
+      )
+
+      expect(
+        result.startsWith('<pre class="language-ts shiki nord vp-code" '),
+      ).toBe(true)
+    })
+
+    it('should add the class attribute when it is missing', () => {
+      const removeClassTransformer: ShikiTransformer = {
+        name: 'remove-class',
+        pre: (node): void => {
+          Reflect.deleteProperty(node.properties, 'class')
+        },
+      }
+      const md = createMarkdownWithRealTransformers({
+        transformers: [removeClassTransformer],
+      })
+      const result = md.render(
+        `${codeFence}ts\nconst foo = 'foo'\n${codeFence}\n`,
+      )
+      expect(result).toMatch(
+        /^<pre class="language-ts" [^>]*style="background-color:#2e3440ff;color:#d8dee9ff"[^>]*v-pre=""[^>]*>/u,
       )
     })
   })
