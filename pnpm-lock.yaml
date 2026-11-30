@@ -586,6 +586,9 @@ importers:
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
+      '@vuepress/theme-default':
+        specifier: workspace:*
+        version: link:../themes/theme-default
 
   plugins/ai/plugin-llms:
     dependencies:

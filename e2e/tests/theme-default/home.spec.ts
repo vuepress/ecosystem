@@ -2,62 +2,70 @@ import { expect, test } from '@playwright/test'
 
 import { BASE } from '../../utils/env.js'
 
-test.describe('homepage', () => {
+test.describe('default theme home page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('')
   })
 
-  test('has hero info', async ({ page }) => {
-    const TITLE = 'VuePress Ecosystem E2E'
-    const DESCRIPTION = 'VuePress Ecosystem E2E Test Site'
-    const HERO_IMAGE = 'https://v2.vuepress.vuejs.org/images/hero.png'
+  test('renders the hero', async ({ page }) => {
+    const hero = page.locator('.vp-hero')
+    const heading = hero.locator('.heading')
 
-    const img = page.locator('.vp-hero-image')
-    const mainTitle = page.locator('#main-title')
-    const mainDescription = page.locator('.vp-hero-description')
-    const actionButtons = page.locator('.vp-hero-action-button')
-
-    await expect(img).toHaveAttribute('src', HERO_IMAGE)
-    await expect(img).toHaveAttribute('alt', TITLE)
-
-    await expect(mainTitle).toHaveText(TITLE)
-    await expect(mainDescription).toHaveText(DESCRIPTION)
-    await expect(actionButtons).toHaveCount(2)
-
-    for (let index = 0; index < 2; index++) {
-      const actionButton = actionButtons.nth(index)
-
-      await expect(actionButton).toHaveAttribute(
-        'href',
-        `${BASE}action${index + 1}.html`,
-      )
-      await expect(actionButton).toHaveAttribute(
-        'aria-label',
-        `Action${index + 1}`,
-      )
-      await expect(actionButton).toHaveText(`Action${index + 1}`)
-    }
+    await expect(heading.locator('.name')).toHaveText(
+      'VuePress Default Theme E2E',
+    )
+    await expect(heading.locator('.text')).toHaveText(
+      'A Real Site for the Default Theme',
+    )
+    await expect(hero.locator('.tagline')).toContainText(
+      'Exercises the components the default theme actually renders.',
+    )
   })
 
-  test('has feature', async ({ page }) => {
-    const features = page.locator('.vp-feature')
+  test('renders the hero actions', async ({ page }) => {
+    const actions = page.locator('.vp-hero .actions .action a.vp-button')
+
+    await expect(actions).toHaveCount(2)
+
+    await expect(actions.nth(0)).toHaveText('Get Started')
+    await expect(actions.nth(0)).toHaveAttribute('href', `${BASE}guide/`)
+
+    await expect(actions.nth(1)).toHaveText('Code Blocks')
+    await expect(actions.nth(1)).toHaveAttribute(
+      'href',
+      `${BASE}guide/code.html`,
+    )
+  })
+
+  test('renders the features', async ({ page }) => {
+    const features = page.locator('.vp-home-features .vp-feature')
 
     await expect(features).toHaveCount(3)
 
     for (let index = 0; index < 3; index++) {
-      const featureHeading = page.locator('.vp-feature h2').nth(index)
-      const featureDetail = page.locator('.vp-feature p').nth(index)
-
-      await expect(featureHeading).toHaveText(`Feature${index + 1}`)
-      await expect(featureDetail).toHaveText(`Detail${index + 1}`)
+      await expect(features.nth(index).locator('h2.title')).toHaveText(
+        `Feature ${['One', 'Two', 'Three'][index]}`,
+      )
+      await expect(features.nth(index).locator('p.details')).toHaveText(
+        `The ${['first', 'second', 'third'][index]} feature rendered by the default theme.`,
+      )
     }
   })
 
-  test('has content', async ({ page }) => {
-    await expect(page.locator('[vp-content]')).toHaveText('HomePage Content')
+  test('renders the page content and footer', async ({ page }) => {
+    await expect(page.locator('.vp-home-content')).toContainText(
+      'HomePage Content',
+    )
+    await expect(page.locator('.vp-footer .message')).toHaveText(
+      'Footer Content',
+    )
   })
 
-  test('has footer', async ({ page }) => {
-    await expect(page.locator('.vp-footer')).toHaveText('Footer Content')
+  test('navigates with the hero action', async ({ page }) => {
+    await page.locator('.vp-hero .action a.vp-button').first().click()
+
+    await expect(page.locator('.vp-doc h1')).toHaveText('Guide')
+
+    expect(new URL(page.url()).pathname).toBe(`${BASE}guide/`)
   })
 })

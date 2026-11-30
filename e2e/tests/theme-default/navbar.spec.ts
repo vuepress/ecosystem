@@ -1,54 +1,90 @@
 import { expect, test } from '@playwright/test'
 
-test('navbar items', async ({ page }) => {
-  await page.goto('')
+import { BASE } from '../../utils/env.js'
 
-  const navItems = page.locator('.vp-navbar .vp-navbar-item')
+test.describe('default theme navbar', () => {
+  test('renders the configured links and group', async ({ page }) => {
+    await page.goto('')
 
-  await expect(navItems.nth(0)).toHaveText('Home')
-  await expect(navItems.nth(1)).toContainText('Dropdown')
-})
+    const menu = page.locator('.vp-navbar-menu')
+    await expect(menu).toBeVisible()
 
-test('navbar dropdown exposes its expanded state', async ({ page }) => {
-  await page.goto('')
+    const links = menu.locator('.vp-navbar-menu-link')
 
-  const desktopTrigger = page.locator(
-    '.vp-navbar .vp-navbar-dropdown-title[aria-label="Dropdown"]',
-  )
-  const mobileTrigger = page.locator(
-    '.vp-navbar .vp-navbar-dropdown-title-mobile[aria-label="Dropdown"]',
-  )
+    await expect(links).toHaveCount(2)
+    await expect(links.nth(0)).toHaveText('Home')
+    await expect(links.nth(1)).toHaveText('Guide')
 
-  await expect(desktopTrigger).toHaveAttribute('aria-expanded', 'false')
-  await expect(mobileTrigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu.locator('.vp-navbar-menu-group button')).toContainText(
+      'Resources',
+    )
+  })
 
-  const menuId = await desktopTrigger.getAttribute('aria-controls')
+  test('opens the group menu', async ({ page }) => {
+    await page.goto('')
 
-  expect(menuId).toBeTruthy()
-  await expect(page.locator(`[id="${menuId}"]`)).toHaveClass(
-    /vp-navbar-dropdown/u,
-  )
+    const trigger = page.locator('.vp-navbar-menu-group > button')
+    const panel = page.locator('.vp-navbar-menu-group .vp-menu')
 
-  await desktopTrigger.focus()
-  await page.keyboard.press('Enter')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(panel).toBeHidden()
 
-  await expect(desktopTrigger).toHaveAttribute('aria-expanded', 'true')
-  await expect(mobileTrigger).toHaveAttribute('aria-expanded', 'true')
-})
+    await trigger.click()
 
-test('navbar marks the current page', async ({ page }) => {
-  await page.goto('')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel).toBeVisible()
 
-  await expect(
-    page.locator('.vp-navbar .vp-navbar-item a[aria-label="Home"]'),
-  ).toHaveAttribute('aria-current', 'page')
-  await expect(
-    page.locator('.vp-navbar .vp-navbar-dropdown a[aria-label="item"]'),
-  ).not.toHaveAttribute('aria-current', 'page')
+    const links = panel.locator('.vp-menu-link a')
 
-  await page.goto('navbar/')
+    await expect(links).toHaveCount(2)
+    await expect(links.nth(0)).toHaveText('Code Blocks')
+    await expect(links.nth(1)).toHaveText('Nested Page')
 
-  await expect(
-    page.locator('.vp-navbar .vp-navbar-dropdown a[aria-label="item"]'),
-  ).toHaveAttribute('aria-current', 'page')
+    // the group of the dropdown keeps its own title
+    await expect(panel.locator('.vp-menu-group .title')).toHaveText('More')
+  })
+
+  test('navigates through the group menu', async ({ page }) => {
+    await page.goto('')
+
+    await page.locator('.vp-navbar-menu-group > button').click()
+    await page
+      .locator('.vp-menu')
+      .getByRole('link', { name: 'Nested Page' })
+      .click()
+
+    await expect(page.locator('.vp-doc h1')).toHaveText('Nested Page')
+
+    expect(new URL(page.url()).pathname).toBe(
+      `${BASE}guide/advanced/nested.html`,
+    )
+  })
+
+  test('marks the current page in the menu and the group', async ({ page }) => {
+    await page.goto('guide/code.html')
+
+    const menu = page.locator('.vp-navbar-menu')
+
+    // the navbar link of the section stays active
+    await expect(menu.getByRole('link', { name: 'Guide' })).toHaveClass(
+      /\bactive\b/u,
+    )
+    await expect(menu.getByRole('link', { name: 'Home' })).not.toHaveClass(
+      /\bactive\b/u,
+    )
+
+    // the group is marked active while one of its items is current
+    await expect(page.locator('.vp-navbar-menu-group')).toHaveClass(
+      /\bactive\b/u,
+    )
+
+    await page.locator('.vp-navbar-menu-group > button').click()
+
+    const currentLink = page.locator('.vp-menu').getByRole('link', {
+      name: 'Code Blocks',
+    })
+
+    await expect(currentLink).toHaveAttribute('aria-current', 'page')
+    await expect(currentLink).toHaveClass(/\bactive\b/u)
+  })
 })
