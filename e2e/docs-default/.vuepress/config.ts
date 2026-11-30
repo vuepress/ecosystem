@@ -36,7 +36,7 @@ export default defineUserConfig({
         : viteBundler(),
 
   theme: defaultTheme({
-    logo: 'https://v2.vuepress.vuejs.org/images/hero.png',
+    logo: '/logo.svg',
 
     navbar: [
       { text: 'Home', link: '/' },
@@ -96,6 +96,12 @@ export default defineUserConfig({
     // history for the last updated time and the contributors
     themePlugins: {
       git: false,
+      // no fixture page renders an icon, and the iconify runtime is loaded
+      // from a third-party CDN by default, which would make the e2e tests
+      // depend on the network. Browsing an icon set needs the offline mode,
+      // which resolves the sets from the location of the plugin, so it does
+      // not see the dependencies of this workspace fixture.
+      icon: false,
     },
   }),
 })
