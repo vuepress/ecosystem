@@ -1,4 +1,3 @@
-// oxlint-disable typescript/no-deprecated -- the docs site is written in the classic theme syntax
 import {
   ensureEndingSlash,
   isLinkAbsolute,
@@ -21,26 +20,26 @@ const resolvePrefix = (prefix: string, path: string): string =>
 
 const collectIcons = (
   items: NavItem[],
-  prefix: string,
+  base: string,
   result: Map<string, string>,
 ): void => {
   for (const item of items) {
     if (typeof item === 'string') continue
 
-    const itemPrefix = 'prefix' in item ? item.prefix : undefined
+    const itemPrefix = 'base' in item ? item.base : undefined
     const link = 'link' in item ? item.link : undefined
     const linkPath = typeof link === 'string' ? link : undefined
-    const childPrefix = itemPrefix ? resolvePrefix(prefix, itemPrefix) : prefix
+    const childPrefix = itemPrefix ? resolvePrefix(base, itemPrefix) : base
     const path = linkPath
-      ? resolvePrefix(prefix, linkPath)
+      ? resolvePrefix(base, linkPath)
       : itemPrefix
         ? childPrefix
         : ''
 
     if (path && 'icon' in item && item.icon) result.set(path, item.icon)
 
-    if ('children' in item && Array.isArray(item.children))
-      collectIcons(item.children, childPrefix, result)
+    if ('items' in item && Array.isArray(item.items))
+      collectIcons(item.items, childPrefix, result)
   }
 }
 

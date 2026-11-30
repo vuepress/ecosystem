@@ -1,6 +1,19 @@
 import type { Component, PropType, VNode } from 'vue'
 import { Transition, TransitionGroup, defineComponent, h } from 'vue'
 
+/**
+ * Force a synchronous reflow after a style change, so that the following
+ * transition starts from the updated layout
+ *
+ * @param el - The element to reflow / 需要强制重排的元素
+ */
+const forceReflow = (el: HTMLElement): void => {
+  // Reading the layout box flushes the pending style change.
+  // A call expression is used instead of the `el.offsetWidth` statement,
+  // which the type-aware lint reports as an unused expression.
+  el.getBoundingClientRect()
+}
+
 export const FadeInExpandTransition = defineComponent({
   name: 'FadeInExpandTransition',
 
@@ -19,12 +32,12 @@ export const FadeInExpandTransition = defineComponent({
   setup(props, { slots }) {
     const handleBeforeLeave = (el: HTMLElement): void => {
       el.style[props.width ? 'maxWidth' : 'maxHeight'] = `${el.offsetHeight}px`
-      void el.offsetWidth
+      forceReflow(el)
     }
 
     const handleLeave = (el: HTMLElement): void => {
       el.style[props.width ? 'maxWidth' : 'maxHeight'] = '0'
-      void el.offsetWidth
+      forceReflow(el)
       props.onLeave?.()
     }
 
@@ -38,17 +51,17 @@ export const FadeInExpandTransition = defineComponent({
       if (props.width) {
         const memorizedWidth = el.offsetWidth
         el.style.maxWidth = '0'
-        void el.offsetWidth
+        forceReflow(el)
         el.style.transition = ''
         el.style.maxWidth = `${memorizedWidth}px`
       } else {
         const memorizedHeight = el.offsetHeight
         el.style.maxHeight = '0'
-        void el.offsetWidth
+        forceReflow(el)
         el.style.transition = ''
         el.style.maxHeight = `${memorizedHeight}px`
       }
-      void el.offsetWidth
+      forceReflow(el)
     }
 
     const handleAfterEnter = (el: HTMLElement): void => {

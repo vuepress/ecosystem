@@ -76,7 +76,7 @@
     "@vuepress/theme-helper": "workspace:*",
     "@vueuse/core": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^5.5.1"
+    "vue-router": "catalog:"
   },
   "peerDependencies": {
     "sass": "catalog:",

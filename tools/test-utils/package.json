@@ -50,16 +50,16 @@
   },
   "dependencies": {
     "vue": "catalog:",
-    "vue-router": "^5.5.1"
+    "vue-router": "catalog:"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^21.0.4",
-    "vite": "^6.4.0 || ^7.0.0 || ^8.0.0",
+    "vite": "^8.0.0",
     "vitest": "^5.1.1",
     "vuepress": "catalog:"
   },
