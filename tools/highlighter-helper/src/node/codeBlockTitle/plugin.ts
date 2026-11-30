@@ -50,7 +50,11 @@ export const codeBlockTitle = (
 
   const titleRender: CodeBlockTitleRender = isFunction(codeBlockTitleOptions)
     ? codeBlockTitleOptions
-    : defaultTitleRender
+    : // The title comes from the fence info, so it must be escaped before it
+      // reaches the markup. A custom render function gets the raw title, and is
+      // responsible for escaping it.
+      (title, code): string =>
+        defaultTitleRender(md.utils.escapeHtml(title), code)
 
   const rawFence = md.renderer.rules.fence
 

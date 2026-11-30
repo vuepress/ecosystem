@@ -45,6 +45,39 @@ describe(codeBlockTitle, () => {
     expect(html).toContain('<span>a.js</span>')
   })
 
+  it('escapes the title taken from the fence info', () => {
+    const md = createTestMarkdown()
+
+    md.use(codeBlockTitle)
+
+    const title = '</span><img src=x onerror=alert(1)>'
+    const html = md.render(`\`\`\`js title="${title}"\nconst a = 1\n\`\`\``, {})
+
+    expect(html).not.toContain('<img')
+    expect(html).toContain(
+      'data-title="&lt;/span&gt;&lt;img src=x onerror=alert(1)&gt;"',
+    )
+    expect(html).toContain(
+      '<span>&lt;/span&gt;&lt;img src=x onerror=alert(1)&gt;</span>',
+    )
+  })
+
+  it('escapes an entity-encoded title from the fence info', () => {
+    const md = createTestMarkdown()
+
+    md.use(codeBlockTitle)
+
+    const html = md.render(
+      '```js title="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"\nconst a = 1\n```',
+      {},
+    )
+
+    expect(html).not.toContain('<img')
+    expect(html).toContain(
+      'data-title="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"',
+    )
+  })
+
   it('leaves a code block without a title untouched', () => {
     const md = createTestMarkdown()
 

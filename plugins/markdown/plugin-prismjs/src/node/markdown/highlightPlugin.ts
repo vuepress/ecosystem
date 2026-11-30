@@ -143,7 +143,9 @@ export const highlightPlugin = (
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     // resolve language from token info
     const language = resolveLanguage(info)
-    const languageClass = `${langPrefix}${language.name}`
+    // The language comes from the fence info, so it must be escaped before it
+    // is used as an attribute value.
+    const languageClass = `${langPrefix}${md.utils.escapeHtml(language.name)}`
 
     const code = rawFence(...args)
       // remove the default `language-${ext}` class

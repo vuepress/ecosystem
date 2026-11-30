@@ -648,4 +648,53 @@ ${codeFence}
       expect(md.render(source)).toMatchSnapshot()
     })
   })
+  describe('fence info escaping', () => {
+    // The fence info is author input: it must not break out of the generated
+    // attributes.
+    const payloads = [
+      {
+        name: 'tag',
+        payload: 'ts"><svg/onload=alert(1)>',
+        escaped: 'ts&quot;&gt;&lt;svg/onload=alert(1)&gt;',
+      },
+      {
+        name: 'quote',
+        payload: 'ts"onmouseover="alert(1)',
+        escaped: 'ts&quot;onmouseover=&quot;alert(1)',
+      },
+    ]
+
+    it.each(payloads)(
+      'should escape the language class of a $name payload when `preWrapper` is enabled',
+      ({ escaped, payload }) => {
+        const md = createMarkdown()
+        const result = md.render(
+          `${codeFence}${payload}\nRaw text\n${codeFence}\n`,
+        )
+
+        expect(result).not.toContain('<svg')
+        expect(result).toContain(
+          `<div class="language-${escaped} line-numbers-mode" data-highlighter="shiki"`,
+        )
+        expect(result).toContain(`data-ext="${escaped}"`)
+        expect(result).toContain(`<code class="language-${escaped}">`)
+      },
+    )
+
+    it.each(payloads)(
+      'should escape the language class of a $name payload when `preWrapper` is disabled',
+      ({ escaped, payload }) => {
+        const md = createMarkdown({ preWrapper: false })
+        const result = md.render(
+          `${codeFence}${payload}\nRaw text\n${codeFence}\n`,
+        )
+
+        expect(result).not.toContain('<svg')
+        expect(result).toContain(
+          `<pre class="language-${escaped} shiki nord vp-code" style="`,
+        )
+        expect(result).toContain(`<code class="language-${escaped}">`)
+      },
+    )
+  })
 })
