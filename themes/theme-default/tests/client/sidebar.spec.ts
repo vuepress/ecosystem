@@ -83,6 +83,57 @@ describe(resolveSidebarData, () => {
       { link: externalLink },
     ])
   })
+
+  it('should resolve the directory index links to the directory route', () => {
+    expect(
+      resolveSidebarData([
+        { link: '/bar/README.md' },
+        { link: '/bar/index.md' },
+        { link: '/bar/README.html' },
+        { link: '/bar/index.html' },
+      ]).map((item) => item.link),
+    ).toStrictEqual(['/bar/', '/bar/', '/bar/', '/bar/'])
+  })
+
+  it('should resolve the root index links to the root route', () => {
+    expect(
+      resolveSidebarData([{ link: '/README.md' }, { link: '/index.md' }]).map(
+        (item) => item.link,
+      ),
+    ).toStrictEqual(['/', '/'])
+  })
+
+  it('should convert the markdown links and keep the other links unchanged', () => {
+    const externalLink = 'https://vuepress.vuejs.org/'
+
+    expect(
+      resolveSidebarData([
+        { link: '/bar/baz.md' },
+        { link: 'baz.md' },
+        { link: externalLink },
+        { link: '#install' },
+        { link: '/guide/?from=sidebar' },
+      ]).map((item) => item.link),
+    ).toStrictEqual([
+      '/bar/baz.html',
+      'baz.html',
+      externalLink,
+      '#install',
+      '/guide/?from=sidebar',
+    ])
+  })
+
+  it('should resolve an empty link to the scope route', () => {
+    expect(resolveSidebarData([{ link: '' }])[0].link).toBe('/')
+  })
+
+  it('should resolve an empty link of a nested group to the group scope', () => {
+    expect(
+      resolveSidebarData([
+        { text: 'Guide', base: '/guide/', items: [{ link: '' }] },
+      ])[0].items?.[0].link,
+    ).toBe('/guide/')
+  })
 })
 
 describe(getSidebar, () => {
@@ -101,6 +152,28 @@ describe(getSidebar, () => {
     ).toStrictEqual([
       { link: '/plugins/features/', text: 'Features' },
       { link: '/plugins/search/' },
+    ])
+  })
+
+  it('should resolve an empty link of a sidebar array to the locale root', () => {
+    expect(getSidebar([{ link: '' }], '/', '/')).toStrictEqual([{ link: '/' }])
+  })
+
+  it('should resolve an empty link of the matched scope to the scope path', () => {
+    expect(
+      getSidebar({ '/guide/': [{ link: '' }] }, '/guide/install.html', '/'),
+    ).toStrictEqual([{ link: '/guide/' }])
+  })
+
+  it('should resolve an empty link of a nested group to the group scope', () => {
+    expect(
+      getSidebar(
+        [{ text: 'Guide', base: '/guide/', items: [{ link: '' }] }],
+        '/guide/install.html',
+        '/',
+      ),
+    ).toStrictEqual([
+      { text: 'Guide', base: '/guide/', items: [{ link: '/guide/' }] },
     ])
   })
 

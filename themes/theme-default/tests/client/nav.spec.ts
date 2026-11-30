@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { resolveRoute as resolveRouteType } from 'vuepress/client'
 
+import type { NavItemWithLink } from '../../src/shared/types.js'
+
 // `resolveRoute` is generic, so the mock is cast to its type
 const resolveRoute = ((link: string) => ({
   notFound: false,
@@ -70,6 +72,78 @@ describe(resolveNavData, () => {
     expect(
       resolveNavData([{ link: 'https://vuepress.vuejs.org/' }]),
     ).toStrictEqual([{ link: 'https://vuepress.vuejs.org/' }])
+  })
+
+  it('should resolve the directory index links to the directory route', () => {
+    expect(
+      (
+        resolveNavData([
+          { link: '/bar/README.md' },
+          { link: '/bar/index.md' },
+          { link: '/bar/README.html' },
+          { link: '/bar/index.html' },
+        ]) as NavItemWithLink[]
+      ).map((item) => item.link),
+    ).toStrictEqual(['/bar/', '/bar/', '/bar/', '/bar/'])
+  })
+
+  it('should resolve the root index links to the root route', () => {
+    expect(
+      (
+        resolveNavData([
+          { link: '/README.md' },
+          { link: '/index.md' },
+        ]) as NavItemWithLink[]
+      ).map((item) => item.link),
+    ).toStrictEqual(['/', '/'])
+  })
+
+  it('should convert the markdown links and keep the other links unchanged', () => {
+    const externalLink = 'https://vuepress.vuejs.org/'
+
+    expect(
+      (
+        resolveNavData([
+          { link: '/bar/baz.md' },
+          { link: 'baz.md' },
+          { link: externalLink },
+          { link: '#install' },
+          { link: '/guide/?from=navbar' },
+        ]) as NavItemWithLink[]
+      ).map((item) => item.link),
+    ).toStrictEqual([
+      '/bar/baz.html',
+      'baz.html',
+      externalLink,
+      '#install',
+      '/guide/?from=navbar',
+    ])
+  })
+
+  it('should resolve an empty link to the root route', () => {
+    expect(resolveNavData([{ link: '' }])[0]).toStrictEqual({
+      icon: 'lucide:scroll-text',
+      link: '/',
+      text: 'Markdown',
+    })
+  })
+
+  it('should resolve an empty link of a group to the group base', () => {
+    expect(
+      resolveNavData([
+        { text: 'Guide', base: '/guide/', items: [{ link: '' }] },
+      ])[0],
+    ).toStrictEqual({
+      base: '/guide/',
+      items: [
+        {
+          icon: 'lucide:scroll-text',
+          link: '/guide/',
+          text: 'Markdown',
+        },
+      ],
+      text: 'Guide',
+    })
   })
 })
 

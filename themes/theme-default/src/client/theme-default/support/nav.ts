@@ -2,6 +2,7 @@ import { resolveRoute } from 'vuepress/client'
 
 import type { NavItem, NavItemWithLink } from '../shared.js'
 import { isExternal, joinPath } from '../shared.js'
+import { normalizeRouteLink } from './utils.js'
 
 const ensureEndingSlash = (path: string): string =>
   path.endsWith('/') ? path : `${path}/`
@@ -63,11 +64,15 @@ export const resolveNavData = (items: NavItem[], base?: string): NavItem[] =>
 
     if (typeof link !== 'string' || isExternal(link)) return item
 
-    const resolvedLink = withBase(link, base)
+    // an empty link points to the index page of the current scope
+    const resolvedLink =
+      link === ''
+        ? (base ?? '/')
+        : normalizeRouteLink(withBase(link, base) ?? link)
 
     if (!resolvedLink) return item
 
-    const { notFound, meta } = resolveRoute<{
+    const { notFound, meta, path } = resolveRoute<{
       title?: string
       icon?: string
     }>(resolvedLink)
@@ -77,7 +82,7 @@ export const resolveNavData = (items: NavItem[], base?: string): NavItem[] =>
 
     return {
       ...item,
-      link: resolvedLink,
+      link: path,
       ...(!item.text && meta.title ? { text: meta.title } : {}),
       ...(!item.icon && meta.icon ? { icon: meta.icon } : {}),
     }

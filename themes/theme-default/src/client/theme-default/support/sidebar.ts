@@ -4,7 +4,7 @@ import { resolveRoute } from 'vuepress/client'
 
 import type { Sidebar, SidebarArray, SidebarItem } from '../shared.js'
 import { isExternal, isLinkActive } from '../shared.js'
-import { ensureStartingSlash } from './utils.js'
+import { ensureStartingSlash, normalizeRouteLink } from './utils.js'
 
 export interface SidebarLink {
   text: string
@@ -183,6 +183,9 @@ function addBase(
 
     const item: SidebarItem = { ..._item }
 
+    // an empty link points to the index page of the current scope
+    if (item.link === '') item.link = itemScope
+
     // only the relative links are prefixed with the base, absolute and hash
     // links are already resolvable
     if (
@@ -210,28 +213,39 @@ function addBase(
  * 侧边栏条目的链接指向一个页面，页面标题和图标保存在路由元信息中。 已经定义了文本或图标的条目保持不变。
  *
  * @param items - The sidebar items / 侧边栏条目
+ * @param scope - The scope the items belong to / 条目所属的作用域
  * @returns The resolved sidebar items / 解析后的侧边栏条目
  */
-export const resolveSidebarData = (items: SidebarItem[]): SidebarItem[] =>
+export const resolveSidebarData = (
+  items: SidebarItem[],
+  scope = '/',
+): SidebarItem[] =>
   items.map((item) => {
+    const itemScope = resolveItemScope(item.base, scope)
     const children = item.items?.length
-      ? { items: resolveSidebarData(item.items) }
+      ? { items: resolveSidebarData(item.items, itemScope) }
       : {}
 
-    if (!item.link || isExternal(item.link)) return { ...item, ...children }
+    if (item.link === undefined) return { ...item, ...children }
 
-    const { notFound, meta } = resolveRoute<{
+    // an empty link points to the index page of the current scope
+    const link = item.link === '' ? itemScope : normalizeRouteLink(item.link)
+
+    if (isExternal(link)) return { ...item, link, ...children }
+
+    const { notFound, meta, path } = resolveRoute<{
       title?: string
       icon?: string
-    }>(item.link)
+    }>(link)
 
     if (notFound)
       // keep the item visible when the page metadata is missing, the link is
       // the only information left (the classic theme did the same)
-      return { ...item, ...children, text: item.text ?? item.link }
+      return { ...item, link, ...children, text: item.text ?? link }
 
     return {
       ...item,
+      link: path,
       ...(!item.text && meta.title ? { text: meta.title } : {}),
       ...(!item.icon && meta.icon ? { icon: meta.icon } : {}),
       ...children,
