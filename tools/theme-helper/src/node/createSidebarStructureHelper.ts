@@ -51,7 +51,7 @@ export interface SidebarStructureHelperOptions<
    *
    * 分组条目中子项的字段名，默认主题为 `items`，经典主题为 `children`
    *
-   * @default 'children'
+   * @default 'items'
    */
   childrenKey?: string
 
@@ -61,7 +61,7 @@ export interface SidebarStructureHelperOptions<
    *
    * 分组条目中前缀的字段名，默认主题为 `base`，经典主题为 `prefix`
    *
-   * @default 'prefix'
+   * @default 'base'
    */
   prefixKey?: string
 
@@ -143,21 +143,25 @@ export interface SidebarStructureHelper<
 /**
  * Create the sidebar structure helper of a theme
  *
- * The helper owns the neutral pipeline (scope discovery, file structure, README
- * options, sorting and temp module) while the getters decide the item shape of
- * the theme.
+ * The helper owns the neutral pipeline (scope discovery, file structure,
+ * directory index options, sorting and temp module) while the getters decide
+ * the item shape of the theme.
  *
  * 创建主题的侧边栏结构 helper
  *
- * Helper 负责中立的流程（范围查找、文件结构、README 选项、排序与临时模块），getter 决定主题的条目形状。
+ * Helper 负责中立的流程（范围查找、文件结构、目录首页选项、排序与临时模块），getter 决定主题的条目形状。
  *
  * @example
  *   import { createSidebarStructureHelper } from '@vuepress/theme-helper'
  *
- *   const sidebarHelper = createSidebarStructureHelper({
- *     themeData: themeData,
- *     childrenKey: 'items',
- *     prefixKey: 'base',
+ *   // the default theme uses the default keys
+ *   createSidebarStructureHelper({ themeData })
+ *
+ *   // the classic theme uses its own keys
+ *   createSidebarStructureHelper({
+ *     themeData,
+ *     childrenKey: 'children',
+ *     prefixKey: 'prefix',
  *   })
  *
  * @param options - Options of the function / 函数的选项
@@ -168,8 +172,8 @@ export const createSidebarStructureHelper = <
 >({
   themeData,
   getScopes,
-  childrenKey = 'children',
-  prefixKey = 'prefix',
+  childrenKey = 'items',
+  prefixKey = 'base',
   sorter,
   pageInfoGetter,
   dirInfoGetter,

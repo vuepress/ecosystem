@@ -269,7 +269,7 @@ export default defineUserConfig({
 侧边栏配置。它接受四种形态：
 
 - 一个[侧边栏项目](#sidebar-items)数组：每个页面都使用同一个侧边栏。
-- 一个以路径为键的对象：每个路径使用不同的侧边栏。键按路径前缀匹配，最长的匹配键生效。值为侧边栏数组、`'structure'`、`false` 或 `{ items, base }`。
+- 一个以路径为键的对象：每个路径使用不同的侧边栏。键按路径前缀匹配，最长的匹配键生效。键是相对站点根目录的路由路径，因此不会相对于语言目录。值为侧边栏数组、`'structure'`、`false` 或 `{ items, base }`。
 - `'structure'`：根据文件结构生成侧边栏。见[根据文件结构生成](#generate-from-the-file-structure)。
 - `false`：不使用侧边栏。
 
@@ -354,7 +354,7 @@ export default defineUserConfig({
 - `order` 把页面排在无序页面之前（正数）或之后（负数）。
 - `shortTitle` 覆盖条目文本。
 - `icon` 设置条目图标。
-- `README.md` 的 `dir` 字段配置其目录的分组：`text`、`icon`、`collapsible`、`expanded`、`link`、`index` 与 `order`。
+- 目录索引页（`README.md` 或 `index.md`）的 `dir` 字段配置其分组：`text`、`icon`、`collapsible`、`expanded`、`link`、`index` 与 `order`。
 
 ```md title="guide/a.md"
 ---

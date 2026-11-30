@@ -39,21 +39,22 @@ export type SidebarPageInfoGetter<Item extends { text: string }> = (
  *
  * The `info` argument is the normalized information of the directory, and the
  * `defaults` argument contains the normalized fields resolved by the helper
- * (`text`, `link`, `icon`, `collapsible` and `expanded`). The `readmePage`
- * argument is `null` when the directory has no `README.md`. The children of the
- * group are attached by the helper under `childrenKey`, so the getter does not
- * need to handle them. Returning `null` skips the directory.
+ * (`text`, `link`, `icon`, `collapsible` and `expanded`). The `indexPage`
+ * argument is the page of the index of the directory, and is `null` when the
+ * directory has neither `README.md` nor `index.md`. The children of the group
+ * are attached by the helper under `childrenKey`, so the getter does not need
+ * to handle them. Returning `null` skips the directory.
  *
  * 目录分组的侧边栏条目的 getter
  *
  * `info` 参数是目录的规范化信息，`defaults` 参数包含 helper
- * 解析出的规范化字段（`text`、`link`、`icon`、`collapsible` 与 `expanded`）。目录没有 `README.md` 时
- * `readmePage` 为 `null`。分组的子项由 helper 挂载到 `childrenKey` 下，因此 getter 无需处理它们。返回
- * `null` 会跳过该目录。
+ * 解析出的规范化字段（`text`、`link`、`icon`、`collapsible` 与 `expanded`）。`indexPage`
+ * 参数是目录索引页的页面，目录既没有 `README.md` 也没有 `index.md` 时为 `null`。分组的子项由 helper 挂载到
+ * `childrenKey` 下，因此 getter 无需处理它们。返回 `null` 会跳过该目录。
  */
 export type SidebarDirInfoGetter<Item extends { text: string }> = (
   info: SidebarDirInfo,
-  readmePage: Page | null,
+  indexPage: Page | null,
   defaults: Item,
 ) => Partial<Item> | null
 
@@ -85,7 +86,7 @@ export interface SidebarStructureDataOptions<
    *
    * 分组条目中子项的字段名，默认主题为 `items`，经典主题为 `children`
    *
-   * @default 'children'
+   * @default 'items'
    */
   childrenKey?: string
 
@@ -138,7 +139,7 @@ export const getSidebarStructureData = <
   const {
     scopes,
     sorter,
-    childrenKey = 'children',
+    childrenKey = 'items',
     pageInfoGetter,
     dirInfoGetter,
   } = options

@@ -62,23 +62,23 @@ export const skipPageInfoGetter = (
   page?.frontmatter.hide === true ? null : defaults
 
 /**
- * Read the `badge` frontmatter of the `README.md` page into the group item
+ * Read the `badge` frontmatter of the index page of a directory into the group
+ * item
  *
- * 将 `README.md` 页面的 `badge` frontmatter 读取到分组条目中
+ * 将目录索引页的 `badge` frontmatter 读取到分组条目中
  *
  * @param _info - The sidebar info of the directory / 目录的侧边栏信息
- * @param readmePage - The `README.md` page of the directory / 目录的 `README.md`
- *   页面
+ * @param indexPage - The index page of the directory / 目录的索引页
  * @param defaults - The default structure item / 默认结构条目
  * @returns The customized structure item / 自定义结构条目
  */
 export const dirInfoGetter = (
   _info: SidebarDirInfo,
-  readmePage: Page | null,
+  indexPage: Page | null,
   defaults: TestItem,
 ): Partial<TestItem> => ({
   ...defaults,
-  ...(readmePage?.frontmatter.badge
-    ? { badge: readmePage.frontmatter.badge as string }
+  ...(indexPage?.frontmatter.badge
+    ? { badge: indexPage.frontmatter.badge as string }
     : {}),
 })

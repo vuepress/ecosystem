@@ -1,5 +1,6 @@
 import {
   ensureEndingSlash,
+  ensureLeadingSlash,
   isLinkExternal,
   isLinkWithProtocol,
 } from '@vuepress/helper/shared'
@@ -74,9 +75,14 @@ export const resolvePrefix = (prefix = '', path = ''): string =>
  * The scope always starts and ends with a slash, so that `guide` and `/guide/`
  * both resolve to `/guide/`.
  *
+ * A value without a leading slash is always resolved from the site root, which
+ * is how the generated sidebar data is looked up.
+ *
  * 将目录规范化为其代表的作用域
  *
  * 作用域总是以斜杠开头和结尾，因此 `guide` 与 `/guide/` 都会得到 `/guide/`。
+ *
+ * 不以斜杠开头的值总是从站点根目录开始解析，与生成的侧边栏数据的查找方式一致。
  *
  * @example
  *   resolveDirectoryScope('guide')
@@ -86,7 +92,7 @@ export const resolvePrefix = (prefix = '', path = ''): string =>
  * @returns The route scope / 路由范围
  */
 export const resolveDirectoryScope = (directory: string): string =>
-  ensureEndingSlash(directory.startsWith('/') ? directory : `/${directory}`)
+  ensureEndingSlash(ensureLeadingSlash(directory))
 
 /**
  * Resolve the scope of a group from its `base`
@@ -111,5 +117,7 @@ export const resolveGroupScope = (
   scope: string,
 ): string =>
   base
-    ? resolveDirectoryScope(base.startsWith('/') ? base : `${scope}${base}`)
+    ? resolveDirectoryScope(
+        base.startsWith('/') ? base : `${ensureEndingSlash(scope)}${base}`,
+      )
     : scope

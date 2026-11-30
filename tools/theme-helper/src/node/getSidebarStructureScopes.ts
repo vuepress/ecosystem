@@ -1,4 +1,4 @@
-import { isPlainObject } from '@vuepress/helper'
+import { isPlainObject, isString } from '@vuepress/helper'
 
 import { resolveDirectoryScope, resolveGroupScope } from '../shared/index.js'
 
@@ -20,17 +20,35 @@ export interface SidebarStructureScopesOptions {
    * and `children` for the classic theme
    *
    * 分组条目中子项的字段名，默认主题为 `items`，经典主题为 `children`
+   *
+   * @default 'items'
    */
-  childrenKey: string
+  childrenKey?: string
 
   /**
    * Key of the prefix field of a group item, `base` for the default theme and
    * `prefix` for the classic theme
    *
    * 分组条目中前缀的字段名，默认主题为 `base`，经典主题为 `prefix`
+   *
+   * @default 'base'
    */
-  prefixKey: string
+  prefixKey?: string
 }
+
+/**
+ * Get the prefix of a group item
+ *
+ * A prefix of another type is treated as an empty prefix.
+ *
+ * 获取分组条目的前缀
+ *
+ * 其它类型的前缀会被视为空前缀。
+ *
+ * @param value - The prefix value / 前缀值
+ * @returns The prefix / 前缀
+ */
+const getPrefix = (value: unknown): string => (isString(value) ? value : '')
 
 const collectScopes = (
   sidebar: unknown,
@@ -39,7 +57,7 @@ const collectScopes = (
   {
     childrenKey,
     prefixKey,
-  }: Pick<SidebarStructureScopesOptions, 'childrenKey' | 'prefixKey'>,
+  }: Required<Pick<SidebarStructureScopesOptions, 'childrenKey' | 'prefixKey'>>,
 ): void => {
   if (sidebar === 'structure') {
     scopes.add(prefix)
@@ -50,10 +68,7 @@ const collectScopes = (
     for (const item of sidebar) {
       if (!isPlainObject(item)) continue
 
-      const itemPrefix = resolveGroupScope(
-        String(item[prefixKey] ?? ''),
-        prefix,
-      )
+      const itemPrefix = resolveGroupScope(getPrefix(item[prefixKey]), prefix)
       const children: unknown = (item as Record<string, unknown>)[childrenKey]
 
       if (children === 'structure') scopes.add(itemPrefix)
@@ -66,13 +81,33 @@ const collectScopes = (
 
   if (isPlainObject(sidebar)) {
     for (const [key, value] of Object.entries(sidebar)) {
-      if (value === 'structure') {
-        scopes.add(resolveGroupScope(key, prefix))
+      // the keys of the multi-sidebar map are route scopes, so they are
+      // resolved from the site root, like the client does
+      const keyScope = resolveDirectoryScope(key)
+
+      // a group is a value with a prefix and children, e.g.
+      // `{ '/guide/': { base: '/guide/', items: 'structure' } }`
+      if (isPlainObject(value)) {
+        const groupScope = resolveGroupScope(
+          getPrefix((value as Record<string, unknown>)[prefixKey]),
+          keyScope,
+        )
+        const children: unknown = (value as Record<string, unknown>)[
+          childrenKey
+        ]
+
+        if (children === 'structure') {
+          scopes.add(groupScope)
+        } else if (Array.isArray(children)) {
+          collectScopes(children, groupScope, scopes, {
+            childrenKey,
+            prefixKey,
+          })
+        }
+      } else if (value === 'structure') {
+        scopes.add(keyScope)
       } else if (Array.isArray(value)) {
-        collectScopes(value, resolveGroupScope(key, prefix), scopes, {
-          childrenKey,
-          prefixKey,
-        })
+        collectScopes(value, keyScope, scopes, { childrenKey, prefixKey })
       }
     }
   }
@@ -95,8 +130,8 @@ const collectScopes = (
  */
 export const getSidebarStructureScopes = ({
   themeData,
-  childrenKey,
-  prefixKey,
+  childrenKey = 'items',
+  prefixKey = 'base',
 }: SidebarStructureScopesOptions): string[] => {
   const { locales, ...rootData } = themeData as {
     sidebar?: unknown
