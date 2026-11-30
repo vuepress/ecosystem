@@ -95,7 +95,9 @@ export function joinPath(base: string, path: string): string {
 
 const HASH_WITHOUT_FRAGMENT_RE = /#.*?(?=:~:|$)/
 const HASH_OR_QUERY_RE = /[?#].*$/
-const INDEX_OR_EXT_RE = /(?:(^|\/)index)?(?:\.(?:md|html))?$/
+// VuePress treats both `index.md` and `README.md` as the index of a directory,
+// so a page file with either name resolves to the directory path
+const INDEX_OR_EXT_RE = /(?:(^|\/)(?:index|readme))?(?:\.(?:md|html))?$/i
 
 // https://github.com/rollup/rollup/blob/fec513270c6ac350072425cc045db367656c623b/src/utils/sanitizeFileName.ts
 const INVALID_CHAR_REGEX = /[\u0000-\u001F"#$&*+,:;<=>?[\]^`{|}\u007F]/g
