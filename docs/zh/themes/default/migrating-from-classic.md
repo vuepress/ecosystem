@@ -75,19 +75,19 @@ icon: arrow-right-left
 
 侧边栏保留 `sidebar` 键与经典主题的条目写法，包括字符串条目、`children`、`prefix` 与 `collapsible`。默认值现在是 `false`，因此没有配置侧边栏的站点不再生成标题侧边栏。`'heading'` 模式与 `sidebarDepth` 配置项已移除：请使用 `@vuepress/plugin-toc` 提供目录。
 
-| 经典主题                     | 新主题                           | 说明                                                             |
-| ---------------------------- | -------------------------------- | ---------------------------------------------------------------- |
-| `'/guide/'`（字符串条目）    | 相同                             | 文本在运行时从该页面的标题解析。                                 |
-| `{ text, link }`             | 相同                             | 相同。                                                           |
-| `{ text, children }`         | 相同，或 `{ text, items }`       | `children` 是 `items` 的废弃别名。                               |
-| `{ text, prefix, children }` | 相同，或 `{ text, base, items }` | `prefix` 是 `base` 的废弃别名。                                  |
-| `{ text, collapsible }`      | 相同                             | `expanded: true` 使分组默认展开。                                |
-| `{ text, collapsed }`        | —                                | 已移除；请使用 `collapsible` 配合 `expanded`。                   |
-| `{ text, ariaLabel }`        | —                                | 不支持。                                                         |
-| —                            | `{ icon }`                       | 条目的图标。                                                     |
-| —                            | `{ activeMatch, exact }`         | 控制条目何时激活。                                               |
-| —                            | `{ docFooterText }`              | 上一篇/下一篇链接使用的文本。                                    |
-| 以页面路径为键的侧边栏对象   | 相同                             | 每个值可以是数组、`false`、`'structure'`，或 `{ items, base }`。 |
+| 经典主题                     | 新主题                           | 说明                                                                                   |
+| ---------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| `'/guide/'`（字符串条目）    | 相同                             | 文本在运行时从该页面的标题解析。                                                       |
+| `{ text, link }`             | 相同                             | 相同。                                                                                 |
+| `{ text, children }`         | 相同，或 `{ text, items }`       | `children` 是 `items` 的废弃别名。                                                     |
+| `{ text, prefix, children }` | 相同，或 `{ text, base, items }` | `prefix` 是 `base` 的废弃别名。与 `prefix` 不同，`base` 也会作用于条目自身的相对链接。 |
+| `{ text, collapsible }`      | 相同                             | `expanded: true` 使分组默认展开。                                                      |
+| `{ text, collapsed }`        | —                                | 已移除；请使用 `collapsible` 配合 `expanded`。                                         |
+| `{ text, ariaLabel }`        | —                                | 不支持。                                                                               |
+| —                            | `{ icon }`                       | 条目的图标。                                                                           |
+| —                            | `{ activeMatch, exact }`         | 控制条目何时激活。                                                                     |
+| —                            | `{ docFooterText }`              | 上一篇/下一篇链接使用的文本。                                                          |
+| 以页面路径为键的侧边栏对象   | 相同                             | 每个值可以是数组、`false`、`'structure'`，或 `{ items, base }`。                       |
 
 ### 文档页脚 {#document-footer}
 

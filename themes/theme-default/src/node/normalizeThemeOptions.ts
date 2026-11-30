@@ -142,12 +142,13 @@ const removeTrailingSlashes = (link: string): string => {
 /**
  * Normalize a sidebar item written in the classic theme syntax
  *
- * The link of the item is resolved against the scope of its group, so that the
- * client only has to resolve the route of an absolute link.
+ * The link of the item is resolved against the scope of its group, which
+ * includes the `base` of the item, so that the client only has to resolve the
+ * route of an absolute link.
  *
  * 归一化使用 classic 主题写法编写的侧边栏条目
  *
- * 条目的链接会根据其分组的作用域解析，客户端只需要解析绝对链接的路由。
+ * 条目的链接会根据其分组的作用域解析，该作用域包含条目自身的 `base`，客户端只需要解析绝对链接的路由。
  *
  * @param item - The sidebar item to normalize / 需要归一化的侧边栏条目
  * @param scope - The scope of the group / 分组的作用域
@@ -175,11 +176,13 @@ const normalizeSidebarItem = (
     if (prefix !== undefined)
       warnDeprecatedThemeOption('sidebar[*].prefix', 'Use `base` instead.')
 
+    const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
+
     return {
       ...rest,
       ...(prefix && rest.base == null ? { base: prefix } : {}),
       ...(typeof link === 'string'
-        ? { link: resolveScopedLink(link, scope) }
+        ? { link: resolveScopedLink(link, itemScope) }
         : {}),
       items: 'structure',
     }
@@ -205,7 +208,7 @@ const normalizeSidebarItem = (
     ...rest,
     ...(prefix && rest.base == null ? { base: prefix } : {}),
     ...(typeof link === 'string'
-      ? { link: resolveScopedLink(link, scope) }
+      ? { link: resolveScopedLink(link, itemScope) }
       : {}),
     ...(normalizedItems
       ? {

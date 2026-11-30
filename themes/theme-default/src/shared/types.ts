@@ -1228,7 +1228,11 @@ export interface SidebarItem {
    */
   expanded?: boolean
 
-  /** Base path for the children items / 子项的基础路径 */
+  /**
+   * The base path prepended to the relative links of the item and its children
+   *
+   * 拼接在条目自身及其子项的相对链接前的基路径
+   */
   base?: string
 
   /**
