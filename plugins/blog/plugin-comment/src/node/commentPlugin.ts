@@ -11,8 +11,40 @@ import type { PluginFunction } from 'vuepress/core'
 
 import { getAlias, getProviderPackage } from './getProvider.js'
 import { walineLocalesInfo } from './locales.js'
-import type { CommentPluginOptions } from './options.js'
+import type { CommentPluginOptions, WalinePluginOptions } from './options.js'
 import { CLIENT_FOLDER, PLUGIN_NAME, logger } from './utils.js'
+
+/**
+ * Split the Waline locales out of the comment options
+ *
+ * The locales are resolved into the `WALINE_LOCALES` define, so they must not
+ * be injected into the client options a second time. The options of the user
+ * are never mutated: VuePress runs the `define` hook once per bundle (server
+ * and client), and the custom locales must be resolved on every call.
+ *
+ * 从评论选项中分离出 Waline 本地化配置
+ *
+ * 本地化配置会被解析为 `WALINE_LOCALES` define，因此不应再次注入客户端选项。 不会修改用户传入的选项：VuePress
+ * 会为服务端与客户端产物各运行一次 `define` 钩子，自定义本地化配置必须在每次调用时都能解析。
+ *
+ * @param options - Comment plugin options / 评论插件选项
+ * @returns The Waline locales and a copy of the client options without them /
+ *   Waline 本地化配置，以及不含本地化配置的客户端选项副本
+ */
+const splitWalineLocales = (
+  options: CommentPluginOptions,
+): [
+  locales: WalinePluginOptions['locales'],
+  clientOptions: Record<string, unknown>,
+] => {
+  if (options.provider === 'Waline') {
+    const { locales, ...clientOptions } = options
+
+    return [locales, clientOptions]
+  }
+
+  return [undefined, { ...options }]
+}
 
 /**
  * VuePress comment plugin
@@ -59,8 +91,10 @@ export const commentPlugin =
       alias: getAlias(options),
 
       define: () => {
+        const [locales, clientOptions] = splitWalineLocales(options)
+
         const result: Record<string, unknown> = {
-          __COMMENT_OPTIONS__: options,
+          __COMMENT_OPTIONS__: clientOptions,
         }
 
         // special handling for Waline locales
@@ -69,12 +103,9 @@ export const commentPlugin =
             app,
             name: 'waline',
             default: walineLocalesInfo,
-            config: options.locales,
+            config: locales,
           })
           result.WALINE_META = options.metaIcon ?? true
-
-          // Remove locales so that they won’t be injected in client twice
-          if ('locales' in options) delete options.locales
         }
 
         return result
