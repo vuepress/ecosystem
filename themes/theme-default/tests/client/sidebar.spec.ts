@@ -1,19 +1,39 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { resolveRoute as resolveRouteType } from 'vuepress/client'
+import { normalizeRoutePath, splitPath } from 'vuepress/shared'
+
+// the route table of a site, the core resolves the page forms of a link
+const pageMeta: Record<string, { icon: string; title: string }> = {
+  '/': { icon: 'lucide:home', title: 'Home' },
+  '/bar/': { icon: 'lucide:package', title: 'Bar' },
+  '/bar/baz.html': { icon: 'lucide:file', title: 'Baz' },
+  '/guide/': { icon: 'lucide:book', title: 'Guide' },
+  '/guide/install.html': { icon: 'lucide:download', title: 'Install' },
+  '/plugins/development/active-header-links.html': {
+    icon: 'lucide:link-2',
+    title: 'active-header-links',
+  },
+  '/plugins/development/git.html': { icon: 'la:git-alt', title: 'git' },
+}
 
 // `resolveRoute` is generic, so the mock is cast to its type
-const resolveRoute = ((link: string) => ({
-  notFound: false,
-  meta: link.includes('git')
-    ? { icon: 'la:git-alt', title: 'git' }
-    : { icon: 'lucide:link-2', title: 'active-header-links' },
-  path: link,
-})) as typeof resolveRouteType
+const resolveRoute = ((link: string) => {
+  const { hashAndQueries, pathname } = splitPath(link)
+  const path = `${normalizeRoutePath(pathname)}${hashAndQueries}`
+  const routePath = normalizeRoutePath(pathname)
+  const meta = pageMeta[routePath]
+
+  return meta
+    ? { notFound: false, meta, path }
+    : { notFound: true, meta: {}, path }
+}) as typeof resolveRouteType
 
 vi.mock(import('vuepress/client'), () => ({ resolveRoute }))
 
-// the structure sidebar is generated from the file structure at build time
-vi.mock(import('@vuepress/theme-helper/client'), () => ({
+// the structure sidebar is generated from the file structure at build time,
+// the other helpers are kept as is
+vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => ({
+  ...(await importOriginal()),
   getSidebarStructure: <T>(scope: string): T[] =>
     [{ link: scope, text: scope }] as T[],
 }))
@@ -84,13 +104,19 @@ describe(resolveSidebarData, () => {
     ])
   })
 
+  it('should keep the hash and query links unchanged', () => {
+    expect(
+      resolveSidebarData([{ link: '#install' }, { link: '?from=sidebar' }]),
+    ).toStrictEqual([{ link: '#install' }, { link: '?from=sidebar' }])
+  })
+
   it('should resolve the directory index links to the directory route', () => {
     expect(
       resolveSidebarData([
         { link: '/bar/README.md' },
         { link: '/bar/index.md' },
-        { link: '/bar/README.html' },
         { link: '/bar/index.html' },
+        { link: '/bar/' },
       ]).map((item) => item.link),
     ).toStrictEqual(['/bar/', '/bar/', '/bar/', '/bar/'])
   })
@@ -103,77 +129,69 @@ describe(resolveSidebarData, () => {
     ).toStrictEqual(['/', '/'])
   })
 
-  it('should convert the markdown links and keep the other links unchanged', () => {
-    const externalLink = 'https://vuepress.vuejs.org/'
-
+  it('should resolve the markdown and extension-less links to their route', () => {
     expect(
       resolveSidebarData([
         { link: '/bar/baz.md' },
-        { link: 'baz.md' },
-        { link: externalLink },
-        { link: '#install' },
+        { link: '/bar/baz' },
         { link: '/guide/?from=sidebar' },
       ]).map((item) => item.link),
-    ).toStrictEqual([
-      '/bar/baz.html',
-      'baz.html',
-      externalLink,
-      '#install',
-      '/guide/?from=sidebar',
+    ).toStrictEqual(['/bar/baz.html', '/bar/baz.html', '/guide/?from=sidebar'])
+  })
+
+  it('should keep the link and fall back the text when the route is missing', () => {
+    expect(resolveSidebarData([{ link: '/missing.md' }])).toStrictEqual([
+      { link: '/missing.html', text: '/missing.html' },
     ])
-  })
-
-  it('should resolve an empty link to the scope route', () => {
-    expect(resolveSidebarData([{ link: '' }])[0].link).toBe('/')
-  })
-
-  it('should resolve an empty link of a nested group to the group scope', () => {
-    expect(
-      resolveSidebarData([
-        { text: 'Guide', base: '/guide/', items: [{ link: '' }] },
-      ])[0].items?.[0].link,
-    ).toBe('/guide/')
   })
 })
 
 describe(getSidebar, () => {
-  it('should prepend the matched scope to the relative links of the multi sidebar', () => {
+  it('should resolve the structure items of an array sidebar', () => {
     expect(
       getSidebar(
-        {
-          '/plugins/': [
-            { link: 'features/', text: 'Features' },
-            { link: '/plugins/search/' },
-          ],
-        },
-        'plugins/features/index.html',
+        [
+          { link: 'features/', text: 'Features' },
+          { text: 'API', base: 'api/', items: 'structure' },
+        ],
+        '/plugins/',
         '/',
       ),
     ).toStrictEqual([
-      { link: '/plugins/features/', text: 'Features' },
-      { link: '/plugins/search/' },
+      { link: 'features/', text: 'Features' },
+      { text: 'API', base: 'api/', items: [{ link: '/api/', text: '/api/' }] },
     ])
   })
 
-  it('should resolve an empty link of a sidebar array to the locale root', () => {
-    expect(getSidebar([{ link: '' }], '/', '/')).toStrictEqual([{ link: '/' }])
-  })
-
-  it('should resolve an empty link of the matched scope to the scope path', () => {
-    expect(
-      getSidebar({ '/guide/': [{ link: '' }] }, '/guide/install.html', '/'),
-    ).toStrictEqual([{ link: '/guide/' }])
-  })
-
-  it('should resolve an empty link of a nested group to the group scope', () => {
+  it('should resolve the nested structure items with the group base', () => {
     expect(
       getSidebar(
-        [{ text: 'Guide', base: '/guide/', items: [{ link: '' }] }],
+        [
+          {
+            text: 'Guide',
+            base: '/guide/',
+            items: [
+              { text: 'API', base: 'api/', items: 'structure' as never },
+              { link: '/guide/install.html' },
+            ],
+          },
+        ],
         '/guide/install.html',
         '/',
       ),
     ).toStrictEqual([
-      { text: 'Guide', base: '/guide/', items: [{ link: '/guide/' }] },
+      {
+        text: 'Guide',
+        base: '/guide/',
+        items: [
+          {
+            text: 'API',
+            base: 'api/',
+            items: [{ link: '/guide/api/', text: '/guide/api/' }],
+          },
+          { link: '/guide/install.html' },
+        ],
+      },
     ])
   })
 
@@ -184,6 +202,37 @@ describe(getSidebar, () => {
         '/guide/install.html',
       ),
     ).toStrictEqual([{ link: '/guide/', text: '/guide/' }])
+  })
+
+  it('should resolve a relative group base of a matched scope', () => {
+    expect(
+      getSidebar(
+        { '/guide/': { base: 'api/', items: 'structure' } } as never,
+        '/guide/install.html',
+        '/',
+      ),
+    ).toStrictEqual([{ link: '/guide/api/', text: '/guide/api/' }])
+
+    expect(
+      getSidebar(
+        {
+          '/guide/': {
+            base: 'api/',
+            items: [
+              { text: 'Nested', base: 'v2/', items: 'structure' as never },
+            ],
+          },
+        },
+        '/guide/install.html',
+        '/',
+      ),
+    ).toStrictEqual([
+      {
+        text: 'Nested',
+        base: 'v2/',
+        items: [{ link: '/guide/api/v2/', text: '/guide/api/v2/' }],
+      },
+    ])
   })
 
   it('should disable the sidebar of a matched scope with `false`', () => {

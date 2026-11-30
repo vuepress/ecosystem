@@ -1,7 +1,11 @@
 // oxlint-disable typescript/no-deprecated, max-lines, max-lines-per-function, max-statements, complexity -- the classic options are normalized by one table-driven mapping
 // oxlint-disable no-console -- unsupported classic values are reported on the console
 import { getEditLinkPattern, resolveRepoType } from '@vuepress/theme-helper'
-import { isLinkHttp } from 'vuepress/shared'
+import {
+  ensureEndingSlash,
+  isLinkHttp,
+  isLinkWithProtocol,
+} from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
@@ -135,20 +139,92 @@ const removeTrailingSlashes = (link: string): string => {
 }
 
 /**
+ * Normalize a directory to the route scope it represents
+ *
+ * 将目录规范化为其代表的路由范围
+ *
+ * @param directory - The directory to normalize / 需要规范化的目录
+ * @returns The route scope / 路由范围
+ */
+const resolveDirectoryScope = (directory: string): string =>
+  ensureEndingSlash(directory.startsWith('/') ? directory : `/${directory}`)
+
+/**
+ * Resolve the scope of a group from its `base`
+ *
+ * The `base` of a group is kept as is, so that the client still resolves the
+ * page links (e.g. `/guide/foo.md`), the scope is only used to place the links
+ * of the entries inside the group.
+ *
+ * 从分组的 `base` 解析其作用域
+ *
+ * 分组的 `base` 保持原样，以便客户端仍然解析页面链接（例如 `/guide/foo.md`），作用域仅用于定位分组内条目的链接。
+ *
+ * @param base - The `base` of the group / 分组的 `base`
+ * @param scope - The scope of the parent / 父级的作用域
+ * @returns The resolved scope / 解析后的作用域
+ */
+const resolveGroupScope = (base: string | undefined, scope: string): string =>
+  base
+    ? resolveDirectoryScope(base.startsWith('/') ? base : `${scope}${base}`)
+    : scope
+
+/**
+ * Whether a link is already absolute, external or points inside the page
+ *
+ * 判断链接是否已经是绝对链接、外部链接或指向页面内部
+ *
+ * @param link - The link to check / 需要判断的链接
+ * @returns Whether the link needs no scope / 链接是否无需作用域
+ */
+const isScopedLink = (link: string): boolean =>
+  link.startsWith('/') ||
+  link.startsWith('#') ||
+  link.startsWith('?') ||
+  isLinkWithProtocol(link)
+
+/**
+ * Resolve the link of an entry against the scope of its group
+ *
+ * An empty link points to the directory index of the scope, a relative link is
+ * placed inside the scope, and an absolute, external, hash or query link is
+ * kept as is.
+ *
+ * 根据分组的作用域解析条目的链接
+ *
+ * 空链接指向作用域的目录首页，相对链接放置在作用域内，绝对链接、外部链接、哈希或查询链接保持原样。
+ *
+ * @param link - The link to resolve / 需要解析的链接
+ * @param scope - The scope of the group / 分组的作用域
+ * @returns The resolved link / 解析后的链接
+ */
+const resolveScopedLink = (link: string, scope: string): string =>
+  isScopedLink(link) ? link : `${ensureEndingSlash(scope)}${link}`
+
+/**
  * Normalize a sidebar item written in the classic theme syntax
+ *
+ * The link of the item is resolved against the scope of its group, so that the
+ * client only has to resolve the route of an absolute link.
  *
  * 归一化使用 classic 主题写法编写的侧边栏条目
  *
+ * 条目的链接会根据其分组的作用域解析，客户端只需要解析绝对链接的路由。
+ *
  * @param item - The sidebar item to normalize / 需要归一化的侧边栏条目
+ * @param scope - The scope of the group / 分组的作用域
  * @returns The normalized sidebar item / 归一化后的侧边栏条目
  */
-const normalizeSidebarItem = (item: SidebarItemInput): SidebarArray[number] => {
-  if (typeof item === 'string') return { link: item }
+const normalizeSidebarItem = (
+  item: SidebarItemInput,
+  scope: string,
+): SidebarArray[number] => {
+  if (typeof item === 'string') return { link: resolveScopedLink(item, scope) }
 
   const classicItem = item as SidebarItemOptions & { collapsed?: boolean }
 
   if ((classicItem as unknown as SidebarStructureItem).items === 'structure') {
-    const { collapsed, children, prefix, ...rest } = classicItem
+    const { collapsed, children, link, prefix, ...rest } = classicItem
 
     if (collapsed !== undefined) {
       warnDeprecatedThemeOption(
@@ -164,11 +240,14 @@ const normalizeSidebarItem = (item: SidebarItemInput): SidebarArray[number] => {
     return {
       ...rest,
       ...(prefix && rest.base == null ? { base: prefix } : {}),
+      ...(typeof link === 'string'
+        ? { link: resolveScopedLink(link, scope) }
+        : {}),
       items: 'structure',
     }
   }
 
-  const { children, collapsed, items, prefix, ...rest } = classicItem
+  const { children, collapsed, items, link, prefix, ...rest } = classicItem
 
   if (collapsed !== undefined) {
     warnDeprecatedThemeOption(
@@ -182,14 +261,20 @@ const normalizeSidebarItem = (item: SidebarItemInput): SidebarArray[number] => {
     warnDeprecatedThemeOption('sidebar[*].prefix', 'Use `base` instead.')
 
   const normalizedItems = items ?? children
+  const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
 
   return {
     ...rest,
     ...(prefix && rest.base == null ? { base: prefix } : {}),
+    ...(typeof link === 'string'
+      ? { link: resolveScopedLink(link, scope) }
+      : {}),
     ...(normalizedItems
       ? {
           items: Array.isArray(normalizedItems)
-            ? normalizedItems.map((child) => normalizeSidebarItem(child))
+            ? normalizedItems.map((child) =>
+                normalizeSidebarItem(child, itemScope),
+              )
             : 'structure',
         }
       : {}),
@@ -202,45 +287,59 @@ const normalizeSidebarItem = (item: SidebarItemInput): SidebarArray[number] => {
  * Supports string items, the deprecated `children` and `prefix` keys, and
  * `false` in the multi-sidebar config.
  *
+ * The links of the items are resolved against the scope of their sidebar: the
+ * locale path for the array syntax, the matched key for the multi-sidebar
+ * syntax. The `base` of a group stays raw, so that the client resolves the page
+ * links with the route table.
+ *
  * 归一化使用 classic 主题写法编写的侧边栏配置
  *
  * 支持字符串条目、已废弃的 `children` 与 `prefix` 键，以及多侧边栏配置中的 `false`。
  *
+ * 条目的链接会根据其侧边栏的作用域解析：数组语法使用语言路径，多侧边栏语法使用匹配的键。 分组的 `base` 保持原样，以便客户端通过路由表解析页面链接。
+ *
  * @param sidebar - The sidebar config to normalize / 需要归一化的侧边栏配置
+ * @param scope - The route scope of the sidebar, the locale path by default /
+ *   侧边栏的路由范围，默认为语言路径
  * @returns The normalized sidebar config / 归一化后的侧边栏配置
  */
 export const normalizeSidebar = (
   sidebar: SidebarOptions | undefined,
+  scope = '/',
 ): Sidebar | false | undefined => {
   if (sidebar == null || sidebar === false) return sidebar
   if (typeof sidebar === 'string')
     return sidebar === 'structure' ? sidebar : undefined
 
   if (Array.isArray(sidebar))
-    return sidebar.map((item) => normalizeSidebarItem(item))
+    return sidebar.map((item) => normalizeSidebarItem(item, scope))
 
   return Object.fromEntries(
-    Object.entries(sidebar).map(([scope, value]) => {
+    Object.entries(sidebar).map(([dir, value]) => {
+      const dirScope = resolveDirectoryScope(dir)
+
       if (typeof value === 'string')
         // the removed `heading` mode and any other unknown mode disable the
         // sidebar of the scope instead of crashing the build
-        return [scope, value === 'structure' ? value : []]
+        return [dir, value === 'structure' ? value : []]
 
-      if (value === false) return [scope, value]
+      if (value === false) return [dir, value]
 
       if (Array.isArray(value))
-        return [scope, value.map((item) => normalizeSidebarItem(item))]
+        return [dir, value.map((item) => normalizeSidebarItem(item, dirScope))]
 
-      const { items } = value as {
+      const { items, base } = value as {
+        base?: string
         items?: SidebarArrayOptions | 'structure'
       }
+      const itemScope = resolveGroupScope(base, dirScope)
 
       return [
-        scope,
+        dir,
         {
           ...value,
           items: Array.isArray(items)
-            ? items.map((item) => normalizeSidebarItem(item))
+            ? items.map((item) => normalizeSidebarItem(item, itemScope))
             : // tolerate the removed modes, `{ items: 'structure' }` included
               'structure',
         },
@@ -252,18 +351,25 @@ export const normalizeSidebar = (
 /**
  * Normalize a navbar item written in the classic theme syntax
  *
+ * The link of the item is resolved against the scope of its group, so that the
+ * client only has to resolve the route of an absolute link.
+ *
  * 归一化使用 classic 主题写法编写的导航栏条目
  *
+ * 条目的链接会根据其分组的作用域解析，客户端只需要解析绝对链接的路由。
+ *
  * @param item - The navbar item to normalize / 需要归一化的导航栏条目
+ * @param scope - The scope of the group / 分组的作用域
  * @returns The normalized navbar item / 归一化后的导航栏条目
  */
-const normalizeNavbarItem = (item: NavbarItemInput): NavItem => {
-  if (typeof item === 'string') return { link: item }
+const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
+  if (typeof item === 'string') return { link: resolveScopedLink(item, scope) }
   if ('component' in item) return item
 
-  const { children, prefix, items, ...rest } = item as NavbarGroupOptions & {
-    base?: string
-  }
+  const { children, link, prefix, items, ...rest } =
+    item as NavbarGroupOptions & {
+      base?: string
+    } & Partial<NavItemWithLink>
 
   if (children !== undefined)
     warnDeprecatedThemeOption('navbar[*].children', 'Use `items` instead.')
@@ -277,13 +383,25 @@ const normalizeNavbarItem = (item: NavbarItemInput): NavItem => {
       base?: string
     }
 
-    return linkItem
+    return {
+      ...linkItem,
+      ...(typeof link === 'string'
+        ? { link: resolveScopedLink(link, scope) }
+        : {}),
+    }
   }
+
+  const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
 
   return {
     ...(rest as NavItemWithChildren),
     ...(prefix && rest.base == null ? { base: prefix } : {}),
-    items: normalizedItems.map((child) => normalizeNavbarItem(child)),
+    ...(typeof link === 'string'
+      ? { link: resolveScopedLink(link, scope) }
+      : {}),
+    items: normalizedItems.map((child) =>
+      normalizeNavbarItem(child, itemScope),
+    ),
   }
 }
 
@@ -298,14 +416,17 @@ const normalizeNavbarItem = (item: NavbarItemInput): NavItem => {
  * 支持字符串条目、已废弃的 `children` 与 `prefix` 键，以及设为 `false` 隐藏导航栏。
  *
  * @param navbar - The navbar config to normalize / 需要归一化的导航栏配置
+ * @param scope - The route scope of the navbar, the locale path by default /
+ *   导航栏的路由范围，默认为语言路径
  * @returns The normalized navbar config / 归一化后的导航栏配置
  */
 export const normalizeNavbar = (
   navbar: NavbarOptions | undefined,
+  scope = '/',
 ): NavItem[] | false | undefined => {
   if (navbar == null || navbar === false) return navbar
 
-  return navbar.map((item) => normalizeNavbarItem(item))
+  return navbar.map((item) => normalizeNavbarItem(item, scope))
 }
 
 /**
@@ -652,9 +773,14 @@ const resolveThemePlugins = (
  * Classic 配置项会被映射到对应的现代配置项，每个已废弃的配置项只警告一次。
  *
  * @param config - The theme config / 主题配置
+ * @param scope - The route scope of the config, the locale path by default /
+ *   配置的路由范围，默认为语言路径
  * @returns The normalized theme config / 归一化后的主题配置
  */
-export const normalizeThemeConfig = (config: ThemeConfigInput): ThemeConfig => {
+export const normalizeThemeConfig = (
+  config: ThemeConfigInput,
+  scope = '/',
+): ThemeConfig => {
   const {
     backToHome,
     colorMode,
@@ -904,17 +1030,17 @@ export const normalizeThemeConfig = (config: ThemeConfigInput): ThemeConfig => {
     ...(label === undefined ? {} : { label }),
     ...(navbarInput === undefined
       ? {}
-      : { navbar: normalizeNavbar(navbarInput) }),
+      : { navbar: normalizeNavbar(navbarInput, scope) }),
     ...(sidebarInput === undefined
       ? {}
-      : { sidebar: normalizeSidebar(sidebarInput) }),
+      : { sidebar: normalizeSidebar(sidebarInput, scope) }),
     ...(locales === undefined
       ? {}
       : {
           locales: Object.fromEntries(
             Object.entries(locales).map(([key, value]) => [
               key,
-              normalizeThemeConfig(value),
+              normalizeThemeConfig(value, key),
             ]),
           ),
         }),

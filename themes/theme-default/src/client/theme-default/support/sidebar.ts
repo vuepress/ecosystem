@@ -1,10 +1,12 @@
 import { ensureEndingSlash } from '@vuepress/helper/client'
-import { getSidebarStructure } from '@vuepress/theme-helper/client'
-import { resolveRoute } from 'vuepress/client'
+import {
+  getSidebarStructure,
+  resolveAutoLink,
+} from '@vuepress/theme-helper/client'
 
 import type { Sidebar, SidebarArray, SidebarItem } from '../shared.js'
 import { isExternal, isLinkActive } from '../shared.js'
-import { ensureStartingSlash, normalizeRouteLink } from './utils.js'
+import { ensureStartingSlash } from './utils.js'
 
 export interface SidebarLink {
   text: string
@@ -53,7 +55,8 @@ export function getSidebar(
 ): SidebarItem[] {
   if (_sidebar === 'structure') return resolveStructureSidebar(routeLocale)
   if (_sidebar === false || _sidebar == null) return []
-  if (Array.isArray(_sidebar)) return addBase(_sidebar, undefined, routeLocale)
+  if (Array.isArray(_sidebar))
+    return resolveStructureItems(_sidebar, routeLocale)
 
   path = ensureStartingSlash(path)
 
@@ -73,18 +76,20 @@ export function getSidebar(
 
   if (sidebar === false) return []
   if (sidebar === 'structure') return resolveStructureSidebar(dirScope)
-  // the matched scope also acts as the base, so that the links of the items
-  // can stay relative to it
-  if (Array.isArray(sidebar)) return addBase(sidebar, dirScope, dirScope)
+  // the matched scope acts as the base of the structure items, the links of
+  // the items are already resolved by the node side
+  if (Array.isArray(sidebar)) return resolveStructureItems(sidebar, dirScope)
 
-  const itemScope = resolveItemScope(sidebar.base, routeLocale)
+  // the base of the object value is relative to the matched scope, the same
+  // way the node side resolves the links of its items
+  const itemScope = resolveItemScope(sidebar.base, dirScope)
 
   // tolerate `{ items: 'structure' }`, which is not part of the public types
   // but may come from a hand written config
   if ((sidebar.items as unknown) === 'structure')
     return resolveStructureSidebar(itemScope)
 
-  return addBase(sidebar.items, sidebar.base, itemScope)
+  return resolveStructureItems(sidebar.items, itemScope)
 }
 
 /** Get or generate sidebar group from the given sidebar items. */
@@ -166,14 +171,26 @@ export function hasActiveLink(
   return false
 }
 
-function addBase(
+/**
+ * Resolve the nested `items: 'structure'` of the sidebar items
+ *
+ * The links of the items are already resolved against their scope by the node
+ * side, only the structure scopes are resolved here.
+ *
+ * 解析侧边栏条目中嵌套的 `items: 'structure'`
+ *
+ * 条目的链接已由 Node.js 侧根据其作用域解析，这里只解析结构作用域。
+ *
+ * @param items - The sidebar items / 侧边栏条目
+ * @param scope - The route scope of the items / 条目的路由范围
+ * @returns The sidebar items with the structure resolved / 已解析结构的侧边栏条目
+ */
+const resolveStructureItems = (
   items: SidebarArray,
-  _base?: string,
   scope = '/',
-): SidebarItem[] {
-  return items.map((_item) => {
+): SidebarItem[] =>
+  items.map((_item) => {
     const itemScope = resolveItemScope(_item.base, scope)
-    const base = _item.base || _base
 
     if ('items' in _item && _item.items === 'structure') {
       const { items: _children, ...item } = _item
@@ -181,73 +198,54 @@ function addBase(
       return { ...item, items: resolveStructureSidebar(itemScope) }
     }
 
-    const item: SidebarItem = { ..._item }
-
-    // an empty link points to the index page of the current scope
-    if (item.link === '') item.link = itemScope
-
-    // only the relative links are prefixed with the base, absolute and hash
-    // links are already resolvable
-    if (
-      base &&
-      item.link &&
-      !isExternal(item.link) &&
-      !item.link.startsWith('/') &&
-      !item.link.startsWith('#')
-    )
-      item.link = ensureEndingSlash(base) + item.link
-    if (item.items) item.items = addBase(item.items, base, itemScope)
-
-    return item
+    return _item.items
+      ? { ..._item, items: resolveStructureItems(_item.items, itemScope) }
+      : _item
   })
-}
 
 /**
  * Resolve the text and icon of the sidebar items from the page meta.
  *
  * The link of a sidebar item points to a page, whose title and icon live in the
- * route meta. Items that already define the text or the icon keep them.
+ * route meta. The route table resolves the page forms of the link, so a link
+ * written as `README.md`, `index.md`, `*.md` or without an extension points to
+ * the real route. Items that already define the text or the icon keep them.
  *
  * 从页面元信息解析侧边栏条目的文本和图标。
  *
- * 侧边栏条目的链接指向一个页面，页面标题和图标保存在路由元信息中。 已经定义了文本或图标的条目保持不变。
+ * 侧边栏条目的链接指向一个页面，页面标题和图标保存在路由元信息中。路由表会解析链接的页面形式，因此写成
+ * `README.md`、`index.md`、`*.md` 或不带扩展名的链接会指向真实路由。 已经定义了文本或图标的条目保持不变。
  *
  * @param items - The sidebar items / 侧边栏条目
- * @param scope - The scope the items belong to / 条目所属的作用域
  * @returns The resolved sidebar items / 解析后的侧边栏条目
  */
-export const resolveSidebarData = (
-  items: SidebarItem[],
-  scope = '/',
-): SidebarItem[] =>
+export const resolveSidebarData = (items: SidebarItem[]): SidebarItem[] =>
   items.map((item) => {
-    const itemScope = resolveItemScope(item.base, scope)
     const children = item.items?.length
-      ? { items: resolveSidebarData(item.items, itemScope) }
+      ? { items: resolveSidebarData(item.items) }
       : {}
 
-    if (item.link === undefined) return { ...item, ...children }
+    if (
+      item.link === undefined ||
+      isExternal(item.link) ||
+      // hash-only links do not point to a page
+      item.link.startsWith('#') ||
+      item.link.startsWith('?')
+    )
+      return { ...item, ...children }
 
-    // an empty link points to the index page of the current scope
-    const link = item.link === '' ? itemScope : normalizeRouteLink(item.link)
-
-    if (isExternal(link)) return { ...item, link, ...children }
-
-    const { notFound, meta, path } = resolveRoute<{
-      title?: string
-      icon?: string
-    }>(link)
+    const { icon, link, notFound, text } = resolveAutoLink(item.link)
 
     if (notFound)
       // keep the item visible when the page metadata is missing, the link is
       // the only information left (the classic theme did the same)
-      return { ...item, link, ...children, text: item.text ?? link }
+      return { ...item, ...children, link, text: item.text ?? link }
 
     return {
       ...item,
-      link: path,
-      ...(!item.text && meta.title ? { text: meta.title } : {}),
-      ...(!item.icon && meta.icon ? { icon: meta.icon } : {}),
       ...children,
+      link,
+      ...(!item.text && text ? { text } : {}),
+      ...(!item.icon && icon ? { icon } : {}),
     }
   })

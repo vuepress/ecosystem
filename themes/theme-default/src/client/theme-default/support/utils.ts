@@ -68,51 +68,6 @@ export function normalizeLink(url: string): string {
   return withBase(normalizedPath)
 }
 
-// the directory index forms that a route path can be written as
-const ROUTE_INDEX_RE = /(^|\/)(?:README|index)\.(?:md|html)$/i
-const MARKDOWN_EXT_RE = /\.md$/i
-
-/**
- * Normalize a page link to the route path it points to
- *
- * Directory index forms (`README.md`, `index.md`, `README.html` and
- * `index.html`) are resolved to the route of the directory, and an ordinary
- * Markdown page is resolved to the generated route. External links, hash links
- * and links with a query string are kept as they are, and relative links stay
- * relative.
- *
- * 将页面链接归一化为它指向的路由路径
- *
- * 目录索引形式（`README.md`、`index.md`、`README.html` 和 `index.html`）会解析为目录的路由，普通
- * Markdown 页面会解析为生成的路由。 外部链接、哈希链接以及带查询字符串的链接保持不变，相对链接保持相对。
- *
- * @example
- *   normalizeRouteLink('/bar/README.md') // '/bar/'
- *   normalizeRouteLink('/bar/baz.md') // '/bar/baz.html'
- *
- * @param link - The link to normalize / 需要归一化的链接
- * @returns The normalized route path / 归一化后的路由路径
- */
-export function normalizeRouteLink(link: string): string {
-  if (!link || isExternal(link) || link.startsWith('#') || link.includes('?'))
-    return link
-
-  const hashIndex = link.indexOf('#')
-  const path = hashIndex === -1 ? link : link.slice(0, hashIndex)
-  const hash = hashIndex === -1 ? '' : link.slice(hashIndex)
-
-  if (path.endsWith('/')) return link
-
-  if (ROUTE_INDEX_RE.test(path)) {
-    const indexLink = path.replace(ROUTE_INDEX_RE, '$1')
-
-    // a relative index link points to the index of the current directory
-    return (indexLink || './') + hash
-  }
-
-  return path.replace(MARKDOWN_EXT_RE, CLEAN_URLS ? '' : '.html') + hash
-}
-
 export function uniqBy<T>(array: T[], keyFn: (item: T) => any): T[] {
   const seen = new Set()
   return array.filter((item) => {

@@ -77,6 +77,22 @@ const resolveLocalePath = (key: string, link?: string): string => {
 }
 
 /**
+ * Resolve the directory scope of a page path
+ *
+ * 解析页面路径所在的目录范围
+ *
+ * @param routePath - The page path / 页面路径
+ * @returns The directory scope of the page / 页面的目录范围
+ */
+const resolvePageDirectory = (routePath: string): string => {
+  if (routePath.endsWith('/')) return routePath
+
+  const index = routePath.lastIndexOf('/')
+
+  return index === -1 ? '/' : routePath.slice(0, index + 1)
+}
+
+/**
  * Convert the VitePress-keyed locales of the theme options to the route-locale
  * paths expected by `@vuepress/plugin-theme-data`
  *
@@ -103,10 +119,14 @@ export const resolveThemeData = (
   return normalizeThemeConfig({
     ...rest,
     locales: Object.fromEntries(
-      Object.entries(locales).map(([key, value]) => [
-        resolveLocalePath(key, (value as { link?: string } | undefined)?.link),
-        normalizeThemeConfig(value as ThemeOptions),
-      ]),
+      Object.entries(locales).map(([key, value]) => {
+        const localePath = resolveLocalePath(
+          key,
+          (value as { link?: string } | undefined)?.link,
+        )
+
+        return [localePath, normalizeThemeConfig(value, localePath)]
+      }),
     ),
   }) as unknown as Record<string, unknown>
 }
@@ -536,6 +556,7 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
       if (page.frontmatter.sidebar) {
         page.data.frontmatter.sidebar = normalizeSidebar(
           page.frontmatter.sidebar as SidebarOptions,
+          resolvePageDirectory(page.path),
         )
       }
 
