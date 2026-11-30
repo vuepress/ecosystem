@@ -7,8 +7,10 @@ const splitWords = (content: string): string[] =>
     .map((str) => str.trim())
     .filter(Boolean)
 
+// `-` is not escaped: it is only special inside a character class, and `\-`
+// is an invalid escape outside of one in unicode mode.
 const escapeRegExp = (str: string): string =>
-  str.replaceAll(/[-/\\^$*+?.()|[\]{}]/gu, String.raw`\$&`)
+  str.replaceAll(/[/\\^$*+?.()|[\]{}]/gu, String.raw`\$&`)
 
 export const isQueryMatched = (query: string, toMatch: string[]): boolean => {
   const toMatchStr = toMatch.join(' ')

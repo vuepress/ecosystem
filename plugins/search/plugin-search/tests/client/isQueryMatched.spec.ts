@@ -46,6 +46,22 @@ describe('query matching', () => {
     expect(isQueryMatched('a.b', ['axb'])).toBe(false)
   })
 
+  it('should handle a query containing a hyphen', () => {
+    // `-` has no special meaning outside a character class, and escaping it
+    // makes the unicode regular expression fail to compile
+    expect(isQueryMatched('a-b', ['a-b'])).toBe(true)
+    expect(isQueryMatched('abc-123', ['ABC-123'])).toBe(true)
+    expect(isQueryMatched('abc-123', ['ABC 123'])).toBe(false)
+  })
+
+  it('should escape a query of regular expression characters', () => {
+    const query = 'a.b+c?d*e'
+
+    expect(() => isQueryMatched(query, [query])).not.toThrow()
+    expect(isQueryMatched(query, [query])).toBe(true)
+    expect(isQueryMatched(query, ['aXbYcZdWe'])).toBe(false)
+  })
+
   it('should match any of the given fields', () => {
     expect(isQueryMatched('author', ['Title', 'author: mr-hope'])).toBe(true)
   })
