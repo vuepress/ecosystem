@@ -1,3 +1,4 @@
+import { ensureLeadingSlash } from '@vuepress/helper/client'
 import { computed } from 'vue'
 import { useRoute } from 'vuepress/client'
 
@@ -8,7 +9,6 @@ import {
   type ThemeLocale,
 } from '../../composables/useThemeLocalePath.js'
 import { useThemePageData } from '../../composables/useThemePageData.js'
-import { ensureStartingSlash } from '../support/utils.js'
 
 export interface UseLangsOptions {
   linkToCorrespondingPage?: boolean
@@ -114,7 +114,7 @@ function normalizeLink(
 ): string {
   return appendPagePath
     ? localeLink.replace(/\/$/, '') +
-        ensureStartingSlash(
+        ensureLeadingSlash(
           pagePath
             // VuePress treats both `index.md` and `README.md` as the index of a
             // directory, so the locale link itself is enough for them.

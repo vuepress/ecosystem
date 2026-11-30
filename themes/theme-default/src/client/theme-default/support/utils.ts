@@ -17,10 +17,6 @@ export function throttleAndDebounce(fn: () => void, delay: number): () => void {
   }
 }
 
-export function ensureStartingSlash(path: string): string {
-  return path.startsWith('/') ? path : `/${path}`
-}
-
 export function isLinkExternal(
   href?: string,
   target?: string,
