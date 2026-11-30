@@ -1134,7 +1134,7 @@ importers:
         version: 2.0.0-rc.33(e046a49a8f12519d9ee1d4ed0c16c16a)
       watermark-js-plus:
         specifier: ^1.6.7
-        version: 1.6.7
+        version: 1.6.8
 
   plugins/markdown/plugin-append-date:
     dependencies:
@@ -10969,8 +10969,8 @@ packages:
     resolution: {integrity: sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==}
     engines: {node: '>=10.13.0'}
 
-  watermark-js-plus@1.6.7:
-    resolution: {integrity: sha512-bO5wkxr5hHnafAwtc33Brtpqzdi3YCQT0h6B7VemgnLWVHk9fppqDOY24tlZz2gkDU/l8dQ/xjN8V+ANpk9hQw==}
+  watermark-js-plus@1.6.8:
+    resolution: {integrity: sha512-2bMCe5qMgj2QBxMhnmqWJ1XgHUVPjSP3GcQ7J77vPPw9/ZfCqqSA24Qdy9B/agAJAA4o2wvYxXWhC+Ud2RO2Pw==}
 
   weakmap-polyfill@2.0.4:
     resolution: {integrity: sha512-ZzxBf288iALJseijWelmECm/1x7ZwQn3sMYIkDr2VvZp7r6SEKuT8D0O9Wiq6L9Nl5mazrOMcmiZE/2NCenaxw==}
@@ -20640,7 +20640,7 @@ snapshots:
     dependencies:
       graceful-fs: 4.2.12
 
-  watermark-js-plus@1.6.7: {}
+  watermark-js-plus@1.6.8: {}
 
   weakmap-polyfill@2.0.4: {}
 
