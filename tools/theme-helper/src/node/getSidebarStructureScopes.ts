@@ -1,4 +1,6 @@
-import { ensureEndingSlash, isPlainObject } from '@vuepress/helper'
+import { isPlainObject } from '@vuepress/helper'
+
+import { resolveDirectoryScope, resolveGroupScope } from '../shared/index.js'
 
 /**
  * Options of `getSidebarStructureScopes`
@@ -30,12 +32,6 @@ export interface SidebarStructureScopesOptions {
   prefixKey: string
 }
 
-const normalizeScope = (scope: string): string =>
-  ensureEndingSlash(scope.startsWith('/') ? scope : `/${scope}`)
-
-const resolveScope = (prefix: string, scope: string): string =>
-  normalizeScope(scope.startsWith('/') ? scope : `${prefix}${scope}`)
-
 const collectScopes = (
   sidebar: unknown,
   prefix: string,
@@ -54,7 +50,10 @@ const collectScopes = (
     for (const item of sidebar) {
       if (!isPlainObject(item)) continue
 
-      const itemPrefix = resolveScope(prefix, String(item[prefixKey] ?? ''))
+      const itemPrefix = resolveGroupScope(
+        String(item[prefixKey] ?? ''),
+        prefix,
+      )
       const children: unknown = (item as Record<string, unknown>)[childrenKey]
 
       if (children === 'structure') scopes.add(itemPrefix)
@@ -68,9 +67,9 @@ const collectScopes = (
   if (isPlainObject(sidebar)) {
     for (const [key, value] of Object.entries(sidebar)) {
       if (value === 'structure') {
-        scopes.add(resolveScope(prefix, key))
+        scopes.add(resolveGroupScope(key, prefix))
       } else if (Array.isArray(value)) {
-        collectScopes(value, resolveScope(prefix, key), scopes, {
+        collectScopes(value, resolveGroupScope(key, prefix), scopes, {
           childrenKey,
           prefixKey,
         })
@@ -107,7 +106,7 @@ export const getSidebarStructureScopes = ({
   const localeDataMap = new Map<string, { sidebar?: unknown } | undefined>()
 
   for (const [path, data] of Object.entries(locales ?? {}))
-    localeDataMap.set(normalizeScope(path), data)
+    localeDataMap.set(resolveDirectoryScope(path), data)
 
   const localePaths = new Set<string>(['/', ...localeDataMap.keys()])
 

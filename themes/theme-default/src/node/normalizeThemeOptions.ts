@@ -2,10 +2,11 @@
 // oxlint-disable no-console -- unsupported classic values are reported on the console
 import { getEditLinkPattern, resolveRepoType } from '@vuepress/theme-helper'
 import {
-  ensureEndingSlash,
-  isLinkHttp,
-  isLinkWithProtocol,
-} from 'vuepress/shared'
+  resolveDirectoryScope,
+  resolveGroupScope,
+  resolveScopedLink,
+} from '@vuepress/theme-helper/shared'
+import { isLinkHttp } from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
@@ -137,69 +138,6 @@ const removeTrailingSlashes = (link: string): string => {
 
   return result
 }
-
-/**
- * Normalize a directory to the route scope it represents
- *
- * 将目录规范化为其代表的路由范围
- *
- * @param directory - The directory to normalize / 需要规范化的目录
- * @returns The route scope / 路由范围
- */
-const resolveDirectoryScope = (directory: string): string =>
-  ensureEndingSlash(directory.startsWith('/') ? directory : `/${directory}`)
-
-/**
- * Resolve the scope of a group from its `base`
- *
- * The `base` of a group is kept as is, so that the client still resolves the
- * page links (e.g. `/guide/foo.md`), the scope is only used to place the links
- * of the entries inside the group.
- *
- * 从分组的 `base` 解析其作用域
- *
- * 分组的 `base` 保持原样，以便客户端仍然解析页面链接（例如 `/guide/foo.md`），作用域仅用于定位分组内条目的链接。
- *
- * @param base - The `base` of the group / 分组的 `base`
- * @param scope - The scope of the parent / 父级的作用域
- * @returns The resolved scope / 解析后的作用域
- */
-const resolveGroupScope = (base: string | undefined, scope: string): string =>
-  base
-    ? resolveDirectoryScope(base.startsWith('/') ? base : `${scope}${base}`)
-    : scope
-
-/**
- * Whether a link is already absolute, external or points inside the page
- *
- * 判断链接是否已经是绝对链接、外部链接或指向页面内部
- *
- * @param link - The link to check / 需要判断的链接
- * @returns Whether the link needs no scope / 链接是否无需作用域
- */
-const isScopedLink = (link: string): boolean =>
-  link.startsWith('/') ||
-  link.startsWith('#') ||
-  link.startsWith('?') ||
-  isLinkWithProtocol(link)
-
-/**
- * Resolve the link of an entry against the scope of its group
- *
- * An empty link points to the directory index of the scope, a relative link is
- * placed inside the scope, and an absolute, external, hash or query link is
- * kept as is.
- *
- * 根据分组的作用域解析条目的链接
- *
- * 空链接指向作用域的目录首页，相对链接放置在作用域内，绝对链接、外部链接、哈希或查询链接保持原样。
- *
- * @param link - The link to resolve / 需要解析的链接
- * @param scope - The scope of the group / 分组的作用域
- * @returns The resolved link / 解析后的链接
- */
-const resolveScopedLink = (link: string, scope: string): string =>
-  isScopedLink(link) ? link : `${ensureEndingSlash(scope)}${link}`
 
 /**
  * Normalize a sidebar item written in the classic theme syntax

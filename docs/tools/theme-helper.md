@@ -331,6 +331,48 @@ It returns the generated items of a scope, typed by the generic parameter, or an
 
 The raw `SidebarStructureData` read from the generated module, keyed by the normalized scope.
 
+### resolveAutoLink
+
+```ts
+const { link, notFound, text, icon } = resolveAutoLink('/guide/README.md')
+// { link: '/guide/', notFound: false, text: 'Guide', icon: 'lucide:book' }
+```
+
+It resolves a link against the route table, so `README.md`, `*.md` and extension-less paths point to their real route. The text falls back to the title of the page, the `icon` is only present when the page meta has one, and the link is kept as is when the route is missing.
+
+### resolveLinkMeta
+
+```ts
+const { text, icon } = resolveLinkMeta('/guide/README.md')
+```
+
+It only returns the text and the icon of the target page, and an empty object when the route is missing.
+
+### resolveScopedLink
+
+```ts
+const link = resolveScopedLink('config.md', '/guide/')
+// '/guide/config.md'
+```
+
+It places a relative link inside a scope. Absolute, external, protocol, hash and query links are kept as is, and an empty link resolves to the scope itself. The same logic is available as `resolvePrefix(prefix, path)`, with the argument order of the `prefix` option of the classic theme.
+
+### resolveDirectoryScope
+
+```ts
+const scope = resolveDirectoryScope('guide')
+// '/guide/'
+```
+
+### resolveGroupScope
+
+```ts
+const scope = resolveGroupScope('api/', '/guide/')
+// '/guide/api/'
+```
+
+It resolves the scope of a group from its `base`, a base that does not start with a slash being relative to the scope of the parent group.
+
 ### useEditLink
 
 ```ts
