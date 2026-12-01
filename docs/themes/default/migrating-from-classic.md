@@ -75,19 +75,19 @@ The navbar keeps the `navbar` key and the classic item syntax: string items, `ch
 
 The sidebar keeps the `sidebar` key and the classic item syntax, including string items, `children`, `prefix` and `collapsible`. The default is `false`, so a site without a sidebar config no longer generates the heading sidebar. The `'heading'` mode and the `sidebarDepth` option are removed: use `@vuepress/plugin-toc` for a table of contents.
 
-| Classic                                | New                              | Notes                                                                     |
-| -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
-| `'/guide/'` (a string entry)           | same                             | The text is resolved from the title of the page at runtime.               |
-| `{ text, link }`                       | same                             | Same.                                                                     |
-| `{ text, children }`                   | same, or `{ text, items }`       | `children` is a deprecated alias of `items`.                              |
-| `{ text, prefix, children }`           | same, or `{ text, base, items }` | `prefix` is a deprecated alias of `base`.                                 |
-| `{ text, collapsible }`                | same                             | `expanded: true` makes the group start expanded.                          |
-| `{ text, collapsed }`                  | —                                | Removed; use `collapsible` with `expanded`.                               |
-| `{ text, ariaLabel }`                  | —                                | Not supported.                                                            |
-| —                                      | `{ icon }`                       | The icon of the item.                                                     |
-| —                                      | `{ activeMatch, exact }`         | Control when the item is active.                                          |
-| —                                      | `{ docFooterText }`              | The text used by the previous/next links.                                 |
-| sidebar object keyed by the page paths | same                             | Each value can be an array, `false`, `'structure'`, or `{ items, base }`. |
+| Classic                                | New                              | Notes                                                                                                                   |
+| -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `'/guide/'` (a string entry)           | same                             | The text is resolved from the title of the page at runtime.                                                             |
+| `{ text, link }`                       | same                             | Same.                                                                                                                   |
+| `{ text, children }`                   | same, or `{ text, items }`       | `children` is a deprecated alias of `items`.                                                                            |
+| `{ text, prefix, children }`           | same, or `{ text, base, items }` | `prefix` is a deprecated alias of `base`. Unlike `prefix`, `base` also applies to the relative link of the item itself. |
+| `{ text, collapsible }`                | same                             | `expanded: true` makes the group start expanded.                                                                        |
+| `{ text, collapsed }`                  | —                                | Removed; use `collapsible` with `expanded`.                                                                             |
+| `{ text, ariaLabel }`                  | —                                | Not supported.                                                                                                          |
+| —                                      | `{ icon }`                       | The icon of the item.                                                                                                   |
+| —                                      | `{ activeMatch, exact }`         | Control when the item is active.                                                                                        |
+| —                                      | `{ docFooterText }`              | The text used by the previous/next links.                                                                               |
+| sidebar object keyed by the page paths | same                             | Each value can be an array, `false`, `'structure'`, or `{ items, base }`.                                               |
 
 ### Document Footer
 

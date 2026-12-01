@@ -1,4 +1,5 @@
-// oxlint-disable vitest/no-hooks, no-console -- the deprecation warnings are asserted
+// oxlint-disable typescript/no-deprecated, vitest/no-hooks, no-console -- the deprecated
+// options are asserted here, and oxc reports a false positive on `link`
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -393,6 +394,143 @@ describe('links', () => {
           },
         ],
       },
+    ])
+  })
+
+  it('should apply the base of a group to the link of the group and its items', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: [
+          {
+            text: 'Comment',
+            base: 'comment/',
+            link: 'guide.md',
+            items: ['index.md'],
+          },
+          {
+            text: 'Guide',
+            base: '/guide/',
+            link: 'install.md',
+            items: ['api.md'],
+          },
+          {
+            text: 'Absolute',
+            base: 'api/',
+            link: '/root.md',
+            items: ['/other.md', '#hash', ''],
+          },
+          {
+            text: 'Nested',
+            base: 'root/',
+            link: 'index.md',
+            items: [
+              {
+                text: 'Inner',
+                base: 'inner/',
+                link: 'guide.md',
+                items: ['a.md'],
+              },
+            ],
+          },
+        ],
+      }).sidebar,
+    ).toStrictEqual([
+      {
+        text: 'Comment',
+        base: 'comment/',
+        link: '/comment/guide.md',
+        items: [{ link: '/comment/index.md' }],
+      },
+      {
+        text: 'Guide',
+        base: '/guide/',
+        link: '/guide/install.md',
+        items: [{ link: '/guide/api.md' }],
+      },
+      {
+        text: 'Absolute',
+        base: 'api/',
+        link: '/root.md',
+        items: [{ link: '/other.md' }, { link: '#hash' }, { link: '/api/' }],
+      },
+      {
+        text: 'Nested',
+        base: 'root/',
+        link: '/root/index.md',
+        items: [
+          {
+            text: 'Inner',
+            base: 'inner/',
+            link: '/root/inner/guide.md',
+            items: [{ link: '/root/inner/a.md' }],
+          },
+        ],
+      },
+    ])
+  })
+
+  it('should apply a relative base of a group to its link under a sidebar key', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: {
+          '/guide/': [
+            {
+              text: 'API',
+              base: 'api/',
+              link: 'index.md',
+              items: ['a.md'],
+            },
+          ],
+        },
+      }).sidebar,
+    ).toStrictEqual({
+      '/guide/': [
+        {
+          text: 'API',
+          base: 'api/',
+          link: '/guide/api/index.md',
+          items: [{ link: '/guide/api/a.md' }],
+        },
+      ],
+    })
+  })
+
+  it('should apply the deprecated prefix of a group to the link of the group', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: [
+          {
+            text: 'Guide',
+            prefix: '/guide/',
+            link: 'install.md',
+            children: ['a.md'],
+          },
+        ],
+      }).sidebar,
+    ).toStrictEqual([
+      {
+        text: 'Guide',
+        base: '/guide/',
+        link: '/guide/install.md',
+        items: [{ link: '/guide/a.md' }],
+      },
+    ])
+  })
+
+  it('should apply the base of a structure group to the link of the group', () => {
+    expect(
+      normalizeThemeConfig({
+        sidebar: [
+          {
+            text: 'API',
+            base: 'api/',
+            link: 'index.md',
+            items: 'structure',
+          },
+        ],
+      }).sidebar,
+    ).toStrictEqual([
+      { text: 'API', base: 'api/', link: '/api/index.md', items: 'structure' },
     ])
   })
 

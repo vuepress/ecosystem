@@ -321,7 +321,7 @@ export default defineUserConfig({
 
 @`sidebar[*].base` type=string
 
-拼接在项目及其子项链接前的基路径，使子项链接可以写成相对形式。
+拼接在条目自身及其子项的相对链接前的基路径。相对的基路径会相对于父分组的作用域解析，绝对链接、外部链接、协议链接、哈希与查询链接则保持原样。
 
 @`sidebar[*].prefix` type=string
 

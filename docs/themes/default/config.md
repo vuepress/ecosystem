@@ -321,7 +321,7 @@ Whether the item is active only on the exact page of its link. Sidebar items kee
 
 @`sidebar[*].base` type=string
 
-The base path prepended to the links of the item and its children, so that child links can be written relatively.
+The base path prepended to the relative link of the item and to the relative links of its children. A relative base is resolved against the scope of the parent group, while absolute, external, protocol, hash and query links are kept as is.
 
 @`sidebar[*].prefix` type=string
 
