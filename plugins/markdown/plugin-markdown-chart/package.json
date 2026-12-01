@@ -14,7 +14,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/markdown-chart.html",
+  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/revealjs.html",
+  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/revealjs/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
