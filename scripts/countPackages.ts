@@ -3,6 +3,11 @@ import path from 'node:path'
 
 import picocolors from 'picocolors'
 
+import {
+  formatPackageCountLine,
+  README_COUNT_PATTERN,
+} from './packageCounts.js'
+
 /**
  * Count the published packages of this monorepo.
  *
@@ -20,8 +25,6 @@ import picocolors from 'picocolors'
 
 const ROOT = path.resolve(import.meta.dirname, '../')
 const README = path.join(ROOT, 'README.md')
-const README_PATTERN =
-  /^This repo contains \d+ official plugins? and \d+ official themes?\.$/mu
 
 interface PackageMeta {
   name: string
@@ -123,11 +126,12 @@ printSection('Tools', toolGroups)
 
 const plugins = countPublished(flatten(pluginGroups))
 const themes = countPublished(flatten(themeGroups))
+const tools = countPublished(flatten(toolGroups))
 
 if (process.argv.includes('--write')) {
   const readme = await readFile(README, 'utf8')
 
-  if (!README_PATTERN.test(readme)) {
+  if (!README_COUNT_PATTERN.test(readme)) {
     console.error(
       `\n${picocolors.red('Failed to find the package count line in README.md')}`,
     )
@@ -135,10 +139,8 @@ if (process.argv.includes('--write')) {
     process.exit(1)
   }
 
-  const line = `This repo contains ${plugins} official ${
-    plugins === 1 ? 'plugin' : 'plugins'
-  } and ${themes} official ${themes === 1 ? 'theme' : 'themes'}.`
+  const line = formatPackageCountLine({ plugins, themes, tools })
 
-  await writeFile(README, readme.replace(README_PATTERN, line), 'utf8')
+  await writeFile(README, readme.replace(README_COUNT_PATTERN, line), 'utf8')
   console.log(`\nUpdated README.md: ${picocolors.cyan(line)}`)
 }
