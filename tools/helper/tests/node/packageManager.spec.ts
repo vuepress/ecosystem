@@ -37,6 +37,23 @@ describe(getPackageManagerSetting, () => {
       getPackageManagerSetting(path.resolve(fixtures, 'config/pnpm')),
     ).toBe('pnpm')
   })
+
+  it('should not search parent directories when deep is false', () => {
+    // The result is cached per directory once it is found, so the shallow
+    // lookup has to run before the deep one.
+    expect(
+      getPackageManagerSetting(path.resolve(fixtures, 'deep/child'), false),
+    ).toBeNull()
+  })
+
+  it('should find the package manager in the closest parent directory', () => {
+    expect(getPackageManagerSetting(path.resolve(fixtures, 'deep/child'))).toBe(
+      'pnpm',
+    )
+    expect(getPackageManagerSetting(path.resolve(fixtures, 'deep'))).toBe(
+      'pnpm',
+    )
+  })
 })
 
 describe(getTypeofLockFile, () => {

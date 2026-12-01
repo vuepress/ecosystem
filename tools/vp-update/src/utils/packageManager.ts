@@ -54,12 +54,35 @@ export const isPackageManagerInstalled = (
   return false
 }
 
+const readPackageManagerSetting = (dir: string): PackageManager | null => {
+  const configPath = path.resolve(dir, PACKAGE_CONFIG)
+
+  if (!existsSync(configPath)) return null
+
+  try {
+    const { packageManager: packageManagerSettings } = JSON.parse(
+      readFileSync(configPath, 'utf-8'),
+    ) as Record<string, unknown> & { packageManager?: string }
+
+    if (!packageManagerSettings) return null
+
+    return packageManagerSettings.split('@')[0] as PackageManager
+  } catch {
+    // Ignore an invalid package.json, and keep searching the parents
+    return null
+  }
+}
+
 /**
  * Get package manager setting in package.json
  *
+ * The package.json of `cwd` is checked first. With `deep`, the parent
+ * directories are searched one by one up to the filesystem root, and the first
+ * package.json declaring `packageManager` wins.
+ *
  * @param cwd Current working directory
  * @param deep Whether to search in parent directories
- * @returns The type of lock file
+ * @returns The type of package manager
  */
 export const getPackageManagerSetting = (
   cwd = process.cwd(),
@@ -71,47 +94,22 @@ export const getPackageManagerSetting = (
 
   if (status != null) return status
 
-  if (existsSync(path.resolve(cwd, PACKAGE_CONFIG))) {
-    const { packageManager: packageManagerSettings } = JSON.parse(
-      readFileSync(path.resolve(cwd, PACKAGE_CONFIG), 'utf-8'),
-    ) as Record<string, unknown> & { packageManager?: string }
-
-    if (packageManagerSettings) {
-      const packageManager = packageManagerSettings.split(
-        '@',
-      )[0] as PackageManager
-
-      localCache.set(key, packageManager)
-
-      return packageManager
-    }
-  }
+  let type = readPackageManagerSetting(cwd)
 
   if (deep) {
     let dir = cwd
 
-    while (dir !== path.dirname(dir)) {
+    while (!type && dir !== path.dirname(dir)) {
       dir = path.dirname(dir)
-
-      if (existsSync(path.resolve(cwd, PACKAGE_CONFIG))) {
-        const { packageManager: packageManagerSettings } = JSON.parse(
-          readFileSync(path.resolve(cwd, PACKAGE_CONFIG), 'utf-8'),
-        ) as Record<string, unknown> & { packageManager?: string }
-
-        if (packageManagerSettings) {
-          const packageManager = packageManagerSettings.split(
-            '@',
-          )[0] as PackageManager
-
-          localCache.set(key, packageManager)
-
-          return packageManager
-        }
-      }
+      type = readPackageManagerSetting(dir)
     }
   }
 
-  return null
+  if (!type) return null
+
+  localCache.set(key, type)
+
+  return type
 }
 
 const getLockFileTypeInDir = (dir: string): PackageManager | null => {
