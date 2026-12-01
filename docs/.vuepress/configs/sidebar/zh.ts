@@ -258,6 +258,18 @@ export const sidebarZh: SidebarOptions = {
       ],
     },
     {
+      text: '@vuepress/highlighter-helper',
+      link: 'highlighter-helper',
+    },
+    {
+      text: '@vuepress/search-helper',
+      link: 'search-helper',
+    },
+    {
+      text: '@vuepress/shiki-twoslash',
+      link: 'shiki-twoslash',
+    },
+    {
       text: '@vuepress/theme-helper',
       icon: 'hammer',
       link: 'theme-helper',

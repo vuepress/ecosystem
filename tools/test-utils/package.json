@@ -7,7 +7,7 @@
     "test-utils",
     "vuepress"
   ],
-  "homepage": "https://ecosystem.vuejs.press/tools/test-utils/",
+  "homepage": "https://ecosystem.vuejs.press/tools/test-utils.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
