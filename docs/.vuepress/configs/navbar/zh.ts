@@ -48,6 +48,9 @@ export const navbarZh: NavbarOptions = [
     prefix: '/zh/tools/',
     children: [
       'helper/',
+      { text: '@vuepress/highlighter-helper', link: 'highlighter-helper' },
+      { text: '@vuepress/search-helper', link: 'search-helper' },
+      { text: '@vuepress/shiki-twoslash', link: 'shiki-twoslash' },
       { text: '@vuepress/theme-helper', link: 'theme-helper' },
       { text: '@vuepress/test-utils', link: 'test-utils' },
     ],
