@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/preview.html",
+  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/markdown-preview.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

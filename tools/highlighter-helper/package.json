@@ -7,7 +7,7 @@
     "highlighter-helper",
     "vuepress"
   ],
-  "homepage": "https://ecosystem.vuejs.press/tools/highlighter-helper/",
+  "homepage": "https://ecosystem.vuejs.press/tools/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
