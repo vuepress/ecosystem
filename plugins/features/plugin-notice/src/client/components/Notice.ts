@@ -62,7 +62,8 @@ export const Notice = defineComponent({
     const footerAction = (link?: string): void => {
       if (link) {
         if (isLinkAbsolute(link)) void router.push(link)
-        else if (isLinkHttp(link)) window.open(link)
+        else if (isLinkHttp(link))
+          window.open(link, '_blank', 'noopener,noreferrer')
       }
 
       closeModal()
