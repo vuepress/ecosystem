@@ -15,6 +15,7 @@ import type { PackageManager } from './packageManager.js'
 export const updatePackages = async (
   packageManager: PackageManager,
   dependencies: Record<string, string>,
+  cwd = process.cwd(),
 ): Promise<void> => {
   await Promise.all(
     Object.keys(dependencies).map(async (dependency) => {
@@ -39,6 +40,7 @@ export const updatePackages = async (
           packageManager,
           dependency,
           'next',
+          cwd,
         )}`
 
         return
@@ -52,6 +54,7 @@ export const updatePackages = async (
           packageManager,
           dependency,
           'next',
+          cwd,
         )
 
         return
@@ -65,6 +68,7 @@ export const updatePackages = async (
           packageManager,
           dependency,
           'latest',
+          cwd,
         )}`
 
         return
@@ -78,6 +82,7 @@ export const updatePackages = async (
           packageManager,
           dependency,
           'auto',
+          cwd,
         )
       }
     }),
