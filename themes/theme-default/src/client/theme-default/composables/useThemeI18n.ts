@@ -2,9 +2,20 @@ import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
 import { useSiteLocaleData } from 'vuepress/client'
 
-import type { ThemeLocaleText } from '../../../shared/locales/index.js'
-import { normalizeNotFoundOptions } from '../shared.js'
+import type { ThemeI18n } from '../../../shared/locales.js'
 import type { ThemeConfig } from '../shared.js'
+
+/**
+ * Built-in texts injected by the theme at build time
+ *
+ * 主题在构建期注入的内置文案
+ *
+ * Only the languages used by the site locales are resolved and injected, so a
+ * site never bundles the translations of the languages it does not use.
+ *
+ * 只解析并注入站点语言所使用到的语言，因此站点不会打包未使用语言的翻译。
+ */
+declare const __THEME_I18NS__: Record<string, ThemeI18n> | undefined
 
 /**
  * Resolve the texts of the theme for the current site locale
@@ -18,34 +29,20 @@ import type { ThemeConfig } from '../shared.js'
  *
  * @returns The resolved texts / 解析后的文案
  */
-/**
- * Built-in texts injected by the theme at build time
- *
- * 主题在构建期注入的内置文案
- *
- * Only the languages used by the site locales are resolved and injected, so a
- * site never bundles the translations of the languages it does not use.
- *
- * 只解析并注入站点语言所使用到的语言，因此站点不会打包未使用语言的翻译。
- */
-declare const __THEME_TEXTS__: Record<string, ThemeLocaleText> | undefined
-
-export const useThemeText = () => {
+export const useThemeI18n = () => {
   const theme = useThemeLocaleData<ThemeConfig>()
   const siteLocale = useSiteLocaleData()
 
-  return computed<ThemeLocaleText>(() => {
+  return computed<ThemeI18n>(() => {
     const injected =
-      typeof __THEME_TEXTS__ === 'object' ? __THEME_TEXTS__ : undefined
+      typeof __THEME_I18NS__ === 'object' ? __THEME_I18NS__ : undefined
     const text =
       injected?.[siteLocale.value.lang] ??
       injected?.['en-US'] ??
       Object.values(injected ?? {})[0] ??
-      ({} as ThemeLocaleText)
+      ({} as ThemeI18n)
     const themeData = theme.value
-    const { docFooter, editLink, lastUpdated, outline } = themeData
-
-    const notFound = normalizeNotFoundOptions(themeData.notFound)
+    const { docFooter, editLink, lastUpdated, notFound, outline } = themeData
 
     return {
       darkModeSwitchLabel:
@@ -83,9 +80,9 @@ export const useThemeText = () => {
         (typeof outline === 'object' && !Array.isArray(outline)
           ? outline.label
           : undefined) || text.outlineLabel,
-      notFoundTitle: notFound.title || text.notFoundTitle,
-      notFoundQuote: notFound.quote || text.notFoundQuote,
-      notFoundLinkText: notFound.linkText || text.notFoundLinkText,
+      notFoundTitle: notFound?.title || text.notFoundTitle,
+      notFoundQuote: notFound?.quote || text.notFoundQuote,
+      notFoundLinkText: notFound?.linkText || text.notFoundLinkText,
     }
   })
 }

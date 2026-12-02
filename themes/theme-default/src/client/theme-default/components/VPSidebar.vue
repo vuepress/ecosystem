@@ -3,10 +3,10 @@ import { ref, useTemplateRef, watch } from 'vue'
 
 import { useBodyScrollLock } from '../composables/useBodyScrollLock.js'
 import { useLayout } from '../composables/useLayout.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSidebarGroup from './VPSidebarGroup.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const { sidebarGroups, hasSidebar } = useLayout()
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useContributors } from '../composables/useContributors.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const contributors = useContributors()
 </script>

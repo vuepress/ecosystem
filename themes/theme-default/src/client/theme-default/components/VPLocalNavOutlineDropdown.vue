@@ -4,11 +4,11 @@ import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
 import { useBodyScrollLock } from '../composables/useBodyScrollLock.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { OutlineItem } from '../shared.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const props = defineProps<{
   headers: OutlineItem[]

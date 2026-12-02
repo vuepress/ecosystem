@@ -9,13 +9,13 @@ import {
 import { useContributors } from '../composables/useContributors.js'
 import { useEditLink } from '../composables/useEditLink.js'
 import { usePrevNext } from '../composables/usePrevNext.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 import VPDocFooterContributors from './VPDocFooterContributors.vue'
 import VPDocFooterLastUpdated from './VPDocFooterLastUpdated.vue'
 import VPLink from './VPLink.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const frontmatter = useThemePageFrontmatter()

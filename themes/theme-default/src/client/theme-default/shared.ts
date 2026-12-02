@@ -1,11 +1,6 @@
 import { ensureLeadingSlash } from '@vuepress/helper/client'
 
-import type {
-  HeadConfig,
-  NotFoundOptions,
-  SiteData,
-  ThemeConfig,
-} from '../../shared/types.js'
+import type { HeadConfig, SiteData } from '../../shared/types.js'
 
 export type {
   HeadConfig,
@@ -363,28 +358,6 @@ export function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/&(?![\w#]+;)/g, '&amp;')
-}
-
-/**
- * Normalize the not found options
- *
- * 归一化 404 页面选项
- *
- * The theme options are normalized when the site is built, where the classic
- * list of messages is replaced by an object. Placeholder pages and direct
- * client data can still contain the list, so the client normalizes it too.
- *
- * 站点构建时主题选项已被归一化，经典写法（消息数组）会被替换为对象。占位页与直接的客户端数据仍可能包含数组，因此客户端再归一化一次。
- *
- * @param notFound - The not found options / 404 页面选项
- * @returns The normalized options / 归一化后的选项
- */
-export function normalizeNotFoundOptions(
-  notFound: ThemeConfig['notFound'],
-): NotFoundOptions {
-  if (Array.isArray(notFound)) return { quote: notFound[0] }
-
-  return notFound ?? {}
 }
 
 type ObjectType = Record<PropertyKey, any>

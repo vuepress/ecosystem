@@ -1,7 +1,7 @@
 import { stubClientDefines } from '@vuepress/test-utils'
 import type { ClientConfig } from 'vuepress/client'
 
-import { resolveThemeLocaleText } from '../../src/shared/locales/index.js'
+import { resolveThemeI18n } from '../../src/node/locales/index.js'
 
 /**
  * Create the client configs of the plugins and of the theme
@@ -33,10 +33,10 @@ export const createClientConfigs = async (): Promise<ClientConfig[]> => {
  *
  * @param langs - Languages of the rendered site locales / 用例渲染的站点语言
  */
-export const stubThemeTexts = (langs: readonly string[] = ['en-US']): void => {
+export const stubThemeI18n = (langs: readonly string[] = ['en-US']): void => {
   stubClientDefines({
-    __THEME_TEXTS__: Object.fromEntries(
-      langs.map((lang) => [lang, resolveThemeLocaleText(lang)]),
+    __THEME_I18NS__: Object.fromEntries(
+      langs.map((lang) => [lang, resolveThemeI18n(lang)]),
     ),
   })
 }

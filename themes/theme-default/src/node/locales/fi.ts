@@ -1,6 +1,8 @@
-import type { ThemeLocaleText } from './types.js'
+import type { DefaultLocaleInfo } from '@vuepress/helper'
 
-export const fiTexts: [string[], ThemeLocaleText][] = [
+import type { ThemeI18n } from '../../shared/locales.js'
+
+export const fiI18n: DefaultLocaleInfo<ThemeI18n> = [
   [
     ['fi', 'fi-FI'],
     {

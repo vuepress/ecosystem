@@ -2,10 +2,10 @@
 import { inject, ref, watchPostEffect } from 'vue'
 
 import { useDarkMode } from '../../composables/useDarkMode.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitch from './VPSwitch.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const isDark = useDarkMode()
 

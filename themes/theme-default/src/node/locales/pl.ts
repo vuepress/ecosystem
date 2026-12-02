@@ -1,6 +1,8 @@
-import type { ThemeLocaleText } from './types.js'
+import type { DefaultLocaleInfo } from '@vuepress/helper'
 
-export const plTexts: [string[], ThemeLocaleText][] = [
+import type { ThemeI18n } from '../../shared/locales.js'
+
+export const plI18n: DefaultLocaleInfo<ThemeI18n> = [
   [
     ['pl', 'pl-PL'],
     {

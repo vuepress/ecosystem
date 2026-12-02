@@ -4,16 +4,15 @@ import { computed } from 'vue'
 import { withBase } from 'vuepress/client'
 
 import { useLangs } from './composables/useLangs.js'
-import { useThemeText } from './composables/useThemeText.js'
-import { normalizeNotFoundOptions } from './shared.js'
-import type { ThemeConfig } from './shared.js'
+import { useThemeI18n } from './composables/useThemeI18n.js'
+import type { NotFoundOptions, ThemeConfig } from './shared.js'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { currentLang } = useLangs()
 
-const notFound = computed(() => normalizeNotFoundOptions(theme.value.notFound))
+const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
 </script>
 
 <template>

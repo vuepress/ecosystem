@@ -5,12 +5,12 @@ import {
   usePageRelativePath,
   useThemePageData,
 } from '../../composables/useThemePageData.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 
 export function useEditLink() {
   const theme = useThemeLocaleData<ThemeConfig>()
-  const text = useThemeText()
+  const text = useThemeI18n()
   const page = useThemePageData()
   const relativePath = usePageRelativePath()
 

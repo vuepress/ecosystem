@@ -3,7 +3,7 @@
  *
  * 主题的内置文案，主题配置项可以覆盖它们
  */
-export interface ThemeLocaleText {
+export interface ThemeI18n {
   /** Accessible label of the dark mode switch / 暗色模式切换的无障碍标签 */
   darkModeSwitchLabel: string
 

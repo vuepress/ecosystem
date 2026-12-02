@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { useLangs } from '../composables/useLangs.js'
 import { useAppearanceSwitch } from '../composables/useNav.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 import { resolveNavData } from '../support/nav.js'
 import VPFlyout from './VPFlyout.vue'
@@ -15,7 +15,7 @@ import VPNavAppearance from './VPNavAppearance.vue'
 import VPNavTranslations from './VPNavTranslations.vue'
 import VPSocialLinks from './VPSocialLinks.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { localeLinks, currentLang } = useLangs({

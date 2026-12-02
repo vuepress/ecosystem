@@ -3,10 +3,10 @@ import { useWindowScroll } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 
 import { useLayout } from '../composables/useLayout.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 defineProps<{
   open: boolean

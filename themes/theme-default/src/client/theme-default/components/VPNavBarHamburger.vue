@@ -2,9 +2,9 @@
 import { useTemplateRef, watchEffect } from 'vue'
 
 import { useNav } from '../composables/useNav.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 defineProps<{
   active: boolean

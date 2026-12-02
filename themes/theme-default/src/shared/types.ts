@@ -651,14 +651,9 @@ export interface ThemeConfig {
   /**
    * Customize text of 404 page
    *
-   * The classic theme syntax (`notFound: string[]`) is normalized at build
-   * time: the first item is used as the quote.
-   *
    * 自定义 404 页面的文本
-   *
-   * Classic 主题的写法（`notFound: string[]`）会在构建期被归一化：第一项会被用作引文。
    */
-  notFound?: NotFoundOptions | string[]
+  notFound?: NotFoundOptions
 
   /**
    * Color mode of the classic theme, use `appearance` instead

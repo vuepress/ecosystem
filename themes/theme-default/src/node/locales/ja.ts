@@ -1,6 +1,8 @@
-import type { ThemeLocaleText } from './types.js'
+import type { DefaultLocaleInfo } from '@vuepress/helper'
 
-export const jaTexts: [string[], ThemeLocaleText][] = [
+import type { ThemeI18n } from '../../shared/locales.js'
+
+export const jaI18n: DefaultLocaleInfo<ThemeI18n> = [
   [
     ['ja', 'ja-JP'],
     {

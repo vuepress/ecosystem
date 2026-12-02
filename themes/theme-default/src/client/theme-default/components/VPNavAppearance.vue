@@ -3,10 +3,10 @@ import { computed, useId } from 'vue'
 
 import { useAppearanceSwitch } from '../composables/useNav.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitchAppearance from './VPSwitchAppearance.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const props = defineProps<{
   /** Labeled row (nav screen and `⋯` menu) instead of the bare switch */

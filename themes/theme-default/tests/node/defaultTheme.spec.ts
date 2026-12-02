@@ -194,8 +194,8 @@ describe(defaultTheme, () => {
       >
     )(app, true)
     const texts = (
-      define as { __THEME_TEXTS__: Record<string, { pagerLabel: string }> }
-    ).__THEME_TEXTS__
+      define as { __THEME_I18NS__: Record<string, { pagerLabel: string }> }
+    ).__THEME_I18NS__
 
     expect(Object.keys(texts)).toStrictEqual([
       'en-US',
@@ -222,8 +222,8 @@ describe(defaultTheme, () => {
       >
     )(app, true)
     const texts = (
-      define as { __THEME_TEXTS__: Record<string, { pagerLabel: string }> }
-    ).__THEME_TEXTS__
+      define as { __THEME_I18NS__: Record<string, { pagerLabel: string }> }
+    ).__THEME_I18NS__
 
     expect(Object.keys(texts)).toStrictEqual(['zh-CN'])
     expect(texts['zh-CN'].pagerLabel).toBe('翻页导航')

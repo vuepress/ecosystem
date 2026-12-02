@@ -2,9 +2,9 @@
 import { useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vuepress/client'
 
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 defineProps<{
   // the component has two root nodes, so `inert` can't fall through

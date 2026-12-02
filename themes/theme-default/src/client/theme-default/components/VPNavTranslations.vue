@@ -3,12 +3,12 @@ import { computed, ref, useId } from 'vue'
 
 import { useLangs } from '../composables/useLangs.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPFlyout from './VPFlyout.vue'
 import VPLink from './VPLink.vue'
 import VPMenuLink from './VPMenuLink.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const props = defineProps<{
   /** Accordion inside the nav screen */

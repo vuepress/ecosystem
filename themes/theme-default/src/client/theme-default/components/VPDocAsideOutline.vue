@@ -3,10 +3,10 @@ import { useTemplateRef } from 'vue'
 
 import { useActiveAnchor } from '../composables/useActiveAnchor.js'
 import { useLayout } from '../composables/useLayout.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const container = useTemplateRef('container')
 const marker = useTemplateRef('marker')

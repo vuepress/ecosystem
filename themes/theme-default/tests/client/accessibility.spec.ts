@@ -6,12 +6,12 @@ import type {
 import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 
-import { resolveThemeLocaleText } from '../../src/shared/locales/index.js'
-import { createClientConfigs, stubThemeTexts } from './utils.js'
+import { resolveThemeI18n } from '../../src/node/locales/index.js'
+import { createClientConfigs, stubThemeI18n } from './utils.js'
 
 // the texts are injected by the build, so stub every language used below
 // oxlint-disable-next-line vitest/require-hook
-stubThemeTexts([
+stubThemeI18n([
   'de-AT',
   'de-CH',
   'en-GB',
@@ -188,9 +188,9 @@ describe('accessibility labels', () => {
     // the build injects only the languages of the site locales, so the client
     // must not carry a table of its own
     const restore = stubClientDefines({
-      __THEME_TEXTS__: {
+      __THEME_I18NS__: {
         'en-US': {
-          ...resolveThemeLocaleText('en-US'),
+          ...resolveThemeI18n('en-US'),
           pagerLabel: 'Injected Pager',
           sidebarNavLabel: 'Injected Sidebar',
         },

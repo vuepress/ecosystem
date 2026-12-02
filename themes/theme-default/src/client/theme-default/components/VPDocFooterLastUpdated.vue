@@ -11,10 +11,10 @@ import {
 import { usePageLang } from 'vuepress/client'
 
 import { usePageLastUpdated } from '../../composables/useThemePageData.js'
-import { useThemeText } from '../composables/useThemeText.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 
-const text = useThemeText()
+const text = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const pageLang = usePageLang()
