@@ -1,6 +1,6 @@
 import type { HeadConfig } from 'vuepress/core'
 
-import { base } from './deployment.js'
+import { base, isMirror } from './deployment.js'
 
 /**
  * Resolve a file of the `public` directory against the deployment base.
@@ -46,5 +46,9 @@ export const head: HeadConfig[] = [
       color: '#3eaf7c',
     },
   ],
+  // the mirror copies the production site, so it must never be indexed
+  ...(isMirror
+    ? [['meta', { name: 'robots', content: 'noindex, nofollow' }] as HeadConfig]
+    : []),
   ['meta', { name: 'theme-color', content: '#3eaf7c' }],
 ]
