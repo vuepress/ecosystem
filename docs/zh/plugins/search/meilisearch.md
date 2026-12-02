@@ -166,7 +166,6 @@ docker run -t --rm \
   --clean-cache          在生成之前清理缓存文件
   --clean-temp           在生成之前清理临时文件
   --full-scrape          强制执行全量抓取
-  --no-full-scrape       禁用全量抓取
   --diff-depth <number>  回看提交数以检测变更 (默认: 1)
   --debug                启用调试模式
   -V, --version          输出版本号
@@ -177,7 +176,7 @@ docker run -t --rm \
 
 - `vp-meilisearch-scrapper` 需要在 Git 项目中运行。
 - `scraper-path` 必须正确指向你的抓取器配置文件，这个文件应正确设置除了 `only_urls` 之外的所有必要字段。
-- 如果需要完整抓取，请在提交消息中添加 `[full-scrape]`，或传入 `--full-scrape` 参数，CLI 将移除 `only_urls` 字段以执行完整抓取。你也可以传入 `--no-full-scrape` 来显式禁用全量抓取，即使提交消息中包含 `[full-scrape]`。
+- 如果需要完整抓取，请在提交消息中添加 `[full-scrape]`，或传入 `--full-scrape` 参数，CLI 将移除 `only_urls` 字段以执行完整抓取。
 - 当没有 Markdown 文件变更时，CLI 会以退出码 `2` 退出，表示应跳过抓取。
 
 :::

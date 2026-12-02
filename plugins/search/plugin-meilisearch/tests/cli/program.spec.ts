@@ -48,12 +48,6 @@ describe('meilisearch CLI', () => {
     expect(options?.fullScrape).toBe(true)
   })
 
-  it('should disable a full scrape with --no-full-scrape', async () => {
-    const options = await parse(['--no-full-scrape'])
-
-    expect(options?.fullScrape).toBe(false)
-  })
-
   it('should leave the full scrape decision to the commit message by default', async () => {
     const options = await parse([])
 

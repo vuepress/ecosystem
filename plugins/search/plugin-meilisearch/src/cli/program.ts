@@ -26,7 +26,6 @@ export const createMeiliSearchProgram = (): Command => {
     .option('--clean-temp', 'Clean the temporary files before generation')
     .option('--debug', 'Enable debug mode')
     .option('--full-scrape', 'Force a full re-scrape')
-    .option('--no-full-scrape', 'Disable a full re-scrape')
     .option(
       '--diff-depth <number>',
       'Number of commits to look back for changes',

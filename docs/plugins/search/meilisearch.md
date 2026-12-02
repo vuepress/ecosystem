@@ -166,7 +166,6 @@ Options:
   --clean-cache          Clean the cache files before generation
   --clean-temp           Clean the temporary files before generation
   --full-scrape          Force a full re-scrape
-  --no-full-scrape       Disable a full re-scrape
   --diff-depth <number>  Number of commits to look back for changes (default: 1)
   --debug                Enable debug mode
   -V, --version          output the version number
@@ -177,7 +176,7 @@ Options:
 
 - `vp-meilisearch-crawler` needs to be run in a Git project.
 - `scraper-path` must correctly point to your scraper configuration file, which should be properly set up with all necessary fields except for `only_urls`.
-- If a full scrape is required, add `[full-scrape]` in the commit msg, or pass `--full-scrape` flag, and the cli will remove `only_urls` from the config file to perform a full scrape. You can also pass `--no-full-scrape` to explicitly disable full scrape even if the commit message contains `[full-scrape]`.
+- If a full scrape is required, add `[full-scrape]` in the commit msg, or pass `--full-scrape` flag, and the cli will remove `only_urls` from the config file to perform a full scrape.
 - When no markdown files are changed, the cli exits with code `2` to indicate that scraping should be skipped.
 
 :::
