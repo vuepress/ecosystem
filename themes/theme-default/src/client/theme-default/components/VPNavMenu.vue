@@ -3,10 +3,13 @@ import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
 
 import { useNavOverflow } from '../composables/useNavOverflow.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import type { ThemeConfig } from '../shared.js'
 import { resolveNavData } from '../support/nav.js'
 import VPNavMenuGroup from './VPNavMenuGroup.vue'
 import VPNavMenuLink from './VPNavMenuLink.vue'
+
+const text = useThemeText()
 
 const props = defineProps<{
   screen?: boolean
@@ -29,7 +32,7 @@ function isVisible(index: number) {
 <template>
   <nav
     v-if="nav"
-    :aria-label="theme.navMenuLabel || 'Main Navigation'"
+    :aria-label="text.navMenuLabel"
     class="vp-nav-menu"
     :class="screen ? 'vp-nav-screen-menu' : 'vp-navbar-menu'"
     :ref="(el) => overflow?.setMenuEl(el as HTMLElement | null)"

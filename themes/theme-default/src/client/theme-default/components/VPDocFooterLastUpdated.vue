@@ -11,7 +11,10 @@ import {
 import { usePageLang } from 'vuepress/client'
 
 import { usePageLastUpdated } from '../../composables/useThemePageData.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import type { ThemeConfig } from '../shared.js'
+
+const text = useThemeText()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const pageLang = usePageLang()
@@ -54,7 +57,7 @@ onMounted(() => {
 
 <template>
   <p class="vp-last-updated">
-    <bdi>{{ lastUpdatedOptions.text || 'Last updated' }}: </bdi>
+    <bdi>{{ text.lastUpdatedText }}: </bdi>
     <time ref="timeRef" dir="auto" :datetime="isoDatetime">{{ datetime }}</time>
   </p>
 </template>

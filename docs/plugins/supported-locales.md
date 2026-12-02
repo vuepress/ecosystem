@@ -4,7 +4,7 @@ icon: languages
 
 # Locales
 
-Every official plugin ships built-in locale data, so its texts are translated out of the box for the languages listed below. The `locales` option is only needed when you want to change a built-in text, or to translate a language that has no built-in data.
+Every official plugin and the default theme ship built-in locale data, so their texts are translated out of the box for the languages listed below. The `locales` option is only needed when you want to change a built-in text, or to translate a language that has no built-in data.
 
 ## Supported Languages
 
@@ -33,7 +33,7 @@ Every official plugin ships built-in locale data, so its texts are translated ou
 
 ::: tip
 
-A language is matched by the `lang` of your locale, from the most specific code to the language code: `de-AT` uses the Austrian German data, `de-CH` falls back to `de-DE`, and `zh-HK` falls back to `zh-CN`.
+A language is matched by the `lang` of your locale, from the most specific code to the language code: `de-AT` uses the Austrian German data, and `de-CH` falls back to `de-DE`. The default theme matches its own texts slightly differently, see its [locale guide](../themes/default/locale.md#built-in-texts).
 
 :::
 

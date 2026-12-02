@@ -1,16 +1,11 @@
 import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
-import type { ClientConfig } from 'vuepress/client'
 
-const createClientConfigs = async (): Promise<ClientConfig[]> => {
-  const [{ default: themeDataClientConfig }, { default: themeClientConfig }] =
-    await Promise.all([
-      import('../../../../plugins/development/plugin-theme-data/src/client/config.js'),
-      import('../../src/client/config.js'),
-    ])
+import { createClientConfigs, stubThemeTexts } from './utils.js'
 
-  return [themeDataClientConfig, themeClientConfig]
-}
+// the texts are injected by the build, so stub them for the whole file
+// oxlint-disable-next-line vitest/require-hook
+stubThemeTexts()
 
 describe('theme layout', () => {
   it('should render the layout shell for a doc page', async () => {

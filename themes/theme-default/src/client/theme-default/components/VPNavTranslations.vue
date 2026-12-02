@@ -1,13 +1,14 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed, ref, useId } from 'vue'
 
 import { useLangs } from '../composables/useLangs.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import VPFlyout from './VPFlyout.vue'
 import VPLink from './VPLink.vue'
 import VPMenuLink from './VPMenuLink.vue'
+
+const text = useThemeText()
 
 const props = defineProps<{
   /** Accordion inside the nav screen */
@@ -16,7 +17,6 @@ const props = defineProps<{
   menu?: boolean
 }>()
 
-const theme = useThemeLocaleData<ThemeConfig>()
 const { localeLinks, currentLang } = useLangs({
   linkToCorrespondingPage: true,
 })
@@ -100,7 +100,7 @@ const localeProps = (locale: (typeof localeLinks.value)[number]) => ({
     class="vp-nav-translations vp-navbar-translations"
     :class="{ collapsed: isCollapsed }"
     icon="vpi-languages"
-    :label="theme.langMenuLabel || 'Change language'"
+    :label="text.langMenuLabel"
     :ref="
       (inst: any) => overflow?.setClusterEl('translations', inst?.$el ?? null)
     "

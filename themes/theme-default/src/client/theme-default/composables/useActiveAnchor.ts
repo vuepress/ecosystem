@@ -7,15 +7,6 @@ import type { ThemeConfig, OutlineItem } from '../shared.js'
 // cached list of anchor elements from resolveHeaders
 const resolvedHeaders: { element: HTMLHeadElement; link: string }[] = []
 
-export function resolveTitle(theme: ThemeConfig): string {
-  return (
-    (typeof theme.outline === 'object' &&
-      !Array.isArray(theme.outline) &&
-      theme.outline.label) ||
-    'On this page'
-  )
-}
-
 export function getHeaders(range: ThemeConfig['outline']): OutlineItem[] {
   const headers = [
     ...document.querySelectorAll(

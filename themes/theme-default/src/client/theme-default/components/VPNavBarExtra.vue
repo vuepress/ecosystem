@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { useLangs } from '../composables/useLangs.js'
 import { useAppearanceSwitch } from '../composables/useNav.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import type { ThemeConfig } from '../shared.js'
 import { resolveNavData } from '../support/nav.js'
 import VPFlyout from './VPFlyout.vue'
@@ -13,6 +14,8 @@ import VPMenuLink from './VPMenuLink.vue'
 import VPNavAppearance from './VPNavAppearance.vue'
 import VPNavTranslations from './VPNavTranslations.vue'
 import VPSocialLinks from './VPSocialLinks.vue'
+
+const text = useThemeText()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { localeLinks, currentLang } = useLangs({
@@ -58,7 +61,7 @@ const hasContent = computed(
   <VPFlyout
     v-if="hasContent"
     class="vp-navbar-extra"
-    :label="theme.extraMenuLabel || 'More options'"
+    :label="text.extraMenuLabel"
     :ref="(inst: any) => overflow?.setExtraEl(inst?.$el ?? null)"
   >
     <ul v-if="overflowItems.length" class="group overflow-items">

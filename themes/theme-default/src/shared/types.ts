@@ -614,6 +614,20 @@ export interface ThemeConfig {
   navMenuLabel?: string
 
   /**
+   * Accessible label of the sidebar navigation landmark / 侧边栏导航地标的无障碍标签
+   *
+   * @default 'Sidebar Navigation'
+   */
+  sidebarNavLabel?: string
+
+  /**
+   * Accessible label of the previous/next page navigation / 上一页与下一页导航的无障碍标签
+   *
+   * @default 'Pager'
+   */
+  pagerLabel?: string
+
+  /**
    * Set custom `aria-label` for the mobile menu button / 移动端菜单按钮的自定义
    * `aria-label`
    */
@@ -1394,7 +1408,12 @@ export interface NotFoundOptions {
   /** Target of the home link / 首页链接目标 */
   link?: string
 
-  /** Set aria label for home link / 首页链接的无障碍标签 */
+  /**
+   * Accessible label of the home link, the visible text of the link is used
+   * when it is not set
+   *
+   * 首页链接的无障碍标签，未设置时使用链接的可见文本
+   */
   linkLabel?: string
 
   /** Set custom home link text / 自定义首页链接文本 */

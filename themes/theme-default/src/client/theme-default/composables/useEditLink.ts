@@ -5,15 +5,17 @@ import {
   usePageRelativePath,
   useThemePageData,
 } from '../../composables/useThemePageData.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import type { ThemeConfig } from '../shared.js'
 
 export function useEditLink() {
   const theme = useThemeLocaleData<ThemeConfig>()
+  const text = useThemeText()
   const page = useThemePageData()
   const relativePath = usePageRelativePath()
 
   return computed(() => {
-    const { text = 'Edit this page', pattern = '' } = theme.value.editLink || {}
+    const { pattern = '' } = theme.value.editLink || {}
     let url: string
     if (typeof pattern === 'function') {
       // the callback receives the native VuePress page data of the current page
@@ -22,6 +24,6 @@ export function useEditLink() {
       url = pattern.replace(/:path/g, relativePath.value)
     }
 
-    return { url, text }
+    return { url, text: text.value.editLinkText }
   })
 }

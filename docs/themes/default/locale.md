@@ -89,7 +89,7 @@ A locale inherits every option of the root locale, which is the one configured o
 
 ## Built-in Texts
 
-The texts the theme renders can be translated without touching the theme. They are theme options, so they are set per locale in [`locales`](#locale-config) or once for the whole site.
+The texts the theme renders can be translated without touching the theme. They are theme options, so they are set per locale in [`locales`](#locale-config) or once for the whole site. Every text ships with built-in translations for every [supported language](../../plugins/supported-locales.md) and follows the language of the current site locale. The language is matched case-insensitively: exactly first, then with its script or region subtag, then by its language code; Chinese locales of Hong Kong and Macau without a script subtag use Traditional Chinese, and an unknown language falls back to English. The translations are resolved at build time for the languages of your site locales only, so a site never ships the languages it does not use. The `default` shown below is the English text, and a value set in the options of the theme or of a locale always wins.
 
 ### Document Page
 
@@ -162,14 +162,14 @@ The link of the button. It defaults to the home page of the current language.
 
 The text of the button.
 
-@`notFound.linkLabel` type=string default=`'go to home'`
+@`notFound.linkLabel` type=string
 
-The accessible label of the button.
+The accessible label of the button. The visible text of the button is used when it is not set.
 :::
 
 ### Accessibility Labels
 
-These labels are read by screen readers, or shown as the title of an icon-only control:
+These labels are read by screen readers, or shown as the title of an icon-only control. Like every other text, they follow the language of the current site locale and can be set in the theme options:
 
 ::: fields
 @`darkModeSwitchLabel` type=string default=`'Appearance'`
@@ -199,6 +199,14 @@ The label of the language menu.
 @`navMenuLabel` type=string default=`'Main Navigation'`
 
 The label of the navigation menu.
+
+@`sidebarNavLabel` type=string default=`'Sidebar Navigation'`
+
+The label of the sidebar navigation landmark.
+
+@`pagerLabel` type=string default=`'Pager'`
+
+The label of the previous and next page navigation.
 
 @`mobileMenuLabel` type=string default=`'Menu'`
 

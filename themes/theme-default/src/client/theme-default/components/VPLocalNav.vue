@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { useWindowScroll } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 
 import { useLayout } from '../composables/useLayout.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeText } from '../composables/useThemeText.js'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
+
+const text = useThemeText()
 
 defineProps<{
   open: boolean
@@ -15,7 +16,6 @@ defineEmits<{
   (e: 'open-menu'): void
 }>()
 
-const theme = useThemeLocaleData<ThemeConfig>()
 const { isHome, hasSidebar, headers, hasLocalNav } = useLayout()
 const { y } = useWindowScroll()
 
@@ -56,7 +56,7 @@ const isScrolled = computed(() => y.value >= navHeight.value)
       >
         <span class="vpi-text-align-start menu-icon" aria-hidden="true"></span>
         <span class="menu-text">
-          {{ theme.sidebarMenuLabel || 'Menu' }}
+          {{ text.sidebarMenuLabel }}
         </span>
       </button>
 

@@ -24,6 +24,7 @@ import {
 import type { ThemeObject } from 'vuepress'
 import { isString } from 'vuepress/shared'
 
+import { resolveThemeLocaleTexts } from '../shared/locales/index.js'
 import type {
   AppearanceOptions,
   EditLink,
@@ -547,6 +548,15 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
     templateBuildRenderer: createTemplateBuildRenderer(themeData.appearance),
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
+
+    // the built-in texts are resolved at build time for the languages of the
+    // site locales only, so a site never bundles the texts it does not use
+    define: (app) => ({
+      __THEME_TEXTS__: resolveThemeLocaleTexts(
+        app.options.locales ?? {},
+        app.options.lang,
+      ),
+    }),
 
     extendsPage: (page) => {
       extendsPageData(page)

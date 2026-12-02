@@ -173,6 +173,62 @@ describe(defaultTheme, () => {
     ).toBe('/zh/guide/')
   })
 
+  it('should inject the built-in texts of the languages of the site locales', async () => {
+    const theme = createTheme()
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en-US' },
+        '/de/': { lang: 'de-DE' },
+        '/zh/': { lang: 'zh-CN' },
+        '/zh-tw/': { lang: 'zh-TW' },
+      },
+      theme,
+    })
+
+    expect(theme.define).toBeTypeOf('function')
+
+    const define = await (
+      theme.define as Exclude<
+        NonNullable<ThemeObject['define']>,
+        Record<string, unknown>
+      >
+    )(app, true)
+    const texts = (
+      define as { __THEME_TEXTS__: Record<string, { pagerLabel: string }> }
+    ).__THEME_TEXTS__
+
+    expect(Object.keys(texts)).toStrictEqual([
+      'en-US',
+      'de-DE',
+      'zh-CN',
+      'zh-TW',
+    ])
+    expect(texts['zh-CN'].pagerLabel).toBe('翻页导航')
+    expect(texts['de-DE'].pagerLabel).toBe('Seitennavigation')
+  })
+
+  it('should use the language of the site for locales without a language', async () => {
+    const theme = createTheme()
+    const app = await createTestApp({
+      lang: 'zh-CN',
+      locales: { '/': { title: 'Site' } },
+      theme,
+    })
+
+    const define = await (
+      theme.define as Exclude<
+        NonNullable<ThemeObject['define']>,
+        Record<string, unknown>
+      >
+    )(app, true)
+    const texts = (
+      define as { __THEME_TEXTS__: Record<string, { pagerLabel: string }> }
+    ).__THEME_TEXTS__
+
+    expect(Object.keys(texts)).toStrictEqual(['zh-CN'])
+    expect(texts['zh-CN'].pagerLabel).toBe('翻页导航')
+  })
+
   it('should render hint containers through the markdown hint plugin', async () => {
     const app = await createTestApp({ theme: createTheme() })
 
