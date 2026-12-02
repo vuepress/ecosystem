@@ -1,4 +1,6 @@
-import type { NoticeOptions } from '../shared/index.js'
+import type { LocaleConfig } from 'vuepress/shared'
+
+import type { NoticeOptions, NoticePluginLocaleData } from '../shared/index.js'
 
 /**
  * Notice plugin options
@@ -12,4 +14,11 @@ export interface NoticePluginOptions {
    * 通知配置
    */
   config: NoticeOptions[]
+
+  /**
+   * Notice locales
+   *
+   * 通知插件的多语言配置
+   */
+  locales?: LocaleConfig<NoticePluginLocaleData>
 }

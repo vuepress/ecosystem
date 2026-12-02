@@ -163,7 +163,7 @@ test.describe('notice', () => {
           })
 
           element
-            .querySelector('.vp-notice-close-icon')!
+            .querySelector('.vp-notice-close')!
             .dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
           const loop = (): void => {
