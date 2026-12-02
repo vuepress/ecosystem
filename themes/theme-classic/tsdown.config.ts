@@ -1,6 +1,8 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 
+import { vueSfcPlugin } from 'vue-sfc-transformer/rolldown'
+
 import { tsdownConfig } from '../../scripts/tsdown.ts'
 
 const __dirname = import.meta.dirname
@@ -25,11 +27,17 @@ export default tsdownConfig(
   {
     isolatedDeclarations: true,
     neverBundle: [/^@theme\//u, /\.vue$/u, /\.s?css$/u],
-    copy: [
-      'client/components/global/*.vue',
-      'client/components/*.vue',
-      'client/layouts/*.vue',
-      'client/styles/**/*.scss',
+    copy: ['client/styles/**/*.scss'],
+    plugins: [
+      vueSfcPlugin({
+        srcDir: 'src',
+        cwd: __dirname,
+        tsconfig: path.resolve(__dirname, '../../tsconfig.json'),
+        // classic theme has legacy SFC type errors that are not declaration
+        // related, so only the diagnostics that would lose a declaration fail
+        // the build
+        declarationDiagnostics: 'emit',
+      }),
     ],
   },
 )
