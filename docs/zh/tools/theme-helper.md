@@ -419,6 +419,52 @@ const repoType: RepoType = resolveRepoType('vuepress/ecosystem') // 'GitHub'
 
 它解析仓库的类型：`'GitHub'`、`'GitLab'`、`'Gitee'`、`'Bitbucket'` 或 `null`。
 
+## 共享 API
+
+### normalize
+
+```ts
+normalize('/guide/README.md') // '/guide/'
+```
+
+移除 hash、查询参数、`index` / `README` 文件名以及 `.md` / `.html` 扩展名，使页面的每一种路径写法都以相同形式比较。
+
+### isLinkActive
+
+```ts
+const active = isLinkActive('guide/install.html', '', '/guide/', {
+  exact: false,
+})
+```
+
+判断链接在当前路由下是否激活。未启用 `exact` 时子路径同样算激活，`activeMatch` 则用正则匹配路由。
+
+### isActive
+
+```ts
+isActive('guide/install.html', '#usage', '/guide/install.html#usage')
+```
+
+判断当前路由是否匹配给定路径，默认会一并比较 hash（设置 `skipHashCheck` 可跳过）。
+
+### hasActiveLink
+
+```ts
+const active = hasActiveLink('guide/install.html', '', sidebarItems)
+```
+
+遍历侧边栏条目，返回其中是否有激活的链接。子项字段同时支持 `items` 与 `children`，条目的链接默认按完全匹配处理。第四个参数传 `true` 可跳过 hash 比较，例如只关心路径的页面。
+
+### decodePath
+
+```ts
+decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+```
+
+解码百分号编码的路由路径，遇到非法的转义时返回原始路径，因此坏链接不会抛错。
+
+以上辅助函数从 `@vuepress/theme-helper/shared` 导出，主题在客户端与服务端都可以使用。
+
 ## 类型
 
 公共约定的类型从包入口与 `shared` 入口导出：

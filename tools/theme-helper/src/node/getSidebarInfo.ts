@@ -93,6 +93,21 @@ const normalizeDate = (value?: Date | string): Date | undefined => {
   return Number.isNaN(date.getTime()) ? undefined : date
 }
 
+// building the map once per pages array keeps the page lookup linear instead of
+// scanning all pages for every sidebar item
+const pageMapCache = new WeakMap<SidebarPage[], Map<string, SidebarPage>>()
+
+const getPageMap = (pages: SidebarPage[]): Map<string, SidebarPage> => {
+  let pageMap = pageMapCache.get(pages)
+
+  if (!pageMap) {
+    pageMap = new Map(pages.map((page) => [page.filePathRelative ?? '', page]))
+    pageMapCache.set(pages, pageMap)
+  }
+
+  return pageMap
+}
+
 const sortItems = (
   items: SidebarInfo[],
   sorters: SidebarSorterFunction[],
@@ -130,11 +145,11 @@ const getSidebarInfoFromStructure = (
   // pages are narrowed to the frontmatter shape of the sidebar
   const sidebarPages = pages as unknown as SidebarPage[]
 
+  const pageMap = getPageMap(sidebarPages)
+
   // handle file
   if (info.type === 'file') {
-    const page = sidebarPages.find(
-      ({ filePathRelative }) => filePathRelative === `${scope}${info.path}`,
-    )
+    const page = pageMap.get(`${scope}${info.path}`)
 
     if (!page) return null
 
@@ -167,10 +182,7 @@ const getSidebarInfoFromStructure = (
   const indexFile = findIndexFile(info.children)
 
   if (indexFile) {
-    const indexPage = relatedPages.find(
-      ({ filePathRelative }) =>
-        filePathRelative === `${scope}${indexFile.path}`,
-    )
+    const indexPage = pageMap.get(`${scope}${indexFile.path}`)
 
     if (indexPage) {
       // get dir information

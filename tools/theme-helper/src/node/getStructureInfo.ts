@@ -109,8 +109,12 @@ export const getStructureInfo = (
   const structure: StructureInfo[] = []
 
   sortedPages.forEach((page) => {
-    const relativePath = path.relative(scope, page.filePathRelative!)
-    const filename = path.basename(relativePath)
+    // `path.relative` returns backslashes on Windows, while the page paths use
+    // slashes, so normalize it before splitting
+    const relativePath = path
+      .relative(scope, page.filePathRelative!)
+      .replaceAll('\\', '/')
+    const filename = path.posix.basename(relativePath)
 
     let currentDir = structure
     const levels = relativePath.split('/')
