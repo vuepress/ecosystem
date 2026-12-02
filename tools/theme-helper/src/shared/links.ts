@@ -7,8 +7,17 @@ import { ensureLeadingSlash } from '@vuepress/helper/shared'
  */
 export const EXTERNAL_URL_RE = /^(?:[a-z]+:|\/\/)/iu
 
-const HASH_WITHOUT_FRAGMENT_RE = /#.*?(?=:~:|$)/u
-const HASH_OR_QUERY_RE = /[?#].*$/u
+// the hash is trimmed at the text fragment marker, e.g. `#heading:~:text=foo`
+const getHash = (link: string): string => {
+  const hashIndex = link.indexOf('#')
+
+  if (hashIndex === -1) return ''
+
+  const hash = link.slice(hashIndex)
+  const fragmentIndex = hash.indexOf(':~:')
+
+  return fragmentIndex === -1 ? hash : hash.slice(0, fragmentIndex)
+}
 const INDEX_OR_EXT_RE =
   /(?:(?<slash>^|\/)(?:index|readme))?(?:\.(?:md|html))?$/iu
 
@@ -53,10 +62,18 @@ export const decodePath = (path: string): string => {
  * @param path - The route path / 路由路径
  * @returns The normalized path / 归一化后的路径
  */
-export const normalize = (path: string): string =>
-  decodePath(path)
-    .replace(HASH_OR_QUERY_RE, '')
-    .replace(INDEX_OR_EXT_RE, '$<slash>')
+export const normalize = (path: string): string => {
+  const decodedPath = decodePath(path)
+  const hashIndex = decodedPath.indexOf('#')
+  const queryIndex = decodedPath.indexOf('?')
+  const indexes = [hashIndex, queryIndex].filter((index) => index >= 0)
+  const pagePath =
+    indexes.length === 0
+      ? decodedPath
+      : decodedPath.slice(0, Math.min(...indexes))
+
+  return pagePath.replace(INDEX_OR_EXT_RE, '$<slash>')
+}
 
 // an invalid pattern should not break the rendering, the link is inactive then
 const testMatch = (pattern: string, path: string): boolean => {
@@ -94,9 +111,9 @@ export const isActive = (
   if (normalize(matchPath) !== normalizedPath) return false
   if (skipHashCheck) return true
 
-  const hashMatch = HASH_WITHOUT_FRAGMENT_RE.exec(matchPath)
+  const hash = getHash(matchPath)
 
-  return hashMatch ? currentHash === hashMatch[0] : true
+  return hash ? currentHash === hash : true
 }
 
 /**
