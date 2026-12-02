@@ -32,11 +32,17 @@ const resetStorage = (): void => {
   sessionStorage.clear()
 }
 
+// Each notice listens to the keyboard on the document, so the previous
+// wrapper is unmounted before mounting a new one.
+let mountedWrapper: Awaited<ReturnType<typeof mountVuePress>> | null = null
+
 const mountNotice = async (
   options: NoticeOptions[],
   mountOptions: Parameters<typeof mountVuePress>[0] = {},
   storage: Record<string, string> = {},
 ): ReturnType<typeof mountVuePress> => {
+  mountedWrapper?.unmount()
+
   resetStorage()
 
   for (const [key, value] of Object.entries(storage))
@@ -44,7 +50,12 @@ const mountNotice = async (
 
   state.value = getNoticeOptions(options)
 
-  return mountVuePress({ rootComponent: Notice, ...mountOptions })
+  mountedWrapper = await mountVuePress({
+    rootComponent: Notice,
+    ...mountOptions,
+  })
+
+  return mountedWrapper
 }
 
 describe('notice component', () => {
@@ -100,7 +111,7 @@ describe('notice component', () => {
       { path: '/', title: 'Notice Title', content: 'Notice Content' },
     ])
 
-    await wrapper.find('.vp-notice-close-icon').trigger('click')
+    await wrapper.find('.vp-notice-close').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
@@ -130,7 +141,7 @@ describe('notice component', () => {
       },
     ])
 
-    await wrapper.find('.vp-notice-close-icon').trigger('click')
+    await wrapper.find('.vp-notice-close').trigger('click')
     await flushPromises()
 
     expect(localStorage.getItem('notice-once')).toBe('true')
@@ -148,7 +159,7 @@ describe('notice component', () => {
     ])
 
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(true)
-    expect(wrapper.find('.vp-notice-close-icon').exists()).toBe(false)
+    expect(wrapper.find('.vp-notice-close').exists()).toBe(false)
   })
 
   it('should render a fullscreen mask that closes the notice on click', async () => {
@@ -231,6 +242,8 @@ describe('notice component', () => {
   })
 
   it('should register the notice as a root component of the client config', async () => {
+    mountedWrapper?.unmount()
+
     resetStorage()
     state.value = getNoticeOptions([
       { path: '/', title: 'Notice Title', content: 'Notice Content' },
@@ -245,6 +258,8 @@ describe('notice component', () => {
   })
 
   it('should not render the notice during SSR', async () => {
+    mountedWrapper?.unmount()
+
     resetStorage()
     state.value = getNoticeOptions([
       { path: '/', title: 'Notice Title', content: 'Notice Content' },
@@ -253,5 +268,241 @@ describe('notice component', () => {
     const html = await renderVuePress({ rootComponent: Notice })
 
     expect(html).not.toContain('vp-notice-wrapper')
+  })
+})
+
+describe('notice accessibility', () => {
+  it('should expose the close control as a button with an accessible name', async () => {
+    const wrapper = await mountNotice([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    const close = wrapper.find('button.vp-notice-close')
+
+    expect(close.exists()).toBe(true)
+    expect(close.attributes('type')).toBe('button')
+    expect(close.attributes('aria-label')).toBe('Close')
+    expect(
+      close.find('svg.vp-notice-close-icon').attributes('aria-hidden'),
+    ).toBe('true')
+
+    const custom = await mountNotice([
+      {
+        closeLabel: 'Dismiss',
+        path: '/',
+        title: 'Notice Title',
+        content: 'Notice Content',
+      },
+    ])
+
+    expect(custom.find('button.vp-notice-close').attributes('aria-label')).toBe(
+      'Dismiss',
+    )
+  })
+
+  it('should hide the close button when the notice requires confirmation', async () => {
+    const wrapper = await mountNotice([
+      { confirm: true, path: '/', title: 'Notice Title', content: 'Content' },
+    ])
+
+    expect(wrapper.find('button.vp-notice-close').exists()).toBe(false)
+  })
+
+  it('should expose a fullscreen notice as a labelled dialog', async () => {
+    const wrapper = await mountNotice([
+      {
+        fullscreen: true,
+        path: '/',
+        title: 'Notice Title',
+        content: 'Notice Content',
+      },
+    ])
+
+    const dialog = wrapper.find('.vp-notice-wrapper')
+    const labelledBy = dialog.attributes('aria-labelledby')
+
+    expect(dialog.attributes('role')).toBe('dialog')
+    expect(dialog.attributes('aria-modal')).toBe('true')
+    expect(dialog.attributes('tabindex')).toBe('-1')
+    expect(labelledBy).toBeTruthy()
+    expect(dialog.find(`#${labelledBy}`).text()).toContain('Notice Title')
+  })
+
+  it('should not expose a side notice as a dialog', async () => {
+    const wrapper = await mountNotice([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    const notice = wrapper.find('.vp-notice-wrapper')
+
+    expect(notice.attributes('role')).toBeUndefined()
+    expect(notice.attributes('aria-modal')).toBeUndefined()
+  })
+
+  it('should close a fullscreen notice on Escape but not a confirmed one', async () => {
+    const wrapper = await mountNotice([
+      {
+        fullscreen: true,
+        path: '/',
+        title: 'Notice Title',
+        content: 'Notice Content',
+      },
+    ])
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
+
+    const confirmed = await mountNotice([
+      {
+        actions: [{ text: 'Action Text' }],
+        confirm: true,
+        fullscreen: true,
+        path: '/',
+        title: 'Notice Title',
+        content: 'Notice Content',
+      },
+    ])
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(confirmed.find('.vp-notice-wrapper').exists()).toBe(true)
+  })
+
+  it('should not close a side notice on Escape', async () => {
+    const wrapper = await mountNotice([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(true)
+  })
+
+  it('should trap the keyboard focus inside a fullscreen notice', async () => {
+    const wrapper = await mountNotice(
+      [
+        {
+          actions: [{ text: 'First' }, { text: 'Second' }],
+          fullscreen: true,
+          path: '/',
+          title: 'Notice Title',
+          content: 'Notice Content',
+        },
+      ],
+      { attachTo: document.body },
+    )
+
+    const controls = wrapper.findAll('.vp-notice-wrapper button')
+    const first = controls.at(0)!.element as HTMLElement
+    const last = controls.at(-1)!.element as HTMLElement
+
+    last.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+
+    expect(document.activeElement).toBe(first)
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }),
+    )
+
+    expect(document.activeElement).toBe(last)
+  })
+
+  it('should bring the focus back when Tab is pressed outside the dialog', async () => {
+    const wrapper = await mountNotice(
+      [
+        {
+          fullscreen: true,
+          path: '/',
+          title: 'Notice Title',
+          content: 'Notice Content',
+        },
+      ],
+      { attachTo: document.body },
+    )
+
+    await flushPromises()
+
+    const dialog = wrapper.find('.vp-notice-wrapper').element as HTMLElement
+    const close = wrapper.find('.vp-notice-close').element as HTMLElement
+
+    // clicking the backdrop moves the focus to the body, outside the dialog
+    ;(document.activeElement as HTMLElement | null)?.blur()
+
+    expect(dialog.contains(document.activeElement)).toBe(false)
+
+    const event = new KeyboardEvent('keydown', {
+      cancelable: true,
+      key: 'Tab',
+    })
+
+    document.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(close)
+  })
+
+  it('should not trap the keyboard when a confirmed dialog has nothing to focus', async () => {
+    const wrapper = await mountNotice(
+      [
+        {
+          confirm: true,
+          fullscreen: true,
+          path: '/',
+          title: 'Notice Title',
+          content: 'Notice Content',
+        },
+      ],
+      { attachTo: document.body },
+    )
+
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-notice-wrapper button')).toHaveLength(0)
+
+    const event = new KeyboardEvent('keydown', {
+      cancelable: true,
+      key: 'Tab',
+    })
+
+    document.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('should focus a fullscreen notice when it opens and restore the focus when it closes', async () => {
+    const trigger = document.createElement('button')
+
+    document.body.append(trigger)
+    trigger.focus()
+
+    const wrapper = await mountNotice(
+      [
+        {
+          fullscreen: true,
+          path: '/',
+          title: 'Notice Title',
+          content: 'Notice Content',
+        },
+      ],
+      { attachTo: document.body },
+    )
+
+    await flushPromises()
+
+    expect(document.activeElement).toBe(
+      wrapper.find('.vp-notice-wrapper').element,
+    )
+
+    await wrapper.find('.vp-notice-close').trigger('click')
+    await flushPromises()
+
+    expect(document.activeElement).toBe(trigger)
+
+    trigger.remove()
   })
 })

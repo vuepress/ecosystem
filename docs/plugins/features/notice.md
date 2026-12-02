@@ -106,9 +106,11 @@ The notice will be displayed in the center of the screen, with other areas cover
 
 ### Close Button
 
-By default, there is a close button on the right side of the notice, allowing users to dismiss it. Users can also close fullscreen notices by clicking the mask.
+By default, there is a close button on the right side of the notice, allowing users to dismiss it. The button can be reached with the keyboard, and its accessible label is `Close`, which you can change with the `closeLabel` option.
 
-However, if you want users to acknowledge the notice, set `confirm: true` so users can only close the notice by clicking action buttons.
+Users can also close fullscreen notices by clicking the mask or pressing `Esc`. A fullscreen notice is exposed to assistive technologies as a dialog: the keyboard focus is moved into it, kept inside it, and restored to the previous element when it is closed.
+
+However, if you want users to acknowledge the notice, set `confirm: true` so users can only close the notice by clicking action buttons. A confirmed notice ignores `Esc` and the mask, so it should provide at least one action to be dismissible.
 
 ### Animation
 
@@ -160,6 +162,12 @@ See also: [Display Control](#display-control).
 @@`config[*].confirm` type=boolean
 
 Whether the notice shall be confirmed.
+
+See also: [Close Button](#close-button).
+
+@@`config[*].closeLabel` type=string default=`'Close'`
+
+The accessible label of the close button, which is read by assistive technologies.
 
 See also: [Close Button](#close-button).
 

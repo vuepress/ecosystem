@@ -88,6 +88,15 @@ export interface NoticeItemOptions {
   confirm?: boolean
 
   /**
+   * The accessible label of the close button
+   *
+   * 关闭按钮的无障碍标签
+   *
+   * @default 'Close'
+   */
+  closeLabel?: string
+
+  /**
    * Whether the notice should appear fullscreen
    *
    * 通知是否应该全屏显示

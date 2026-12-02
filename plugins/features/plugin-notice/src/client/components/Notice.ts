@@ -1,7 +1,18 @@
 import { isLinkAbsolute, isLinkHttp, startsWith } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
-import { Transition, computed, defineComponent, h, onMounted, ref } from 'vue'
+import {
+  Transition,
+  computed,
+  defineComponent,
+  h,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  useId,
+  watch,
+} from 'vue'
 import { useRoutePath, useRouter } from 'vuepress/client'
 
 import { useNoticeOptions } from '../composables/index.js'
@@ -10,6 +21,16 @@ import { CloseIcon } from './CloseIcon.js'
 import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '@vuepress/helper/transition/fade-in.css'
 import '../styles/notice.scss'
+
+const focusableSelector =
+  'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+// `checkVisibility` is not available in every environment (and in the test
+// DOM), where an element is considered visible instead of being dropped from
+// the focus trap.
+const isElementVisible = (
+  element: HTMLElement & { checkVisibility?: () => boolean },
+): boolean => element.checkVisibility?.() ?? true
 
 export const Notice = defineComponent({
   name: 'Notice',
@@ -20,6 +41,10 @@ export const Notice = defineComponent({
     const noticeOptions = useNoticeOptions()
 
     const isVisible = ref(false)
+
+    const titleId = useId()
+    const wrapperEl = ref<HTMLElement | null>(null)
+    let lastFocused: HTMLElement | null = null
 
     const matchedConfig = computed(() => {
       const option = noticeOptions.value.find((item) =>
@@ -48,6 +73,12 @@ export const Notice = defineComponent({
       }
     })
 
+    // A fullscreen notice covers the page and blocks it, so it behaves as a
+    // modal dialog: the keyboard focus is moved into it, and trapped there.
+    const isDialogOpen = computed(
+      () => matchedConfig.value?.fullscreen === true && isVisible.value,
+    )
+
     const closeModal = (): void => {
       isVisible.value = false
 
@@ -69,7 +100,89 @@ export const Notice = defineComponent({
       closeModal()
     }
 
+    const onKeydown = (event: KeyboardEvent): void => {
+      const dialog = wrapperEl.value
+
+      if (!isDialogOpen.value || !dialog) return
+
+      if (event.key === 'Escape') {
+        // A confirmed notice can only be closed by one of its actions
+        if (matchedConfig.value?.confirm) return
+
+        event.preventDefault()
+        closeModal()
+
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusable = [
+        ...dialog.querySelectorAll<HTMLElement>(focusableSelector),
+      ].filter((element) => isElementVisible(element))
+
+      if (focusable.length === 0) {
+        // Nothing can take the focus inside the dialog. A confirmed notice
+        // cannot be dismissed with Escape, so the keyboard would be locked
+        // here: let the focus leave instead of trapping it.
+        if (!matchedConfig.value?.confirm) {
+          event.preventDefault()
+          dialog.focus()
+        }
+
+        return
+      }
+
+      const [first] = focusable
+      const last = focusable.at(-1)!
+      const active = document.activeElement
+
+      // The focus can be outside the dialog, for example on the body after a
+      // click on the backdrop: bring it back instead of letting Tab reach the
+      // page behind the modal.
+      if (!(active instanceof Node) || !dialog.contains(active)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+
+        return
+      }
+
+      if (event.shiftKey && (active === first || active === dialog)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    watch(
+      isDialogOpen,
+      (open) => {
+        if (open) {
+          lastFocused =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null
+
+          void nextTick(() => {
+            wrapperEl.value?.focus()
+          })
+
+          return
+        }
+
+        const target = lastFocused
+        lastFocused = null
+
+        if (target?.isConnected) target.focus()
+      },
+      { flush: 'post' },
+    )
+
     onMounted(() => {
+      document.addEventListener('keydown', onKeydown)
+
       watchImmediate(matchedConfig, () => {
         if (matchedConfig.value) {
           const hasBeenClosed = (
@@ -81,13 +194,18 @@ export const Notice = defineComponent({
       })
     })
 
+    onUnmounted(() => {
+      document.removeEventListener('keydown', onKeydown)
+    })
+
     return (): VNode | VNode[] => [
       // The mask only fades, so that it always covers the whole viewport
       h(Transition, { name: 'fade-in' }, () =>
         matchedConfig.value?.fullscreen && isVisible.value
           ? h('div', {
-              class: 'vp-notice-mask',
-              onClick: () => {
+              'class': 'vp-notice-mask',
+              'aria-hidden': 'true',
+              'onClick': () => {
                 if (!matchedConfig.value!.confirm) closeModal()
               },
             })
@@ -99,17 +217,41 @@ export const Notice = defineComponent({
           ? h(
               'div',
               {
+                ref: wrapperEl,
                 class: [
                   'vp-notice-wrapper',
                   { fullscreen: matchedConfig.value.fullscreen },
                 ],
+                ...(matchedConfig.value.fullscreen
+                  ? {
+                      'role': 'dialog',
+                      'aria-modal': 'true',
+                      ...(matchedConfig.value.title
+                        ? { 'aria-labelledby': titleId }
+                        : {}),
+                      'tabindex': -1,
+                    }
+                  : {}),
               },
               [
                 h('header', { class: 'vp-notice-title' }, [
                   matchedConfig.value.confirm
                     ? null
-                    : h(CloseIcon, { onClick: closeModal }),
-                  h('span', { innerHTML: matchedConfig.value.title }),
+                    : h(
+                        'button',
+                        {
+                          'type': 'button',
+                          'class': 'vp-notice-close',
+                          'aria-label':
+                            matchedConfig.value.closeLabel || 'Close',
+                          'onClick': closeModal,
+                        },
+                        [h(CloseIcon)],
+                      ),
+                  h('span', {
+                    id: titleId,
+                    innerHTML: matchedConfig.value.title,
+                  }),
                 ]),
                 h('div', {
                   class: 'vp-notice-content',
