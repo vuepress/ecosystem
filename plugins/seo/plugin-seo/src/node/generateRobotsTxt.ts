@@ -5,11 +5,14 @@ import { logger } from './utils/index.js'
 
 const ROBOTS_TXT = 'robots.txt'
 
+const isRobotsTxt = (filename: string): boolean =>
+  filename.toLowerCase() === ROBOTS_TXT
+
 /**
  * Resolve the `robots.txt` filename in the public directory
  *
- * The filename is matched case-insensitively, so that `Robots.txt` is handled
- * as well.
+ * The canonical filename is preferred, otherwise the filename is matched
+ * case-insensitively, so that `Robots.txt` is handled as well.
  *
  * @param app - VuePress app / VuePress 应用
  * @returns The filename, or `null` when it does not exist / 文件名，不存在时为 `null`
@@ -22,7 +25,31 @@ const resolvePublicRobotsTxt = async (app: App): Promise<string | null> => {
   const filenames = await fs.readdir(publicDir)
 
   return (
-    filenames.find((filename) => filename.toLowerCase() === ROBOTS_TXT) ?? null
+    filenames.find((filename) => filename === ROBOTS_TXT) ??
+    filenames.find((filename) => isRobotsTxt(filename)) ??
+    null
+  )
+}
+
+/**
+ * Remove every non-canonical `robots.txt` from the dest directory
+ *
+ * The bundler copies the public directory to the dest directory, while the dest
+ * directory is not cleaned between builds, so stale case variants may exist.
+ *
+ * @param app - VuePress app / VuePress 应用
+ */
+const removeDestRobotsTxtVariants = async (app: App): Promise<void> => {
+  const destDir = app.dir.dest()
+
+  if (!(await fs.pathExists(destDir))) return
+
+  const filenames = await fs.readdir(destDir)
+
+  await Promise.all(
+    filenames
+      .filter((filename) => filename !== ROBOTS_TXT && isRobotsTxt(filename))
+      .map((filename) => fs.remove(app.dir.dest(filename))),
   )
 }
 
@@ -37,11 +64,7 @@ export const generateRobotsTxt = async (app: App): Promise<void> => {
   if (content && !content.includes('User-agent')) {
     fail('robots.txt seems invalid!')
   } else {
-    // The bundler has already copied the public directory to the dest
-    // directory. Remove the case-variant copy (if any) before writing, so that
-    // only one `robots.txt` is generated.
-    if (publicFilename && publicFilename !== ROBOTS_TXT)
-      await fs.remove(app.dir.dest(publicFilename))
+    await removeDestRobotsTxtVariants(app)
 
     await fs.writeFile(
       app.dir.dest(ROBOTS_TXT),

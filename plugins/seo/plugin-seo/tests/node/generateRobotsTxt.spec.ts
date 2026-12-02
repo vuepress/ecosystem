@@ -66,6 +66,59 @@ describe(generateRobotsTxt, () => {
     app.cleanup()
   })
 
+  it('should remove a stale case-variant file from dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.writeFile(
+      app.dir.dest('Robots.txt'),
+      'User-agent: *\nDisallow: /\n',
+      'utf-8',
+    )
+
+    await generateRobotsTxt(app)
+
+    await expect(fs.readdir(app.dir.dest())).resolves.toStrictEqual([
+      'robots.txt',
+    ])
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+    app.cleanup()
+  })
+
+  it.skipIf(process.platform !== 'linux')(
+    'should prefer the canonical public file when both case variants exist',
+    async () => {
+      const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+      await fs.ensureDir(app.dir.public())
+      await fs.writeFile(app.dir.public('robots.txt'), publicContent, 'utf-8')
+      await fs.writeFile(
+        app.dir.public('Robots.txt'),
+        'User-agent: *\nDisallow: /variant\n',
+        'utf-8',
+      )
+      await fs.ensureDir(app.dir.dest())
+      await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+      await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+      await generateRobotsTxt(app)
+
+      await expect(fs.readdir(app.dir.dest())).resolves.toStrictEqual([
+        'robots.txt',
+      ])
+      await expect(
+        fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+      ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+      app.cleanup()
+    },
+  )
+
   it('should not write anything when the public file is invalid', async () => {
     const invalidContent = 'Disallow: /private\n'
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
