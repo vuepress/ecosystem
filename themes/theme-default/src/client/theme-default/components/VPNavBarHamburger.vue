@@ -4,7 +4,7 @@ import { useTemplateRef, watchEffect } from 'vue'
 import { useNav } from '../composables/useNav.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 defineProps<{
   active: boolean
@@ -27,7 +27,7 @@ watchEffect(() => {
     type="button"
     class="vp-navbar-hamburger"
     :class="{ active }"
-    :aria-label="text.mobileMenuLabel"
+    :aria-label="i18n.mobileMenuLabel"
     :aria-expanded="active"
     @click="$emit('click')"
   >

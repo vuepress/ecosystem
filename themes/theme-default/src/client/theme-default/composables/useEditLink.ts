@@ -10,7 +10,7 @@ import type { ThemeConfig } from '../shared.js'
 
 export function useEditLink() {
   const theme = useThemeLocaleData<ThemeConfig>()
-  const text = useThemeI18n()
+  const i18n = useThemeI18n()
   const page = useThemePageData()
   const relativePath = usePageRelativePath()
 
@@ -24,6 +24,6 @@ export function useEditLink() {
       url = pattern.replace(/:path/g, relativePath.value)
     }
 
-    return { url, text: text.value.editLinkText }
+    return { url, text: i18n.value.editLinkText }
   })
 }

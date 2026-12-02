@@ -8,7 +8,7 @@ import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { OutlineItem } from '../shared.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   headers: OutlineItem[]
@@ -85,11 +85,11 @@ function scrollToTop() {
       :class="{ open }"
       @click="toggle"
     >
-      <span class="menu-text">{{ text.outlineLabel }}</span>
+      <span class="menu-text">{{ i18n.outlineLabel }}</span>
       <span class="vpi-chevron-right icon" aria-hidden="true" />
     </button>
     <button v-else type="button" @click="scrollToTop">
-      {{ text.returnToTopLabel }}
+      {{ i18n.returnToTopLabel }}
     </button>
     <Transition name="flyout">
       <div
@@ -101,7 +101,7 @@ function scrollToTop() {
       >
         <div class="header">
           <a class="top-link" href="#" @click="scrollToTop">
-            {{ text.returnToTopLabel }}
+            {{ i18n.returnToTopLabel }}
           </a>
         </div>
         <div class="outline">

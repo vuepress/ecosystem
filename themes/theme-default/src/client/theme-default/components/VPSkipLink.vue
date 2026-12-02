@@ -4,7 +4,7 @@ import { useRoute } from 'vuepress/client'
 
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 defineProps<{
   // the component has two root nodes, so `inert` can't fall through
@@ -23,7 +23,7 @@ watch(
 <template>
   <span ref="backToTop" tabindex="-1" />
   <a href="#vp-content" class="vp-skip-link visually-hidden" :inert>
-    {{ text.skipToContentLabel }}
+    {{ i18n.skipToContentLabel }}
   </a>
 </template>
 

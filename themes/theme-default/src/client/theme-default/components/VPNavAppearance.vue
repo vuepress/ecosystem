@@ -6,7 +6,7 @@ import { useNavOverflow } from '../composables/useNavOverflow.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitchAppearance from './VPSwitchAppearance.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   /** Labeled row (nav screen and `⋯` menu) instead of the bare switch */
@@ -42,7 +42,7 @@ const labelId = useId()
     "
   >
     <p v-if="row" :id="labelId" class="text">
-      {{ text.darkModeSwitchLabel }}
+      {{ i18n.darkModeSwitchLabel }}
     </p>
     <VPSwitchAppearance :aria-labelledby="row ? labelId : undefined" />
   </div>

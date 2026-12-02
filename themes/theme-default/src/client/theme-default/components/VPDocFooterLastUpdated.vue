@@ -14,7 +14,7 @@ import { usePageLastUpdated } from '../../composables/useThemePageData.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const pageLang = usePageLang()
@@ -57,7 +57,7 @@ onMounted(() => {
 
 <template>
   <p class="vp-last-updated">
-    <bdi>{{ text.lastUpdatedText }}: </bdi>
+    <bdi>{{ i18n.lastUpdatedText }}: </bdi>
     <time ref="timeRef" dir="auto" :datetime="isoDatetime">{{ datetime }}</time>
   </p>
 </template>

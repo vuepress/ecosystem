@@ -2,14 +2,14 @@
 import { useContributors } from '../composables/useContributors.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const contributors = useContributors()
 </script>
 
 <template>
   <div v-if="contributors.length" class="vp-doc-footer-contributors">
-    <span class="contributors-text">{{ text.contributorsText }}:</span>
+    <span class="contributors-text">{{ i18n.contributorsText }}:</span>
     <span class="contributors">
       <template
         v-for="(contributor, index) in contributors"

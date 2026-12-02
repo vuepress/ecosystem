@@ -15,7 +15,7 @@ import VPDocFooterContributors from './VPDocFooterContributors.vue'
 import VPDocFooterLastUpdated from './VPDocFooterLastUpdated.vue'
 import VPLink from './VPLink.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const frontmatter = useThemePageFrontmatter()
@@ -71,7 +71,7 @@ const showFooter = computed(
     <nav
       v-if="control.prev?.link || control.next?.link"
       class="prev-next"
-      :aria-label="text.pagerLabel"
+      :aria-label="i18n.pagerLabel"
     >
       <div class="pager">
         <VPLink
@@ -81,7 +81,7 @@ const showFooter = computed(
           :target="control.prev.target"
           :rel="control.prev.rel"
         >
-          <span class="desc" v-html="text.docFooterPrev"></span>
+          <span class="desc" v-html="i18n.docFooterPrev"></span>
           <span class="title"><bdi v-html="control.prev.text" /></span>
         </VPLink>
       </div>
@@ -93,7 +93,7 @@ const showFooter = computed(
           :target="control.next.target"
           :rel="control.next.rel"
         >
-          <span class="desc" v-html="text.docFooterNext"></span>
+          <span class="desc" v-html="i18n.docFooterNext"></span>
           <span class="title"><bdi v-html="control.next.text" /></span>
         </VPLink>
       </div>

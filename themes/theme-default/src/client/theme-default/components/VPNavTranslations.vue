@@ -8,7 +8,7 @@ import VPFlyout from './VPFlyout.vue'
 import VPLink from './VPLink.vue'
 import VPMenuLink from './VPMenuLink.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   /** Accordion inside the nav screen */
@@ -100,7 +100,7 @@ const localeProps = (locale: (typeof localeLinks.value)[number]) => ({
     class="vp-nav-translations vp-navbar-translations"
     :class="{ collapsed: isCollapsed }"
     icon="vpi-languages"
-    :label="text.langMenuLabel"
+    :label="i18n.langMenuLabel"
     :ref="
       (inst: any) => overflow?.setClusterEl('translations', inst?.$el ?? null)
     "

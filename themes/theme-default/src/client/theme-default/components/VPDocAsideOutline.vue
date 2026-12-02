@@ -6,7 +6,7 @@ import { useLayout } from '../composables/useLayout.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const container = useTemplateRef('container')
 const marker = useTemplateRef('marker')
@@ -32,7 +32,7 @@ useActiveAnchor(container, marker)
         id="doc-outline-aria-label"
         role="heading"
       >
-        {{ text.outlineLabel }}
+        {{ i18n.outlineLabel }}
       </div>
 
       <VPDocOutlineItem :headers :root="true" />

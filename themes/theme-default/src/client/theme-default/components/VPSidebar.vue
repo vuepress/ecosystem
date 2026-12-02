@@ -6,7 +6,7 @@ import { useLayout } from '../composables/useLayout.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSidebarGroup from './VPSidebarGroup.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const { sidebarGroups, hasSidebar } = useLayout()
 
@@ -53,7 +53,7 @@ watch(
     <nav
       class="nav"
       id="vp-sidebar-nav"
-      :aria-label="text.sidebarNavLabel"
+      :aria-label="i18n.sidebarNavLabel"
       tabindex="-1"
     >
       <slot name="sidebar-nav-before" />

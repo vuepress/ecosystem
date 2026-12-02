@@ -6,7 +6,7 @@ import { useLayout } from '../composables/useLayout.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 defineProps<{
   open: boolean
@@ -54,7 +54,7 @@ const isScrolled = computed(() => y.value >= navHeight.value)
       >
         <span class="vpi-text-align-start menu-icon" aria-hidden="true"></span>
         <span class="menu-text">
-          {{ text.sidebarMenuLabel }}
+          {{ i18n.sidebarMenuLabel }}
         </span>
       </button>
 

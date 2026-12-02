@@ -9,7 +9,7 @@ import { resolveNavData } from '../support/nav.js'
 import VPNavMenuGroup from './VPNavMenuGroup.vue'
 import VPNavMenuLink from './VPNavMenuLink.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   screen?: boolean
@@ -32,7 +32,7 @@ function isVisible(index: number) {
 <template>
   <nav
     v-if="nav"
-    :aria-label="text.navMenuLabel"
+    :aria-label="i18n.navMenuLabel"
     class="vp-nav-menu"
     :class="screen ? 'vp-nav-screen-menu' : 'vp-navbar-menu'"
     :ref="(el) => overflow?.setMenuEl(el as HTMLElement | null)"

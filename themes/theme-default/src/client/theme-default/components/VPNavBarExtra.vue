@@ -15,7 +15,7 @@ import VPNavAppearance from './VPNavAppearance.vue'
 import VPNavTranslations from './VPNavTranslations.vue'
 import VPSocialLinks from './VPSocialLinks.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { localeLinks, currentLang } = useLangs({
@@ -61,7 +61,7 @@ const hasContent = computed(
   <VPFlyout
     v-if="hasContent"
     class="vp-navbar-extra"
-    :label="text.extraMenuLabel"
+    :label="i18n.extraMenuLabel"
     :ref="(inst: any) => overflow?.setExtraEl(inst?.$el ?? null)"
   >
     <ul v-if="overflowItems.length" class="group overflow-items">

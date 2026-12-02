@@ -5,7 +5,7 @@ import { useDarkMode } from '../../composables/useDarkMode.js'
 import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitch from './VPSwitch.vue'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const isDark = useDarkMode()
 
@@ -17,8 +17,8 @@ const switchTitle = ref('')
 
 watchPostEffect(() => {
   switchTitle.value = isDark.value
-    ? text.value.lightModeSwitchTitle
-    : text.value.darkModeSwitchTitle
+    ? i18n.value.lightModeSwitchTitle
+    : i18n.value.darkModeSwitchTitle
 })
 </script>
 
@@ -27,7 +27,7 @@ watchPostEffect(() => {
   <VPSwitch
     :title="switchTitle"
     class="vp-switch-appearance"
-    :aria-label="text.darkModeSwitchLabel"
+    :aria-label="i18n.darkModeSwitchLabel"
     :aria-checked="isDark"
     @click="toggleAppearance"
   >

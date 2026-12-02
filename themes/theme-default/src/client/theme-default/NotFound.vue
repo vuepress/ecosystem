@@ -7,7 +7,7 @@ import { useLangs } from './composables/useLangs.js'
 import { useThemeI18n } from './composables/useThemeI18n.js'
 import type { NotFoundOptions, ThemeConfig } from './shared.js'
 
-const text = useThemeI18n()
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { currentLang } = useLangs()
@@ -19,11 +19,11 @@ const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
   <div class="vp-not-found">
     <p class="code">{{ notFound.code ?? '404' }}</p>
     <h1 class="title">
-      <bdi>{{ text.notFoundTitle }}</bdi>
+      <bdi>{{ i18n.notFoundTitle }}</bdi>
     </h1>
     <div class="divider" />
     <blockquote class="quote">
-      <bdi>{{ text.notFoundQuote }}</bdi>
+      <bdi>{{ i18n.notFoundQuote }}</bdi>
     </blockquote>
 
     <div class="action">
@@ -32,7 +32,7 @@ const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
         :href="withBase(notFound.link ?? currentLang.link)"
         :aria-label="notFound.linkLabel || undefined"
       >
-        <bdi>{{ text.notFoundLinkText }}</bdi>
+        <bdi>{{ i18n.notFoundLinkText }}</bdi>
       </a>
     </div>
   </div>
