@@ -496,8 +496,8 @@ importers:
         specifier: ^1.2.101
         version: 1.2.101
       '@videojs/html':
-        specifier: 10.7.0
-        version: 10.7.0(@videojs/dash-video@10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)
+        specifier: 10.7.1
+        version: 10.7.1(@videojs/dash-video@10.7.0)(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)
       '@vuepress/bundler-rspack':
         specifier: 'catalog:'
         version: 2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.69.0)(selfsigned@5.5.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(webpack@5.113.0(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3))
@@ -991,13 +991,13 @@ importers:
         version: 1.0.0(markdown-it@15.0.3)
       '@videojs/dash-video':
         specifier: ^10.3.0
-        version: 10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
+        version: 10.7.0
       '@videojs/hlsjs-video':
         specifier: ^10.3.0
         version: 10.7.0
       '@videojs/html':
         specifier: ^10.3.0
-        version: 10.7.0(@videojs/dash-video@10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)
+        version: 10.7.1(@videojs/dash-video@10.7.0)(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)
       '@videojs/spotify-audio':
         specifier: ^10.3.0
         version: 10.7.0
@@ -5487,13 +5487,6 @@ packages:
       '@svta/cml-structured-field-values': 1.1.6
       '@svta/cml-utils': 1.6.1
 
-  '@svta/cml-cta@1.0.6':
-    resolution: {integrity: sha512-l13/4myTX1EbRd38nY8J1umVY5UdR/nZO6CeKqVLXnMMIayg7/fu0TueZckjTA9Loal55MGK1xbHnXVjz7OUUw==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@svta/cml-structured-field-values': 1.1.3
-      '@svta/cml-utils': 1.5.0
-
   '@svta/cml-dash@1.0.6':
     resolution: {integrity: sha512-4XtHYlPrzL/dRe/8XmRQoLnTo9S86tISgrl67eUqKl5MtNTpZBYTncuPrspslPZPZROBBWNrBuepYfYUtU9CKA==}
     engines: {node: '>=20'}
@@ -5539,16 +5532,6 @@ packages:
       '@svta/cml-cmcd': 2.8.2
       '@svta/cml-utils': 1.6.1
       '@svta/cml-xml': 1.2.1
-
-  '@svta/cml-structured-field-values@1.1.3':
-    resolution: {integrity: sha512-XqLzQOTznz6kh/nsSh8dy1kV7GQjL4csG+2U5EvLGhAqNuNUczbVg5EAsDobKDVg8xhdthdXx2UuwM+ZHQCxSg==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@svta/cml-utils': 1.5.0
-
-  '@svta/cml-utils@1.5.0':
-    resolution: {integrity: sha512-JMqclD7Akd+GSJiuaYNUHOP2wNtf/nauKeszlYeivSHfi0Lp3pmSW5PXDvJ2dO4aPmmSOQbF0ztTsW9Vcs2Whw==}
-    engines: {node: '>=20'}
 
   '@svta/cml-utils@1.8.0':
     resolution: {integrity: sha512-BCY/hP8oGrMB5nCDVGA0Pzs5Dek2uwEdhW+9YW8F1YWvIEg1B8xstAMhd64R+BEW71yD81mImF5DA1NcleClJA==}
@@ -5858,41 +5841,41 @@ packages:
     resolution: {integrity: sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==}
     engines: {node: '>= 20'}
 
-  '@videojs/core@10.7.0':
-    resolution: {integrity: sha512-B8lqQ0UN5HOiXRRBbGW6/Cl7iRat+XG7Ruq1anAHR0VDuWHOrgV7k1s3d5ViEru2QWVIaFeCCkork5jlIYE7Fg==}
+  '@videojs/core@10.7.1':
+    resolution: {integrity: sha512-zXLqxrPi19pE1pXSl1MlmRFEjivjuphRAqfBSni/7duVpLybU1vD81FepPlnfmWhirnFXgqlzvQ2MsNc3wwQzg==}
 
   '@videojs/dash-video@10.7.0':
     resolution: {integrity: sha512-w4L2IJxbcLIHJuRnijb9Sz5Yjd+3U1fUb3Uvz1D8GRhRq8Jyh9AQJDRp3LQr/NhE4moTvlyqJV3H6w6lCACK+A==}
 
-  '@videojs/element@10.7.0':
-    resolution: {integrity: sha512-h2FVa/WMhVzZqywhbZM2jcKQiGaOw07HWR1OHrwrRhZkMQhG/FDP9dbZ77KyRZiUYenS37iyP1MQcxRzd0yMow==}
+  '@videojs/element@10.7.1':
+    resolution: {integrity: sha512-mLoXKF8SAKhkFIOGZLmZ7vbtMD/T8PeXBIP1igh0FfuEU4xq3AK0pevf5n2y6jVdhnHdr8tENYawk/RaqEEwIA==}
 
   '@videojs/hlsjs-video@10.7.0':
     resolution: {integrity: sha512-GMjV99UMxWBESE+tX6BMqURpT0V7Q+lIbPg3LTOOaz49BekkVQ5id2uA+Ayyua6wbrVoN/yQA4qC1OsRgTvPyg==}
 
-  '@videojs/html@10.7.0':
-    resolution: {integrity: sha512-/CCSQ/+tB58zO8iyPtktjvHDUsevvC7QixZM1gRQPCRfMbumxP5MDFLIAIVVpPJG0VvzZLNgeuYxezAE1EXESw==}
+  '@videojs/html@10.7.1':
+    resolution: {integrity: sha512-4ZWWHDjfx85IDke7V1bPLhE480zOfd8Hau2n1W+44nRprpgjsRHBF55BmKeiPxkmSKyHMuHRn/0e3rW8tCG7tw==}
     peerDependencies:
-      '@videojs/cloudflare-video': 10.7.0
-      '@videojs/dailymotion-video': 10.7.0
-      '@videojs/dash-video': 10.7.0
-      '@videojs/google-analytics': 10.7.0
-      '@videojs/google-cast': 10.7.0
-      '@videojs/hlsjs-video': 10.7.0
-      '@videojs/hyperframes-video': 10.7.0
-      '@videojs/mixcloud-audio': 10.7.0
-      '@videojs/mux-audio': 10.7.0
-      '@videojs/mux-data': 10.7.0
-      '@videojs/mux-video': 10.7.0
-      '@videojs/playerjs-video': 10.7.0
-      '@videojs/shaka-video': 10.7.0
-      '@videojs/soundcloud-audio': 10.7.0
-      '@videojs/spotify-audio': 10.7.0
-      '@videojs/tiktok-video': 10.7.0
-      '@videojs/twitch-video': 10.7.0
-      '@videojs/vimeo-video': 10.7.0
-      '@videojs/wistia-video': 10.7.0
-      '@videojs/youtube-video': 10.7.0
+      '@videojs/cloudflare-video': 10.7.1
+      '@videojs/dailymotion-video': 10.7.1
+      '@videojs/dash-video': 10.7.1
+      '@videojs/google-analytics': 10.7.1
+      '@videojs/google-cast': 10.7.1
+      '@videojs/hlsjs-video': 10.7.1
+      '@videojs/hyperframes-video': 10.7.1
+      '@videojs/mixcloud-audio': 10.7.1
+      '@videojs/mux-audio': 10.7.1
+      '@videojs/mux-data': 10.7.1
+      '@videojs/mux-video': 10.7.1
+      '@videojs/playerjs-video': 10.7.1
+      '@videojs/shaka-video': 10.7.1
+      '@videojs/soundcloud-audio': 10.7.1
+      '@videojs/spotify-audio': 10.7.1
+      '@videojs/tiktok-video': 10.7.1
+      '@videojs/twitch-video': 10.7.1
+      '@videojs/vimeo-video': 10.7.1
+      '@videojs/wistia-video': 10.7.1
+      '@videojs/youtube-video': 10.7.1
     peerDependenciesMeta:
       '@videojs/cloudflare-video':
         optional: true
@@ -5938,19 +5921,28 @@ packages:
   '@videojs/media@10.7.0':
     resolution: {integrity: sha512-A2+Lg6KMIFAc7vU1Min2gS+tS5ChjYl3MOBrbmttfchBQgeVopVv9jll3lEMkO2zGo25TcmrbzoMaJRd+hvzFg==}
 
+  '@videojs/media@10.7.1':
+    resolution: {integrity: sha512-hR2zSbxhvgsDo+G8LLt6EK45YaNfg0QsUYjuUiZ1Zyl8YXVFKlOjgznEWIvOkO5syuEb15p+nqWpJJrV2q0yjw==}
+
   '@videojs/native-hls-video@10.7.0':
     resolution: {integrity: sha512-O2Q6KYd7H/MLm9NMB9ohavSTSfv583xLrVnSY6JtLWtvPR910Y5iPCXyMNp/58V0b0DU5e4QWtMiVNVCQDUrEg==}
+
+  '@videojs/native-hls-video@10.7.1':
+    resolution: {integrity: sha512-LOGBF5FMapZJ8mBuUoLvVCQzjjzB8sm/dIAREKeXuwm4ojB/eXllsA8QZVY6DLakNsnVkkGEHoBsjXYV0r1Z5A==}
 
   '@videojs/spf@10.7.0':
     resolution: {integrity: sha512-vN7cxIZ7OlV31mKZLSNhmpnmg/6DuTLkXZSbPjr38zC1nqMczU9+QM92dpJ5ikgJBvJ+dHHyx+pIhCcPm6LJcA==}
 
+  '@videojs/spf@10.7.1':
+    resolution: {integrity: sha512-7mGrc56AtJYexfQMpSvvYAj3sB3LQlNXbgEveHfotrx2engXGxKlR///I41T3qNVPOJ5lLJDCpHBKmzSpvh0dg==}
+
   '@videojs/spotify-audio@10.7.0':
     resolution: {integrity: sha512-4IZ4Io8wMVZ6lckFVE2m4PRC1OVq/rVX2n+micGS+9SZinwMCYFzcdMeZDiMK8/DnMFNPpFsDsbvyAWlh8c5/w==}
 
-  '@videojs/store@10.7.0':
-    resolution: {integrity: sha512-q36pxYfLgZlKgl5RfMD3QilFLMJpzHlxN2+njAKV1mCBhaAuUhhFQAZhdIcdgiYDVxbJY/beHQNDifKn8fJU6A==}
+  '@videojs/store@10.7.1':
+    resolution: {integrity: sha512-4Dz9L+SzswM+gp06huidmpY9ZxWeXPOf2F8AwyOjhQkDzUQoJLnQTeGBABe2yR8IerO+tmyJv/KSTJRnWyxUtw==}
     peerDependencies:
-      '@videojs/element': 10.7.0
+      '@videojs/element': 10.7.1
       react: ^18.0.0 || ^19.0.0
     peerDependenciesMeta:
       '@videojs/element':
@@ -5966,6 +5958,9 @@ packages:
 
   '@videojs/utils@10.7.0':
     resolution: {integrity: sha512-jKO/wWaZzV5XmK7rgJW6qmubWMvZYax0CNdeRSRj+qEo565p5zWGBKIiGX0SXfSqOWG0ze419wHbkfntxo22Yw==}
+
+  '@videojs/utils@10.7.1':
+    resolution: {integrity: sha512-FNV9Q+8jLmIjnLN0WKOczzJn+5yxsK06+pMuf1z8CTwaLN8sOGVm3C7o+572uXrKOSuOz0+rVfaDvqz8XTayuw==}
 
   '@videojs/vimeo-video@10.7.0':
     resolution: {integrity: sha512-/Vk+3tM/+x+jOLZ+MhJN1z8FMFnvS8tsX87B+hzwtYC1Fos+Jv6s7KWay7d7XGnNQYLGJtzCU7+pN6bBibPFLw==}
@@ -10774,8 +10769,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  video.js@10.7.0:
-    resolution: {integrity: sha512-iMHDKiuCWKMzcXCT33eq4ZLqpByT78uELogG3Lz0d775CEhmaAHtmGjPqH9Mje667iWQ52LnQO74AOeRNLH9Fg==}
+  video.js@10.7.1:
+    resolution: {integrity: sha512-mH1rZLqDzmEUNRexxbPa85JvnP0Tf/YRCHEwq5hEX9Qzs8pAIOttbkG1TeiwmK7SKzuFSfiDBKhgntstUNrc4A==}
 
   vite@8.4.0:
     resolution: {integrity: sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==}
@@ -14370,29 +14365,15 @@ snapshots:
 
   '@svta/cml-608@1.1.0': {}
 
-  '@svta/cml-cmcd@2.3.2(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-structured-field-values': 1.1.3(@svta/cml-utils@1.5.0)
-      '@svta/cml-utils': 1.5.0
+  '@svta/cml-cmcd@2.3.2': {}
 
   '@svta/cml-cmcd@2.8.2': {}
 
-  '@svta/cml-cmsd@1.0.6(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-cta': 1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
-      '@svta/cml-structured-field-values': 1.1.3(@svta/cml-utils@1.5.0)
-      '@svta/cml-utils': 1.5.0
+  '@svta/cml-cmsd@1.0.6': {}
 
   '@svta/cml-cmsd@1.1.1': {}
 
-  '@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-structured-field-values': 1.1.3(@svta/cml-utils@1.5.0)
-      '@svta/cml-utils': 1.5.0
-
-  '@svta/cml-dash@1.0.6(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-utils': 1.5.0
+  '@svta/cml-dash@1.0.6': {}
 
   '@svta/cml-dash@1.0.9': {}
 
@@ -14400,34 +14381,23 @@ snapshots:
     dependencies:
       '@svta/cml-utils': 1.8.0
 
-  '@svta/cml-id3@1.0.6(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-utils': 1.5.0
+  '@svta/cml-id3@1.0.6': {}
 
   '@svta/cml-id3@1.0.9': {}
 
-  '@svta/cml-request@1.0.12(@svta/cml-cmcd@2.3.2(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)(@svta/cml-xml@1.1.4(@svta/cml-utils@1.5.0))':
+  '@svta/cml-request@1.0.12(@svta/cml-cmcd@2.3.2)(@svta/cml-xml@1.1.4)':
     dependencies:
-      '@svta/cml-cmcd': 2.3.2(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
-      '@svta/cml-utils': 1.5.0
-      '@svta/cml-xml': 1.1.4(@svta/cml-utils@1.5.0)
+      '@svta/cml-cmcd': 2.3.2
+      '@svta/cml-xml': 1.1.4
 
   '@svta/cml-request@1.0.21(@svta/cml-cmcd@2.8.2)(@svta/cml-xml@1.2.1)':
     dependencies:
       '@svta/cml-cmcd': 2.8.2
       '@svta/cml-xml': 1.2.1
 
-  '@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-utils': 1.5.0
-
-  '@svta/cml-utils@1.5.0': {}
-
   '@svta/cml-utils@1.8.0': {}
 
-  '@svta/cml-xml@1.1.4(@svta/cml-utils@1.5.0)':
-    dependencies:
-      '@svta/cml-utils': 1.5.0
+  '@svta/cml-xml@1.1.4': {}
 
   '@svta/cml-xml@1.2.1': {}
 
@@ -14750,30 +14720,30 @@ snapshots:
 
   '@vercel/oidc@3.2.0': {}
 
-  '@videojs/core@10.7.0(@videojs/element@10.7.0)(react@19.3.1)':
+  '@videojs/core@10.7.1(@videojs/element@10.7.1)(react@19.3.1)':
     dependencies:
-      '@videojs/media': 10.7.0
-      '@videojs/store': 10.7.0(@videojs/element@10.7.0)(react@19.3.1)
-      '@videojs/utils': 10.7.0
-      video.js: 10.7.0
+      '@videojs/media': 10.7.1
+      '@videojs/store': 10.7.1(@videojs/element@10.7.1)(react@19.3.1)
+      '@videojs/utils': 10.7.1
+      video.js: 10.7.1
     transitivePeerDependencies:
       - '@videojs/element'
       - react
 
-  '@videojs/dash-video@10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)':
+  '@videojs/dash-video@10.7.0':
     dependencies:
       '@videojs/media': 10.7.0
       '@videojs/utils': 10.7.0
-      dashjs: 5.2.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
+      dashjs: 5.2.0
     transitivePeerDependencies:
       - '@svta/cml-cta'
       - '@svta/cml-structured-field-values'
       - '@svta/cml-utils'
 
-  '@videojs/element@10.7.0':
+  '@videojs/element@10.7.1':
     dependencies:
       '@lit/context': 1.1.6
-      '@videojs/utils': 10.7.0
+      '@videojs/utils': 10.7.1
 
   '@videojs/hlsjs-video@10.7.0':
     dependencies:
@@ -14783,17 +14753,17 @@ snapshots:
       '@videojs/utils': 10.7.0
       hls.js: 1.7.4
 
-  '@videojs/html@10.7.0(@videojs/dash-video@10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)':
+  '@videojs/html@10.7.1(@videojs/dash-video@10.7.0)(@videojs/hlsjs-video@10.7.0)(@videojs/spotify-audio@10.7.0)(@videojs/tiktok-video@10.7.0)(@videojs/twitch-video@10.7.0)(@videojs/vimeo-video@10.7.0)(@videojs/youtube-video@10.7.0)(react@19.3.1)':
     dependencies:
-      '@videojs/core': 10.7.0(@videojs/element@10.7.0)(react@19.3.1)
-      '@videojs/element': 10.7.0
-      '@videojs/media': 10.7.0
-      '@videojs/native-hls-video': 10.7.0
-      '@videojs/spf': 10.7.0
-      '@videojs/store': 10.7.0(@videojs/element@10.7.0)(react@19.3.1)
-      '@videojs/utils': 10.7.0
+      '@videojs/core': 10.7.1(@videojs/element@10.7.1)(react@19.3.1)
+      '@videojs/element': 10.7.1
+      '@videojs/media': 10.7.1
+      '@videojs/native-hls-video': 10.7.1
+      '@videojs/spf': 10.7.1
+      '@videojs/store': 10.7.1(@videojs/element@10.7.1)(react@19.3.1)
+      '@videojs/utils': 10.7.1
     optionalDependencies:
-      '@videojs/dash-video': 10.7.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
+      '@videojs/dash-video': 10.7.0
       '@videojs/hlsjs-video': 10.7.0
       '@videojs/spotify-audio': 10.7.0
       '@videojs/tiktok-video': 10.7.0
@@ -14807,11 +14777,21 @@ snapshots:
     dependencies:
       '@videojs/utils': 10.7.0
 
+  '@videojs/media@10.7.1':
+    dependencies:
+      '@videojs/utils': 10.7.1
+
   '@videojs/native-hls-video@10.7.0':
     dependencies:
       '@videojs/media': 10.7.0
       '@videojs/spf': 10.7.0
       '@videojs/utils': 10.7.0
+
+  '@videojs/native-hls-video@10.7.1':
+    dependencies:
+      '@videojs/media': 10.7.1
+      '@videojs/spf': 10.7.1
+      '@videojs/utils': 10.7.1
 
   '@videojs/spf@10.7.0':
     dependencies:
@@ -14821,16 +14801,24 @@ snapshots:
       '@videojs/utils': 10.7.0
       signal-polyfill: 0.2.3
 
+  '@videojs/spf@10.7.1':
+    dependencies:
+      '@svta/cml-error-codes': 0.1.2(@svta/cml-utils@1.8.0)
+      '@svta/cml-utils': 1.8.0
+      '@videojs/media': 10.7.1
+      '@videojs/utils': 10.7.1
+      signal-polyfill: 0.2.3
+
   '@videojs/spotify-audio@10.7.0':
     dependencies:
       '@videojs/media': 10.7.0
       '@videojs/utils': 10.7.0
 
-  '@videojs/store@10.7.0(@videojs/element@10.7.0)(react@19.3.1)':
+  '@videojs/store@10.7.1(@videojs/element@10.7.1)(react@19.3.1)':
     dependencies:
-      '@videojs/utils': 10.7.0
+      '@videojs/utils': 10.7.1
     optionalDependencies:
-      '@videojs/element': 10.7.0
+      '@videojs/element': 10.7.1
       react: 19.3.1
 
   '@videojs/tiktok-video@10.7.0':
@@ -14844,6 +14832,8 @@ snapshots:
       '@videojs/utils': 10.7.0
 
   '@videojs/utils@10.7.0': {}
+
+  '@videojs/utils@10.7.1': {}
 
   '@videojs/vimeo-video@10.7.0':
     dependencies:
@@ -16410,15 +16400,15 @@ snapshots:
       d3: 7.9.2
       lodash-es: 4.18.1
 
-  dashjs@5.2.0(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0):
+  dashjs@5.2.0:
     dependencies:
       '@svta/cml-608': 1.0.2
-      '@svta/cml-cmcd': 2.3.2(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
-      '@svta/cml-cmsd': 1.0.6(@svta/cml-cta@1.0.6(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)
-      '@svta/cml-dash': 1.0.6(@svta/cml-utils@1.5.0)
-      '@svta/cml-id3': 1.0.6(@svta/cml-utils@1.5.0)
-      '@svta/cml-request': 1.0.12(@svta/cml-cmcd@2.3.2(@svta/cml-structured-field-values@1.1.3(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0))(@svta/cml-utils@1.5.0)(@svta/cml-xml@1.1.4(@svta/cml-utils@1.5.0))
-      '@svta/cml-xml': 1.1.4(@svta/cml-utils@1.5.0)
+      '@svta/cml-cmcd': 2.3.2
+      '@svta/cml-cmsd': 1.0.6
+      '@svta/cml-dash': 1.0.6
+      '@svta/cml-id3': 1.0.6
+      '@svta/cml-request': 1.0.12(@svta/cml-cmcd@2.3.2)(@svta/cml-xml@1.1.4)
+      '@svta/cml-xml': 1.1.4
       bcp-47-match: 2.0.3
       codem-isoboxer: 0.3.10
       fast-deep-equal: 3.1.3
@@ -20459,7 +20449,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  video.js@10.7.0: {}
+  video.js@10.7.1: {}
 
   vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
