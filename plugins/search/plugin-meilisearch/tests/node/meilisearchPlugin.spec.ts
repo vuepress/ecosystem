@@ -2,14 +2,10 @@ import { collectClientDefines, createTestApp } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import { meilisearchPlugin } from '../../src/node/index.js'
-
-interface ResolvedLocaleData {
-  button: { buttonAriaLabel?: string; buttonText?: string }
-  modal: { searchDocsPlaceHolder?: string }
-}
+import type { MeiliSearchLocaleOptions } from '../../src/shared/index.js'
 
 describe('meilisearch plugin', () => {
-  it('should resolve the options and the locale data into the client defines', async () => {
+  it('should resolve the options and the full locale config into the client defines', async () => {
     const app = await createTestApp({
       locales: {
         '/': { lang: 'en-US', title: 'Home' },
@@ -17,15 +13,17 @@ describe('meilisearch plugin', () => {
       },
       plugins: [
         meilisearchPlugin({
-          apiKey: 'API_KEY',
-          host: 'https://ms.example.com',
-          indexUid: 'docs',
+          apiKey: 'ROOT_API_KEY',
+          host: 'https://root.example.com',
+          indexUid: 'root-docs',
+          searchParams: { filter: 'type=doc' },
           translations: { button: { buttonText: 'Root Search' } },
           locales: {
             '/zh/': {
-              apiKey: 'API_KEY',
-              host: 'https://ms.example.com',
-              indexUid: 'docs',
+              apiKey: 'ZH_API_KEY',
+              host: 'https://zh.example.com',
+              indexUid: 'zh-docs',
+              searchParams: { filter: 'type=guide' },
               translations: { button: { buttonText: '自定义搜索' } },
             },
           },
@@ -37,19 +35,28 @@ describe('meilisearch plugin', () => {
       const defines = await collectClientDefines(app)
       const locales = defines.__ML_SEARCH_LOCALES__ as Record<
         string,
-        ResolvedLocaleData
+        MeiliSearchLocaleOptions
       >
 
       expect(defines.__ML_SEARCH_OPTIONS__).toMatchObject({
-        apiKey: 'API_KEY',
-        host: 'https://ms.example.com',
-        indexUid: 'docs',
+        apiKey: 'ROOT_API_KEY',
+        host: 'https://root.example.com',
+        indexUid: 'root-docs',
+        searchParams: { filter: 'type=doc' },
       })
       // The root translations are used for the root locale
-      expect(locales['/'].button.buttonText).toBe('Root Search')
-      // The user locale is merged over the built-in one
-      expect(locales['/zh/'].button.buttonText).toBe('自定义搜索')
-      expect(locales['/zh/'].modal.searchDocsPlaceHolder).toBe('搜索文档')
+      expect(locales['/'].translations.button.buttonText).toBe('Root Search')
+      // The full locale options are kept, and the user translations are merged over the built-in ones
+      expect(locales['/zh/']).toMatchObject({
+        apiKey: 'ZH_API_KEY',
+        host: 'https://zh.example.com',
+        indexUid: 'zh-docs',
+        searchParams: { filter: 'type=guide' },
+      })
+      expect(locales['/zh/'].translations.button.buttonText).toBe('自定义搜索')
+      expect(locales['/zh/'].translations.modal.searchDocsPlaceHolder).toBe(
+        '搜索文档',
+      )
     } finally {
       app.cleanup()
     }

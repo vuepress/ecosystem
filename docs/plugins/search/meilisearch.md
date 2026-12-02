@@ -166,6 +166,7 @@ Options:
   --clean-cache          Clean the cache files before generation
   --clean-temp           Clean the temporary files before generation
   --full-scrape          Force a full re-scrape
+  --no-full-scrape       Disable a full re-scrape
   --diff-depth <number>  Number of commits to look back for changes (default: 1)
   --debug                Enable debug mode
   -V, --version          output the version number
@@ -349,7 +350,7 @@ The index name used for searching.
 
 @`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
 
-Configuration for different locales. Every option above can be overridden for a specific locale path.
+Configuration for different locales. Every option above can be overridden for a specific locale path, and the locale options are merged with the root options.
 
 See also: [Locales](../supported-locales.md).
 

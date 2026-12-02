@@ -166,6 +166,7 @@ docker run -t --rm \
   --clean-cache          在生成之前清理缓存文件
   --clean-temp           在生成之前清理临时文件
   --full-scrape          强制执行全量抓取
+  --no-full-scrape       禁用全量抓取
   --diff-depth <number>  回看提交数以检测变更 (默认: 1)
   --debug                启用调试模式
   -V, --version          输出版本号
@@ -349,7 +350,7 @@ MeiliSearch 生成的仅限搜索的 API 密钥。
 
 @`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
 
-该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖。
+该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖，且语言环境选项会与根选项合并。
 
 参考：[多语言配置](../supported-locales.md)。
 
