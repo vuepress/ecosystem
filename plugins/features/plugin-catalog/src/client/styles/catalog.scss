@@ -175,10 +175,10 @@
 }
 
 .vp-catalog-header-anchor {
-  float: left;
+  float: inline-start;
 
   margin-top: 0.125em;
-  margin-left: -1em;
+  margin-inline-start: -1em;
 
   font-size: 0.85em;
   text-decoration: none;
@@ -192,12 +192,6 @@
 
   &::before {
     content: '¶';
-  }
-
-  [dir='rtl'] & {
-    float: right;
-    margin-right: -1em;
-    margin-left: 0;
   }
 
   h2:hover &,

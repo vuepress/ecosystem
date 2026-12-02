@@ -100,7 +100,7 @@ describe('notice component', () => {
       { path: '/', title: 'Notice Title', content: 'Notice Content' },
     ])
 
-    await wrapper.find('.close-icon').trigger('click')
+    await wrapper.find('.vp-notice-close-icon').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
@@ -130,7 +130,7 @@ describe('notice component', () => {
       },
     ])
 
-    await wrapper.find('.close-icon').trigger('click')
+    await wrapper.find('.vp-notice-close-icon').trigger('click')
     await flushPromises()
 
     expect(localStorage.getItem('notice-once')).toBe('true')
@@ -148,7 +148,7 @@ describe('notice component', () => {
     ])
 
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(true)
-    expect(wrapper.find('.close-icon').exists()).toBe(false)
+    expect(wrapper.find('.vp-notice-close-icon').exists()).toBe(false)
   })
 
   it('should render a fullscreen mask that closes the notice on click', async () => {
