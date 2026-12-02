@@ -110,6 +110,38 @@ describe(generateSearchWorker, () => {
     expect(worker).not.toContain('__INDEX__')
   })
 
+  it('should embed the extra placeholders', async () => {
+    const file = app.dir.temp('worker-extra-template.js')
+
+    fs.writeFileSync(
+      file,
+      `const languages = __LANGUAGES__;const missing = __MISSING__;`,
+    )
+
+    await generateSearchWorker(app, {
+      workerFile: file,
+      outputFile: 'search-extra.worker.js',
+      indexPlaceholder: '__INDEX__',
+      sortPlaceholder: '__SORT__',
+      encode,
+      extraPlaceholders: {
+        __LANGUAGES__: { '/': 'en', '/fr/': 'fr-FR' },
+        __MISSING__: undefined,
+      },
+      searchIndexStore: { '/': 'a' },
+    })
+
+    const worker = fs.readFileSync(
+      app.dir.dest('search-extra.worker.js'),
+      'utf-8',
+    )
+
+    expect(worker).not.toContain('__LANGUAGES__')
+    expect(worker).toContain('"/fr/":"fr-FR"')
+    // A value that cannot be serialized leaves its placeholder untouched
+    expect(worker).toContain('__MISSING__')
+  })
+
   it('should create the output directory', async () => {
     await generateSearchWorker(app, {
       workerFile: createTemplate(),

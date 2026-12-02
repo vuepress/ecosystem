@@ -53,6 +53,21 @@ export interface GenerateWorkerOptions<TIndex> {
    */
   sortStrategy?: SearchSortStrategy
 
+  /**
+   * Extra placeholders to replace in the template
+   *
+   * Every value is serialized as JSON, so it can only hold values that
+   * `JSON.stringify` supports. A placeholder whose value serializes to
+   * `undefined` is left untouched.
+   *
+   * 需要替换的额外占位符
+   *
+   * 每个值都会序列化为 JSON，因此只能包含 `JSON.stringify` 支持的值。序列化结果为 `undefined` 的占位符会保持原样。
+   *
+   * @default {}
+   */
+  extraPlaceholders?: Record<string, unknown>
+
   /** Search index of every locale 所有语言环境的搜索索引 */
   searchIndexStore: SearchIndexStore<TIndex>
 }
@@ -92,6 +107,7 @@ export const generateSearchWorker = async <TIndex>(
     sortPlaceholder,
     encode,
     sortStrategy = 'max',
+    extraPlaceholders = {},
     searchIndexStore,
   }: GenerateWorkerOptions<TIndex>,
 ): Promise<void> => {
@@ -107,11 +123,18 @@ export const generateSearchWorker = async <TIndex>(
 
   const workerFileContent = await fs.readFile(workerFile, 'utf-8')
 
+  let workerContent = workerFileContent
+    .replaceAll(indexPlaceholder, () => JSON.stringify(searchIndexContent))
+    .replaceAll(sortPlaceholder, JSON.stringify(sortStrategy))
+
+  // A callback is used so that `$` patterns in the value are kept literally
+  for (const [placeholder, value] of Object.entries(extraPlaceholders)) {
+    const serialized = JSON.stringify(value)
+
+    if (serialized !== undefined)
+      workerContent = workerContent.replaceAll(placeholder, () => serialized)
+  }
+
   await fs.ensureDir(path.dirname(workerFilePath))
-  await fs.writeFile(
-    workerFilePath,
-    workerFileContent
-      .replaceAll(indexPlaceholder, () => JSON.stringify(searchIndexContent))
-      .replaceAll(sortPlaceholder, JSON.stringify(sortStrategy)),
-  )
+  await fs.writeFile(workerFilePath, workerContent)
 }

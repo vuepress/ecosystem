@@ -1,4 +1,5 @@
 export * from './data.js'
+export * from './tokenizer.js'
 export * from '@vuepress/search-helper/shared'
 
 // The plugin overrides these names with engine specific ones
