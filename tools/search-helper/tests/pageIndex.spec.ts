@@ -111,6 +111,25 @@ describe(generatePageIndex, () => {
     expect(section?.heading).toBe('使用 bar 配置')
   })
 
+  it('should keep a word separator for a line break in a heading', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/inline-heading-with-line-break.html',
+      title: 'Inline heading with line break',
+      contentRendered:
+        '<h2 id="line-break" tabindex="-1"><a class="header-anchor" href="#line-break"><span>foo<br>bar</span></a></h2>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, { indexContent: true })
+    const section = result.find(
+      (item): item is SectionIndexItem =>
+        'heading' in item && item.id.endsWith('#line-break'),
+    )
+
+    expect(section?.heading).toBe('foo bar')
+  })
+
   it('should support customFields', () => {
     const store = new PathStore()
 

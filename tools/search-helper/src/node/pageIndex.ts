@@ -44,6 +44,12 @@ export interface GeneratePageIndexOptions {
 const HEADING_TAGS = 'h2,h3,h4,h5,h6'.split(',')
 
 /**
+ * Tags that separate words without containing text, so the words on both sides
+ * must not be joined when a heading is flattened.
+ */
+const WORD_SEPARATOR_TAGS = new Set(['br', 'hr'])
+
+/**
  * Not all the block tags are included, because some of them shall not be
  * indexed
  */
@@ -75,6 +81,8 @@ const getNodeText = (node: AnyNode): string => {
   if (node.type === 'text') return node.data
 
   if (node.type === 'tag') {
+    if (WORD_SEPARATOR_TAGS.has(node.tagName)) return ' '
+
     if (isHeaderAnchor(node)) return ''
 
     return node.children.map((child) => getNodeText(child)).join('')
