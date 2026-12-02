@@ -44,6 +44,12 @@ export interface GeneratePageIndexOptions {
 const HEADING_TAGS = 'h2,h3,h4,h5,h6'.split(',')
 
 /**
+ * Tags that separate words without containing text, so the words on both sides
+ * must not be joined when a heading is flattened.
+ */
+const WORD_SEPARATOR_TAGS = new Set(['br', 'hr'])
+
+/**
  * Not all the block tags are included, because some of them shall not be
  * indexed
  */
@@ -67,19 +73,39 @@ const CONTENT_INLINE_TAGS =
 const isExcerptMarker = (node: AnyNode): boolean =>
   node.type === 'comment' && node.data.trim() === 'more'
 
-const renderHeader = (node: Element): string => {
-  if (
-    node.children.length === 1 &&
-    node.children[0].type === 'tag' &&
-    node.children[0].tagName === 'a' &&
-    node.children[0].attribs.class === 'header-anchor'
-  )
-    node.children = (node.children[0].children[0] as Element).children
+const isHeaderAnchor = (node: Element): boolean =>
+  node.tagName === 'a' &&
+  (node.attribs.class?.split(/\s+/u).includes('header-anchor') ?? false)
 
-  return node.children
-    .map((childNode) => (childNode.type === 'text' ? childNode.data : null))
-    .filter(Boolean)
-    .join(' ')
+const getNodeText = (node: AnyNode): string => {
+  if (node.type === 'text') return node.data
+
+  if (node.type === 'tag') {
+    if (WORD_SEPARATOR_TAGS.has(node.tagName)) return ' '
+
+    if (isHeaderAnchor(node)) return ''
+
+    return node.children.map((child) => getNodeText(child)).join('')
+  }
+
+  return ''
+}
+
+const renderHeader = (node: Element): string => {
+  // VuePress wraps the content of a heading inside its header anchor, while
+  // other permalink styles append the anchor to the content. Unwrap the
+  // wrapping anchor to keep its inline elements, and drop an appended one.
+  const [firstChild] = node.children
+  const children =
+    node.children.length === 1 &&
+    firstChild.type === 'tag' &&
+    isHeaderAnchor(firstChild)
+      ? firstChild.children
+      : node.children
+
+  return children
+    .map((child) => getNodeText(child))
+    .join('')
     .replaceAll(/\s+/gu, ' ')
     .trim()
 }

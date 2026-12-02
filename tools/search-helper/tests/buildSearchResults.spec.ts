@@ -56,6 +56,71 @@ describe(buildSearchResults, () => {
     ])
   })
 
+  it('should merge the matched contents of the terms for one text', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 1,
+          document: {
+            id: '0',
+            heading: 'Hello world',
+            text: ['Hello VuePress world', 'Hello VuePress'],
+          },
+        },
+      ],
+      displayTerms: ['hello', 'world'],
+      getPageTitle,
+    })
+
+    expect(results[0].contents).toStrictEqual([
+      {
+        type: 'title',
+        id: 0,
+        display: [{ text: 'Hello world', highlights: [0, 5, 6, 11] }],
+      },
+      {
+        type: 'text',
+        id: 0,
+        display: [{ text: 'Hello VuePress world', highlights: [0, 5, 15, 20] }],
+      },
+      {
+        type: 'text',
+        id: 0,
+        display: [{ text: 'Hello VuePress', highlights: [0, 5] }],
+      },
+    ])
+  })
+
+  it('should merge the matched contents of the terms for one custom field', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 2,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: hello world', 'tags: hello'],
+          },
+        },
+      ],
+      displayTerms: ['hello', 'world'],
+      getPageTitle,
+    })
+
+    expect(results[0].contents).toStrictEqual([
+      {
+        type: 'customField',
+        id: 0,
+        index: '1',
+        display: [
+          { text: 'author: hello world', highlights: [8, 13, 14, 19] },
+          { text: 'tags: hello', highlights: [6, 11] },
+        ],
+      },
+    ])
+  })
+
   it('should treat an anchor holding a kind marker as a section', () => {
     const results = buildSearchResults({
       hits: [

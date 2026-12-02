@@ -204,6 +204,11 @@ export const getMatchedContent = (
   // the length of the text, so the offsets remain valid on the original text.
   const contentLowerCase = foldDiacritics(content.toLowerCase())
   const queryStringLowerCase = foldDiacritics(queryString.toLowerCase())
+
+  // An empty query matches at every position, which would make the scan below
+  // loop forever.
+  if (!queryStringLowerCase.trim()) return null
+
   const matchLength = queryStringLowerCase.length
 
   const rawMatches: [start: number, end: number][] = []

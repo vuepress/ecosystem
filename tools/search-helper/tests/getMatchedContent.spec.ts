@@ -43,6 +43,11 @@ describe(getMatchedContent, () => {
     expect(getMatchedContent('b c d', 'a')).toBeNull()
   })
 
+  it('should return null for an empty or whitespace-only query', () => {
+    expect(getMatchedContent('a b c', '')).toBeNull()
+    expect(getMatchedContent('a b c', ' \t\n ')).toBeNull()
+  })
+
   it('should match content multiple times', () => {
     expect(getMatchedContent('a b c d c b a', 'b')).toStrictEqual({
       text: 'a b c d c b a',
