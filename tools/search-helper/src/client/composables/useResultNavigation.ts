@@ -60,6 +60,10 @@ export const useResultNavigation = (
   watch(results, clampIndexes)
 
   const activePreviousResult = (): void => {
+    // A stale index may still be out of range before the watcher flushes, so
+    // it must be clamped before the navigation step uses it
+    clampIndexes()
+
     if (!results.value.length) return
 
     activatedResultIndex.value =
@@ -73,6 +77,8 @@ export const useResultNavigation = (
   }
 
   const activeNextResult = (): void => {
+    clampIndexes()
+
     if (!results.value.length) return
 
     activatedResultIndex.value =
@@ -83,6 +89,8 @@ export const useResultNavigation = (
   }
 
   const activeNextResultContent = (): void => {
+    clampIndexes()
+
     const contentsLength = activatedResult.value?.contents.length ?? 0
 
     if (!contentsLength) return
@@ -93,6 +101,8 @@ export const useResultNavigation = (
   }
 
   const activePreviousResultContent = (): void => {
+    clampIndexes()
+
     if (!activatedResult.value?.contents.length) return
 
     if (activatedResultContentIndex.value > 0)

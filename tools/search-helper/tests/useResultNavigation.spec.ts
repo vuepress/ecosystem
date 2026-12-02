@@ -198,4 +198,56 @@ describe(useResultNavigation, () => {
       activeNextResultContent()
     }).not.toThrow()
   })
+
+  it('should clamp a stale index before navigating results', () => {
+    const results = ref<SearchResult[]>([
+      createResult('a', 2),
+      createResult('b', 2),
+      createResult('c', 2),
+    ])
+    const {
+      activatedResultIndex,
+      activatedResultContentIndex,
+      activeNextResult,
+      activePreviousResult,
+    } = useResultNavigation(results)
+
+    activeNextResult()
+    activeNextResult()
+    expect(activatedResultIndex.value).toBe(2)
+
+    // the watcher has not clamped the index yet
+    results.value = [createResult('a', 2)]
+
+    activePreviousResult()
+
+    expect(activatedResultIndex.value).toBe(0)
+    expect(activatedResultContentIndex.value).toBe(1)
+  })
+
+  it('should clamp a stale index before navigating contents', () => {
+    const results = ref<SearchResult[]>([
+      createResult('a', 2),
+      createResult('b', 2),
+      createResult('c', 2),
+    ])
+    const {
+      activatedResultIndex,
+      activatedResultContentIndex,
+      activeNextResult,
+      activeNextResultContent,
+    } = useResultNavigation(results)
+
+    activeNextResult()
+    activeNextResult()
+    expect(activatedResultIndex.value).toBe(2)
+
+    // the watcher has not clamped the index yet
+    results.value = [createResult('a', 2)]
+
+    activeNextResultContent()
+
+    expect(activatedResultIndex.value).toBe(0)
+    expect(activatedResultContentIndex.value).toBe(1)
+  })
 })

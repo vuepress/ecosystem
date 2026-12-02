@@ -76,6 +76,14 @@ const getLastMessage = (worker: MockWorker): { id: number } => {
   return message
 }
 
+const getMessage = (worker: MockWorker, index: number): { id: number } => {
+  const message = worker.messages[index]
+
+  if (!message) throw new Error(`No message has been posted at index ${index}`)
+
+  return message
+}
+
 describe(createSearchWorker, () => {
   it('should reject every pending request when the worker fails', async () => {
     const { searchWorker, worker } = createMockWorker()
@@ -115,6 +123,48 @@ describe(createSearchWorker, () => {
     })
 
     await expect(second).resolves.toStrictEqual(results)
+  })
+
+  it('should give requests made in the same millisecond unique ids', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0)
+
+    try {
+      const first = searchWorker.search('first')
+      const second = searchWorker.search('second')
+
+      await expect(first).rejects.toThrow(
+        'Canceled because of new search request.',
+      )
+
+      const firstRequest = getMessage(worker, 0)
+      const secondRequest = getMessage(worker, 1)
+      const staleResults: SearchResult[] = [{ title: 'Stale', contents: [] }]
+      const freshResults: SearchResult[] = [{ title: 'Fresh', contents: [] }]
+
+      expect(secondRequest.id).not.toBe(firstRequest.id)
+
+      // a response to the superseded request must not settle the new one
+      let resolvedResults: SearchResult[] | null = null
+
+      void second.then((value) => {
+        resolvedResults = value
+      })
+      worker.dispatch('message', {
+        data: ['search', firstRequest.id, staleResults],
+      })
+      await Promise.resolve()
+
+      expect(resolvedResults).toBeNull()
+
+      worker.dispatch('message', {
+        data: ['search', secondRequest.id, freshResults],
+      })
+
+      await expect(second).resolves.toStrictEqual(freshResults)
+    } finally {
+      now.mockRestore()
+    }
   })
 
   it('should allow later requests after a message cannot be deserialized', async () => {

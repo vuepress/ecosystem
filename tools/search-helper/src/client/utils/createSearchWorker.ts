@@ -91,6 +91,10 @@ export const createSearchWorker = (): SearchWorker => {
   }
 
   let workerError: Error | null = null
+  // `Date.now()` is not unique: two requests of the same type in the same
+  // millisecond would share an id, so a stale response could resolve the newer
+  // request. A monotonic counter guarantees a unique id per request.
+  let requestId = 0
 
   // A worker that failed to load or crashed never answers, so the pending
   // requests must be rejected instead of staying pending forever
@@ -115,7 +119,9 @@ export const createSearchWorker = (): SearchWorker => {
     return new Promise<T>((resolve, reject) => {
       states[type]?.reject(new Error(ERR_MSG))
 
-      const id = Date.now()
+      requestId += 1
+
+      const id = requestId
 
       states[type] = { id, resolve, reject }
 
