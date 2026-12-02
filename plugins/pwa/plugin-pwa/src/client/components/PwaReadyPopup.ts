@@ -12,7 +12,7 @@ import {
 
 import { usePwaEvent } from '../composables/index.js'
 import type { PwaPluginLocaleConfig } from '../types.js'
-import { skipWaiting } from '../utils/index.js'
+import { reloadWithNewSW } from '../utils/reloadWithNewSW.js'
 import { UpdateIcon } from './icons.js'
 
 import '@vuepress/helper/transition/fade-in-scale-up.css'
@@ -41,7 +41,7 @@ export const PwaReadyPopup = defineComponent({
 
     const reload = (): void => {
       if (registration.value) {
-        skipWaiting(registration.value)
+        reloadWithNewSW(registration.value)
         registration.value = undefined
       }
     }
