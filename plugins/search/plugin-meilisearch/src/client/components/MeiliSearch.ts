@@ -13,7 +13,7 @@ import {
 import { useData } from 'vuepress/client'
 
 import type {
-  MeiliSearchLocaleOptions,
+  MeiliSearchLocaleData,
   MeiliSearchOptions,
 } from '../../shared/index.js'
 import { getSearchButtonTemplate } from '../utils/getSearchButtonTemplate.js'
@@ -28,7 +28,7 @@ export const MeiliSearch = defineComponent({
     },
 
     locales: {
-      type: Object as PropType<ExactLocaleConfig<MeiliSearchLocaleOptions>>,
+      type: Object as PropType<ExactLocaleConfig<MeiliSearchLocaleData>>,
       required: true,
     },
   },
@@ -39,7 +39,7 @@ export const MeiliSearch = defineComponent({
 
     const meilisearchOptions = computed(() => ({
       ...props.options,
-      ...locale.value,
+      translations: locale.value,
     }))
 
     const hasInitialized = ref(false)
@@ -98,9 +98,7 @@ export const MeiliSearch = defineComponent({
       hasInitialized.value
         ? null
         : h('div', {
-            innerHTML: getSearchButtonTemplate(
-              locale.value.translations.button,
-            ),
+            innerHTML: getSearchButtonTemplate(locale.value.button),
           }),
     ]
   },

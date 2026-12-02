@@ -2,16 +2,13 @@ import {
   Logger,
   addViteSsrExternal,
   deepAssign,
-  entries,
-  fromEntries,
   getFullLocaleConfig,
 } from '@vuepress/helper'
-import type { DefaultLocaleInfo, DefaultLocaleInfoItem } from '@vuepress/helper'
 import type { Plugin } from 'vuepress'
 import { colors, getDirname, path } from 'vuepress/utils'
 
 import type {
-  MeiliSearchDocSearchLocaleOptions,
+  MeiliSearchLocaleTranslations,
   MeiliSearchOptions,
 } from '../shared/index.js'
 import { localeInfo } from './locales.js'
@@ -23,12 +20,6 @@ const __dirname = getDirname(import.meta.url)
 const PLUGIN_NAME = '@vuepress/plugin-meilisearch'
 
 const logger = new Logger(PLUGIN_NAME)
-
-type LocaleOptions = Partial<MeiliSearchDocSearchLocaleOptions>
-
-const defaultLocaleOptions: DefaultLocaleInfo<LocaleOptions> = localeInfo.map<
-  DefaultLocaleInfoItem<LocaleOptions>
->(([langs, translations]) => [langs, { translations }])
 
 export const meilisearchPlugin =
   ({
@@ -49,30 +40,16 @@ export const meilisearchPlugin =
       name: PLUGIN_NAME,
 
       define: {
-        __ML_SEARCH_LOCALES__: getFullLocaleConfig<LocaleOptions>({
-          app,
-          name: PLUGIN_NAME,
-          default: defaultLocaleOptions,
-          config: fromEntries(
-            entries({
+        __ML_SEARCH_LOCALES__:
+          getFullLocaleConfig<MeiliSearchLocaleTranslations>({
+            app,
+            name: PLUGIN_NAME,
+            default: localeInfo,
+            config: {
               ...locales,
-              '/': {
-                ...locales['/'],
-                translations: deepAssign(
-                  {},
-                  rootTranslations ?? {},
-                  locales['/']?.translations ?? {},
-                ),
-              },
-            }).map(([localePath, localeOptions]) => [
-              localePath,
-              {
-                ...localeOptions,
-                translations: localeOptions.translations ?? {},
-              },
-            ]),
-          ),
-        }),
+              '/': deepAssign({}, rootTranslations ?? {}, locales['/'] ?? {}),
+            },
+          }),
         __ML_SEARCH_OPTIONS__: options,
       },
 

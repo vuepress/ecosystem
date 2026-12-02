@@ -58,11 +58,7 @@ const setup = async (): Promise<void> => {
           translations: { button: { buttonText: 'Root Search' } },
           locales: {
             '/zh/': {
-              apiKey: 'ZH_API_KEY',
-              host: 'https://zh.ms.example.com',
-              indexUid: 'zh-docs',
-              searchParams: { filter: 'type=guide' },
-              translations: { button: { buttonText: '自定义搜索' } },
+              button: { buttonText: '自定义搜索' },
             },
           },
         }),
@@ -158,7 +154,7 @@ describe('meilisearch client config', () => {
     }
   })
 
-  it('should boot the SDK with the locale-specific options', async () => {
+  it('should use the shared instance options with the locale translations', async () => {
     await setup()
     resetState()
 
@@ -175,12 +171,12 @@ describe('meilisearch client config', () => {
 
       expect(docsearchMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          apiKey: 'ZH_API_KEY',
+          apiKey: 'API_KEY',
           container: '#docsearch',
-          host: 'https://zh.ms.example.com',
-          indexUid: 'zh-docs',
+          host: 'https://ms.example.com',
+          indexUid: 'docs',
           searchParams: expect.objectContaining({
-            filter: ['lang=zh-CN', 'type=guide'],
+            filter: ['lang=zh-CN', 'type=doc'],
           }),
           translations: expect.objectContaining({
             button: expect.objectContaining({

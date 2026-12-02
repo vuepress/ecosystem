@@ -3,49 +3,52 @@ import type { DocSearchOptions } from 'meilisearch-docsearch'
 import type { LocaleConfig } from 'vuepress/shared'
 
 /**
- * Translations of the MeiliSearch search box
+ * Complete translations of the MeiliSearch search box
  *
- * MeiliSearch 搜索框的翻译
+ * MeiliSearch 搜索框的完整翻译
  */
 export type MeiliSearchLocaleData = DeepRequired<
   Exclude<DocSearchOptions['translations'], undefined>
 >
 
 /**
- * MeiliSearch options that can be overridden for a locale
+ * Translations of the MeiliSearch search box that can be overridden for a
+ * locale
  *
- * 可为特定语言环境覆盖的 MeiliSearch 选项
+ * 可为特定语言环境覆盖的 MeiliSearch 搜索框翻译
  */
-export type MeiliSearchDocSearchLocaleOptions = Omit<
-  DocSearchOptions,
-  'container' | 'environment'
+export type MeiliSearchLocaleTranslations = Exclude<
+  DocSearchOptions['translations'],
+  undefined
 >
 
 /**
- * Resolved MeiliSearch options of a locale
+ * MeiliSearch options shared by the search instance
  *
- * 已解析的语言环境 MeiliSearch 选项
- *
- * The translations are merged with the built-in translations of the locale.
- *
- * 翻译会与该语言环境的内置翻译合并。
+ * MeiliSearch 搜索实例共享的选项
  */
-export type MeiliSearchLocaleOptions = MeiliSearchDocSearchLocaleOptions & {
-  translations: MeiliSearchLocaleData
-}
+export type MeiliSearchDocSearchOptions = Omit<
+  DocSearchOptions,
+  'container' | 'environment'
+>
 
 /**
  * MeiliSearch plugin options
  *
  * MeiliSearch 插件选项
  */
-export interface MeiliSearchOptions extends MeiliSearchDocSearchLocaleOptions {
+export interface MeiliSearchOptions extends MeiliSearchDocSearchOptions {
   /**
-   * Locale options, merged with the root options for the current locale
+   * Translations of different locales
    *
-   * 语言环境选项，当前语言环境会与根选项合并
+   * 不同语言环境的翻译
+   *
+   * The search instance is shared and configured by the root options. Only
+   * translations can be overridden for a specific locale path.
+   *
+   * 搜索实例是共享的，由根选项配置。只有翻译可以针对特定语言路径进行覆盖。
    *
    * @default {}
    */
-  locales?: LocaleConfig<MeiliSearchDocSearchLocaleOptions>
+  locales?: LocaleConfig<MeiliSearchLocaleTranslations>
 }

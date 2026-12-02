@@ -348,9 +348,9 @@ MeiliSearch 生成的仅限搜索的 API 密钥。
 
 用于搜索的索引名称。
 
-@`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
+@`locales` type=`LocaleConfig<DocSearchTranslations>`
 
-该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖，且语言环境选项会与根选项合并。语言环境的翻译会覆盖该语言环境的内置翻译。
+不同语言环境的翻译。搜索实例是共享的，由根选项配置，搜索结果会按当前语言进行过滤。只有翻译可以针对特定语言路径进行覆盖。
 
 参考：[多语言配置](../supported-locales.md)。
 
