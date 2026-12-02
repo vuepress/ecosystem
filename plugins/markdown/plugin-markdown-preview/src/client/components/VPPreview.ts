@@ -95,11 +95,7 @@ export default defineComponent({
 
           h('div', { class: 'vp-preview-control' }, [
             props.title
-              ? h(
-                  'div',
-                  { class: 'vp-preview-title' },
-                  decodeURIComponent(props.title),
-                )
+              ? h('div', { class: 'vp-preview-title' }, props.title)
               : null,
             h(
               'button',
