@@ -1,0 +1,149 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import type { SearchClientConfig } from '../src/client/define.js'
+import { setSearchClientConfig } from '../src/client/define.js'
+import { createSearchWorker } from '../src/client/utils/createSearchWorker.js'
+import type { SearchResult } from '../src/shared/index.js'
+
+type WorkerListener = (event: unknown) => void
+
+class MockWorker {
+  static instance: MockWorker | null = null
+
+  readonly listeners = new Map<string, Set<WorkerListener>>()
+  readonly messages: { id: number }[] = []
+  terminated = false
+
+  constructor() {
+    MockWorker.instance = this
+  }
+
+  addEventListener(type: string, listener: WorkerListener): void {
+    const listeners = this.listeners.get(type) ?? new Set()
+
+    listeners.add(listener)
+    this.listeners.set(type, listeners)
+  }
+
+  postMessage(message: { id: number }): void {
+    this.messages.push(message)
+  }
+
+  terminate(): void {
+    this.terminated = true
+  }
+
+  dispatch(type: string, event: unknown): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event)
+  }
+}
+
+const config: SearchClientConfig = {
+  options: {
+    searchDelay: 150,
+    suggestDelay: 0,
+    queryHistoryCount: 5,
+    resultHistoryCount: 5,
+    hotKeys: [],
+    worker: 'search.worker.js',
+  },
+  locales: {},
+  store: {},
+}
+
+const results: SearchResult[] = [{ title: 'Page', contents: [] }]
+
+const createMockWorker = (): {
+  searchWorker: ReturnType<typeof createSearchWorker>
+  worker: MockWorker
+} => {
+  MockWorker.instance = null
+  vi.stubGlobal('Worker', MockWorker)
+  setSearchClientConfig(config)
+
+  const searchWorker = createSearchWorker()
+
+  if (!MockWorker.instance) throw new Error('The worker has not been created')
+
+  return { searchWorker, worker: MockWorker.instance }
+}
+
+const getLastMessage = (worker: MockWorker): { id: number } => {
+  const message = worker.messages.at(-1)
+
+  if (!message) throw new Error('No message has been posted')
+
+  return message
+}
+
+describe(createSearchWorker, () => {
+  it('should reject every pending request when the worker fails', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const all = searchWorker.all('a')
+    const search = searchWorker.search('b')
+    const suggest = searchWorker.suggest('c')
+
+    worker.dispatch('error', new Error('failed to load'))
+
+    await expect(all).rejects.toThrow('Search Worker failed to load')
+    await expect(search).rejects.toThrow('Search Worker failed to load')
+    await expect(suggest).rejects.toThrow('Search Worker failed to load')
+  })
+
+  it('should reject later requests without posting them after a worker error', async () => {
+    const { searchWorker, worker } = createMockWorker()
+
+    worker.dispatch('error', new Error('failed to load'))
+
+    await expect(searchWorker.search('a')).rejects.toThrow(
+      'Search Worker failed to load',
+    )
+    expect(worker.messages).toHaveLength(0)
+  })
+
+  it('should keep rejecting superseded requests', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const first = searchWorker.search('first')
+    const second = searchWorker.search('second')
+
+    await expect(first).rejects.toThrow(
+      'Canceled because of new search request.',
+    )
+
+    worker.dispatch('message', {
+      data: ['search', getLastMessage(worker).id, results],
+    })
+
+    await expect(second).resolves.toStrictEqual(results)
+  })
+
+  it('should allow later requests after a message cannot be deserialized', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const pending = searchWorker.suggest('a')
+
+    worker.dispatch('messageerror', new Error('cannot deserialize'))
+
+    await expect(pending).rejects.toThrow('Failed to deserialize')
+
+    const next = searchWorker.suggest('b')
+
+    worker.dispatch('message', {
+      data: ['suggest', getLastMessage(worker).id, ['b']],
+    })
+
+    await expect(next).resolves.toStrictEqual(['b'])
+  })
+
+  it('should reject pending requests when terminated', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const search = searchWorker.search('a')
+
+    searchWorker.terminate()
+
+    await expect(search).rejects.toThrow('Worker has been terminated.')
+    expect(worker.terminated).toBe(true)
+    await expect(searchWorker.search('b')).rejects.toThrow(
+      'Worker has been terminated.',
+    )
+  })
+})

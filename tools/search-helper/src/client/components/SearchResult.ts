@@ -2,7 +2,7 @@
 import { isPlainObject, useLocale } from '@vuepress/helper/client'
 import { useEventListener } from '@vueuse/core'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, reactive, ref, toRef, watch } from 'vue'
+import { computed, defineComponent, h, reactive, toRef, watch } from 'vue'
 import { RouteLink, useRouteLocale, useRouter } from 'vuepress/client'
 
 import type { MatchedContent, MatchedItem } from '../../shared/index.js'
@@ -11,6 +11,7 @@ import {
   useResultHistory,
   useResults,
 } from '../composables/index.js'
+import { useResultNavigation } from '../composables/useResultNavigation.js'
 import { getSearchClientConfig } from '../define.js'
 import { CLOSE_ICON } from '../icons/index.js'
 import { getResultPath } from '../utils/index.js'
@@ -85,9 +86,16 @@ export default defineComponent({
     const queries = toRef(props, 'queries')
     const { results, isSearching } = useResults(queries)
 
+    const {
+      activatedResultIndex,
+      activatedResultContentIndex,
+      activatedContent,
+      activeNextResultContent,
+      activePreviousResultContent,
+      resetResultNavigation,
+    } = useResultNavigation(results)
+
     const activatedHistoryStatus = reactive({ isQuery: true, index: 0 })
-    const activatedResultIndex = ref(0)
-    const activatedResultContentIndex = ref(0)
 
     const hasHistory = computed(
       () =>
@@ -95,9 +103,6 @@ export default defineComponent({
         (queryHistories.value.length > 0 || resultHistories.value.length > 0),
     )
     const hasResults = computed(() => results.value.length > 0)
-    const activatedResult = computed(
-      () => results.value[activatedResultIndex.value] || null,
-    )
 
     const activePreviousHistory = (): void => {
       const { isQuery, index } = activatedHistoryStatus
@@ -128,38 +133,6 @@ export default defineComponent({
       }
     }
 
-    const activePreviousResult = (): void => {
-      activatedResultIndex.value =
-        activatedResultIndex.value > 0
-          ? activatedResultIndex.value - 1
-          : results.value.length - 1
-      activatedResultContentIndex.value =
-        activatedResult.value.contents.length - 1
-    }
-
-    const activeNextResult = (): void => {
-      activatedResultIndex.value =
-        activatedResultIndex.value < results.value.length - 1
-          ? activatedResultIndex.value + 1
-          : 0
-      activatedResultContentIndex.value = 0
-    }
-
-    const activeNextResultContent = (): void => {
-      if (
-        activatedResultContentIndex.value <
-        activatedResult.value.contents.length - 1
-      )
-        activatedResultContentIndex.value += 1
-      else activeNextResult()
-    }
-
-    const activePreviousResultContent = (): void => {
-      if (activatedResultContentIndex.value > 0)
-        activatedResultContentIndex.value -= 1
-      else activePreviousResult()
-    }
-
     const getDisplay = (matchedItem: MatchedItem): (VNode | string)[] => {
       if (matchedItem.type === 'customField') {
         const formatterConfig =
@@ -182,8 +155,7 @@ export default defineComponent({
     }
 
     const resetSearchResult = (): void => {
-      activatedResultIndex.value = 0
-      activatedResultContentIndex.value = 0
+      resetResultNavigation()
       emit('updateQuery', '')
       emit('close')
     }
@@ -325,13 +297,14 @@ export default defineComponent({
         } else if (event.key === 'ArrowDown') {
           activeNextResultContent()
         } else if (event.key === 'Enter') {
-          const item =
-            activatedResult.value.contents[activatedResultContentIndex.value]
+          const item = activatedContent.value
 
-          addQueryHistory(props.queries.join(' '))
-          addResultHistory(item)
-          void router.push(getResultPath(item))
-          resetSearchResult()
+          if (item) {
+            addQueryHistory(props.queries.join(' '))
+            addResultHistory(item)
+            void router.push(getResultPath(item))
+            resetSearchResult()
+          }
         }
       } else if (enableResultHistory) {
         if (event.key === 'ArrowUp') {

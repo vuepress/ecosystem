@@ -72,6 +72,7 @@ export interface SearchWorker {
 }
 
 const ERR_MSG = 'Canceled because of new search request.'
+const FAILED_MSG = 'Search Worker failed to load or crashed.'
 
 export const createSearchWorker = (): SearchWorker => {
   const { createDevWorker, options } = getSearchClientConfig()
@@ -87,6 +88,51 @@ export const createSearchWorker = (): SearchWorker => {
     suggest: null,
     search: null,
     all: null,
+  }
+
+  let workerError: Error | null = null
+
+  // A worker that failed to load or crashed never answers, so the pending
+  // requests must be rejected instead of staying pending forever
+  const rejectPending = (error: Error): void => {
+    values(states).forEach((item) => {
+      item?.reject(error)
+    })
+
+    states.suggest = null
+    states.search = null
+    states.all = null
+  }
+
+  const request = <T>(
+    type: 'all' | 'search' | 'suggest',
+    query: string,
+    locale?: string,
+    searchOptions?: WorkerSearchOptions,
+  ): Promise<T> => {
+    if (workerError) return Promise.reject(workerError)
+
+    return new Promise<T>((resolve, reject) => {
+      states[type]?.reject(new Error(ERR_MSG))
+
+      const id = Date.now()
+
+      states[type] = { id, resolve, reject }
+
+      try {
+        worker.postMessage({
+          type,
+          id,
+          query,
+          locale,
+          options: searchOptions,
+          // oxlint-disable-next-line unicorn/require-post-message-target-origin
+        })
+      } catch (err) {
+        states[type] = null
+        reject(err instanceof Error ? err : new Error(String(err)))
+      }
+    })
   }
 
   worker.addEventListener(
@@ -105,9 +151,23 @@ export const createSearchWorker = (): SearchWorker => {
     },
   )
 
-  worker.addEventListener('error', (err) => {
+  worker.addEventListener('error', (event) => {
     // oxlint-disable-next-line no-console
-    console.warn('Search Worker error:', err)
+    console.warn('Search Worker error:', event)
+
+    workerError = new Error(FAILED_MSG)
+    rejectPending(workerError)
+  })
+
+  // A message that cannot be deserialized can never answer a pending request,
+  // but the worker itself may still be alive, so later requests are allowed
+  worker.addEventListener('messageerror', (event) => {
+    // oxlint-disable-next-line no-console
+    console.warn('Search Worker message error:', event)
+
+    rejectPending(
+      new Error('Failed to deserialize the response of the search worker.'),
+    )
   })
 
   return {
@@ -116,69 +176,27 @@ export const createSearchWorker = (): SearchWorker => {
       locale?: string,
       searchOptions?: WorkerSearchOptions,
     ): Promise<string[]> =>
-      new Promise((resolve, reject) => {
-        states.suggest?.reject(new Error(ERR_MSG))
-        const id = Date.now()
-
-        worker.postMessage({
-          type: 'suggest',
-          id,
-          query,
-          locale,
-          options: searchOptions,
-          // oxlint-disable-next-line unicorn/require-post-message-target-origin
-        })
-        states.suggest = { id, resolve, reject }
-      }),
+      request<string[]>('suggest', query, locale, searchOptions),
 
     search: (
       query: string,
       locale?: string,
       searchOptions?: WorkerSearchOptions,
     ): Promise<SearchResult[]> =>
-      new Promise<SearchResult[]>((resolve, reject) => {
-        states.search?.reject(new Error(ERR_MSG))
-
-        const id = Date.now()
-
-        worker.postMessage({
-          type: 'search',
-          id,
-          query,
-          locale,
-          options: searchOptions,
-          // oxlint-disable-next-line unicorn/require-post-message-target-origin
-        })
-        states.search = { id, resolve, reject }
-      }),
+      request<SearchResult[]>('search', query, locale, searchOptions),
 
     all: (
       query: string,
       locale?: string,
       searchOptions?: WorkerSearchOptions,
     ): Promise<QueryResult> =>
-      new Promise<QueryResult>((resolve, reject) => {
-        states.all?.reject(new Error(ERR_MSG))
-
-        const id = Date.now()
-
-        worker.postMessage({
-          type: 'all',
-          id,
-          query,
-          locale,
-          options: searchOptions,
-          // oxlint-disable-next-line unicorn/require-post-message-target-origin
-        })
-        states.all = { id, resolve, reject }
-      }),
+      request<QueryResult>('all', query, locale, searchOptions),
 
     terminate: (): void => {
       worker.terminate()
 
-      values(states).forEach((item) => {
-        item?.reject(new Error('Worker has been terminated.'))
-      })
+      workerError = new Error('Worker has been terminated.')
+      rejectPending(workerError)
     },
   }
 }
