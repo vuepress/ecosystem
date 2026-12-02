@@ -32,8 +32,6 @@ jobs:
         run: pnpm run bundle
 
       - name: Docs build
-        env:
-          NODE_OPTIONS: --max_old_space_size=8192
         run: pnpm run --filter @vuepress/ecosystem-docs docs:build
 
       - name: Check docs deployment
