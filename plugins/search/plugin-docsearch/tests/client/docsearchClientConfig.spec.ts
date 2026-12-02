@@ -1,4 +1,5 @@
 import type DocSearchJs from '@docsearch/js'
+import type { DocSearchProps } from '@docsearch/js'
 // @vitest-environment happy-dom
 import { flushPromises } from '@vue/test-utils'
 import {
@@ -14,8 +15,9 @@ import type { ClientConfig } from 'vuepress/client'
 
 import { docsearchPlugin } from '../../src/node/index.js'
 
-const { docsearchMock } = vi.hoisted(() => ({
-  docsearchMock: vi.fn<() => void>(),
+const { docsearchMock, openMock } = vi.hoisted(() => ({
+  docsearchMock: vi.fn<() => { open: () => void }>(),
+  openMock: vi.fn<() => void>(),
 }))
 
 type DocSearchJsModule = Partial<{ default: typeof DocSearchJs }>
@@ -40,6 +42,7 @@ const site = {
 
 let clientConfig: ClientConfig
 let defineDocSearchConfig: (options: {
+  keyboardShortcuts?: DocSearchProps['keyboardShortcuts']
   translations?: { button?: { buttonText?: string } }
 }) => void
 let mountVuePress: typeof mountVuePressFn
@@ -99,6 +102,8 @@ const setup = async (): Promise<void> => {
 /** Reset the state left over by the previous test */
 const resetState = (): void => {
   docsearchMock.mockReset()
+  openMock.mockReset()
+  docsearchMock.mockReturnValue({ open: openMock })
   document.body.innerHTML = ''
   document.head.innerHTML = ''
   defineDocSearchConfig({})
@@ -145,15 +150,6 @@ describe('docsearch client config', () => {
     await setup()
     resetState()
 
-    // The real DocSearch renders the modal into the body, which stops the
-    // polling that opens it programmatically; rendering it before the click
-    // stops the polling right away instead of leaving a timer behind
-    document.body.append(
-      Object.assign(document.createElement('div'), {
-        className: 'DocSearch-Modal',
-      }),
-    )
-
     const wrapper = await mountVuePress({
       attachTo: document.body,
       clientConfigs: [clientConfig],
@@ -183,6 +179,45 @@ describe('docsearch client config', () => {
           ],
         }),
       )
+      expect(openMock).toHaveBeenCalledTimes(1)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('should open the modal when the placeholder is clicked and hotkeys are disabled', async () => {
+    await setup()
+    resetState()
+
+    defineDocSearchConfig({
+      keyboardShortcuts: { '/': false, 'Ctrl/Cmd+K': false },
+    })
+
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      clientConfigs: [clientConfig],
+      page: { lang: 'en-US', path: '/' },
+      rootComponent: SearchBoxHost,
+      site,
+    })
+
+    try {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'k',
+          ctrlKey: true,
+          metaKey: true,
+        }),
+      )
+      await flushPromises()
+
+      expect(docsearchMock).not.toHaveBeenCalled()
+
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(1)
+      expect(openMock).toHaveBeenCalledTimes(1)
     } finally {
       wrapper.unmount()
     }

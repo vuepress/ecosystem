@@ -1,6 +1,14 @@
-import type { DocSearchProps } from '@docsearch/js'
+import type { DocSearchInstance, DocSearchProps } from '@docsearch/js'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { useLang, useRouteLocale } from 'vuepress/client'
 
 import type { DocSearchOptions } from '../../shared/index.js'
@@ -38,6 +46,8 @@ export const DocSearch = defineComponent({
 
     const hasInitialized = ref(false)
     const hasTriggered = ref(false)
+    let stopPolling: (() => void) | undefined
+    let isUnmounted = false
 
     // resolve docsearch options for current locale
     const options = computed<DocSearchProps>(() => {
@@ -50,14 +60,17 @@ export const DocSearch = defineComponent({
       }
     })
 
-    /** Import docsearch js and initialize */
-    const initialize = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    /**
+     * Import docsearch js and initialize
+     *
+     * @returns The DocSearch instance / DocSearch 实例
+     */
+    const initialize = async (): Promise<DocSearchInstance | undefined> => {
+      if (__VUEPRESS_SSR__) return undefined
 
       const { default: docsearch } = await import('@docsearch/js')
       const { indices, ...rest } = options.value
-
-      docsearch({
+      const instance = docsearch({
         ...docsearchShim,
         ...rest,
         container: `#${props.containerId}`,
@@ -65,6 +78,30 @@ export const DocSearch = defineComponent({
       })
       // mark as initialized
       hasInitialized.value = true
+
+      return instance
+    }
+
+    /** Initialize DocSearch and open it */
+    const openDocSearch = async (): Promise<void> => {
+      try {
+        const instance = await initialize()
+
+        if (isUnmounted || __VUEPRESS_SSR__) return
+
+        // Prefer the instance API, so the modal opens even when hotkeys are
+        // disabled. Fall back to synthetic keydown for older versions.
+        if (instance && typeof instance.open === 'function') instance.open()
+        else stopPolling = pollToOpenDocSearch()
+
+        // re-initialize when route locale changes
+        watch(routeLocale, initialize)
+      } catch (err) {
+        // allow the user to retry after an initialization failure
+        hasTriggered.value = false
+        // oxlint-disable-next-line no-console
+        console.error('[@vuepress/plugin-docsearch] Failed to initialize', err)
+      }
     }
 
     /** Trigger docsearch initialization and open it */
@@ -72,11 +109,7 @@ export const DocSearch = defineComponent({
       if (hasTriggered.value || hasInitialized.value) return
       // mark as triggered
       hasTriggered.value = true
-      // initialize and open
-      void initialize()
-      pollToOpenDocSearch()
-      // re-initialize when route locale changes
-      watch(routeLocale, initialize)
+      void openDocSearch()
     }
 
     // trigger when hotkey is pressed
@@ -85,6 +118,12 @@ export const DocSearch = defineComponent({
     // preconnect to algolia
     onMounted(() => {
       preconnectToAlgolia(options.value.appId)
+    })
+
+    onBeforeUnmount(() => {
+      isUnmounted = true
+      stopPolling?.()
+      stopPolling = undefined
     })
 
     return (): (VNode | null)[] => [
