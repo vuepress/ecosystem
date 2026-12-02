@@ -223,6 +223,8 @@ Service Worker 文件路径。
 
 是否在 Service Worker 首次成功注册时显示 PWA 安装按钮。
 
+安装入口只在站点尚未安装时出现；在 iOS 上，你需要按提示手动安装。
+
 @`manifest` type=AppManifest
 
 将被解析为 `manifest.webmanifest` 的对象，该文件由插件生成并注入到每个页面。

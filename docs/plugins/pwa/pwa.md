@@ -219,6 +219,8 @@ Service Worker file path.
 
 Whether to display the install button when the Service Worker is first registered successfully.
 
+The install entry only appears while the site is not installed yet. On iOS, you need to install it manually following the hint.
+
 @`manifest` type=AppManifest
 
 The object to be parsed to `manifest.webmanifest`, which is generated and injected into every page by the plugin.
