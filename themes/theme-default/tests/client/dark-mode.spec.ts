@@ -40,38 +40,47 @@ describe(isFixedAppearance, () => {
 describe(createDarkModeRef, () => {
   it('should follow the preferred color scheme in auto mode', () => {
     createColorMode('dark')
+
     expect(createDarkModeRef(true).value).toBe(true)
 
     createColorMode('light')
+
     expect(createDarkModeRef(undefined).value).toBe(false)
   })
 
   it('should follow the stored color mode', () => {
     createColorMode('light', { storage: 'dark' })
+
     expect(createDarkModeRef(true).value).toBe(true)
 
     createColorMode('dark', { storage: 'light' })
+
     expect(createDarkModeRef(true).value).toBe(false)
   })
 
   it('should follow the preferred color scheme when the stored mode is auto', () => {
     createColorMode('dark', { storage: 'auto' })
+
     expect(createDarkModeRef(true).value).toBe(true)
 
     createColorMode('light', { storage: 'auto' })
+
     expect(createDarkModeRef(true).value).toBe(false)
   })
 
   it('should force the dark mode', () => {
     createColorMode('light')
+
     expect(createDarkModeRef('force-dark').value).toBe(true)
   })
 
   it('should follow the preferred color scheme with force-auto', () => {
     createColorMode('dark')
+
     expect(createDarkModeRef('force-auto').value).toBe(true)
 
     createColorMode('light')
+
     expect(createDarkModeRef('force-auto').value).toBe(false)
   })
 
@@ -81,7 +90,9 @@ describe(createDarkModeRef, () => {
     const initialStored = localStorage.getItem(COLOR_MODE_STORAGE_KEY)
 
     expect(isDark.value).toBe(false)
+
     isDark.value = true
+
     expect(isDark.value).toBe(false)
     expect(localStorage.getItem(COLOR_MODE_STORAGE_KEY)).toBe(initialStored)
   })
@@ -92,11 +103,13 @@ describe(createDarkModeRef, () => {
 
     isDark.value = true
     await nextTick()
+
     expect(isDark.value).toBe(true)
     expect(localStorage.getItem(COLOR_MODE_STORAGE_KEY)).toBe('dark')
 
     isDark.value = false
     await nextTick()
+
     expect(isDark.value).toBe(false)
     expect(localStorage.getItem(COLOR_MODE_STORAGE_KEY)).toBe('auto')
   })
@@ -115,9 +128,11 @@ describe(createDarkModeRef, () => {
     )
 
     isDark.value = true
+
     expect(documentElement.classList.contains('vp-theme-transition')).toBe(true)
 
     vi.advanceTimersByTime(300)
+
     expect(documentElement.classList.contains('vp-theme-transition')).toBe(
       false,
     )

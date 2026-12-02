@@ -886,6 +886,7 @@ describe(highlightCache, () => {
     expect(calls).toBe(1)
 
     md.options.highlight?.('other', 'ts', '')
+
     expect(calls).toBe(2)
   })
 

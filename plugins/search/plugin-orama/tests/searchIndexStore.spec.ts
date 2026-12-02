@@ -33,6 +33,7 @@ describe(getSearchIndexStore, () => {
 
     // The store should be usable by the worker search utils
     const results = getSearchResults('paragraph', index)
+
     expect(results.length).toBeGreaterThan(0)
   })
 
@@ -51,6 +52,7 @@ describe(getSearchIndexStore, () => {
 
       // Searching the restored index should still work
       const results = getSearchResults('paragraph', restored)
+
       expect(results.length).toBeGreaterThan(0)
     }
   })

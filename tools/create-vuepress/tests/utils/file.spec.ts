@@ -30,10 +30,12 @@ describe('file utils', () => {
       const nested = path.join(dir, 'a/b/c')
 
       ensureDirExistSync(nested)
+
       expect(existsSync(nested)).toBe(true)
 
       // Calling it again on an existing directory must not throw.
       ensureDirExistSync(nested)
+
       expect(existsSync(nested)).toBe(true)
     } finally {
       rmSync(dir, { force: true, recursive: true })

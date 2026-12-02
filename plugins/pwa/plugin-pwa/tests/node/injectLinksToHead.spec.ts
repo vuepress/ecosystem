@@ -246,6 +246,7 @@ describe('test head function', () => {
     })
 
     injectLinksToHead(app, options)
+
     expect(app.siteData.head).toStrictEqual([
       [
         'link',

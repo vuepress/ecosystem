@@ -298,6 +298,7 @@ console.log(message) // prints Hello World\
     notationWordHighlight(parser)
 
     const result = parser.stringify()
+
     expect(
       parser.lines.every((line) =>
         line.content.includes('class="highlighted-word"'),
@@ -318,6 +319,7 @@ console.log(message) // prints Hello World\
     notationWordHighlight(parser)
 
     const result = parser.stringify()
+
     expect(parser.lines[0].content).toContain('class="highlighted-word"')
     expect(parser.lines[1].content).toContain('class="highlighted-word"')
 
@@ -335,6 +337,7 @@ console.log(message) // prints Hello World\
     metaWordHighlight(parser, '/Hello/')
 
     const result = parser.stringify()
+
     expect(
       parser.lines.every((line) =>
         line.content.includes('class="highlighted-word"'),
@@ -353,6 +356,7 @@ console.log(message) // prints Hello Bar\
     metaWordHighlight(parser, '/Foo|Bar/')
 
     const result = parser.stringify()
+
     expect(parser.lines[0].content).toContain('class="highlighted-word"')
     expect(parser.lines[1].content).toContain('class="highlighted-word"')
 
@@ -424,6 +428,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=boundary')
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(
         parser.lines[1].content.match(/<span class="space">/gu)?.length,
@@ -438,6 +443,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=trailing')
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(
         parser.lines[1].content.match(/<span class="space">/gu)?.length,
@@ -462,6 +468,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace', true)
       const result = parser.stringify()
+
       expect(
         parser.lines
           .slice(0, -1)
@@ -474,6 +481,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=boundary', true)
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(parser.lines[1].content).toContain('class="space"')
       expect(parser.lines[2].content).toContain('class="space"')
@@ -499,6 +507,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace', 'all')
       const result = parser.stringify()
+
       expect(
         parser.lines
           .slice(0, -1)
@@ -521,6 +530,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace', 'boundary')
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(parser.lines[1].content).toContain('class="space"')
       expect(parser.lines[2].content).toContain('class="space"')
@@ -533,6 +543,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=all', 'boundary')
       const result = parser.stringify()
+
       expect(
         parser.lines
           .slice(0, -1)
@@ -545,6 +556,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=trailing', 'boundary')
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(parser.lines[1].content).toContain('class="space"')
       expect(parser.lines[2].content).not.toContain('class="space"')
@@ -556,6 +568,7 @@ console.log('hello world)\t
       const parser = getCodeParser(code)
       metaWhitespace(parser, 'js :whitespace=leading', 'boundary')
       const result = parser.stringify()
+
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(parser.lines[1].content).toContain('class="space"')
       expect(parser.lines[3].content).toContain('class="tab"')
