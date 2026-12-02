@@ -1,11 +1,11 @@
-import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
+import { computed } from 'vue'
+import type { PageDataRef } from 'vuepress/client'
 import {
   usePageData,
   usePageFrontmatter,
   useSiteLocaleData,
 } from 'vuepress/client'
-import type { PageDataRef } from 'vuepress/client'
 
 import type {
   ThemePageData,
@@ -13,9 +13,9 @@ import type {
   FeatureIcon,
   SidebarOptions,
   ThemeableImage,
-} from '../../shared/types.js'
+} from '../../shared/index.js'
 
-export type { ThemePageData } from '../../shared/types.js'
+export type { ThemePageData } from '../../shared/index.js'
 
 /**
  * Link config of the previous/next page in frontmatter
@@ -127,6 +127,8 @@ export interface ThemePageFrontmatter {
   contributors?: boolean
   /** Whether to show the edit link / 是否显示编辑链接 */
   editLink?: boolean
+  /** Whether to show the icon of the external links / 是否显示外部链接的图标 */
+  externalLinkIcon?: boolean
   /** Features of the home page / 首页的特性列表 */
   features?: ThemeFeature[]
   /**
@@ -261,9 +263,7 @@ export const useThemePageData = (): PageDataRef<ThemePageData> =>
  */
 export const useThemePageFrontmatter = (): ComputedRef<ThemePageFrontmatter> =>
   usePageFrontmatter<ThemePageFrontmatter>()
-
 const warnedHomeFrontmatter = new WeakSet<ThemePageFrontmatter>()
-
 const warnDeprecatedHome = (frontmatter: ThemePageFrontmatter): void => {
   if (warnedHomeFrontmatter.has(frontmatter)) return
 
@@ -304,7 +304,6 @@ export const usePageType = (): ComputedRef<
     return type ?? (home ? 'home' : 'doc')
   })
 }
-
 const normalizeHeroAction = (action: ThemeHeroAction): ThemeHeroAction => ({
   ...action,
   theme: action.theme ?? (action.type === 'secondary' ? 'alt' : 'brand'),
@@ -348,10 +347,8 @@ export const useHomeHero = (): ComputedRef<ThemeHero | undefined> => {
         actions: hero.actions?.map(normalizeHeroAction),
       }
     }
-
     // oxlint-disable-next-line unicorn/no-useless-undefined
     if (!home && type !== 'home') return undefined
-
     const name =
       // oxlint-disable-next-line eqeqeq
       heroText === null ? undefined : heroText || site.value.title || 'Hello'
@@ -360,7 +357,6 @@ export const useHomeHero = (): ComputedRef<ThemeHero | undefined> => {
       tagline === null
         ? undefined
         : tagline || site.value.description || 'Welcome to your VuePress site'
-
     const alt = heroAlt || name || 'hero'
     const image: ThemeableImage | undefined = heroImage
       ? heroImageDark
@@ -408,7 +404,6 @@ export const usePageLastUpdated = (): ComputedRef<number | undefined> => {
 
   return computed(() => {
     const { lastUpdated } = frontmatter.value
-
     // `lastUpdated: false` in the page frontmatter disables the timestamp
     // even when `@vuepress/plugin-git` provides the update time.
     const value =

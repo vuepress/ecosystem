@@ -36,7 +36,7 @@ export type {
   OutlineItem,
   LastUpdatedOptions,
   NotFoundOptions,
-} from '../shared/types.js'
+} from '../shared/index.js'
 export { getEditLinkPattern } from '@vuepress/theme-helper'
 export type { GetEditLinkPatternOptions } from '@vuepress/theme-helper'
 export { defaultTheme } from './defaultTheme.js'

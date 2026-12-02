@@ -365,7 +365,7 @@ describe('built-in texts', () => {
 
   it('should translate the not found page', async () => {
     const { default: NotFound } =
-      await import('../../src/client/theme-default/NotFound.vue')
+      await import('../../src/client/layouts/NotFound.vue')
     const html = await renderVuePress({
       clientConfigs: await createClientConfigs(),
       rootComponent: NotFound,
@@ -389,7 +389,7 @@ describe('built-in texts', () => {
 
   it('should use the link label of the not found page when it is set', async () => {
     const { default: NotFound } =
-      await import('../../src/client/theme-default/NotFound.vue')
+      await import('../../src/client/layouts/NotFound.vue')
     const html = await renderVuePress({
       clientConfigs: await createClientConfigs(),
       rootComponent: NotFound,

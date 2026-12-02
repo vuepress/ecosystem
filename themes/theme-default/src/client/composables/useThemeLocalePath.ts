@@ -1,9 +1,9 @@
 import { useThemeData } from '@vuepress/plugin-theme-data/client'
-import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
+import { computed } from 'vue'
 import { useRouteLocale, useSiteLocaleData } from 'vuepress/client'
 
-import type { ThemeConfig } from '../../shared/types.js'
+import type { ThemeConfig } from '../../shared/index.js'
 
 /**
  * Locale information derived from the theme config

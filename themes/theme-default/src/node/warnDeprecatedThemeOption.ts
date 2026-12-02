@@ -26,7 +26,6 @@ export const warnDeprecatedThemeOption = (
   if (warnedOptions.has(option)) return
 
   warnedOptions.add(option)
-
   // oxlint-disable-next-line no-console -- the deprecation notice is the purpose of this module
   console.warn(
     `[theme-default] The \`${option}\` option is deprecated and will be removed in a future major release. ${replacement}`,

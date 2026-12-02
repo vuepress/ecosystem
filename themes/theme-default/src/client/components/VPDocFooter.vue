@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
+import { computed } from 'vue'
+
+import type { ThemeConfig } from '../../shared/index.js'
+import {
+  usePageLastUpdated,
+  useThemePageFrontmatter,
+  useContributors,
+  useEditLink,
+  usePrevNext,
+  useThemeI18n,
+} from '../composables/index.js'
+import VPDocFooterContributors from './VPDocFooterContributors.vue'
+import VPDocFooterLastUpdated from './VPDocFooterLastUpdated.vue'
+import VPLink from './VPLink.vue'
+
+const i18n = useThemeI18n()
+const theme = useThemeLocaleData<ThemeConfig>()
+const frontmatter = useThemePageFrontmatter()
+const pageLastUpdated = usePageLastUpdated()
+const editLink = useEditLink()
+const control = usePrevNext()
+const contributors = useContributors()
+// a page can enable the edit link even when the theme disables it, as long as
+// the theme provides a pattern to resolve it
+const hasEditLink = computed(
+  () => Boolean(editLink.value.url) && frontmatter.value.editLink !== false,
+)
+const lastUpdated = computed(
+  () => frontmatter.value.lastUpdated ?? theme.value.lastUpdated,
+)
+const hasLastUpdated = computed(
+  () => Boolean(pageLastUpdated.value) && lastUpdated.value !== false,
+)
+const hasContributors = computed(() => contributors.value.length > 0)
+const showFooter = computed(
+  () =>
+    hasEditLink.value ||
+    hasLastUpdated.value ||
+    hasContributors.value ||
+    control.value.prev ||
+    control.value.next,
+)
+</script>
+
+<template>
+  <footer v-if="showFooter" class="vp-doc-footer">
+    <slot name="doc-footer-before" />
+
+    <div
+      v-if="hasEditLink || hasLastUpdated || hasContributors"
+      class="edit-info"
+    >
+      <div v-if="hasEditLink" class="edit-link">
+        <VPLink class="edit-link-button" :href="editLink.url" :no-icon="true">
+          <span class="vpi-square-pen edit-link-icon" />
+          {{ editLink.text }}
+        </VPLink>
+      </div>
+
+      <div class="meta">
+        <div v-if="hasLastUpdated" class="last-updated">
+          <VPDocFooterLastUpdated />
+        </div>
+        <VPDocFooterContributors />
+      </div>
+    </div>
+
+    <nav
+      v-if="control.prev?.link || control.next?.link"
+      class="prev-next"
+      :aria-label="i18n.pagerLabel"
+    >
+      <div class="pager">
+        <VPLink
+          v-if="control.prev?.link"
+          class="pager-link prev"
+          :href="control.prev.link"
+          :target="control.prev.target"
+          :rel="control.prev.rel"
+        >
+          <span class="desc" v-html="i18n.docFooterPrev"></span>
+          <span class="title"><bdi v-html="control.prev.text" /></span>
+        </VPLink>
+      </div>
+      <div class="pager">
+        <VPLink
+          v-if="control.next?.link"
+          class="pager-link next"
+          :href="control.next.link"
+          :target="control.next.target"
+          :rel="control.next.rel"
+        >
+          <span class="desc" v-html="i18n.docFooterNext"></span>
+          <span class="title"><bdi v-html="control.next.text" /></span>
+        </VPLink>
+      </div>
+    </nav>
+  </footer>
+</template>
+
+<style scoped>
+.vp-doc-footer {
+  margin-top: 4rem;
+}
+
+.edit-info {
+  padding-bottom: 1.125rem;
+}
+
+@media (min-width: 40rem) {
+  .edit-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.875rem;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  align-items: flex-end;
+}
+
+.edit-link-button {
+  display: flex;
+  align-items: center;
+
+  border: 0;
+
+  color: var(--vp-c-brand);
+
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 2.2857143;
+
+  transition: color 0.25s;
+}
+
+.edit-link-button:hover {
+  color: var(--vp-c-brand-hover);
+}
+
+.edit-link-icon {
+  margin-inline-end: 0.5rem;
+}
+
+.prev-next {
+  display: grid;
+  row-gap: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+@media (min-width: 40rem) {
+  .prev-next {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 1rem;
+  }
+}
+
+.pager-link {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  padding: 0.6875rem 1rem 0.8125rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 0.5rem;
+
+  transition: border-color 0.25s;
+}
+
+.pager-link:hover {
+  border-color: var(--vp-c-brand);
+}
+
+.pager-link.next {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.desc {
+  display: block;
+
+  color: var(--vp-c-text-mute);
+
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.6666667;
+}
+
+.title {
+  display: block;
+
+  color: var(--vp-c-brand);
+
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.4285714;
+
+  transition: color 0.25s;
+}
+</style>

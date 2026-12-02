@@ -4,7 +4,7 @@ import type { VNode } from 'vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-import VPSwitch from '../../src/client/theme-default/components/VPSwitch.vue'
+import VPSwitch from '../../src/client/components/VPSwitch.vue'
 
 const renderSwitch = (checked: boolean): VNode =>
   h(VPSwitch, { 'aria-checked': checked })

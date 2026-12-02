@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
 
-import VPSocialLink from '../../src/client/theme-default/components/VPSocialLink.vue'
+import VPSocialLink from '../../src/client/components/VPSocialLink.vue'
 
 /**
  * Render a social link with props

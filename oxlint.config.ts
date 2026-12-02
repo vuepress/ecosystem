@@ -84,11 +84,10 @@ export default defineHopeConfig(
   // disabled for them.
   {
     files: [
-      'themes/theme-default/src/client/theme-default/components/**',
-      'themes/theme-default/src/client/theme-default/support/**',
-      'themes/theme-default/src/client/theme-default/shared.ts',
-      'themes/theme-default/src/client/theme-default/index.ts',
-      'themes/theme-default/src/client/theme-default/without-fonts.ts',
+      'themes/theme-default/src/client/components/**',
+      'themes/theme-default/src/client/layouts/**',
+      'themes/theme-default/src/client/utils/**',
+      'themes/theme-default/src/client/theme.ts',
     ],
     rules: {
       'arrow-body-style': 'off',
@@ -162,7 +161,7 @@ export default defineHopeConfig(
   // function declarations (used before their definition, as upstream does) are
   // allowed here as well.
   {
-    files: ['themes/theme-default/src/client/theme-default/composables/**'],
+    files: ['themes/theme-default/src/client/composables/**'],
     rules: {
       'arrow-body-style': 'off',
       'complexity': 'off',

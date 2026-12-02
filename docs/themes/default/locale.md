@@ -225,4 +225,6 @@ The text of the skip-to-content link.
 
 The language menu is derived from [`locales`](#locale-config): it lists every locale of the theme data (the label falls back to the locale path), links to the same page in that language when the page exists, and is hidden when there is only one locale. The label of the current language is shown in the desktop navbar, and the whole list is shown in the mobile menu.
 
+When the translated page does not exist yet, the menu links to the home page of the target language instead of a missing route, so a partially translated site never leads to a 404 from the menu.
+
 The `label`, `lang` and `dir` of a locale are used by that menu. The rest of the locale data is used by the pages of the language.

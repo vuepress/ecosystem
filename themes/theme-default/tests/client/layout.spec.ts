@@ -97,6 +97,55 @@ describe('theme layout', () => {
     expect(disabledHtml).not.toContain('class="vp-doc-footer-contributors"')
   })
 
+  it('should only render the edit link when the theme provides a pattern', async () => {
+    const clientConfigs = await createClientConfigs()
+    const renderPage = (
+      themeData: NonNullable<Parameters<typeof renderVuePress>[0]>['themeData'],
+      editLink?: boolean,
+    ): Promise<string> =>
+      renderVuePress({
+        clientConfigs,
+        content: '<h1 id="hello">Hello</h1>',
+        page: {
+          path: '/guide/',
+          title: 'Guide',
+          frontmatter: { editLink },
+          data: { filePathRelative: 'guide/index.md' },
+        },
+        site: { title: 'My Site' },
+        themeData,
+      })
+
+    // the pattern resolves the link of the current page
+    const html = await renderPage({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      },
+    })
+
+    expect(html).toContain('edit-link-button')
+    expect(html).toContain(
+      'href="https://github.com/vuepress/ecosystem/edit/main/docs/guide/index.md"',
+    )
+
+    // a page cannot enable the edit link when the theme has no pattern
+    const noPatternHtml = await renderPage({}, true)
+
+    expect(noPatternHtml).not.toContain('edit-link-button')
+
+    // `editLink: false` in the frontmatter wins over the theme pattern
+    const pageDisabledHtml = await renderPage(
+      {
+        editLink: {
+          pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+        },
+      },
+      false,
+    )
+
+    expect(pageDisabledHtml).not.toContain('edit-link-button')
+  })
+
   it('should hide the last updated time when disabled', async () => {
     const updatedTime = 1_700_000_000_000
 

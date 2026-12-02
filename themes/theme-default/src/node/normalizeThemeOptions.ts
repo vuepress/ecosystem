@@ -33,7 +33,7 @@ import type {
   ThemeConfig,
   ThemePluginsOptions,
   ThemeableImage,
-} from '../shared/types.js'
+} from '../shared/index.js'
 import { REPO_ICONS } from './repoIcons.js'
 import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
 
@@ -129,7 +129,6 @@ type ThemeConfigInput = Omit<
  */
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0
-
 // a regular expression is polynomial here, the input comes from the user
 const removeTrailingSlashes = (link: string): string => {
   let result = link
@@ -159,7 +158,6 @@ const normalizeSidebarItem = (
   scope: string,
 ): SidebarArray[number] => {
   if (typeof item === 'string') return { link: resolveScopedLink(item, scope) }
-
   const classicItem = item as SidebarItemOptions & { collapsed?: boolean }
 
   if ((classicItem as unknown as SidebarStructureItem).items === 'structure') {
@@ -175,7 +173,6 @@ const normalizeSidebarItem = (
       warnDeprecatedThemeOption('sidebar[*].children', 'Use `items` instead.')
     if (prefix !== undefined)
       warnDeprecatedThemeOption('sidebar[*].prefix', 'Use `base` instead.')
-
     const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
 
     return {
@@ -187,7 +184,6 @@ const normalizeSidebarItem = (
       items: 'structure',
     }
   }
-
   const { children, collapsed, items, link, prefix, ...rest } = classicItem
 
   if (collapsed !== undefined) {
@@ -200,7 +196,6 @@ const normalizeSidebarItem = (
     warnDeprecatedThemeOption('sidebar[*].children', 'Use `items` instead.')
   if (prefix !== undefined)
     warnDeprecatedThemeOption('sidebar[*].prefix', 'Use `base` instead.')
-
   const normalizedItems = items ?? children
   const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
 
@@ -268,7 +263,6 @@ export const normalizeSidebar = (
 
       if (Array.isArray(value))
         return [dir, value.map((item) => normalizeSidebarItem(item, dirScope))]
-
       const { items, base } = value as {
         base?: string
         items?: SidebarArrayOptions | 'structure'
@@ -331,7 +325,6 @@ const resolveNavbarLink = (
 const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
   if (typeof item === 'string') return { link: resolveScopedLink(item, scope) }
   if ('component' in item) return item
-
   const { children, link, prefix, items, ...rest } =
     item as NavbarGroupOptions & {
       base?: string
@@ -341,7 +334,6 @@ const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
     warnDeprecatedThemeOption('navbar[*].children', 'Use `items` instead.')
   if (prefix !== undefined)
     warnDeprecatedThemeOption('navbar[*].prefix', 'Use `base` instead.')
-
   const normalizedItems = items ?? children
 
   if (!normalizedItems) {
@@ -354,7 +346,6 @@ const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
       ...resolveNavbarLink(link, scope),
     }
   }
-
   const itemScope = resolveGroupScope(rest.base ?? prefix, scope)
 
   return {
@@ -406,7 +397,6 @@ const resolveAppearance = (
 
   if (appearance !== undefined) return appearance
   if (colorMode === undefined && colorModeSwitch === undefined) return undefined
-
   // classic enables the switch by default
   if (colorModeSwitch === false) {
     if (colorMode === 'dark') return 'force-dark'
@@ -414,7 +404,6 @@ const resolveAppearance = (
 
     return 'force-auto'
   }
-
   // `appearance: true` keeps the switch and starts from the preferred color
   // scheme, it is the only shape that can represent the classic `auto` mode
   if (colorMode === 'dark') return 'dark'
@@ -499,9 +488,7 @@ const resolveEditLink = (
     docsRepo,
     repo,
   } = config
-
   const editRepo = docsRepo ?? repo
-
   const pattern =
     editLinkPattern ??
     (isNonEmptyString(editRepo)
@@ -513,7 +500,6 @@ const resolveEditLink = (
       : undefined)
 
   if (editLink === false) return false
-
   // classic shows the edit link by default, it only has a target when a
   // repository is configured
   if (editLink === true || editLink === undefined) {
@@ -542,11 +528,9 @@ const resolveNotFound = (
   config: ThemeConfigInput,
 ): NotFoundOptions | undefined => {
   const { backToHome, home, notFound } = config
-
   const base: NotFoundOptions = Array.isArray(notFound)
     ? { quote: notFound[0] }
     : (notFound ?? {})
-
   const result: NotFoundOptions = { ...base }
 
   if (isNonEmptyString(backToHome) && result.linkText === undefined)
@@ -587,7 +571,6 @@ const resolveLastUpdated = (
  */
 const resolveDocFooter = (config: ThemeConfigInput): DocFooter | undefined => {
   const { docFooter, next, prev } = config
-
   const result: DocFooter = { ...docFooter }
 
   if (prev !== undefined) result.prev = prev
@@ -613,20 +596,16 @@ const resolveSocialLinks = (
   config: ThemeConfigInput,
 ): SocialLink[] | undefined => {
   const { repo, repoLabel, socialLinks } = config
-
   const links: SocialLink[] = socialLinks ? [...socialLinks] : []
 
   if (!isNonEmptyString(repo))
     return socialLinks === undefined ? undefined : links
-
   const link = isLinkHttp(repo) ? repo : `https://github.com/${repo}`
-
   // the same link may have been written with a trailing slash
   const comparableLink = removeTrailingSlashes(link)
 
   if (links.some((item) => removeTrailingSlashes(item.link) === comparableLink))
     return links
-
   const repoType = resolveRepoType(repo)
 
   if (!repoType) {
@@ -660,11 +639,9 @@ const resolveMarkdownPlugins = (
   config: ThemeConfigInput,
 ): MarkdownPluginsOptions | undefined => {
   const { markdownPlugins, themePlugins } = config
-
   const result: MarkdownPluginsOptions = { ...markdownPlugins }
 
   if (!themePlugins) return result
-
   const setPlugin = (
     name: keyof MarkdownPluginsOptions,
     value: MarkdownPluginsOptions[keyof MarkdownPluginsOptions] | undefined,
@@ -696,7 +673,6 @@ const resolveThemePlugins = (
   plugins: ThemeConfigInput['themePlugins'],
 ): ThemePluginsOptions | undefined => {
   if (!plugins) return undefined
-
   const {
     hint: _hint,
     linksCheck: _linksCheck,
@@ -924,7 +900,6 @@ export const normalizeThemeConfig = (
       )
     }
   }
-
   const appearance = resolveAppearance({ ...rest, colorMode, colorModeSwitch })
   const logo = resolveLogo({
     ...rest,
@@ -951,7 +926,6 @@ export const normalizeThemeConfig = (
     themePlugins,
   })
   const normalizedPlugins = resolveThemePlugins(themePlugins)
-
   const navMenuLabel =
     rest.navMenuLabel ??
     [rest.navbarLabel, pageNavbarLabel].find((item) => isNonEmptyString(item))
@@ -960,7 +934,6 @@ export const normalizeThemeConfig = (
     [selectLanguageAriaLabel, selectLanguageText].find((item) =>
       isNonEmptyString(item),
     )
-
   // `selectLanguageText` is the menu button label, not the language name
   const label = isNonEmptyString(rest.label) ? rest.label : selectLanguageName
 

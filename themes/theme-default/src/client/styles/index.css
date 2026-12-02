@@ -1,0 +1,7 @@
+@import './vars.css';
+@import './base.css';
+@import './icons.css';
+@import './utils.css';
+@import './components/vp-code.css';
+@import './components/vp-doc.css';
+@import './components/vp-sponsor.css';

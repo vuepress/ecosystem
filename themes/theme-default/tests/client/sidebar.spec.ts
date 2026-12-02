@@ -38,9 +38,10 @@ vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => ({
     [{ link: scope, text: scope }] as T[],
 }))
 
-const { getSidebar, hasActiveLink, resolveSidebarData } =
-  await import('../../src/client/theme-default/support/sidebar.js')
-const { isExternal } = await import('../../src/client/theme-default/shared.js')
+const { getSidebar, resolveSidebarData } =
+  await import('../../src/client/utils/sidebar.js')
+const { hasActiveLink, isExternal } =
+  await import('../../src/client/utils/links.js')
 
 describe(resolveSidebarData, () => {
   it('should resolve the text and the icon from the page meta', () => {
@@ -147,6 +148,16 @@ describe(resolveSidebarData, () => {
 })
 
 describe(getSidebar, () => {
+  it('should decode a percent-encoded route path', () => {
+    expect(
+      getSidebar(
+        { '/中文/': [{ link: '/中文/install.html', text: '安装' }] },
+        '/%E4%B8%AD%E6%96%87/install.html',
+        '/',
+      ),
+    ).toStrictEqual([{ link: '/中文/install.html', text: '安装' }])
+  })
+
   it('should resolve the structure items of an array sidebar', () => {
     expect(
       getSidebar(

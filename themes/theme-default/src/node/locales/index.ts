@@ -54,14 +54,11 @@ export const themeI18nInfo: DefaultLocaleInfo<ThemeI18n> = [
   ...idI18n,
   ...nlI18n,
 ]
-
 const fallbackI18n: ThemeI18n = themeI18nInfo[0][1]
-
 const i18nMap = new Map<string, ThemeI18n>()
 
 for (const [langs, i18n] of themeI18nInfo)
   for (const lang of langs) i18nMap.set(lang.toLowerCase(), i18n)
-
 const matchI18n = (lang: string): ThemeI18n | undefined =>
   i18nMap.get(lang.toLowerCase())
 

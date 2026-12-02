@@ -1,7 +1,7 @@
-import './theme-default/styles/fonts.css'
+import './styles/fonts.css'
 
-export * from './theme-default/without-fonts.js'
-export { default } from './theme-default/without-fonts.js'
+export * from './theme.js'
+export { default } from './theme.js'
 
 export {
   usePageIsNotFound,
@@ -10,20 +10,17 @@ export {
   usePageType,
   useThemePageData,
   useThemePageFrontmatter,
-} from './composables/useThemePageData.js'
+} from './composables/index.js'
 export type * from './composables/useThemePageData.js'
 export {
   COLOR_MODE_STORAGE_KEY,
   createDarkModeRef,
   themeDarkModeSymbol,
   useDarkMode,
-} from './composables/useDarkMode.js'
-export { useRuntimeBase } from './composables/useRuntimeBase.js'
-export {
-  useThemeLocalePath,
-  useThemeLocales,
-} from './composables/useThemeLocalePath.js'
-export type { ThemeLocale } from './composables/useThemeLocalePath.js'
+} from './composables/index.js'
+export { useRuntimeBase } from './composables/index.js'
+export { useThemeLocalePath, useThemeLocales } from './composables/index.js'
+export type { ThemeLocale } from './composables/index.js'
 export {
   useThemeData,
   useThemeLocaleData,
@@ -35,4 +32,4 @@ export type {
   ThemeLayout,
   ThemePageData,
   ThemePluginsOptions,
-} from '../shared/types.js'
+} from '../shared/index.js'
