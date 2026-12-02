@@ -231,6 +231,7 @@ describe('dev hot reload', () => {
 
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('New title')
+
     // Every result is linked through the path store, so an entry removed by the
     // update makes the link of the result `undefined`
     for (const { contents } of results) {
