@@ -23,7 +23,7 @@ icon: plug
 | `@vuepress/plugin-seo`                 | `seo`               | `true` | 仅在设置了 [`hostname`](./config.md#basic-config) 时接入。 |
 | `@vuepress/plugin-sitemap`             | `sitemap`           | `true` | 仅在设置了 [`hostname`](./config.md#basic-config) 时接入。 |
 
-Markdown 插件 —— Shiki、Markdown Ext、Markdown Raw、Markdown Hint、Markdown Tab 和链接检查 —— 统一放在 [`markdownPlugins`](#markdown-plugins) 下，与上面的插件分开配置。
+Markdown 插件 —— Shiki、Markdown Ext、Markdown Raw、Markdown Hint、Markdown Tab 和链接检查 —— 统一放在 [`markdownPlugins`](./config.md#markdown-plugins) 下，与上面的插件分开配置。
 
 搜索并未内置。导航栏会渲染一个 `SearchBox` 占位符，由搜索插件填充：[SlimSearch](../../plugins/search/slimsearch.md) 提供本地索引，[DocSearch](../../plugins/search/docsearch.md) 提供 Algolia 搜索。见 [搜索](#search)。
 
