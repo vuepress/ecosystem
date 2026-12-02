@@ -29,31 +29,40 @@ export const generateLLMsTxt = async (
   const llmsTxtRelativePath = allLocales
     ? path.join(removeLeadingSlash(currentLocale), 'llms.txt')
     : 'llms.txt'
+  const llmsTxtFilePath = app.dir.dest(llmsTxtRelativePath)
 
-  logger.load(`Generating ${llmsTxtRelativePath}`)
+  const loader = logger.load(`Generating ${llmsTxtRelativePath}`)
 
-  const llmsTxtTemplateData = fromEntries(
-    entries({
-      ...defaultTemplateGetter,
-      ...llmsTxtTemplateGetter,
-    }).map(([key, value]) => [
-      key,
-      isFunction(value) ? value(pages, state) : value,
-    ]),
-  )
-  const llmsTxt = expandTemplate(llmsTxtTemplate, llmsTxtTemplateData)
+  try {
+    const llmsTxtTemplateData = fromEntries(
+      entries({
+        ...defaultTemplateGetter,
+        ...llmsTxtTemplateGetter,
+      }).map(([key, value]) => [
+        key,
+        isFunction(value) ? value(pages, state) : value,
+      ]),
+    )
+    const llmsTxt = expandTemplate(llmsTxtTemplate, llmsTxtTemplateData)
 
-  await fs.writeFile(app.dir.dest(llmsTxtRelativePath), llmsTxt, 'utf-8')
+    await fs.mkdir(path.dirname(llmsTxtFilePath), { recursive: true })
+    await fs.writeFile(llmsTxtFilePath, llmsTxt, 'utf-8')
 
-  const msg = expandTemplate(
-    'Generated {file} (~{tokens} tokens, {size}) with {pageCount} documentation links',
-    {
-      file: colors.cyan(llmsTxtRelativePath),
-      tokens: colors.bold(millify(estimateTokenCount(llmsTxt))),
-      size: colors.bold(getSizeOf(llmsTxt)),
-      pageCount: colors.bold(pages.length),
-    },
-  )
-
-  logger.succeed(msg)
+    loader.succeed(
+      expandTemplate(
+        'Generated {file} (~{tokens} tokens, {size}) with {pageCount} documentation links',
+        {
+          file: colors.cyan(llmsTxtRelativePath),
+          tokens: colors.bold(millify(estimateTokenCount(llmsTxt))),
+          size: colors.bold(getSizeOf(llmsTxt)),
+          pageCount: colors.bold(pages.length),
+        },
+      ),
+    )
+  } catch (err) {
+    loader.fail(
+      `Failed to generate ${llmsTxtRelativePath}: ${(err as Error).message}`,
+    )
+    throw err
+  }
 }

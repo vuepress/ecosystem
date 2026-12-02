@@ -1,6 +1,8 @@
+import { getFullLocaleConfig } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
+import { noticeLocaleInfo } from './locales.js'
 import { PLUGIN_NAME, logger } from './logger.js'
 import type { NoticePluginOptions } from './options.js'
 import {
@@ -46,6 +48,15 @@ export const noticePlugin =
 
     return {
       name: PLUGIN_NAME,
+
+      define: () => ({
+        __NOTICE_LOCALES__: getFullLocaleConfig({
+          app,
+          name: PLUGIN_NAME,
+          default: noticeLocaleInfo,
+          config: options.locales,
+        }),
+      }),
 
       onPrepared: async () => {
         await prepareNoticeOptions(app, options.config)

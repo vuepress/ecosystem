@@ -1,0 +1,139 @@
+import { createTestApp } from '@vuepress/test-utils'
+import { describe, expect, it } from 'vitest'
+import { fs } from 'vuepress/utils'
+
+import { generateRobotsTxt } from '../../src/node/generateRobotsTxt.js'
+
+const publicContent = 'User-agent: *\nCrawl-delay: 5\n'
+const generatedContent = 'User-agent:*\nDisallow:\n'
+
+describe(generateRobotsTxt, () => {
+  it('should keep the public content once when it has been copied to dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+    app.cleanup()
+  })
+
+  it('should stay idempotent when the hook runs again without a clean dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const publicPath = app.dir.public('robots.txt')
+    const destPath = app.dir.dest('robots.txt')
+    const expected = `${publicContent}\n${generatedContent}`
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(publicPath, publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(publicPath, destPath)
+
+    // The dest directory is not cleaned between builds
+    await generateRobotsTxt(app)
+    await generateRobotsTxt(app)
+    await generateRobotsTxt(app)
+
+    await expect(fs.readFile(destPath, 'utf-8')).resolves.toBe(expected)
+
+    app.cleanup()
+  })
+
+  it('should handle a case-variant public file without a second file', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('Robots.txt'), publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+    await generateRobotsTxt(app)
+
+    await expect(fs.readdir(app.dir.dest())).resolves.toStrictEqual([
+      'robots.txt',
+    ])
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+    app.cleanup()
+  })
+
+  it('should remove a stale case-variant file from dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.writeFile(
+      app.dir.dest('Robots.txt'),
+      'User-agent: *\nDisallow: /\n',
+      'utf-8',
+    )
+
+    await generateRobotsTxt(app)
+
+    await expect(fs.readdir(app.dir.dest())).resolves.toStrictEqual([
+      'robots.txt',
+    ])
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+    app.cleanup()
+  })
+
+  it.skipIf(process.platform !== 'linux')(
+    'should prefer the canonical public file when both case variants exist',
+    async () => {
+      const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+      await fs.ensureDir(app.dir.public())
+      await fs.writeFile(app.dir.public('robots.txt'), publicContent, 'utf-8')
+      await fs.writeFile(
+        app.dir.public('Robots.txt'),
+        'User-agent: *\nDisallow: /variant\n',
+        'utf-8',
+      )
+      await fs.ensureDir(app.dir.dest())
+      await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+      await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+      await generateRobotsTxt(app)
+
+      await expect(fs.readdir(app.dir.dest())).resolves.toStrictEqual([
+        'robots.txt',
+      ])
+      await expect(
+        fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+      ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+
+      app.cleanup()
+    },
+  )
+
+  it('should not write anything when the public file is invalid', async () => {
+    const invalidContent = 'Disallow: /private\n'
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), invalidContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(invalidContent)
+
+    app.cleanup()
+  })
+})

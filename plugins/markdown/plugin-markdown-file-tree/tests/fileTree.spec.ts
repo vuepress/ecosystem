@@ -14,6 +14,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('<VPFileTree>')
     expect(result).toContain('filename="file1.js"')
     expect(result).toContain('filename="file2.ts"')
@@ -30,6 +31,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('type="folder"')
     expect(result).toContain('filename="folder"')
     expect(result).toContain('level="1"')
@@ -46,6 +48,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('expanded')
     expect(result).toMatchSnapshot()
   })
@@ -57,6 +60,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('<VPFileTree title="My Project">')
     expect(result).toMatchSnapshot()
   })
@@ -68,6 +72,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('This is a comment')
     expect(result).toMatchSnapshot()
   })
@@ -79,6 +84,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('focus')
     expect(result).toMatchSnapshot()
   })
@@ -91,6 +97,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('diff="add"')
     expect(result).toContain('diff="remove"')
     expect(result).toMatchSnapshot()
@@ -103,6 +110,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('filename="…"')
     expect(result).toMatchSnapshot()
   })
@@ -115,6 +123,7 @@ describe(fileTree, () => {
 :::
 `
     const result = md.render(content)
+
     expect(result).toContain('filename="..."')
     // the folder only holds a placeholder, so it is treated as empty
     expect(result).toContain(' empty')

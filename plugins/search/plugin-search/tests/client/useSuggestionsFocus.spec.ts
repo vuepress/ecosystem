@@ -14,10 +14,12 @@ describe('suggestion focus', () => {
     const { focusIndex, focusNext } = useSuggestionsFocus(ref([1, 2, 3]))
 
     focusNext()
+
     expect(focusIndex.value).toBe(1)
 
     focusNext()
     focusNext()
+
     expect(focusIndex.value).toBe(0)
   })
 
@@ -25,9 +27,11 @@ describe('suggestion focus', () => {
     const { focusIndex, focusPrev } = useSuggestionsFocus(ref([1, 2, 3]))
 
     focusPrev()
+
     expect(focusIndex.value).toBe(2)
 
     focusPrev()
+
     expect(focusIndex.value).toBe(1)
   })
 
@@ -36,6 +40,7 @@ describe('suggestion focus', () => {
     const { focusIndex, focusNext } = useSuggestionsFocus(suggestions)
 
     focusNext()
+
     expect(focusIndex.value).toBe(1)
 
     // the focused suggestion no longer exists, so the focus must go back to the

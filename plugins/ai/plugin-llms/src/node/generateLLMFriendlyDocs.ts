@@ -15,42 +15,59 @@ export const generateLLMFriendlyDocs = async (
   llmPages: LLMPage[],
   state: LLMState,
 ): Promise<void> => {
-  logger.load(`Generating llm friendly docs`)
+  const loader = logger.load(`Generating llm friendly docs`)
 
-  const promises = llmPages.map(async (page) => {
-    const metadata: PageFrontmatter = {
-      url: generateLink(page.htmlFilePathRelative, {
-        ...state,
-        linkExtension: '.md',
-      }),
-    }
-
-    if (page.frontmatter.description && !page.data.autoDesc)
-      metadata.description = page.frontmatter.description
-
-    const markdownFilePathRelative = page.htmlFilePathRelative.replace(
-      /\.html$/u,
-      '.md',
-    )
-    const markdownFilePath = state.app.dir.dest(markdownFilePathRelative)
-    const markdownContent = matter.stringify(page.markdown, metadata)
-
-    try {
-      await fs.mkdir(path.dirname(markdownFilePath), { recursive: true })
-      await fs.writeFile(markdownFilePath, markdownContent, 'utf-8')
-      logger.load(
-        `Generated llm friendly docs - ${colors.cyan(markdownFilePathRelative)}`,
+  const results = await Promise.all(
+    llmPages.map(async (page): Promise<boolean> => {
+      const markdownFilePathRelative = page.htmlFilePathRelative.replace(
+        /\.html$/u,
+        '.md',
       )
-    } catch (err) {
-      logger.error(
-        `Failed to process ${colors.cyan(markdownFilePathRelative)}: ${(err as Error).message}`,
+      const markdownFilePath = state.app.dir.dest(markdownFilePathRelative)
+      const fileLoader = logger.load(
+        `Generating ${colors.cyan(markdownFilePathRelative)}`,
       )
-    }
-  })
 
-  await Promise.all(promises)
+      try {
+        const metadata: PageFrontmatter = {
+          url: generateLink(page.htmlFilePathRelative, {
+            ...state,
+            linkExtension: '.md',
+          }),
+        }
 
-  logger.succeed(
-    `Generated LLM-friendly docs for ${llmPages.length} documentation links`,
+        if (page.frontmatter.description && !page.data.autoDesc)
+          metadata.description = page.frontmatter.description
+
+        const markdownContent = matter.stringify(page.markdown, metadata)
+
+        await fs.mkdir(path.dirname(markdownFilePath), { recursive: true })
+        await fs.writeFile(markdownFilePath, markdownContent, 'utf-8')
+
+        fileLoader.succeed(
+          `Generated llm friendly docs - ${colors.cyan(markdownFilePathRelative)}`,
+        )
+
+        return true
+      } catch (err) {
+        fileLoader.fail(
+          `Failed to process ${colors.cyan(markdownFilePathRelative)}: ${(err as Error).message}`,
+        )
+
+        return false
+      }
+    }),
   )
+
+  const failedCount = results.filter((success) => !success).length
+
+  if (failedCount > 0) {
+    loader.fail(
+      `Failed to generate LLM-friendly docs for ${failedCount} of ${llmPages.length} documentation links`,
+    )
+  } else {
+    loader.succeed(
+      `Generated LLM-friendly docs for ${llmPages.length} documentation links`,
+    )
+  }
 }

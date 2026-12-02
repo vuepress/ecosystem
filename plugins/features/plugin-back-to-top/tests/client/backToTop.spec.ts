@@ -78,9 +78,11 @@ describe('back to top button', () => {
     const mounted = await mountBackToTop()
 
     await scrollTo(100)
+
     expect(mounted.find('.vp-back-to-top-button').exists()).toBe(false)
 
     await scrollTo(101)
+
     expect(mounted.find('.vp-back-to-top-button').exists()).toBe(true)
   })
 
@@ -115,6 +117,7 @@ describe('back to top button', () => {
     expect(progress.attributes('role')).toBe('progressbar')
     // the progressbar must not reference a label that does not exist
     expect(progress.attributes('aria-labelledby')).toBeUndefined()
+
     // an unmeasurable body must not leak `NaN` or a negative number into the
     // progress bar, so the value always stays inside a finite 0-100 range
     const value = Number(progress.attributes('aria-valuenow'))
@@ -157,9 +160,11 @@ describe('back to top button', () => {
       const mounted = await mountBackToTop()
 
       await scrollTo(150)
+
       expect(mounted.find('.vp-back-to-top-button').exists()).toBe(false)
 
       await scrollTo(600)
+
       expect(mounted.find('.vp-back-to-top-button').exists()).toBe(true)
     } finally {
       restoreThreshold()

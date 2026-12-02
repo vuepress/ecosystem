@@ -30,42 +30,47 @@ export const generateLLMsFullTxt = async (
   const llmsFullTxtRelativePath = allLocales
     ? path.join(removeLeadingSlash(currentLocale), 'llms-full.txt')
     : 'llms-full.txt'
+  const llmsFullTxtFilePath = app.dir.dest(llmsFullTxtRelativePath)
 
-  logger.load(`Generating ${llmsFullTxtRelativePath}`)
+  const loader = logger.load(`Generating ${llmsFullTxtRelativePath}`)
 
-  const pageContents = llmPages.map((page) => {
-    const metadata: PageFrontmatter = {
-      url: generateLink(page.htmlFilePathRelative, state),
-    }
+  try {
+    const pageContents = llmPages.map((page) => {
+      const metadata: PageFrontmatter = {
+        url: generateLink(page.htmlFilePathRelative, state),
+      }
 
-    if (page.frontmatter.description && !page.data.autoDesc)
-      metadata.description = page.frontmatter.description
+      if (page.frontmatter.description && !page.data.autoDesc)
+        metadata.description = page.frontmatter.description
 
-    // completion title in markdown content
-    const content = extractTitle(page.markdown)
-      ? page.markdown
-      : `# ${page.title}\n${page.markdown}`
+      // completion title in markdown content
+      const content = extractTitle(page.markdown)
+        ? page.markdown
+        : `# ${page.title}\n${page.markdown}`
 
-    return matter.stringify(content, metadata)
-  })
+      return matter.stringify(content, metadata)
+    })
 
-  const llmsFullTxt = pageContents.join(PAGE_SEPARATOR)
+    const llmsFullTxt = pageContents.join(PAGE_SEPARATOR)
 
-  await fs.writeFile(
-    app.dir.dest(llmsFullTxtRelativePath),
-    llmsFullTxt,
-    'utf-8',
-  )
+    await fs.mkdir(path.dirname(llmsFullTxtFilePath), { recursive: true })
+    await fs.writeFile(llmsFullTxtFilePath, llmsFullTxt, 'utf-8')
 
-  logger.succeed(
-    expandTemplate(
-      'Generated {file} (~{tokens} tokens, {size}) with {pageCount} documentation links',
-      {
-        file: colors.cyan(llmsFullTxtRelativePath),
-        tokens: colors.bold(millify(estimateTokenCount(llmsFullTxt))),
-        size: colors.bold(getSizeOf(llmsFullTxt)),
-        pageCount: colors.bold(llmPages.length),
-      },
-    ),
-  )
+    loader.succeed(
+      expandTemplate(
+        'Generated {file} (~{tokens} tokens, {size}) with {pageCount} documentation links',
+        {
+          file: colors.cyan(llmsFullTxtRelativePath),
+          tokens: colors.bold(millify(estimateTokenCount(llmsFullTxt))),
+          size: colors.bold(getSizeOf(llmsFullTxt)),
+          pageCount: colors.bold(llmPages.length),
+        },
+      ),
+    )
+  } catch (err) {
+    loader.fail(
+      `Failed to generate ${llmsFullTxtRelativePath}: ${(err as Error).message}`,
+    )
+    throw err
+  }
 }

@@ -210,6 +210,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 
 <embed src="/medias/foo.pdf" />
 `
+
     expect(
       transformAssets(source, pattern, { rules, base: '/' }),
     ).toMatchSnapshot()
@@ -235,6 +236,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 
 }
 `
+
     expect(
       transformAssets(source, pattern, { rules, base: '/' }),
     ).toMatchSnapshot()
@@ -262,6 +264,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 
 const a = "images/foo.jpg"
 `
+
     expect(transformAssets(source, pattern, { rules, base: '/' })).toBe(source)
   })
 })

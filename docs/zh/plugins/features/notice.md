@@ -106,9 +106,11 @@ export default {
 
 ### 关闭按钮 {#close-button}
 
-默认情况下，通知右侧会有一个关闭按钮，用户可以点击关闭。用户也可以通过点击遮罩来关闭全屏通知。
+默认情况下，通知右侧会有一个关闭按钮，用户可以点击关闭。该按钮可以通过键盘聚焦，它的无障碍标签由插件自动本地化，你可以通过 `locales` 选项覆盖。
 
-但是，如果你希望用户确认通知，你可以设置 `confirm: true`，这样用户只能通过点击操作按钮来关闭通知。
+用户也可以通过点击遮罩或按 `Esc` 来关闭全屏通知。全屏通知会作为对话框暴露给辅助技术：键盘焦点会移入其中并始终保留在其中，关闭后会回到之前的元素上。
+
+但是，如果你希望用户确认通知，你可以设置 `confirm: true`，这样用户只能通过点击操作按钮来关闭通知。需要确认的通知会忽略 `Esc` 与遮罩，因此它应当至少提供一个操作按钮，否则用户将无法关闭它。
 
 ### 动画 {#animation}
 
@@ -184,5 +186,15 @@ export default {
 @@@`config[*].actions[*].type` type=`'default' | 'primary'` default=`'default'`
 
 操作类型。
+
+@`locales` type=`LocaleConfig<NoticePluginLocaleData>`
+
+插件的多语言配置。
+
+参考：[多语言配置](../supported-locales.md)。
+
+@@`locales.<localePath>.close` type=string
+
+关闭按钮的标签文字。
 
 :::

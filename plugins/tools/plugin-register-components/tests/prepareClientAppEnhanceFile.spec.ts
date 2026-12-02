@@ -28,6 +28,7 @@ describe('plugin-register-components > node > prepareClientConfigFile', () => {
       '1',
     )
     const result = (await fs.readFile(tempFile)).toString()
+
     expect(result).not.toMatch(/app.component/u)
   })
 
@@ -44,6 +45,7 @@ describe('plugin-register-components > node > prepareClientConfigFile', () => {
       '2',
     )
     const result = (await fs.readFile(tempFile)).toString()
+
     expect(result).toMatch(/app.component\("FooBar",/u)
   })
 
@@ -65,6 +67,7 @@ describe('plugin-register-components > node > prepareClientConfigFile', () => {
       '3',
     )
     const result = (await fs.readFile(tempFile)).toString()
+
     expect(result).toMatch(/app.component\("FooBar",.*FooBaz.ts"/u)
   })
 })

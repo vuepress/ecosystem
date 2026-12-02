@@ -174,6 +174,85 @@ describe(getSiteMap, () => {
     app.cleanup()
   })
 
+  it('should not add alternate links to translations excluded by `sitemap: false`', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en' },
+        '/ja/': { lang: 'ja-JP' },
+        '/zh/': { lang: 'zh-CN' },
+      },
+      files: {
+        'README.md': '# Home',
+        'ja/README.md': '# ホーム',
+        'zh/README.md': '---\nsitemap: false\n---\n# 首页',
+      },
+    })
+
+    const infos = getSitemapInfos(app, { hostname: HOSTNAME })
+
+    expect(infos.map(([path]) => path)).toStrictEqual(['/', '/ja/'])
+    expect(infos[0][1].links?.map(({ lang }) => lang)).toStrictEqual([
+      'en',
+      'ja-JP',
+    ])
+
+    app.cleanup()
+  })
+
+  it('should not add alternate links to translations with a `robots` noindex meta tag', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en' },
+        '/ja/': { lang: 'ja-JP' },
+        '/zh/': { lang: 'zh-CN' },
+      },
+      files: {
+        'README.md': '# Home',
+        'ja/README.md': '# ホーム',
+        'zh/README.md':
+          '---\nhead:\n  - - meta\n    - name: robots\n      content: "noindex, nofollow"\n---\n# 首页',
+      },
+    })
+
+    const infos = getSitemapInfos(app, { hostname: HOSTNAME })
+
+    expect(infos.map(([path]) => path)).toStrictEqual(['/', '/ja/'])
+    expect(infos[0][1].links?.map(({ lang }) => lang)).toStrictEqual([
+      'en',
+      'ja-JP',
+    ])
+
+    app.cleanup()
+  })
+
+  it('should not add alternate links to translations excluded by `excludePaths`', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en' },
+        '/ja/': { lang: 'ja-JP' },
+        '/zh/': { lang: 'zh-CN' },
+      },
+      files: {
+        'README.md': '# Home',
+        'ja/README.md': '# ホーム',
+        'zh/README.md': '# 首页',
+      },
+    })
+
+    const infos = getSitemapInfos(app, {
+      excludePaths: ['/404.html', '/zh/'],
+      hostname: HOSTNAME,
+    })
+
+    expect(infos.map(([path]) => path)).toStrictEqual(['/', '/ja/'])
+    expect(infos[0][1].links?.map(({ lang }) => lang)).toStrictEqual([
+      'en',
+      'ja-JP',
+    ])
+
+    app.cleanup()
+  })
+
   it('should insert the xsl stylesheet declaration and use custom filenames', async () => {
     const app = await createTestApp({
       base: '/base/',
