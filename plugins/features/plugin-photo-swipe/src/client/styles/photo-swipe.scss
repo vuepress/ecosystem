@@ -1,4 +1,4 @@
-.photo-swipe-loading {
+.vp-photo-swipe-loading {
   position: absolute;
   inset: 0;
 
@@ -7,7 +7,7 @@
   justify-content: center;
 }
 
-.photo-swipe-error {
+.vp-photo-swipe-error {
   position: absolute;
   inset: 0;
 
@@ -16,7 +16,7 @@
   justify-content: center;
 }
 
-.photo-swipe-bullets-indicator {
+.vp-photo-swipe-bullets-indicator {
   position: absolute;
   bottom: 30px;
   left: 50%;
@@ -28,7 +28,7 @@
   transform: translate(-50%, 0);
 }
 
-.photo-swipe-bullet {
+.vp-photo-swipe-bullet {
   width: 12px;
   height: 6px;
   margin: 0 5px;
@@ -47,7 +47,7 @@
 }
 
 // the current slide has nothing to download, e.g. the image failed to load
-.photo-swipe-download[aria-disabled='true'] {
+.vp-photo-swipe-download[aria-disabled='true'] {
   opacity: 0.5;
   pointer-events: none;
 }

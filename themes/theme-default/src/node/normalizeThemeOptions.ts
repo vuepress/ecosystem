@@ -290,6 +290,31 @@ export const normalizeSidebar = (
 }
 
 /**
+ * Normalize the link of a navbar item
+ *
+ * A string link is resolved against the scope of its group, so that the client
+ * only has to resolve the route of an absolute link. A function link is kept as
+ * is, because it is resolved by the client.
+ *
+ * 归一化导航栏条目的链接
+ *
+ * 字符串链接会根据其分组的作用域解析，客户端只需要解析绝对链接的路由；函数链接会原样保留，因为它由客户端解析。
+ *
+ * @param link - The link of the item / 条目的链接
+ * @param scope - The scope of the group / 分组的作用域
+ * @returns The normalized link fields / 归一化后的链接字段
+ */
+const resolveNavbarLink = (
+  link: NavItemWithLink['link'] | undefined,
+  scope: string,
+): Partial<NavItemWithLink> => {
+  if (typeof link === 'string') return { link: resolveScopedLink(link, scope) }
+  if (typeof link === 'function') return { link }
+
+  return {}
+}
+
+/**
  * Normalize a navbar item written in the classic theme syntax
  *
  * The link of the item is resolved against the scope of its group, so that the
@@ -326,9 +351,7 @@ const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
 
     return {
       ...linkItem,
-      ...(typeof link === 'string'
-        ? { link: resolveScopedLink(link, scope) }
-        : {}),
+      ...resolveNavbarLink(link, scope),
     }
   }
 
@@ -337,9 +360,7 @@ const normalizeNavbarItem = (item: NavbarItemInput, scope: string): NavItem => {
   return {
     ...(rest as NavItemWithChildren),
     ...(prefix && rest.base == null ? { base: prefix } : {}),
-    ...(typeof link === 'string'
-      ? { link: resolveScopedLink(link, scope) }
-      : {}),
+    ...resolveNavbarLink(link, scope),
     items: normalizedItems.map((child) =>
       normalizeNavbarItem(child, itemScope),
     ),

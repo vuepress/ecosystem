@@ -1,7 +1,7 @@
 import type { LiteralUnion } from '@vuepress/helper'
 import type { Page } from 'vuepress'
 
-import type { TemplateGetterOptions } from './types'
+import type { TemplateGetterOptions } from './types.js'
 
 export interface LlmsPluginOptions {
   /**

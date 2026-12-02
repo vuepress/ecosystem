@@ -147,7 +147,7 @@ describe('setup photo swipe', () => {
 
     element.onInit!(wrapper)
 
-    const bullets = [...wrapper.querySelectorAll('.photo-swipe-bullet')]
+    const bullets = [...wrapper.querySelectorAll('.vp-photo-swipe-bullet')]
 
     expect(bullets).toHaveLength(3)
 

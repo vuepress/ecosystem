@@ -10,7 +10,7 @@ import {
   vPre as vPrePlugin,
 } from './markdown-it-plugins/index.js'
 import type { MarkdownExtPluginOptions } from './options.js'
-import { prepareClientConfigFile } from './prepreClientConfigFile.js'
+import { prepareClientConfigFile } from './prepareClientConfigFile.js'
 import { PLUGIN_NAME } from './utils.js'
 
 const CJK_LANG_REGEXP = /^(?:zh|ja|ko)\b/iu
