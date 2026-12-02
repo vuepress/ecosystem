@@ -9,7 +9,6 @@ import {
   onMounted,
   onUnmounted,
   ref,
-  shallowRef,
   useId,
 } from 'vue'
 
@@ -70,7 +69,6 @@ export default defineComponent({
 
   setup(props) {
     const isDarkMode = useDarkMode()
-    const chartElement = shallowRef<HTMLElement>()
     const id = useId()
     const loaded = ref(false)
 
@@ -126,7 +124,6 @@ export default defineComponent({
       h(
         'div',
         {
-          ref: chartElement,
           class: 'chartjs-wrapper',
           style: {
             display: loaded.value ? 'block' : 'none',

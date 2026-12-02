@@ -9,7 +9,6 @@ import {
   onMounted,
   onUnmounted,
   ref,
-  shallowRef,
   toRefs,
   useId,
   watch,
@@ -48,7 +47,6 @@ export default defineComponent({
   setup(props) {
     const id = useId()
     const { code, preset } = toRefs(props)
-    const element = shallowRef<HTMLDivElement>()
 
     const loaded = ref(false)
     const scale = ref(1)
@@ -128,7 +126,6 @@ export default defineComponent({
         ? null
         : h(LoadingIcon, { class: 'flowchart-loading', height: 192 }),
       h('div', {
-        ref: element,
         class: ['flowchart-wrapper', props.preset],
         id,
         style: {
