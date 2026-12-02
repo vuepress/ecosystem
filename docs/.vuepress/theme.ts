@@ -9,8 +9,9 @@ const navbarConfigZh = navbarZh
 const sidebarConfigEn = sidebarEn
 const sidebarConfigZh = sidebarZh
 
-// The theme data is serialized to JSON by `@vuepress/plugin-theme-data`, so the
-// pattern must be a string. `:path` is replaced with the page relative path.
+// The docs site keeps a string pattern, where `:path` is replaced with the page
+// relative path. A function pattern is also supported, and is serialized into
+// the client bundle by `@vuepress/plugin-theme-data`.
 const EDIT_LINK_PATTERN = getEditLinkPattern({
   dir: 'docs',
   repo: 'vuepress/ecosystem',
