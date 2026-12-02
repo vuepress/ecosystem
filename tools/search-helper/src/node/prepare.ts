@@ -132,16 +132,21 @@ export const prepareSearchIndex = async <TIndex>(
  * @param app - VuePress app VuePress 应用实例
  * @param tempDir - Name of the temp directory 临时目录名称
  * @param sortStrategy - Sort strategy of the results 结果的排序策略
+ * @param languages - Language of each locale path, used by the worker to
+ *   tokenize the queries like the index, defaults to an empty object
+ *   各语言环境路径的语言，供工作线程像索引一样对查询分词，默认为空对象
  */
 export const prepareWorkerOptions = async (
   app: App,
   tempDir: string,
   sortStrategy: string,
+  languages: Record<string, string> = {},
 ): Promise<void> => {
   await app.writeTemp(
     `${tempDir}/worker-options.js`,
     `\
 export const sortStrategy = "${sortStrategy}"
+export const languages = ${JSON.stringify(languages)}
 `,
   )
 }

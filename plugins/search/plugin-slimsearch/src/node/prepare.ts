@@ -1,6 +1,7 @@
-import { encodeData } from '@vuepress/helper'
+import { encodeData, entries, fromEntries } from '@vuepress/helper'
 import {
   generatePageIndex,
+  getLocaleLanguage,
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
@@ -81,7 +82,19 @@ export const prepareWorkerOptions = async (
   app: App,
   options: SlimSearchPluginOptions,
 ): Promise<void> => {
-  await prepareSortStrategy(app, TEMP_DIR, options.sortStrategy ?? 'max')
+  const languages = fromEntries(
+    entries(app.options.locales).map(([localePath]) => [
+      localePath,
+      getLocaleLanguage(app, localePath),
+    ]),
+  )
+
+  await prepareSortStrategy(
+    app,
+    TEMP_DIR,
+    options.sortStrategy ?? 'max',
+    languages,
+  )
 }
 
 /**

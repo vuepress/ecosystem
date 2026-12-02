@@ -240,11 +240,11 @@ export default defineUserConfig({
 
 @@`indexOptions.tokenize` type=`(text: string, fieldName?: string) => string[]`
 
-用于对索引字段项进行分词的函数。
+用于对索引字段项进行分词的函数。它只影响构建时生成的索引，因为函数无法被嵌入到搜索 Worker 中。
 
 @@`indexOptions.processTerm` type=`(term: string) => string[] | string | false | null | undefined`
 
-用于处理或标准化索引字段中词条的函数。
+用于处理或标准化索引字段中词条的函数。它只影响构建时生成的索引，因为函数无法被嵌入到搜索 Worker 中。
 
 @`indexLocaleOptions` type=`Record<string, SlimSearchIndexOptions>`
 
@@ -334,11 +334,13 @@ export default defineUserConfig({
 
 ### 自定义索引生成 {#customize-index-generation}
 
-你可以通过 `indexOptions` 和 `indexLocaleOptions` 自定义索引生成过程，以便获得更好的索引结果，并可针对每个语言环境单独设置。
+你可以通过 `indexOptions` 和 `indexLocaleOptions` 自定义索引生成过程，以便获得更好的索引结果，并可针对每个语言环境单独设置。搜索 Worker 会按每个语言环境的语言，使用与索引相同的分词器处理查询，从而保证索引与查询一致。
 
 目前我们使用 `Intl.Segmenter` API 在构建搜索索引时进行分词。词条会被转换为小写并折叠其字母的变音符号，因此 `VuePress` 能匹配 `vuepress`，`Café` 能匹配 `cafe`。这在大多数语言中效果良好，但为了获得更高的准确性，你可能希望通过 `tokenize` 选项自定义分词过程。
 
 当你提供自定义 `tokenize`（或 `processTerm`）时，需设置 [`querySplitter`](#definesearchconfig) 选项，使其以相同的方式拆分单词，否则查询将无法匹配索引。
+
+自定义的 `tokenize` 或 `processTerm` 函数无法被嵌入到搜索 Worker 中。它们只影响构建时生成的索引，而 Worker 会使用该语言环境的默认分词器处理查询，并输出一条警告。除非自定义函数与默认分词器以相同方式标准化词条，否则搜索结果可能与索引不一致。
 
 ::: warning 浏览器支持
 
