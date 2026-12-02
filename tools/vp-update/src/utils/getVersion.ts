@@ -10,9 +10,10 @@ export const getVersion = async (
   packageManager: PackageManager,
   packageName: string,
   tag: 'auto' | 'latest' | 'next' = 'auto',
+  cwd = process.cwd(),
   retries = 3,
 ): Promise<string> => {
-  const registry = getRegistry(packageManager)
+  const registry = getRegistry(packageManager, cwd)
   const infoUrl = `${registry}-/package/${packageName}/dist-tags`
 
   const getVersionInfo = async (): Promise<Record<string, string>> =>

@@ -6,17 +6,22 @@ import type { PackageManager } from './packageManager.js'
 
 const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 
-export const getRegistry = (packageManager: PackageManager): string => {
+export const getRegistry = (
+  packageManager: PackageManager,
+  cwd = process.cwd(),
+): string => {
   if (
     packageManager === 'yarn' &&
     !spawnSync(`${packageManager} --version`, {
       shell: true,
+      cwd,
     })
       .stdout.toString()
       .startsWith('1')
   ) {
     return spawnSync(`${packageManager} config get npmRegistryServer`, {
       shell: true,
+      cwd,
     })
       .stdout.toString()
       .trim()
@@ -27,6 +32,7 @@ export const getRegistry = (packageManager: PackageManager): string => {
     packageManager === 'bun' &&
     !spawnSync(`${packageManager} --version`, {
       shell: true,
+      cwd,
     }).status
   ) {
     console.warn(
@@ -35,7 +41,7 @@ export const getRegistry = (packageManager: PackageManager): string => {
     return spawnSync(
       // TODO: wait for bun to support get registry config
       `npm config get registry`,
-      { shell: true, env: process.env },
+      { shell: true, env: process.env, cwd },
     )
       .stdout.toString()
       .trim()
@@ -48,14 +54,18 @@ export const getRegistry = (packageManager: PackageManager): string => {
 
   return spawnSync(`${packageManager} config get registry`, {
     shell: true,
+    cwd,
   })
     .stdout.toString()
     .trim()
     .replace(/\/?$/u, '/')
 }
 
-export const checkTaobaoRegistry = (packageManager: PackageManager): void => {
-  const userRegistry = getRegistry(packageManager)
+export const checkTaobaoRegistry = (
+  packageManager: PackageManager,
+  cwd = process.cwd(),
+): void => {
+  const userRegistry = getRegistry(packageManager, cwd)
 
   if (/https:\/\/registry\.npm\.taobao\.org\/?/u.test(userRegistry)) {
     console.error(
@@ -65,16 +75,17 @@ export const checkTaobaoRegistry = (packageManager: PackageManager): void => {
     if (packageManager === 'yarn') {
       spawnSync(
         `${packageManager} config set npmRegistryServer  ${NPM_MIRROR_REGISTRY}`,
-        { shell: true },
+        { shell: true, cwd },
       )
     } else if (packageManager === 'bun') {
       spawnSync(`npm config set registry ${NPM_MIRROR_REGISTRY}`, {
         shell: true,
+        cwd,
       })
     } else {
       spawnSync(
         `${packageManager} config set registry ${NPM_MIRROR_REGISTRY}`,
-        { shell: true },
+        { shell: true, cwd },
       )
     }
   }
