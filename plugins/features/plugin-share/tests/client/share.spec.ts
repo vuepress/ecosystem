@@ -225,6 +225,23 @@ describe('share component', () => {
     open.mockRestore()
   })
 
+  it('should open the share link without a window opener', async () => {
+    const open = vi
+      .spyOn(window, 'open')
+      .mockReturnValue({ focus: vi.fn<() => void>() } as unknown as Window)
+    const wrapper = await mountShare({ services: 'email' })
+
+    await wrapper.find('.vp-share-button').trigger('click')
+
+    expect(open).toHaveBeenCalledWith(
+      expect.stringMatching(/^mailto:/u),
+      '_blank',
+      'noopener,noreferrer',
+    )
+
+    open.mockRestore()
+  })
+
   it('should use the getters for the share link', async () => {
     const open = vi
       .spyOn(window, 'open')

@@ -207,6 +207,29 @@ describe('notice component', () => {
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
   })
 
+  it('should open an external action link without a window opener', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const wrapper = await mountNotice([
+      {
+        actions: [{ text: 'External', link: 'https://example.com/' }],
+        path: '/',
+        title: 'Notice Title',
+        content: 'Notice Content',
+      },
+    ])
+
+    await wrapper.find('button.vp-notice-footer-action').trigger('click')
+    await flushPromises()
+
+    expect(open).toHaveBeenCalledWith(
+      'https://example.com/',
+      '_blank',
+      'noopener,noreferrer',
+    )
+
+    open.mockRestore()
+  })
+
   it('should register the notice as a root component of the client config', async () => {
     resetStorage()
     state.value = getNoticeOptions([
