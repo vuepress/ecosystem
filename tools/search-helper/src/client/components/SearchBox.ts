@@ -1,4 +1,10 @@
-import { isIOS, isMacOS, useKeys, useLocale } from '@vuepress/helper/client'
+import {
+  isIOS,
+  isMacOS,
+  isString,
+  useKeys,
+  useLocale,
+} from '@vuepress/helper/client'
 import type { VNode } from 'vue'
 import { computed, defineComponent, h, onMounted, ref } from 'vue'
 
@@ -14,7 +20,14 @@ export default defineComponent({
   setup() {
     const { locales, options } = getSearchClientConfig()
     const locale = useLocale(locales)
-    const [primaryHotKey] = options.hotKeys
+    const [hotKey] = options.hotKeys
+    // A hotkey can be a plain key string, which the plugins accept, so it must
+    // be normalized before reading its modifiers or key
+    const primaryHotKey = hotKey
+      ? isString(hotKey)
+        ? { key: hotKey }
+        : hotKey
+      : null
     const [isActive, toggleActive] = useActiveState()
     const isAppleDevice = ref(false)
 
