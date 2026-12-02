@@ -73,6 +73,63 @@ describe(generatePageIndex, () => {
     })
   })
 
+  it('should index the inline content of headings', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/inline-heading.html',
+      title: 'Inline heading',
+      contentRendered:
+        '<h2 id="use-foo" tabindex="-1"><a class="header-anchor" href="#use-foo"><span>使用 <code v-pre>foo</code> 与 <a href="/guide/">指南</a> 配置</span></a></h2>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, { indexContent: true })
+    const section = result.find(
+      (item): item is SectionIndexItem =>
+        'heading' in item && item.id.endsWith('#use-foo'),
+    )
+
+    expect(section?.heading).toBe('使用 foo 与 指南 配置')
+  })
+
+  it('should exclude the header anchor from the heading text', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/inline-heading-with-anchor.html',
+      title: 'Inline heading with anchor',
+      contentRendered:
+        '<h2 id="use-bar" tabindex="-1">使用 <code v-pre>bar</code> 配置<a class="header-anchor" href="#use-bar">#</a></h2>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, { indexContent: true })
+    const section = result.find(
+      (item): item is SectionIndexItem =>
+        'heading' in item && item.id.endsWith('#use-bar'),
+    )
+
+    expect(section?.heading).toBe('使用 bar 配置')
+  })
+
+  it('should keep a word separator for a line break in a heading', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/inline-heading-with-line-break.html',
+      title: 'Inline heading with line break',
+      contentRendered:
+        '<h2 id="line-break" tabindex="-1"><a class="header-anchor" href="#line-break"><span>foo<br>bar</span></a></h2>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, { indexContent: true })
+    const section = result.find(
+      (item): item is SectionIndexItem =>
+        'heading' in item && item.id.endsWith('#line-break'),
+    )
+
+    expect(section?.heading).toBe('foo bar')
+  })
+
   it('should support customFields', () => {
     const store = new PathStore()
 

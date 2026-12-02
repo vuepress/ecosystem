@@ -195,13 +195,16 @@ const removePathIndex = (
  *
  * A page whose path changed has to be removed by the path and the locale it was
  * indexed under, which are the ones of the old page: both are derived from the
- * file path, so they can not be guessed from the new page.
+ * file path, so they can not be guessed from the new page. A page whose path is
+ * unchanged keeps its path in the store, since the new ids are registered under
+ * it.
  *
  * 在开发模式下更新单个页面的搜索索引。
  *
  * 页面的索引 id 会被记录在 `indexesByPage` 中，从而可以在添加新文档之前移除其过期文档。
  *
- * 路径发生变化的页面必须以它被索引时所用的路径与语言环境来移除，也就是旧页面的那两个：两者都由文件路径推导而来，无法从新页面推断。
+ * 路径发生变化的页面必须以它被索引时所用的路径与语言环境来移除，也就是旧页面的那两个：两者都由文件路径推导而来，无法从新页面推断。路径未变化的页面会保留其在路径存储中的条目，因为新的索引
+ * id 正登记在该路径下。
  *
  * @param app - VuePress app VuePress 应用实例
  * @param options - Plugin options 插件选项
@@ -229,16 +232,26 @@ export const updateSearchIndex = async (
   const changedLocales = new Set<string>([pathLocale])
 
   // A page whose path changed keeps its documents under its previous path,
-  // which can belong to another locale
+  // which can belong to another locale. A page whose path is unchanged only
+  // has its previous documents removed: the path was just registered by
+  // `generatePageIndex`, and removing it would leave the new ids unresolvable
+  // on the client.
   if (oldPage) {
     changedLocales.add(
-      removePathIndex(
-        searchIndexStore,
-        indexesByPage,
-        store,
-        oldPage.path,
-        oldPage.pathLocale,
-      ),
+      oldPage.path === newPage.path
+        ? removeDocuments(
+            searchIndexStore,
+            indexesByPage,
+            oldPage.path,
+            oldPage.pathLocale,
+          )
+        : removePathIndex(
+            searchIndexStore,
+            indexesByPage,
+            store,
+            oldPage.path,
+            oldPage.pathLocale,
+          ),
     )
   }
 

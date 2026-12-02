@@ -115,6 +115,7 @@ describe('dev hot reload', () => {
   const makePage = (
     pagePath: string,
     title: string,
+    content = 'Fresh content',
   ): Parameters<typeof updateSearchIndex>[3] =>
     ({
       path: pagePath,
@@ -122,7 +123,7 @@ describe('dev hot reload', () => {
       title,
       frontmatter: {},
       data: {},
-      contentRendered: '<h2 id="a">Section</h2><p>Fresh content</p>',
+      contentRendered: `<h2 id="a">Section</h2><p>${content}</p>`,
     }) as unknown as Parameters<typeof updateSearchIndex>[3]
 
   it('should rewrite the path store when a page is added', async () => {
@@ -195,6 +196,52 @@ describe('dev hot reload', () => {
     )
 
     expect(storeContent).not.toContain('/temporary-page.html')
+  })
+
+  it('should keep the path of a page whose content changed', async () => {
+    const store = new PathStore()
+    const indexesByPage = new Map<string, string[]>()
+    const searchIndexStore = getSearchIndexStore(
+      app,
+      { indexContent: true },
+      store,
+      indexesByPage,
+    )
+    const context = { searchIndexStore, store, indexesByPage }
+    const oldPage = makePage('/updated-page.html', 'Old title', 'Old content')
+    const newPage = makePage('/updated-page.html', 'New title', 'Fresh content')
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      newPage,
+      oldPage,
+    )
+
+    const storeContent = fs.readFileSync(
+      app.dir.temp('flexsearch/store.js'),
+      'utf-8',
+    )
+    const pathStore = JSON.parse(
+      storeContent.replace('export const store = ', ''),
+    ) as Record<number, string>
+    const results = getSearchResults('Fresh content', searchIndexStore['/'])
+
+    expect(results).toHaveLength(1)
+    expect(results[0].title).toBe('New title')
+    // Every result is linked through the path store, so an entry removed by the
+    // update makes the link of the result `undefined`
+    for (const { contents } of results) {
+      for (const { id } of contents)
+        expect(pathStore[id]).toBe('/updated-page.html')
+    }
+
+    // The documents of the content before the update are dropped
+    expect(getSearchResults('Old content', searchIndexStore['/'])).toHaveLength(
+      0,
+    )
   })
 
   it('should drop the documents of a page whose path changed', async () => {

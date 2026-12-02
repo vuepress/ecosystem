@@ -81,6 +81,61 @@ const sortResultByMax = (valueA: PageResult, valueB: PageResult): number =>
   Math.max(...valueB.contents.map(([, score]) => score)) -
   Math.max(...valueA.contents.map(([, score]) => score))
 
+const mergeHighlights = (highlights: number[]): number[] => {
+  const ranges: [start: number, end: number][] = []
+
+  for (let index = 0; index < highlights.length; index += 2)
+    ranges.push([highlights[index], highlights[index + 1]])
+
+  ranges.sort(([startA], [startB]) => startA - startB)
+
+  const merged: [start: number, end: number][] = []
+
+  for (const [start, end] of ranges) {
+    const last = merged.at(-1)
+
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end)
+    else merged.push([start, end])
+  }
+
+  return merged.flat()
+}
+
+/**
+ * Get the matched contents of every term in a content.
+ *
+ * The terms usually produce the same snippet, which would be rendered as
+ * repeated rows, so their highlights are merged into one matched content.
+ * Different snippets of the content, e.g. truncated around matches that are far
+ * apart, are kept separate.
+ *
+ * @param content - Content to search in / 需要搜索的内容
+ * @param terms - Terms to search for / 需要搜索的词条
+ * @returns Matched contents / 匹配的内容
+ */
+const getMatchedContents = (
+  content: string,
+  terms: string[],
+): MatchedContent[] => {
+  const matchedContents = new Map<string, MatchedContent>()
+
+  for (const term of terms) {
+    const matchedContent = getMatchedContent(content, term)
+
+    if (!matchedContent) continue
+
+    const existing = matchedContents.get(matchedContent.text)
+
+    if (existing) existing.highlights.push(...matchedContent.highlights)
+    else matchedContents.set(matchedContent.text, matchedContent)
+  }
+
+  return [...matchedContents.values()].map(({ text, highlights }) => ({
+    text,
+    highlights: mergeHighlights(highlights),
+  }))
+}
+
 /**
  * Build the search results of a query out of the hits of a search engine.
  *
@@ -135,18 +190,12 @@ export const buildSearchResults = ({
           type: 'customField',
           id: pageId,
           index: info,
-          display: terms
-            .flatMap((term) =>
-              fields.map((field) => getMatchedContent(field, term)),
-            )
-            .filter((item): item is MatchedContent => item != null),
+          display: fields.flatMap((field) => getMatchedContents(field, terms)),
         },
         score,
       ])
     } else {
-      const headerContent = terms
-        .map((term) => getMatchedContent(document.heading ?? '', term))
-        .filter((item): item is MatchedContent => item != null)
+      const headerContent = getMatchedContents(document.heading ?? '', terms)
 
       if (headerContent.length > 0) {
         contents.push([
@@ -162,9 +211,7 @@ export const buildSearchResults = ({
 
       if (document.text) {
         for (const text of document.text) {
-          const matchedContent = terms
-            .map((term) => getMatchedContent(text, term))
-            .filter((item): item is MatchedContent => item != null)
+          const matchedContent = getMatchedContents(text, terms)
 
           if (matchedContent.length > 0) {
             contents.push([
