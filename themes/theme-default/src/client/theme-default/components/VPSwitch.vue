@@ -1,5 +1,26 @@
+<script lang="ts" setup>
+defineProps<{
+  /**
+   * Whether the switch is checked
+   *
+   * 开关是否处于选中状态
+   *
+   * It is a prop rather than a fallthrough attribute, so that the binding
+   * becomes a dynamic prop of the button: the hydration of an attribute passes
+   * through `dynamicProps` only, a fallthrough attribute would keep the value
+   * the server rendered, even when the client renders another one.
+   */
+  ariaChecked?: boolean
+}>()
+</script>
+
 <template>
-  <button class="vp-switch" type="button" role="switch">
+  <button
+    class="vp-switch"
+    type="button"
+    role="switch"
+    :aria-checked="ariaChecked"
+  >
     <span class="check">
       <span class="icon" v-if="$slots.default">
         <slot />
