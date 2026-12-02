@@ -8,7 +8,12 @@ import VPAutoLink from '@theme/VPAutoLink.vue'
 import VPDropdownTransition from '@theme/VPDropdownTransition.vue'
 import VPThemeIcon from '@theme/VPThemeIcon.vue'
 
-import type { SidebarGroupItem, SidebarItem } from '../typings.js'
+import type { AutoLinkOptions } from '../../shared/index.js'
+import type {
+  SidebarGroupItem,
+  SidebarHeaderItem,
+  SidebarItem,
+} from '../typings.js'
 
 const { item, depth = 0 } = defineProps<{
   /** The sidebar item to be rendered */
@@ -20,10 +25,25 @@ const { item, depth = 0 } = defineProps<{
 const route = useRoute()
 const router = useRouter()
 
+/**
+ * Convert a sidebar item to the config of `AutoLink`
+ *
+ * The item is only rendered as a link when it has a link, so the cast is safe
+ *
+ * 将侧边栏条目转换为 `AutoLink` 的配置
+ *
+ * 条目只在存在链接时作为链接渲染，因此强制类型转换是安全的
+ *
+ * @param sidebarItem - The sidebar item to convert / 要转换的侧边栏条目
+ * @returns The config of `AutoLink` / `AutoLink` 的配置
+ */
+const toLinkItem = (
+  sidebarItem: SidebarItem | SidebarHeaderItem,
+): SidebarItem & AutoLinkOptions => sidebarItem as SidebarItem & AutoLinkOptions
+
 const collapsible = computed(() => (item as SidebarGroupItem).collapsible)
-const hasChildren = computed(
-  () => 'children' in item && item.children.length > 0,
-)
+const children = computed(() => ('children' in item ? item.children : []))
+const hasChildren = computed(() => children.value.length > 0)
 /** Whether the item is rendered as a button to toggle its children */
 const isDisclosure = computed(
   () => collapsible.value && !item.link && hasChildren.value,
@@ -57,7 +77,7 @@ onBeforeUnmount(() => {
 
 <template>
   <li>
-    <VPAutoLink v-if="item.link" :class="itemClass" :config="item">
+    <VPAutoLink v-if="item.link" :class="itemClass" :config="toLinkItem(item)">
       <template #after>
         <span
           v-if="collapsible"
@@ -93,9 +113,9 @@ onBeforeUnmount(() => {
     <VPDropdownTransition v-if="hasChildren">
       <ul v-show="isOpen" class="vp-sidebar-children">
         <VPSidebarItem
-          v-for="child in item.children"
-          :key="`${depth}${child.text}${child.link}`"
-          :item="child"
+          v-for="subItem in children"
+          :key="`${depth}${subItem.text}${subItem.link}`"
+          :item="subItem"
           :depth="depth + 1"
         />
       </ul>

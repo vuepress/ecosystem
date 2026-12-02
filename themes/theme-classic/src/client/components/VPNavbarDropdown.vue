@@ -8,13 +8,29 @@ import VPAutoLink from '@theme/VPAutoLink.vue'
 import VPThemeIcon from '@theme/VPThemeIcon.vue'
 
 import type { AutoLinkOptions, NavGroup } from '../../shared/index.js'
+import type { NavbarItem } from '../typings.js'
 
 import '@vuepress/helper/transition/fade-in-height-expand.css'
 
 const { config } = defineProps<{
   /** Dropdown config */
-  config: NavGroup<AutoLinkOptions | NavGroup<AutoLinkOptions>>
+  config: NavGroup<NavbarItem>
 }>()
+
+/**
+ * Convert a navbar item to the config of `AutoLink`
+ *
+ * The item is checked for its link before being converted, so the cast is safe
+ *
+ * 将导航栏条目转换为 `AutoLink` 的配置
+ *
+ * 条目在转换前已检查是否存在链接，因此强制类型转换是安全的
+ *
+ * @param navItem - Resolved navbar item / 解析后的导航栏条目
+ * @returns The config of `AutoLink` / `AutoLink` 的配置
+ */
+const toLinkItem = (navItem: NavbarItem): AutoLinkOptions =>
+  navItem as AutoLinkOptions
 
 const [open, toggleOpen] = useToggle()
 
@@ -91,7 +107,7 @@ onContentUpdated(() => {
             <h4 class="vp-navbar-dropdown-subtitle">
               <VPAutoLink
                 v-if="child.link"
-                :config="child"
+                :config="toLinkItem(child)"
                 @focusout="
                   () => {
                     if (
@@ -121,7 +137,8 @@ onContentUpdated(() => {
                 class="vp-navbar-dropdown-subitem"
               >
                 <VPAutoLink
-                  :config="grandchild"
+                  v-if="grandchild.link"
+                  :config="toLinkItem(grandchild)"
                   @focusout="
                     () => {
                       if (
@@ -139,7 +156,7 @@ onContentUpdated(() => {
 
           <template v-else>
             <VPAutoLink
-              :config="child"
+              :config="toLinkItem(child)"
               @focusout="
                 () => {
                   if (isLastItemOfArray(child, config.children)) {

@@ -7,10 +7,24 @@ import { isLinkWithProtocol, splitPath } from 'vuepress/shared'
 
 import VPThemeIcon from '@theme/VPThemeIcon.vue'
 
+import type { AutoLinkOptions } from '../../shared/index.js'
+
+/**
+ * A resolved link config of the theme, which is either built by the theme (the
+ * text is optional) or by a helper such as `useEditLink`
+ */
+type ResolvedAutoLink = AutoLinkOptions | (AutoLinkConfig & { icon?: string })
+
 const { config } = defineProps<{
-  /** The auto link config, with an optional icon resolved from the page */
-  config: AutoLinkConfig & { icon?: string }
+  /** The resolved link config, with the text and the icon resolved from the page */
+  config: ResolvedAutoLink
 }>()
+
+/** The config passed to `AutoLink`, whose text falls back to the link */
+const autoLinkConfig = computed<AutoLinkConfig>(() => ({
+  ...config,
+  text: config.text ?? config.link,
+}))
 
 const route = useRoute()
 
@@ -45,9 +59,12 @@ defineSlots<{
 </script>
 
 <template>
-  <AutoLink :config="config" :aria-current="isCurrentPage ? 'page' : undefined">
+  <AutoLink
+    :config="autoLinkConfig"
+    :aria-current="isCurrentPage ? 'page' : undefined"
+  >
     <template v-if="$slots.default" #default>
-      <slot v-bind="config" />
+      <slot v-bind="autoLinkConfig" />
     </template>
     <template #before>
       <VPThemeIcon
@@ -55,10 +72,10 @@ defineSlots<{
         :icon="config.icon"
         class="vp-auto-link-icon"
       />
-      <slot name="before" v-bind="config" />
+      <slot name="before" v-bind="autoLinkConfig" />
     </template>
     <template #after>
-      <slot name="after" v-bind="config" />
+      <slot name="after" v-bind="autoLinkConfig" />
     </template>
   </AutoLink>
 </template>
