@@ -40,6 +40,7 @@ describe('createIndex and serializeIndex', () => {
     await insertMultiple(index, docs)
 
     const results = getSearchResults('hello', index)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('Hello world')
   })
@@ -51,6 +52,7 @@ describe('createIndex and serializeIndex', () => {
     await insertMultiple(index, docs)
 
     const results = getSearchResults('中文', index)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('你好世界')
   })
@@ -62,6 +64,7 @@ describe('createIndex and serializeIndex', () => {
     await insertMultiple(index, docs)
 
     const results = getSearchResults('hell', index)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('Hello world')
   })
@@ -76,6 +79,7 @@ describe('createIndex and serializeIndex', () => {
     const restored = createIndex(serialized.lang, serialized.data)
 
     const results = getSearchResults('vuepress', restored)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('VuePress plugin')
   })
@@ -90,11 +94,13 @@ describe('createIndex and serializeIndex', () => {
     const restored = decodeIndex(encoded)
 
     const results = getSearchResults('vuepress', restored)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('VuePress plugin')
 
     // Compression should shrink the payload
     const raw = JSON.stringify(serializeIndex(index))
+
     expect(encoded.length).toBeLessThan(raw.length)
   })
 
@@ -106,6 +112,7 @@ describe('createIndex and serializeIndex', () => {
 
     // Searching a digit should not match documents through the `id` field
     const results = getSearchResults('0', index)
+
     expect(results).toHaveLength(0)
   })
 
@@ -117,6 +124,7 @@ describe('createIndex and serializeIndex', () => {
 
     // Only the document containing both terms should match
     const results = getSearchResults('quick brown', index)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('Hello world')
   })
@@ -130,6 +138,7 @@ describe(getSuggestions, () => {
     await insertMultiple(index, docs)
 
     const suggestions = getSuggestions('vue', index)
+
     expect(suggestions).toContain('VuePress')
   })
 
@@ -140,6 +149,7 @@ describe(getSuggestions, () => {
     await insertMultiple(index, docs)
 
     const suggestions = getSuggestions('vue', index)
+
     expect(suggestions).toContain('VuePress')
   })
 })

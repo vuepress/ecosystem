@@ -362,6 +362,7 @@ ${codeFence}
         notationHighlight: true,
         notationWordHighlight: true,
       })
+
       expect(md.render(source)).toMatchSnapshot()
     })
   })
@@ -397,26 +398,31 @@ function foo () {
 
     it('should work whitespace with default options', () => {
       const md = createMarkdown()
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work whitespace with `all` option', () => {
       const md = createMarkdown({ whitespace: 'all' })
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work whitespace with `boundary` option', () => {
       const md = createMarkdown({ whitespace: 'boundary' })
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work whitespace with `trailing` option', () => {
       const md = createMarkdown({ whitespace: 'trailing' })
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work whitespace with `false` option', () => {
       const md = createMarkdown({ whitespace: false })
+
       expect(md.render(source)).toMatchSnapshot()
     })
   })
@@ -451,19 +457,23 @@ ${codeFence}
 
     it('should work properly if `collapsedLines` is disabled by default', () => {
       const md = createMarkdown({ collapsedLines: false })
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work properly if `collapsedLines` is enabled', () => {
       const md = createMarkdown({ collapsedLines: true })
+
       expect(md.render(source)).toMatchSnapshot()
     })
 
     it('should work properly if `collapsedLines` is set to a number', () => {
       const md = createMarkdown({ collapsedLines: 10 })
+
       expect(md.render(source)).toMatchSnapshot()
     })
   })
+
   describe('fence info escaping', () => {
     // The fence info is author input: it must not break out of the generated
     // attributes.

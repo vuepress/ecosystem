@@ -53,6 +53,7 @@ describe('plugin-palette > node > preparePaletteFile', () => {
           importCode,
         })
         const result = (await fs.readFile(tempFile)).toString()
+
         expect(result).toStrictEqual(importCode(userPaletteFile))
       })
     })
@@ -70,6 +71,7 @@ describe('plugin-palette > node > preparePaletteFile', () => {
       importCode: presetOptions.css.importCode,
     })
     const result = (await fs.readFile(tempFile)).toString()
+
     expect(result).toBe('')
   })
 })

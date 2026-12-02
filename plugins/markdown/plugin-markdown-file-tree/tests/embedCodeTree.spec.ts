@@ -530,6 +530,7 @@ describe(embedCodeTree, () => {
       const result = md.render('@[code-tree](.)\n', env)
 
       expect(result).toContain('path="ok.ts"')
+
       for (const path_ of ['HEAD', '.cache', '.temp', 'blob.ts'])
         expect(result).not.toContain(path_)
     } finally {

@@ -35,7 +35,8 @@ export default {
 默认情况下，除 404 页面外站点的所有链接都会被包含在网站地图中。
 
 - 使用 [extraUrls](#extraurls) 选项包含非 VuePress 生成的页面，通常是 public 目录下的文件；
-- 使用 [excludePaths](#excludepaths) 选项，或将页面的 `sitemap` Frontmatter 设置为 `false`，来排除页面。
+- 使用 [excludePaths](#excludepaths) 选项，或将页面的 `sitemap` Frontmatter 设置为 `false`，来排除页面；
+- 被排除的页面也不会出现在其余页面的其他语言版本地址中。
 
 ### 更新周期 {#update-frequency}
 

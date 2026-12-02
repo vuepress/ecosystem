@@ -88,6 +88,7 @@ describe(useEditLink, () => {
 
     state.theme = { repo: 'vuepress/ecosystem' }
     state.frontmatter = { editLink: false }
+
     expect(useEditLink().value).toBeNull()
   })
 
@@ -96,6 +97,7 @@ describe(useEditLink, () => {
 
     state.theme = { repo: 'vuepress/ecosystem' }
     state.page = { filePathRelative: null }
+
     expect(useEditLink().value).toBeNull()
   })
 })

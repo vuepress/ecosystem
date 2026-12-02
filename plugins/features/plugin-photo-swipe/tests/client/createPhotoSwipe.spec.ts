@@ -142,13 +142,16 @@ describe('create photo swipe', () => {
     const [instance] = mocks.instances
 
     state.close()
+
     expect(instance.close).toHaveBeenCalledTimes(1)
 
     state.destroy()
+
     expect(instance.destroy).toHaveBeenCalledTimes(1)
 
     // the instance is gone, so closing again does nothing
     state.close()
+
     expect(instance.close).toHaveBeenCalledTimes(1)
   })
 })

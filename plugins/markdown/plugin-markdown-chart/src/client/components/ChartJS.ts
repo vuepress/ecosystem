@@ -92,11 +92,9 @@ export default defineComponent({
         /* webpackChunkName: "chart" */ 'chart.js/auto'
       )
 
-      // The ref is read again after the await: the component may have been
-      // unmounted, or a newer render may have been requested, while the chart
-      // was loading.
-      if (isUnmounted || renderId !== latestRenderId || !chartElement.value)
-        return
+      // The component may have been unmounted, or a newer render may have been
+      // requested, while the chart was loading.
+      if (isUnmounted || renderId !== latestRenderId) return
 
       ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
       ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'

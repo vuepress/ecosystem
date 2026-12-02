@@ -162,6 +162,7 @@ describe('worker tokenizer', () => {
 
     // oxlint-disable-next-line unicorn/no-unreadable-array-destructuring
     const [, , results] = posted[0] as [string, number, unknown[]]
+
     expect(results).toHaveLength(1)
   })
 
@@ -207,6 +208,7 @@ describe('worker tokenizer', () => {
 
     // oxlint-disable-next-line unicorn/no-unreadable-array-destructuring
     const [, , results] = posted[0] as [string, number, unknown[]]
+
     expect(results).toHaveLength(1)
   })
 
