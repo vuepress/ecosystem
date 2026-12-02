@@ -18,7 +18,7 @@ const { href, isActiveLink, isCurrentLink } = useNavItemLink(() => props.item)
 const screen = inject(navScreenInjectionKey, false)
 const nav = inject(navInjectionKey, null)
 
-function onClick() {
+const onClick = () => {
   if (screen) nav?.closeScreen()
 }
 

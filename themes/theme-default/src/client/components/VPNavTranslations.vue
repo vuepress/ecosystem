@@ -25,7 +25,7 @@ const isCollapsed = computed(() => !!overflow && !overflow.state.translations)
 const isOpen = ref(false)
 const listId = useId()
 
-function toggle() {
+const toggle = () => {
   isOpen.value = !isOpen.value
 }
 const localeProps = (locale: (typeof localeLinks.value)[number]) => ({

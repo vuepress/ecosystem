@@ -13,7 +13,7 @@ const props = defineProps<{
 const { href, isActiveLink, isCurrentLink } = useNavItemLink(() => props.item)
 const nav = inject(navInjectionKey, null)
 
-function onClick() {
+const onClick = () => {
   if (props.screen) nav?.closeScreen()
 }
 </script>

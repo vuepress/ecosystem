@@ -24,7 +24,7 @@ const scrollKeys = new Set([
 ])
 const listenerOptions = { capture: true, passive: false } as const
 
-function isScrollable(target: EventTarget | null): boolean {
+const isScrollable = (target: EventTarget | null): boolean => {
   let el = target instanceof Element ? target : null
   while (el && el !== document.body) {
     const { overflowX, overflowY } = getComputedStyle(el)
@@ -41,12 +41,12 @@ function isScrollable(target: EventTarget | null): boolean {
   return false
 }
 
-function blockScroll(e: Event) {
+const blockScroll = (e: Event) => {
   if ('touches' in e && (e as TouchEvent).touches.length > 1) return
   if (!isScrollable(e.target)) e.preventDefault()
 }
 
-function blockScrollKeys(e: KeyboardEvent) {
+const blockScrollKeys = (e: KeyboardEvent) => {
   if (e.metaKey || e.ctrlKey || e.altKey || !scrollKeys.has(e.key)) return
   const el = e.target
   if (
@@ -63,7 +63,7 @@ let eventLockCount = 0
 let initialOverflow: string | undefined
 let initialGutter: string | undefined
 
-function lockOverflow(reserveGutter: boolean) {
+const lockOverflow = (reserveGutter: boolean) => {
   if (++overflowLockCount > 1) return
   const html = document.documentElement
   if (
@@ -80,7 +80,7 @@ function lockOverflow(reserveGutter: boolean) {
   }
 }
 
-function unlockOverflow() {
+const unlockOverflow = () => {
   if (--overflowLockCount > 0) return
   if (isIOS) {
     document.removeEventListener('touchmove', blockScroll, listenerOptions)
@@ -92,25 +92,25 @@ function unlockOverflow() {
   initialOverflow = initialGutter = undefined
 }
 
-function lockEvents() {
+const lockEvents = () => {
   if (++eventLockCount > 1) return
   document.addEventListener('wheel', blockScroll, listenerOptions)
   document.addEventListener('touchmove', blockScroll, listenerOptions)
   document.addEventListener('keydown', blockScrollKeys, listenerOptions)
 }
 
-function unlockEvents() {
+const unlockEvents = () => {
   if (--eventLockCount > 0) return
   document.removeEventListener('wheel', blockScroll, listenerOptions)
   document.removeEventListener('touchmove', blockScroll, listenerOptions)
   document.removeEventListener('keydown', blockScrollKeys, listenerOptions)
 }
 
-export function useBodyScrollLock(): WritableComputedRef<boolean> {
+export const useBodyScrollLock = (): WritableComputedRef<boolean> => {
   const isLocked = shallowRef(false)
   let useEvents = false
 
-  function lock() {
+  const lock = () => {
     if (isLocked.value) return
     const scrollbarTakesSpace =
       window.innerWidth > document.documentElement.clientWidth
@@ -124,7 +124,7 @@ export function useBodyScrollLock(): WritableComputedRef<boolean> {
     isLocked.value = true
   }
 
-  function unlock() {
+  const unlock = () => {
     if (!isLocked.value) return
     if (useEvents) {
       unlockEvents()

@@ -26,7 +26,7 @@ const isActiveGroup = computed(() => {
   return isChildActive(props.item)
 })
 
-function isChildActive(navItem: NavItem): boolean {
+const isChildActive = (navItem: NavItem): boolean => {
   if ('component' in navItem) return false
 
   if ('link' in navItem) {
@@ -47,7 +47,7 @@ function isChildActive(navItem: NavItem): boolean {
 const isOpen = ref(false)
 const groupId = useId()
 
-function toggle() {
+const toggle = () => {
   isOpen.value = !isOpen.value
 }
 </script>

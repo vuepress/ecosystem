@@ -47,10 +47,14 @@ const GridSettings: GridSetting = {
   ],
 }
 
-export function useSponsorsGrid({
+export const useSponsorsGrid = ({
   el,
   size = 'medium',
-}: UseSponsorsGridOptions) {
+}: UseSponsorsGridOptions) => {
+  const manage = () => {
+    if (el.value) adjustSlots(el.value, size)
+  }
+
   const onResize = throttleAndDebounce(manage, 100)
 
   onMounted(() => {
@@ -61,13 +65,9 @@ export function useSponsorsGrid({
   onUnmounted(() => {
     window.removeEventListener('resize', onResize)
   })
-
-  function manage() {
-    if (el.value) adjustSlots(el.value, size)
-  }
 }
 
-function adjustSlots(el: HTMLElement, size: GridSize) {
+const adjustSlots = (el: HTMLElement, size: GridSize) => {
   const tsize = el.children.length
   const asize = el.querySelectorAll('.vp-sponsor-grid-item:not(.empty)').length
   const grid = setGrid(el, size, asize)
@@ -75,7 +75,7 @@ function adjustSlots(el: HTMLElement, size: GridSize) {
   manageSlots(el, grid, tsize, asize)
 }
 
-function setGrid(el: HTMLElement, size: GridSize, items: number) {
+const setGrid = (el: HTMLElement, size: GridSize, items: number) => {
   const settings = GridSettings[size]
   let grid = 1
 
@@ -93,16 +93,16 @@ function setGrid(el: HTMLElement, size: GridSize, items: number) {
   return grid
 }
 
-function setGridData(el: HTMLElement, value: number) {
+const setGridData = (el: HTMLElement, value: number) => {
   el.dataset.vpGrid = String(value)
 }
 
-function manageSlots(
+const manageSlots = (
   el: HTMLElement,
   grid: number,
   tsize: number,
   asize: number,
-) {
+) => {
   const diff = tsize - asize
   const rem = asize % grid
   const drem = rem === 0 ? rem : grid - rem
@@ -110,7 +110,7 @@ function manageSlots(
   neutralizeSlots(el, drem - diff)
 }
 
-function neutralizeSlots(el: HTMLElement, count: number) {
+const neutralizeSlots = (el: HTMLElement, count: number) => {
   if (count === 0) {
     return
   }
@@ -122,7 +122,7 @@ function neutralizeSlots(el: HTMLElement, count: number) {
   }
 }
 
-function addSlots(el: HTMLElement, count: number) {
+const addSlots = (el: HTMLElement, count: number) => {
   for (let i = 0; i < count; i++) {
     const slot = document.createElement('div')
 
@@ -132,7 +132,7 @@ function addSlots(el: HTMLElement, count: number) {
   }
 }
 
-function removeSlots(el: HTMLElement, count: number) {
+const removeSlots = (el: HTMLElement, count: number) => {
   for (let i = 0; i < count; i++) {
     el.removeChild(el.lastElementChild!)
   }

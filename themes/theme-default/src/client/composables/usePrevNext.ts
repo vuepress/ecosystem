@@ -13,7 +13,7 @@ import {
 } from '../utils/index.js'
 import { useThemePageFrontmatter } from './useThemePageData.js'
 
-export function usePrevNext() {
+export const usePrevNext = () => {
   const theme = useThemeLocaleData<ThemeConfig>()
   const routePath = useRoutePath()
   const frontmatter = useThemePageFrontmatter()

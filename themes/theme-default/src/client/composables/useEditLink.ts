@@ -5,7 +5,7 @@ import type { ThemeConfig } from '../../shared/index.js'
 import { useThemeI18n } from './useThemeI18n.js'
 import { usePageRelativePath, useThemePageData } from './useThemePageData.js'
 
-export function useEditLink() {
+export const useEditLink = () => {
   const theme = useThemeLocaleData<ThemeConfig>()
   const i18n = useThemeI18n()
   const page = useThemePageData()

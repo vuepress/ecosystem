@@ -19,7 +19,7 @@ const nav = computed(() =>
 // bar only — inside the screen every item is always shown
 const overflow = props.screen ? null : useNavOverflow()
 
-function isVisible(index: number) {
+const isVisible = (index: number) => {
   return !overflow || index < overflow.state.visibleItemCount
 }
 </script>

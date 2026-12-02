@@ -24,15 +24,15 @@ const isScreenOpen = ref(false)
 // is closed with Escape
 const screenTriggerEl = shallowRef<HTMLButtonElement | null>(null)
 
-function openScreen() {
+const openScreen = () => {
   isScreenOpen.value = true
 }
 
-function closeScreen() {
+const closeScreen = () => {
   isScreenOpen.value = false
 }
 
-function toggleScreen() {
+const toggleScreen = () => {
   if (isScreenOpen.value) {
     closeScreen()
   } else {
@@ -41,7 +41,7 @@ function toggleScreen() {
 }
 let watchersRegistered = false
 
-export function useNav() {
+export const useNav = () => {
   // the auto-close watchers are app-wide, so guard against VPNav being
   // mounted more than once (the flag persists across SSG renders, hence the
   // inBrowser check — the watchers are meaningless during SSR anyway)
@@ -64,7 +64,7 @@ export function useNav() {
 }
 // whether the theme shows a light/dark switch (guard shared by the inline
 // switch, the `⋯` menu and the nav screen)
-export function useAppearanceSwitch() {
+export const useAppearanceSwitch = () => {
   // VitePress falls back to `true` when the appearance option is not
   // configured, so the default value is applied after the locale level option.
   const themeLocaleData = useThemeLocaleData<{
@@ -75,7 +75,7 @@ export function useAppearanceSwitch() {
   )
 }
 
-export function useNavItemLink(item: MaybeRefOrGetter<NavItemWithLink>) {
+export const useNavItemLink = (item: MaybeRefOrGetter<NavItemWithLink>) => {
   const route = useRoute()
   const page = useThemePageData()
   const href = computed(() => {

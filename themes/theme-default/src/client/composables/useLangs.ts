@@ -23,11 +23,11 @@ export interface UseLangsOptions {
  * @param options - Options of the composable / 组合式函数的选项
  * @returns The current locale and the links to the other locales / 当前语言与其他语言的链接
  */
-export function useLangs(
+export const useLangs = (
   { linkToCorrespondingPage = false }: UseLangsOptions = {
     linkToCorrespondingPage: false,
   },
-) {
+) => {
   const locales = useThemeLocales()
   const localePath = useThemeLocalePath()
   const route = useRoute()
@@ -95,12 +95,12 @@ export interface ResolveLocaleLinkOptions {
  * @param routePaths - The paths that exist in the site / 站点中存在的路径
  * @returns The resolved locale link / 解析后的语言链接
  */
-export function resolveLocaleLink(
+export const resolveLocaleLink = (
   route: ReturnType<typeof useRoute>,
   relativePath: string,
   options: ResolveLocaleLinkOptions,
   routePaths?: ReadonlySet<string>,
-): string {
+): string => {
   const { targetLocaleLink, currentLocaleLink, linkToCorrespondingPage } =
     options
   // the current page suffix (query and hash) of the route
@@ -125,12 +125,12 @@ export function resolveLocaleLink(
   return targetLocaleLink
 }
 
-function normalizeLink(
+const normalizeLink = (
   localeLink: string,
   appendPagePath: boolean,
   pagePath: string,
   addHtmlExt: boolean,
-): string {
+): string => {
   return appendPagePath
     ? localeLink.replace(/\/$/, '') +
         ensureLeadingSlash(

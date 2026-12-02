@@ -31,7 +31,7 @@ const sectionTag = computed(() =>
   props.item.text && textTag.value !== 'p' ? 'section' : 'div',
 )
 
-function onItemClick() {
+const onItemClick = () => {
   if (!props.item.link) toggle()
 }
 </script>
@@ -92,9 +92,9 @@ function onItemClick() {
     <ul v-if="item.items && item.items.length" class="items">
       <li v-if="depth < 5">
         <VPSidebarItem
-          v-for="i in item.items"
-          :key="i.link ?? i.text"
-          :item="i"
+          v-for="subItem in item.items"
+          :key="subItem.link ?? subItem.text"
+          :item="subItem"
           :depth="depth + 1"
         />
       </li>

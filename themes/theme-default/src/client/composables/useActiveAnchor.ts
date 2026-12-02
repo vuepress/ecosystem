@@ -7,7 +7,7 @@ import type { ThemeConfig, OutlineItem } from '../../shared/index.js'
 // cached list of anchor elements from resolveHeaders
 const resolvedHeaders: { element: HTMLHeadElement; link: string }[] = []
 
-export function getHeaders(range: ThemeConfig['outline']): OutlineItem[] {
+export const getHeaders = (range: ThemeConfig['outline']): OutlineItem[] => {
   const headers = [
     ...document.querySelectorAll(
       '.vp-doc h1, .vp-doc h2, .vp-doc h3, .vp-doc h4, .vp-doc h5, .vp-doc h6',
@@ -27,7 +27,7 @@ export function getHeaders(range: ThemeConfig['outline']): OutlineItem[] {
   return resolveHeaders(headers, range)
 }
 
-function serializeHeader(h: Element): string {
+const serializeHeader = (h: Element): string => {
   // VuePress wraps the heading text inside the anchor link, so the text cannot
   // be collected from the heading's direct child nodes. Clone the heading and
   // drop the elements that should not show up in the outline.
@@ -40,10 +40,10 @@ function serializeHeader(h: Element): string {
   return (clone.textContent ?? '').trim()
 }
 
-export function resolveHeaders(
+export const resolveHeaders = (
   headers: OutlineItem[],
   range?: ThemeConfig['outline'],
-): OutlineItem[] {
+): OutlineItem[] => {
   if (range === false) {
     return []
   }
@@ -61,15 +61,15 @@ export function resolveHeaders(
   return buildTree(headers, high, low)
 }
 
-export function useActiveAnchor(
+export const useActiveAnchor = (
   container: TemplateRef<HTMLElement>,
   marker: TemplateRef<HTMLElement>,
-): void {
+): void => {
   const route = useRoute()
   const isAsideVisible = useMediaQuery('(min-width: 80rem)')
   let prevActiveLink: HTMLAnchorElement | null = null
 
-  function activateLink(hash: string | null): void {
+  const activateLink = (hash: string | null): void => {
     const activeLink =
       hash != null
         ? (container.value?.querySelector<HTMLAnchorElement>(
@@ -123,11 +123,11 @@ export function useActiveAnchor(
   })
 }
 
-function buildTree(
+const buildTree = (
   data: OutlineItem[],
   min: number,
   max: number,
-): OutlineItem[] {
+): OutlineItem[] => {
   resolvedHeaders.length = 0
   const result: OutlineItem[] = []
   const stack: (OutlineItem | { level: number; shouldIgnore: true })[] = []

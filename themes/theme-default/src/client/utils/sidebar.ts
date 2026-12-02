@@ -34,11 +34,11 @@ const resolveStructureSidebar = (scope: string): SidebarItem[] =>
  * as matching `guide/` and `/guide/`. If no matching config was found, it will
  * return empty array.
  */
-export function getSidebar(
+export const getSidebar = (
   _sidebar: Sidebar | false | undefined,
   path: string,
   routeLocale = '/',
-): SidebarItem[] {
+): SidebarItem[] => {
   if (_sidebar === 'structure') return resolveStructureSidebar(routeLocale)
   if (_sidebar === false || _sidebar == null) return []
   if (Array.isArray(_sidebar))
@@ -76,7 +76,7 @@ export function getSidebar(
 }
 
 /** Get or generate sidebar group from the given sidebar items. */
-export function getSidebarGroups(sidebar: SidebarItem[]): SidebarItem[] {
+export const getSidebarGroups = (sidebar: SidebarItem[]): SidebarItem[] => {
   const groups: SidebarItem[] = []
   let lastGroupIndex: number = 0
 
@@ -98,10 +98,10 @@ export function getSidebarGroups(sidebar: SidebarItem[]): SidebarItem[] {
   return groups
 }
 
-export function getFlatSideBarLinks(sidebar: SidebarItem[]): SidebarLink[] {
+export const getFlatSideBarLinks = (sidebar: SidebarItem[]): SidebarLink[] => {
   const links: SidebarLink[] = []
 
-  function recursivelyExtractLinks(items: SidebarItem[]) {
+  const recursivelyExtractLinks = (items: SidebarItem[]) => {
     for (const item of items) {
       if (item.text && item.link) {
         links.push({

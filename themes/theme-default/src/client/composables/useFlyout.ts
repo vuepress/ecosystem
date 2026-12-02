@@ -12,7 +12,7 @@ export const focusedElement = ref<HTMLElement>()
 let active = false
 let listeners = 0
 
-export function useFlyout(options: UseFlyoutOptions) {
+export const useFlyout = (options: UseFlyoutOptions) => {
   const focus = ref(false)
 
   if (inBrowser) {
@@ -43,17 +43,17 @@ export function useFlyout(options: UseFlyoutOptions) {
   return readonly(focus)
 }
 
-function activateFocusTracking() {
+const activateFocusTracking = () => {
   document.addEventListener('focusin', handleFocusIn)
   active = true
   focusedElement.value = document.activeElement as HTMLElement
 }
 
-function deactivateFocusTracking() {
+const deactivateFocusTracking = () => {
   document.removeEventListener('focusin', handleFocusIn)
   active = false
 }
 
-function handleFocusIn() {
+const handleFocusIn = () => {
   focusedElement.value = document.activeElement as HTMLElement
 }

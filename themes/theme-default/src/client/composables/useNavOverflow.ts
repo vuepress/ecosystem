@@ -60,7 +60,7 @@ const allVisible: NavFitResult = {
   socialLinks: true,
 }
 
-export function computeNavFit(input: NavFitInput): NavFitResult {
+export const computeNavFit = (input: NavFitInput): NavFitResult => {
   const { itemWidths, available, extraWidth } = input
   const itemsTotal = itemWidths.reduce((sum, w) => sum + w, 0)
   const clusterTotal =
@@ -130,14 +130,14 @@ export interface NavOverflow {
 }
 const navOverflowKey: InjectionKey<NavOverflow> = Symbol('nav-overflow')
 
-export function useNavOverflow(): NavOverflow | null {
+export const useNavOverflow = (): NavOverflow | null => {
   return inject(navOverflowKey, null)
 }
 
-export function provideNavOverflow(options: {
+export const provideNavOverflow = (options: {
   /** Stringified nav config — collapse state resets when it changes */
   itemsKey: MaybeRefOrGetter<string>
-}): NavOverflow {
+}): NavOverflow => {
   const state = reactive<NavFitResult>({ ...allVisible })
   const itemEls = new Map<number, HTMLElement>()
   const clusterEls = new Map<NavClusterUnit, HTMLElement>()
@@ -149,7 +149,7 @@ export function provideNavOverflow(options: {
   const observed = new Set<HTMLElement>()
   let scheduled = false
 
-  function observe(el: HTMLElement | null) {
+  const observe = (el: HTMLElement | null) => {
     // instanceof also guards against fragment roots handing over a comment
     // node via $el — better to skip a unit than to crash the bar
     if (!inBrowser || !(el instanceof Element) || observed.has(el)) return
@@ -157,7 +157,7 @@ export function provideNavOverflow(options: {
     ;(observer ??= new ResizeObserver(schedule)).observe(el)
   }
 
-  function schedule() {
+  const schedule = () => {
     if (!inBrowser || scheduled) return
     scheduled = true
     requestAnimationFrame(() => {
@@ -216,11 +216,11 @@ export function provideNavOverflow(options: {
   // shows title/search/hamburger, so the engine idles in the all-visible state
   const isEngineActive = useMediaQuery('(min-width: 48rem)')
   // natural width even while the unit is collapsed (clamped by max-width)
-  function measureUnit(el: HTMLElement) {
+  const measureUnit = (el: HTMLElement) => {
     return Math.max(el.offsetWidth, el.scrollWidth)
   }
 
-  function recompute() {
+  const recompute = () => {
     if (!isEngineActive.value) return applyResult(allVisible)
     if (!containerEl) return
 
@@ -266,7 +266,7 @@ export function provideNavOverflow(options: {
     )
   }
 
-  function applyResult(result: NavFitResult) {
+  const applyResult = (result: NavFitResult) => {
     if (state.visibleItemCount !== result.visibleItemCount)
       state.visibleItemCount = result.visibleItemCount
     for (const unit of navClusterUnits) {

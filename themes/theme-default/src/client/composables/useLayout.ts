@@ -36,7 +36,7 @@ const headers = shallowRef<OutlineItem[]>([])
 const sidebar = shallowRef<SidebarItem[]>([])
 const isDesktop = useMediaQuery('(min-width: 60rem)')
 
-export function useLayout(): ThemeLayout {
+export const useLayout = (): ThemeLayout => {
   const frontmatter = useThemePageFrontmatter()
   const theme = useThemeLocaleData<ThemeConfig>()
   const pageType = usePageType()
@@ -80,7 +80,7 @@ interface RegisterWatchersOptions {
   closeSidebar: () => void
 }
 
-export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
+export const registerWatchers = ({ closeSidebar }: RegisterWatchersOptions) => {
   const frontmatter = useThemePageFrontmatter()
   const theme = useThemeLocaleData<ThemeConfig>()
   const routePath = useRoutePath()
@@ -95,7 +95,7 @@ export function registerWatchers({ closeSidebar }: RegisterWatchersOptions) {
       false,
   )
 
-  function updateSidebar(): void {
+  const updateSidebar = (): void => {
     const newSidebar =
       sidebarConfig.value === false
         ? []

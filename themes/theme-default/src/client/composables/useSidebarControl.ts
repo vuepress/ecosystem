@@ -23,7 +23,7 @@ const isOpen = ref(false)
  * A11y: cache the element that opened the Sidebar (the menu button) then focus
  * that button again when Menu is closed with Escape key.
  */
-export function useCloseSidebarOnEscape(close: () => void) {
+export const useCloseSidebarOnEscape = (close: () => void) => {
   let triggerElement: HTMLButtonElement | undefined
 
   watchEffect(() => {
@@ -40,7 +40,7 @@ export function useCloseSidebarOnEscape(close: () => void) {
     window.removeEventListener('keyup', onEscape)
   })
 
-  function onEscape(e: KeyboardEvent) {
+  const onEscape = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && isOpen.value) {
       close()
       triggerElement?.focus()
@@ -48,16 +48,16 @@ export function useCloseSidebarOnEscape(close: () => void) {
   }
 }
 
-export function useSidebarControl() {
-  function open() {
+export const useSidebarControl = () => {
+  const open = () => {
     isOpen.value = true
   }
 
-  function close() {
+  const close = () => {
     isOpen.value = false
   }
 
-  function toggle() {
+  const toggle = () => {
     if (isOpen.value) {
       close()
     } else {
@@ -73,7 +73,7 @@ export function useSidebarControl() {
   }
 }
 
-export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
+export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
   const route = useRoute()
   const collapsed = ref(false)
   const collapsible = computed(() =>
@@ -85,7 +85,7 @@ export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
   const isActiveLink = ref(false)
   const hasActiveLink = ref(false)
 
-  function updateActiveLink(skipHashCheck = false): void {
+  const updateActiveLink = (skipHashCheck = false): void => {
     if (item.value.link) {
       isActiveLink.value = isLinkActive(
         route.path,
@@ -146,7 +146,7 @@ export function useSidebarItemControl(item: ComputedRef<SidebarItem>) {
     collapsed.value = collapsible.value && !item.value.expanded
   })
 
-  function toggle(): void {
+  const toggle = (): void => {
     if (collapsible.value) {
       collapsed.value = !collapsed.value
     }

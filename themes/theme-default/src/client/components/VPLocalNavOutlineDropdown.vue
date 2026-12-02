@@ -20,7 +20,7 @@ const itemsId = useId()
 // lock body scroll while the dropdown is open to prevent scroll chaining
 const isLocked = useBodyScrollLock()
 
-function closeOnClickOutside(e: Event) {
+const closeOnClickOutside = (e: Event) => {
   if (!main.value?.contains(e.target as Node)) {
     open.value = false
   }
@@ -43,12 +43,12 @@ onContentUpdated(() => {
   open.value = false
 })
 
-function toggle() {
+const toggle = () => {
   open.value = !open.value
   vh.value = window.innerHeight + Math.min(window.scrollY - props.navHeight, 0)
 }
 
-function onItemClick(e: Event) {
+const onItemClick = (e: Event) => {
   if ((e.target as HTMLElement).classList.contains('outline-link')) {
     // disable animation on hash navigation when page jumps
     if (items.value) {
@@ -60,7 +60,7 @@ function onItemClick(e: Event) {
   }
 }
 
-function scrollToTop() {
+const scrollToTop = () => {
   open.value = false
   window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
 }

@@ -20,6 +20,10 @@ const buttonEl = useTemplateRef('buttonEl')
 const menuEl = useTemplateRef('menuEl')
 const menuId = useId()
 
+const close = () => {
+  open.value = false
+  openedByHover = false
+}
 useFlyout({ el, onBlur: close })
 const route = useRoute()
 watch(() => route.path, close)
@@ -34,7 +38,7 @@ watch(() => route.path, close)
 // users would toggle the menu right back off
 let openedByHover = false
 
-function onPointerEnter(e: PointerEvent) {
+const onPointerEnter = (e: PointerEvent) => {
   if (e.pointerType !== 'mouse') return
   if (!open.value) {
     open.value = true
@@ -42,7 +46,7 @@ function onPointerEnter(e: PointerEvent) {
   }
 }
 
-function onPointerLeave(e: PointerEvent) {
+const onPointerLeave = (e: PointerEvent) => {
   if (e.pointerType !== 'mouse') return
   const to = e.relatedTarget as Node | null
   // still within the button ∪ panel region — not an exit
@@ -50,7 +54,7 @@ function onPointerLeave(e: PointerEvent) {
   close()
 }
 
-function toggle() {
+const toggle = () => {
   if (open.value && openedByHover) {
     openedByHover = false
     return
@@ -59,10 +63,6 @@ function toggle() {
   open.value = !open.value
 }
 
-function close() {
-  open.value = false
-  openedByHover = false
-}
 // content shown on hover must be dismissible without moving the pointer
 // (WCAG 1.4.13) — Escape closes and, if focus was inside, returns it to the
 // trigger
