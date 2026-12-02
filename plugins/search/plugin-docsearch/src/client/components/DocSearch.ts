@@ -46,6 +46,7 @@ export const DocSearch = defineComponent({
 
     const hasInitialized = ref(false)
     const hasTriggered = ref(false)
+    let docSearchInstance: DocSearchInstance | undefined
     let stopPolling: (() => void) | undefined
     let isUnmounted = false
 
@@ -66,9 +67,16 @@ export const DocSearch = defineComponent({
      * @returns The DocSearch instance / DocSearch 实例
      */
     const initialize = async (): Promise<DocSearchInstance | undefined> => {
-      if (__VUEPRESS_SSR__) return undefined
+      if (__VUEPRESS_SSR__ || isUnmounted) return undefined
 
       const { default: docsearch } = await import('@docsearch/js')
+
+      if (isUnmounted) return undefined
+
+      // destroy the previous instance when the locale changes
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
+
       const { indices, ...rest } = options.value
       const instance = docsearch({
         ...docsearchShim,
@@ -76,10 +84,27 @@ export const DocSearch = defineComponent({
         container: `#${props.containerId}`,
         indices: getIndices(indices, lang.value),
       })
+      docSearchInstance = instance
       // mark as initialized
       hasInitialized.value = true
 
       return instance
+    }
+
+    /**
+     * Reset the state after a failed initialization or open
+     *
+     * @param err - The error / 错误
+     */
+    const handleDocSearchError = (err: unknown): void => {
+      stopPolling?.()
+      stopPolling = undefined
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
+      hasInitialized.value = false
+      hasTriggered.value = false
+      // oxlint-disable-next-line no-console
+      console.error('[@vuepress/plugin-docsearch] Failed to initialize', err)
     }
 
     /** Initialize DocSearch and open it */
@@ -93,14 +118,17 @@ export const DocSearch = defineComponent({
         // disabled. Fall back to synthetic keydown for older versions.
         if (instance && typeof instance.open === 'function') instance.open()
         else stopPolling = pollToOpenDocSearch()
-
-        // re-initialize when route locale changes
-        watch(routeLocale, initialize)
       } catch (err) {
-        // allow the user to retry after an initialization failure
-        hasTriggered.value = false
-        // oxlint-disable-next-line no-console
-        console.error('[@vuepress/plugin-docsearch] Failed to initialize', err)
+        handleDocSearchError(err)
+      }
+    }
+
+    /** Re-initialize DocSearch after the route locale changes */
+    const reinitialize = async (): Promise<void> => {
+      try {
+        await initialize()
+      } catch (err) {
+        handleDocSearchError(err)
       }
     }
 
@@ -115,6 +143,11 @@ export const DocSearch = defineComponent({
     // trigger when hotkey is pressed
     useDocSearchHotkeyListener(options, startDocsearch)
 
+    // re-initialize when route locale changes after the first open
+    watch(routeLocale, () => {
+      if (hasInitialized.value) void reinitialize()
+    })
+
     // preconnect to algolia
     onMounted(() => {
       preconnectToAlgolia(options.value.appId)
@@ -124,6 +157,8 @@ export const DocSearch = defineComponent({
       isUnmounted = true
       stopPolling?.()
       stopPolling = undefined
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
     })
 
     return (): (VNode | null)[] => [

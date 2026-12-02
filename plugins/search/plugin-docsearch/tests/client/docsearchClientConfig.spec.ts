@@ -7,7 +7,10 @@ import {
   createTestApp,
   stubClientDefines,
 } from '@vuepress/test-utils'
-import type { mountVuePress as mountVuePressFn } from '@vuepress/test-utils/client'
+import type {
+  createTestClient as createTestClientFn,
+  mountVuePress as mountVuePressFn,
+} from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { Component, VNode } from 'vue'
 import { defineComponent, h, resolveComponent } from 'vue'
@@ -15,8 +18,9 @@ import type { ClientConfig } from 'vuepress/client'
 
 import { docsearchPlugin } from '../../src/node/index.js'
 
-const { docsearchMock, openMock } = vi.hoisted(() => ({
-  docsearchMock: vi.fn<() => { open: () => void }>(),
+const { destroyMock, docsearchMock, openMock } = vi.hoisted(() => ({
+  destroyMock: vi.fn<() => void>(),
+  docsearchMock: vi.fn<() => { destroy: () => void; open: () => void }>(),
   openMock: vi.fn<() => void>(),
 }))
 
@@ -46,6 +50,7 @@ let defineDocSearchConfig: (options: {
   translations?: { button?: { buttonText?: string } }
 }) => void
 let mountVuePress: typeof mountVuePressFn
+let createTestClient: typeof createTestClientFn
 
 let setupPromise: Promise<void> | undefined
 
@@ -76,13 +81,15 @@ const setup = async (): Promise<void> => {
     // imported after the defines are stubbed.
     vi.resetModules()
 
-    const { mountVuePress: mount } = await import('@vuepress/test-utils/client')
+    const { createTestClient: createClient, mountVuePress: mount } =
+      await import('@vuepress/test-utils/client')
     const {
       DocSearch,
       defineDocSearchConfig: defineConfig,
       injectDocSearchConfig,
     } = await import('../../src/client/index.js')
 
+    createTestClient = createClient
     mountVuePress = mount
     defineDocSearchConfig = defineConfig
 
@@ -103,7 +110,8 @@ const setup = async (): Promise<void> => {
 const resetState = (): void => {
   docsearchMock.mockReset()
   openMock.mockReset()
-  docsearchMock.mockReturnValue({ open: openMock })
+  destroyMock.mockReset()
+  docsearchMock.mockReturnValue({ destroy: destroyMock, open: openMock })
   document.body.innerHTML = ''
   document.head.innerHTML = ''
   defineDocSearchConfig({})
@@ -221,6 +229,133 @@ describe('docsearch client config', () => {
     } finally {
       wrapper.unmount()
     }
+  })
+
+  it('should allow retrying after initialization fails', async () => {
+    await setup()
+    resetState()
+
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    docsearchMock.mockImplementationOnce(() => {
+      throw new Error('initialization failed')
+    })
+
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      clientConfigs: [clientConfig],
+      page: { lang: 'en-US', path: '/' },
+      rootComponent: SearchBoxHost,
+      site,
+    })
+
+    try {
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(1)
+      expect(openMock).not.toHaveBeenCalled()
+      expect(wrapper.find('.docsearch-placeholder').exists()).toBe(true)
+      expect(
+        wrapper.find('#docsearch-container').attributes('style'),
+      ).toContain('display: none')
+
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(2)
+      expect(openMock).toHaveBeenCalledTimes(1)
+      expect(wrapper.find('.docsearch-placeholder').exists()).toBe(false)
+      expect(
+        wrapper.find('#docsearch-container').attributes('style'),
+      ).toContain('display: block')
+    } finally {
+      wrapper.unmount()
+      consoleError.mockRestore()
+    }
+  })
+
+  it('should reset state and allow retrying when opening fails', async () => {
+    await setup()
+    resetState()
+
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    openMock.mockImplementationOnce(() => {
+      throw new Error('open failed')
+    })
+
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      clientConfigs: [clientConfig],
+      page: { lang: 'en-US', path: '/' },
+      rootComponent: SearchBoxHost,
+      site,
+    })
+
+    try {
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(1)
+      expect(openMock).toHaveBeenCalledTimes(1)
+      expect(destroyMock).toHaveBeenCalledTimes(1)
+      expect(wrapper.find('.docsearch-placeholder').exists()).toBe(true)
+
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(2)
+      expect(openMock).toHaveBeenCalledTimes(2)
+      expect(wrapper.find('.docsearch-placeholder').exists()).toBe(false)
+      expect(
+        wrapper.find('#docsearch-container').attributes('style'),
+      ).toContain('display: block')
+    } finally {
+      wrapper.unmount()
+      consoleError.mockRestore()
+    }
+  })
+
+  it('should destroy the instance and stop reinitializing after unmount', async () => {
+    await setup()
+    resetState()
+
+    const client = await createTestClient({
+      clientConfigs: [clientConfig],
+      page: { lang: 'en-US', path: '/' },
+      rootComponent: SearchBoxHost,
+      routes: {
+        '/zh/': { pageData: { lang: 'zh-CN', path: '/zh/' } },
+      },
+      site,
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+
+    try {
+      await wrapper.find('.docsearch-placeholder').trigger('click')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(1)
+      expect(openMock).toHaveBeenCalledTimes(1)
+
+      // A locale change reinitializes the SDK while the component is mounted
+      await client.router.push('/zh/')
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledTimes(2)
+      expect(destroyMock).toHaveBeenCalledTimes(1)
+    } finally {
+      wrapper.unmount()
+    }
+
+    // The current instance is destroyed and the watcher is stopped
+    expect(destroyMock).toHaveBeenCalledTimes(2)
+
+    await client.router.push('/')
+    await flushPromises()
+
+    expect(docsearchMock).toHaveBeenCalledTimes(2)
   })
 
   it('should preconnect to Algolia on mount', async () => {
