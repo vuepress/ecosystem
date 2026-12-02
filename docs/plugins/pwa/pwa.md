@@ -158,11 +158,11 @@ The [`update`](#update) option controls how users receive updates. Its default v
 
 - `"available"`: The new SW is installed and its resources are fetched silently in the background. A pop-up window appears once the new SW is ready, and users can choose whether to refresh immediately to view new content. This means users are reading old content before a new SW is ready.
 
-- `"hint"`: Users are notified that new content has been published within seconds after visiting the docs, and can choose to refresh immediately. If the user chooses to refresh, the page is reloaded at once, then the new SW installs and takes control of the page. The negative effect is that the user needs to get all the resources of the page from the internet before the new SW installs and controls the page.
+- `"hint"`: Users are notified that new content has been published within seconds after visiting the docs, and can choose to refresh immediately. If the user chooses to refresh, the new SW is activated first, and the page is reloaded as soon as it takes control.
 
 - `"disable"`: The new SW is installed completely silently in the background and starts waiting. When all pages controlled by the old SW are closed, the new SW starts to take control and provides users with new content during the next visit. This setting prevents users from being disturbed during their visit.
 
-- `"force"`: The page is force-reloaded as soon as a new SW is detected, ensuring that users always browse the latest content. The biggest disadvantage is that all users experience an unexpected sudden refresh within seconds after re-entering an updated site.
+- `"force"`: A new SW is activated as soon as it is detected, and the page is force-reloaded once it takes control, ensuring that users always browse the latest content. The biggest disadvantage is that all users experience an unexpected sudden refresh within seconds after re-entering an updated site.
 
 ::: tip
 
@@ -218,6 +218,8 @@ Service Worker file path.
 @`showInstall` type=boolean default=`true`
 
 Whether to display the install button when the Service Worker is first registered successfully.
+
+The install entry only appears while the site is not installed yet. On iOS, you need to install it manually following the hint.
 
 @`manifest` type=AppManifest
 
@@ -381,7 +383,7 @@ Update available text.
 ### forceUpdate
 
 - Type: `() => void`
-- Details: Force update the page when an update is found.
+- Details: Activate the pending service worker and force update the page when an update is found.
 
 - Example:
 
@@ -454,7 +456,7 @@ Update available text.
   | ------------ | --------------------------- | -------------------------------------------------------- |
   | registration | `ServiceWorkerRegistration` | The registration of the service worker you want activate |
 
-- Details: Activate the waiting service worker.
+- Details: Activate the pending service worker, which is waiting for activation, or still installing when nothing is waiting yet.
 
 - Example:
 

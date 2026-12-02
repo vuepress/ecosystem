@@ -40,6 +40,26 @@ test.describe('default theme dark mode', () => {
       .toBe(lightBackground)
   })
 
+  test('reports the restored color scheme to assistive technologies', async ({
+    page,
+  }) => {
+    // the visitor already chose the dark scheme in an earlier visit, so the
+    // color mode is dark before the hydration
+    await page.addInitScript(() => {
+      localStorage.setItem('vuepress-color-scheme', 'dark')
+    })
+
+    await page.goto('')
+
+    const html = page.locator('html')
+    const toggle = page.locator(
+      '.vp-navbar-appearance button.vp-switch-appearance',
+    )
+
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  })
+
   test('keeps the color scheme after a reload', async ({ page }) => {
     await page.goto('')
 

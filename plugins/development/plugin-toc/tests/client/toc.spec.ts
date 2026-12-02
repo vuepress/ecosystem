@@ -87,6 +87,24 @@ describe('toc component', () => {
     expect(html).not.toContain('route-link')
   })
 
+  it.each(['RouteLink', 'RouterLink', 'a'] as const)(
+    'should expose the header title as aria-label when the link tag is %s',
+    async (linkTag) => {
+      const html = await renderVuePress({
+        rootComponent: createTocProbe({
+          headers,
+          renderOptions: { linkTag },
+        }),
+        page: { path: '/guide/', title: 'Guide' },
+      })
+
+      expect(html).toContain('aria-label="First"')
+      expect(html).toContain('aria-label="Second"')
+      expect(html).toContain('aria-label="Sub"')
+      expect(html).not.toContain('arialabel')
+    },
+  )
+
   it('should render without the container when containerTag is emptied', async () => {
     const html = await renderVuePress({
       rootComponent: createTocProbe({

@@ -37,5 +37,5 @@ const escapeHtml = (text: string): string =>
  */
 export const createErrorPlaceholder = (errorMsg = ''): SlideData => ({
   type: 'html',
-  html: `<div class="photo-swipe-error"><div class="pswp__error-msg">${escapeHtml(errorMsg)}</div></div>`,
+  html: `<div class="vp-photo-swipe-error"><div class="pswp__error-msg">${escapeHtml(errorMsg)}</div></div>`,
 })

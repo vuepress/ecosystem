@@ -8,6 +8,8 @@ export default defineHopeConfig(
       '**/src/{cli,node}/**/*.ts',
       'tools/**/*.ts',
       '**/.vuepress/config.ts',
+      // the docs read their deployment settings from the environment
+      '**/.vuepress/configs/**/*.ts',
       '*.config.ts',
       '.ncurc.cjs',
     ],

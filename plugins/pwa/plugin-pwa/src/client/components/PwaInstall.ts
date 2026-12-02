@@ -1,30 +1,38 @@
 import { useLocale } from '@vuepress/helper/client'
-import { useToggle } from '@vueuse/core'
+import { useEventListener, useToggle } from '@vueuse/core'
 import type { PropType, VNode } from 'vue'
 import { computed, defineComponent, h, onMounted, ref } from 'vue'
 
-import type { ManifestExternalApplicationResource } from '../../shared/index.js'
 import type { PwaPluginLocaleConfig } from '../types.js'
 import { PwaInstallModal } from './PwaInstallModal.js'
 
 import '../styles/modal.scss'
-
-interface ModernNavigator extends Navigator {
-  // Nonstandard Api
-  getInstalledRelatedApps: () => Promise<ManifestExternalApplicationResource[]>
-}
 
 interface SafariNavigator extends Navigator {
   // Available on Apple’s iOS Safari only.
   standalone: boolean
 }
 
-const getInstallStatus = (): boolean => {
-  if ((navigator as SafariNavigator).standalone)
-    return (navigator as SafariNavigator).standalone
+const getInstallStatus = (): boolean =>
+  // iOS reports the display mode on the navigator
+  (navigator as SafariNavigator).standalone ||
+  // other browsers report it as a media query
+  matchMedia('(display-mode: standalone)').matches
 
-  return matchMedia('(display-mode: standalone)').matches
-}
+const isIOSDevice = (userAgent: string): boolean =>
+  // regular iPhone
+  userAgent.includes('iPhone') ||
+  // regular iPad
+  userAgent.includes('iPad') ||
+  // iPad pro
+  Boolean(
+    userAgent.includes('Macintosh') &&
+    navigator.maxTouchPoints &&
+    navigator.maxTouchPoints > 2,
+  )
+
+const isSafariBrowser = (userAgent: string): boolean =>
+  userAgent.includes('Safari') && !userAgent.includes('Chrome')
 
 export const PwaInstall = defineComponent({
   name: 'PwaInstall',
@@ -42,7 +50,7 @@ export const PwaInstall = defineComponent({
     const [isOpen, toggleIsOpen] = useToggle()
 
     const canInstall = ref(false)
-    const hasRelatedApps = ref(false)
+    const isInstalled = ref(false)
     const isIOS = ref(false)
     const isSafari = ref(false)
     const hinted = ref(false)
@@ -51,8 +59,9 @@ export const PwaInstall = defineComponent({
       () => isIOS.value && isSafari.value && !hinted.value,
     )
 
+    // the install entry is only meaningful while the site is not installed
     const showInstall = computed(
-      () => (hasRelatedApps.value && canInstall.value) || useHint.value,
+      () => !isInstalled.value && (canInstall.value || useHint.value),
     )
 
     const hint = (): void => {
@@ -63,36 +72,25 @@ export const PwaInstall = defineComponent({
     }
 
     onMounted(() => {
-      if (getInstallStatus()) {
-        const { userAgent } = navigator
+      const { userAgent } = navigator
 
-        // handle iOS specifically
-        isIOS.value =
-          // regular iPhone
-          userAgent.includes('iPhone') ||
-          // regular iPad
-          userAgent.includes('iPad') ||
-          // iPad pro
-          Boolean(
-            userAgent.includes('Macintosh') &&
-            navigator.maxTouchPoints &&
-            navigator.maxTouchPoints > 2,
-          )
+      isInstalled.value = getInstallStatus()
+      isIOS.value = isIOSDevice(userAgent)
+      isSafari.value = isSafariBrowser(userAgent)
+      hinted.value = Boolean(localStorage.getItem('iOS-pwa-hint'))
 
-        isSafari.value =
-          navigator.userAgent.includes('Safari') &&
-          !userAgent.includes('Chrome')
+      // hide the install entry as soon as the site gets installed
+      useEventListener(
+        matchMedia('(display-mode: standalone)'),
+        'change',
+        () => {
+          isInstalled.value = getInstallStatus()
+        },
+      )
 
-        hinted.value = Boolean(localStorage.getItem('iOS-pwa-hint'))
-      }
-
-      if ('getInstalledRelatedApps' in (navigator as ModernNavigator)) {
-        void (navigator as ModernNavigator)
-          .getInstalledRelatedApps()
-          .then((result) => {
-            hasRelatedApps.value = result.length > 0
-          })
-      }
+      useEventListener(window, 'appinstalled', () => {
+        isInstalled.value = true
+      })
     })
 
     return (): VNode =>
@@ -116,6 +114,7 @@ export const PwaInstall = defineComponent({
           },
           locales: props.locales,
           useHint: useHint.value,
+          show: isOpen.value,
           onCanInstall: (value: boolean) => {
             canInstall.value = value
           },

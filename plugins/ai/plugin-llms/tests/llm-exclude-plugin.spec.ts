@@ -1,7 +1,7 @@
 import markdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
-import { llmExcludePlugin } from '../src/node/markdown-it-plugins/llm-exclude'
+import { llmExcludePlugin } from '../src/node/markdown-it-plugins/llm-exclude.js'
 
 describe('@vuepress/plugin-llms > llmExcludePlugin', () => {
   const md = markdownIt().use(llmExcludePlugin)

@@ -1,10 +1,11 @@
 import type { Slot } from '@vuepress/helper/client'
 import { useLocale } from '@vuepress/helper/client'
 import type { PropType, SlotsType, VNode } from 'vue'
-import { Transition, defineComponent, h, onMounted, ref } from 'vue'
+import { Transition, defineComponent, h, onMounted, ref, shallowRef } from 'vue'
 
 import { usePwaEvent } from '../composables/index.js'
 import type { PwaPluginLocaleConfig } from '../types.js'
+import { reloadWithNewSW } from '../utils/reloadWithNewSW.js'
 import { UpdateIcon } from './icons.js'
 
 import '@vuepress/helper/transition/fade-in-scale-up.css'
@@ -28,23 +29,26 @@ export const PwaFoundPopup = defineComponent({
   setup(props, { slots }) {
     const locale = useLocale(props.locales)
     const found = ref(false)
+    const registration = shallowRef<ServiceWorkerRegistration>()
 
     const refresh = (): void => {
-      if (found.value) {
-        // force refresh
-        // @ts-expect-error: A non-standard API
-        window.location.reload(true)
-        found.value = false
-      }
+      if (!found.value) return
+
+      found.value = false
+      reloadWithNewSW(registration.value)
+      registration.value = undefined
     }
 
     onMounted(() => {
       const event = usePwaEvent()
 
       event.on('updatefound', () => {
-        void navigator.serviceWorker.getRegistration().then((registration) => {
+        void navigator.serviceWorker.getRegistration().then((reg) => {
           // Check whether a valid service worker is active
-          if (registration?.active) found.value = true
+          if (reg?.active) {
+            registration.value = reg
+            found.value = true
+          }
         })
       })
 

@@ -120,6 +120,59 @@ describe(defaultTheme, () => {
     })
   })
 
+  it('should keep the function values of the theme config', () => {
+    const link = (page: { path: string }): string => page.path
+    const pattern = (page: { path: string }): string =>
+      `https://github.com/vuepress/ecosystem/edit/main/docs${page.path}`
+
+    const themeData = resolveThemeData({
+      editLink: { pattern },
+      navbar: [
+        { link, text: 'Guide' },
+        { items: [{ link }], text: 'Group' },
+      ],
+    }) as unknown as {
+      editLink: { pattern: (page: { path: string }) => string }
+      navbar: [
+        { link: (page: { path: string }) => string; text: string },
+        {
+          items: { link: (page: { path: string }) => string }[]
+          text: string
+        },
+      ]
+    }
+
+    expect(themeData.editLink.pattern).toBe(pattern)
+    expect(themeData.editLink.pattern({ path: '/guide/' })).toBe(
+      'https://github.com/vuepress/ecosystem/edit/main/docs/guide/',
+    )
+
+    expect(themeData.navbar[0].link).toBe(link)
+    expect(themeData.navbar[0].link({ path: '/guide/' })).toBe('/guide/')
+    expect(themeData.navbar[0].text).toBe('Guide')
+
+    expect(themeData.navbar[1].items[0].link).toBe(link)
+    expect(themeData.navbar[1].text).toBe('Group')
+  })
+
+  it('should keep the function values of the theme config for locales', () => {
+    const pattern = (page: { path: string }): string => `/zh${page.path}`
+
+    const themeData = resolveThemeData({
+      locales: { zh: { editLink: { pattern } } },
+    }) as unknown as {
+      locales: Record<
+        string,
+        { editLink: { pattern: (page: { path: string }) => string } }
+      >
+    }
+
+    expect(themeData.locales['/zh/'].editLink.pattern).toBe(pattern)
+    expect(
+      themeData.locales['/zh/'].editLink.pattern({ path: '/guide/' }),
+    ).toBe('/zh/guide/')
+  })
+
   it('should render hint containers through the markdown hint plugin', async () => {
     const app = await createTestApp({ theme: createTheme() })
 

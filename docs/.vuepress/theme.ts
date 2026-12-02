@@ -1,6 +1,14 @@
 import { defaultTheme, getEditLinkPattern } from '@vuepress/theme-default'
 
-import { navbarEn, navbarZh, sidebarEn, sidebarZh } from './configs/index.js'
+import {
+  hostname,
+  isMirror,
+  navbarEn,
+  navbarZh,
+  productionHostname,
+  sidebarEn,
+  sidebarZh,
+} from './configs/index.js'
 
 // The docs site is written in the classic theme syntax: string items, `prefix`
 // and `children` are normalized by the default theme at build time.
@@ -9,8 +17,9 @@ const navbarConfigZh = navbarZh
 const sidebarConfigEn = sidebarEn
 const sidebarConfigZh = sidebarZh
 
-// The theme data is serialized to JSON by `@vuepress/plugin-theme-data`, so the
-// pattern must be a string. `:path` is replaced with the page relative path.
+// The docs site keeps a string pattern, where `:path` is replaced with the page
+// relative path. A function pattern is also supported, and is serialized into
+// the client bundle by `@vuepress/plugin-theme-data`.
 const EDIT_LINK_PATTERN = getEditLinkPattern({
   dir: 'docs',
   repo: 'vuepress/ecosystem',
@@ -23,7 +32,7 @@ const editLinkEn = {
 
 export default defaultTheme({
   logo: '/images/hero.png',
-  hostname: 'https://ecosystem.vuejs.press',
+  hostname,
   navbar: navbarConfigEn,
   sidebar: sidebarConfigEn,
   editLink: editLinkEn,
@@ -34,6 +43,10 @@ export default defaultTheme({
   },
 
   themePlugins: {
+    // every page points search engines at the production site, and the mirror
+    // is a build of `main` that must not be indexed on its own
+    seo: { canonical: productionHostname },
+    sitemap: !isMirror,
     copyCode: {
       inline: true,
     },

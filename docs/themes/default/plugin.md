@@ -23,7 +23,7 @@ The theme data plugin is always enabled and is not configurable, because the who
 | `@vuepress/plugin-seo`                 | `seo`               | `true`  | Only wired when [`hostname`](./config.md#basic-config) is set. |
 | `@vuepress/plugin-sitemap`             | `sitemap`           | `true`  | Only wired when [`hostname`](./config.md#basic-config) is set. |
 
-The Markdown plugins — Shiki, Markdown Ext, Markdown Raw, Markdown Hint, Markdown Tab and Links Check — are grouped under [`markdownPlugins`](#markdown-plugins) instead, apart from the plugins above.
+The Markdown plugins — Shiki, Markdown Ext, Markdown Raw, Markdown Hint, Markdown Tab and Links Check — are grouped under [`markdownPlugins`](./config.md#markdown-plugins) instead, apart from the plugins above.
 
 Search is not bundled. The navbar renders a `SearchBox` placeholder, which a search plugin fills: [SlimSearch](../../plugins/search/slimsearch.md) for a local index or [DocSearch](../../plugins/search/docsearch.md) for Algolia. See [Search](#search).
 

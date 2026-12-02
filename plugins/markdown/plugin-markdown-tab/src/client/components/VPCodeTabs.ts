@@ -63,7 +63,10 @@ export const VPCodeTabs = defineComponent({
   }>,
 
   setup(props, { slots }) {
-    let ids = props.data.map(() => useId())
+    // `useId()` only works during setup, so the panel ids are derived from a
+    // single prefix instead of being regenerated in a watcher.
+    const idPrefix = useId()
+    const getTabId = (index: number): string => `${idPrefix}-tab-${index}`
 
     // Index of current active item
     const activeIndex = ref(props.active)
@@ -118,16 +121,6 @@ export const VPCodeTabs = defineComponent({
       return props.active
     }
 
-    // only update ids in dev mode
-    if (__VUEPRESS_DEV__) {
-      watch(
-        () => props.data.length,
-        () => {
-          ids = props.data.map(() => useId())
-        },
-      )
-    }
-
     onMounted(() => {
       activeIndex.value = getInitialIndex()
 
@@ -162,7 +155,7 @@ export const VPCodeTabs = defineComponent({
                     },
                     'class': ['vp-code-tab-nav', { active: isActive }],
                     'role': 'tab',
-                    'aria-controls': ids[index],
+                    'aria-controls': getTabId(index),
                     'aria-selected': isActive,
                     'onClick': () => {
                       activeIndex.value = index
@@ -183,7 +176,7 @@ export const VPCodeTabs = defineComponent({
                 'div',
                 {
                   'class': ['vp-code-tab', { active: isActive }],
-                  'id': ids[index],
+                  'id': getTabId(index),
                   'role': 'tabpanel',
                   'aria-expanded': isActive,
                 },

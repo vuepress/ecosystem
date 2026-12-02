@@ -15,7 +15,7 @@ export const prepareClientConfigFile = (
   let configImport = ''
   const rootComponents: string[] = []
 
-  if (options.showInstall) {
+  if (options.showInstall ?? true) {
     configImport += `\
 import { PwaInstall as _PwaInstall } from "${path.join(__dirname, '../client/components/PwaInstall.js')}";
 `

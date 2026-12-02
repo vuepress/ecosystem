@@ -7,7 +7,7 @@ export const CloseIcon: FunctionalComponent = () =>
     'svg',
     {
       'xmlns': 'http://www.w3.org/2000/svg',
-      'class': 'close-icon',
+      'class': 'vp-notice-close-icon',
       'viewBox': '0 0 1024 1024',
       'fill': 'currentColor',
       'aria-label': 'close icon',
