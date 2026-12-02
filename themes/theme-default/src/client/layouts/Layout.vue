@@ -18,6 +18,7 @@ import {
   useNav,
   useSidebarControl,
 } from '../composables/index.js'
+
 const {
   isOpen: isSidebarOpen,
   open: openSidebar,

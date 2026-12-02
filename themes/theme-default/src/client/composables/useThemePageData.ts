@@ -347,7 +347,6 @@ export const useHomeHero = (): ComputedRef<ThemeHero | undefined> => {
         actions: hero.actions?.map(normalizeHeroAction),
       }
     }
-    // oxlint-disable-next-line unicorn/no-useless-undefined
     if (!home && type !== 'home') return undefined
     const name =
       // oxlint-disable-next-line eqeqeq

@@ -16,6 +16,7 @@ import {
   hasActiveLink as containsActiveLink,
   isLinkActive,
 } from '../utils/index.js'
+
 const isOpen = ref(false)
 
 /**

@@ -4,7 +4,7 @@ import {
   usePageType,
   useLayout,
 } from '../composables/index.js'
-import { NotFound } from '../layouts/index.js'
+import NotFound from '../layouts/NotFound.vue'
 import VPDoc from './VPDoc.vue'
 import VPHome from './VPHome.vue'
 import VPPage from './VPPage.vue'
