@@ -117,7 +117,7 @@ describe('create photo swipe', () => {
         expect.stringContaining('Image decoding failed'),
       )
       expect(dataSource[0].html).toBe(
-        '<div class="photo-swipe-error"><div class="pswp__error-msg">The image is broken</div></div>',
+        '<div class="vp-photo-swipe-error"><div class="pswp__error-msg">The image is broken</div></div>',
       )
       expect(dataSource[1].src).toBe('https://example.com/b.png')
       expect(instance.refreshSlideContent).toHaveBeenCalledWith(0)
@@ -142,13 +142,16 @@ describe('create photo swipe', () => {
     const [instance] = mocks.instances
 
     state.close()
+
     expect(instance.close).toHaveBeenCalledTimes(1)
 
     state.destroy()
+
     expect(instance.destroy).toHaveBeenCalledTimes(1)
 
     // the instance is gone, so closing again does nothing
     state.close()
+
     expect(instance.close).toHaveBeenCalledTimes(1)
   })
 })

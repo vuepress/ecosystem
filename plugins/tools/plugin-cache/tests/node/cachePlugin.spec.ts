@@ -71,4 +71,45 @@ describe(cachePlugin, () => {
       await fs.remove(source)
     }
   })
+
+  it('should keep the page frontmatter when the render is cached', async () => {
+    const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
+    const files = { 'a.md': '---\ntitle: Hello\n---\n\n# hi\n' }
+    const plugins = [cachePlugin({ enableInCI: true })]
+
+    // the memory cache is only used when the cache directory already exists
+    await fs.ensureDir(path.join(source, '.vuepress/.cache/markdown/rendered'))
+
+    try {
+      const firstApp = await createTestApp({ files, plugins, source })
+
+      const firstPage = firstApp.pages.find(
+        (page) => page.filePathRelative === 'a.md',
+      )
+
+      expect(firstPage?.frontmatter.title).toBe('Hello')
+      expect(firstPage?.title).toBe('Hello')
+
+      // the cache is written after a debounce
+      await delay(300)
+      firstApp.cleanup()
+
+      // the second run reuses the cached render, the frontmatter parsed from
+      // the markdown file must still be applied to the page
+      const secondApp = await createTestApp({ files, plugins, source })
+
+      try {
+        const secondPage = secondApp.pages.find(
+          (page) => page.filePathRelative === 'a.md',
+        )
+
+        expect(secondPage?.frontmatter.title).toBe('Hello')
+        expect(secondPage?.title).toBe('Hello')
+      } finally {
+        secondApp.cleanup()
+      }
+    } finally {
+      await fs.remove(source)
+    }
+  })
 })

@@ -13,6 +13,7 @@ describe('plugin-register-components > node > getComponentsFromDir', () => {
       getComponentName: (filename) =>
         path.trimExt(filename.replaceAll(/\/|\\/gu, '-')),
     })
+
     expect(result).toStrictEqual({})
   })
 
@@ -23,6 +24,7 @@ describe('plugin-register-components > node > getComponentsFromDir', () => {
       getComponentName: (filename) =>
         path.trimExt(filename.replaceAll(/\/|\\/gu, '-')),
     })
+
     expect(result).toStrictEqual({
       FooBar: path.resolve(__dirname, './__fixtures__/components/FooBar.vue'),
     })
@@ -35,6 +37,7 @@ describe('plugin-register-components > node > getComponentsFromDir', () => {
       getComponentName: (filename) =>
         path.trimExt(filename.replaceAll(/\/|\\/gu, '-')),
     })
+
     expect(result).toStrictEqual({
       FooBar: path.resolve(__dirname, './__fixtures__/components/FooBar.vue'),
       FooBaz: path.resolve(__dirname, './__fixtures__/components/FooBaz.ts'),

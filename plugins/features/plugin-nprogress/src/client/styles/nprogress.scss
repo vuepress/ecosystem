@@ -1,3 +1,5 @@
+// `#nprogress` and `.bar` are third-party classes of the NProgress library, so
+// they intentionally do not follow the `vp-` prefix convention.
 #nprogress {
   pointer-events: none;
 

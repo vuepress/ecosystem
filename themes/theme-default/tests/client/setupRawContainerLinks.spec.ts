@@ -106,21 +106,25 @@ describe('setup raw container links', () => {
     const blankLink = createLink('/guide.html', true)
 
     blankLink.target = '_blank'
+
     expect(click(blankLink)).toBe(false)
 
     const parentLink = createLink('/guide.html', true)
 
     parentLink.target = '_parent'
+
     expect(click(parentLink)).toBe(false)
 
     const namedLink = createLink('/guide.html', true)
 
     namedLink.target = 'docs'
+
     expect(click(namedLink)).toBe(false)
 
     const downloadLink = createLink('/guide.pdf', true)
 
     downloadLink.setAttribute('download', '')
+
     expect(click(downloadLink)).toBe(false)
     expect(assign).not.toHaveBeenCalled()
   })

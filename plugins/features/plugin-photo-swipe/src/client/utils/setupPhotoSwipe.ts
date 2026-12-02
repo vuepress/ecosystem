@@ -12,7 +12,7 @@ export const setupPhotoSwipe = (
     // add bullets indicator
     photoSwipe.ui!.registerElement({
       name: 'bulletsIndicator',
-      className: 'photo-swipe-bullets-indicator',
+      className: 'vp-photo-swipe-bullets-indicator',
       appendTo: 'wrapper',
       onInit: (el) => {
         const bullets: HTMLElement[] = []
@@ -21,7 +21,7 @@ export const setupPhotoSwipe = (
         for (let i = 0; i < photoSwipe.getNumItems(); i++) {
           const bullet = document.createElement('div')
 
-          bullet.className = 'photo-swipe-bullet'
+          bullet.className = 'vp-photo-swipe-bullet'
           bullet.addEventListener('click', (event: Event) => {
             photoSwipe.goTo(bullets.indexOf(event.target as HTMLElement))
           })
@@ -66,7 +66,7 @@ export const setupPhotoSwipe = (
         tagName: 'a',
         // keep the class given by PhotoSwipe, and add a class of our own to
         // style the disabled state
-        className: 'pswp__button--download photo-swipe-download',
+        className: 'pswp__button--download vp-photo-swipe-download',
 
         // SVG with outline
         html: {

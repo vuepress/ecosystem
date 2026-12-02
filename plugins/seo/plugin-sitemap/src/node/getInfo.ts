@@ -18,14 +18,50 @@ const stripLocalePrefix = ({ path, pathLocale }: Page): string =>
   path.replace(pathLocale, '/')
 
 /**
+ * Check whether a page is excluded from the sitemap
+ *
+ * @param page - VuePress page
+ * @param excludePaths - Paths excluded by plugin options
+ * @returns Whether the page is excluded from the sitemap
+ */
+const isPageExcluded = (page: Page, excludePaths: string[]): boolean => {
+  const pageOptions = (page.frontmatter as SitemapPluginFrontmatter).sitemap
+
+  if (pageOptions === false) return true
+
+  const metaRobotTags = (page.frontmatter.head ?? []).find(
+    (head) => head[1].name === 'robots',
+  )
+
+  return (
+    // meta tags do not allow index
+    ((metaRobotTags?.[1].content as string) || '')
+      .split(/,/u)
+      .map((content) => content.trim())
+      .includes('noindex') ||
+    // exclude in plugin options
+    excludePaths.includes(page.path)
+  )
+}
+
+/**
  * Get pages locale map
  *
+ * Only pages that are not excluded from the sitemap are taken into account, so
+ * that alternate links never point to excluded translations.
+ *
  * @param app - VuePress app instance
+ * @param excludePaths - Paths excluded by plugin options
  * @returns A map with keys of rootPath and string[] value for pathLocales
  */
-const getPagesLocaleMap = (app: App): Map<string, string[]> => {
+const getPagesLocaleMap = (
+  app: App,
+  excludePaths: string[],
+): Map<string, string[]> => {
   const map = new Map<string, string[]>()
   for (const page of app.pages) {
+    if (isPageExcluded(page, excludePaths)) continue
+
     const rootPath = stripLocalePrefix(page)
     const pathLocales = map.get(rootPath) ?? []
 
@@ -59,7 +95,7 @@ export const getSitemapInfos = (
   } = options
   const { base, locales } = app.siteData
 
-  const pageLocalesMap = getPagesLocaleMap(app)
+  const pageLocalesMap = getPagesLocaleMap(app, excludePaths)
 
   const sitemapInfos: [path: string, info: SitemapInfo][] = []
 
@@ -70,25 +106,9 @@ export const getSitemapInfos = (
         SitemapPluginFrontmatter
       >,
     ) => {
+      if (isPageExcluded(page, excludePaths)) return
+
       const pageOptions = page.frontmatter.sitemap
-
-      if (pageOptions === false) return
-
-      const metaRobotTags = (page.frontmatter.head ?? []).find(
-        (head) => head[1].name === 'robots',
-      )
-
-      if (
-        // meta tags do not allow index
-        ((metaRobotTags?.[1].content as string) || '')
-          .split(/,/u)
-          .map((content) => content.trim())
-          .includes('noindex') ||
-        // exclude in plugin options
-        excludePaths.includes(page.path)
-      )
-        return
-
       const lastModifyTime = modifyTimeGetter(page, app)
       const rootPath = stripLocalePrefix(page)
       const relatedLocales = pageLocalesMap.get(rootPath)!

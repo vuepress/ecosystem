@@ -9,7 +9,6 @@ import {
   onMounted,
   onUnmounted,
   ref,
-  shallowRef,
   useId,
 } from 'vue'
 
@@ -70,11 +69,13 @@ export default defineComponent({
 
   setup(props) {
     const isDarkMode = useDarkMode()
-    const chartElement = shallowRef<HTMLElement>()
     const id = useId()
     const loaded = ref(false)
 
     let chartjs: Chart | null
+
+    let isUnmounted = false
+    let latestRenderId = 0
 
     const destroyChart = (): void => {
       chartjs?.destroy()
@@ -84,9 +85,16 @@ export default defineComponent({
     const renderChart = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      latestRenderId += 1
+      const renderId = latestRenderId
+
       const { default: ChartJs } = await import(
         /* webpackChunkName: "chart" */ 'chart.js/auto'
       )
+
+      // The component may have been unmounted, or a newer render may have been
+      // requested, while the chart was loading.
+      if (isUnmounted || renderId !== latestRenderId) return
 
       ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
       ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'
@@ -114,7 +122,10 @@ export default defineComponent({
       )
     })
 
-    onUnmounted(destroyChart)
+    onUnmounted(() => {
+      isUnmounted = true
+      destroyChart()
+    })
 
     return (): (VNode | null)[] => [
       props.title
@@ -126,7 +137,6 @@ export default defineComponent({
       h(
         'div',
         {
-          ref: chartElement,
           class: 'chartjs-wrapper',
           style: {
             display: loaded.value ? 'block' : 'none',

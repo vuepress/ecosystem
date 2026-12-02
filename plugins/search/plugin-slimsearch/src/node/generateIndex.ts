@@ -1,20 +1,64 @@
 import { entries } from '@vuepress/helper'
-import {
-  collectPageIndex,
-  createWordTokenizer,
-  getLocaleLanguage,
-} from '@vuepress/search-helper'
+import { collectPageIndex, getLocaleLanguage } from '@vuepress/search-helper'
 import type { PathStore } from '@vuepress/search-helper'
 import { addAllAsync, createIndex } from 'slimsearch'
 import type { App } from 'vuepress/core'
 
-import { INDEX_FIELD_CONFIG } from '../shared/index.js'
+import { INDEX_FIELD_CONFIG, createIndexTokenizer } from '../shared/index.js'
 import type {
   IndexItem,
   SearchIndex,
   SearchIndexStore,
 } from '../shared/index.js'
 import type { SlimSearchPluginOptions } from './options.js'
+import { logger } from './utils.js'
+
+// Options that have been reported already, so that each of them is warned
+// about once even when the index of a locale is rebuilt (e.g. on hot reload)
+const warnedOptions = new Set<string>()
+
+/**
+ * Warn about the index options that cannot be embedded into the worker.
+ *
+ * A function cannot be serialized into the worker template, so the worker falls
+ * back to the default tokenizer of the locale language. Silently ignoring the
+ * option would make the queries and the index diverge, so it is reported once
+ * per locale and option.
+ *
+ * @param localePath - Path of the locale 语言环境的路径
+ * @param language - Language of the locale 语言环境的语言
+ * @param options - Plugin options 插件选项
+ */
+const warnUnserializableOptions = (
+  localePath: string,
+  language: string,
+  options: SlimSearchPluginOptions,
+): void => {
+  const customOptions: [string, unknown][] = [
+    ['indexOptions.tokenize', options.indexOptions?.tokenize],
+    ['indexOptions.processTerm', options.indexOptions?.processTerm],
+    [
+      'indexLocaleOptions.tokenize',
+      options.indexLocaleOptions?.[localePath]?.tokenize,
+    ],
+    [
+      'indexLocaleOptions.processTerm',
+      options.indexLocaleOptions?.[localePath]?.processTerm,
+    ],
+  ]
+
+  for (const [name, value] of customOptions) {
+    const key = `${localePath}:${name}`
+
+    if (typeof value !== 'function' || warnedOptions.has(key)) continue
+
+    warnedOptions.add(key)
+
+    logger.warn(
+      `The \`${name}\` option of locale "${localePath}" is a function, which cannot be embedded into the search worker. It only applies to the index built at build time, so the worker falls back to the default tokenizer of the locale language "${language}" and the query results may not match the index.`,
+    )
+  }
+}
 
 /**
  * Create the SlimSearch index of a locale.
@@ -31,13 +75,14 @@ export const createLocaleIndex = (
   options: SlimSearchPluginOptions,
   localePath: string,
 ): SearchIndex => {
-  // The same tokenizer has to be used for the index and the queries, see
-  // the `createWordTokenizer` helper
-  const tokenize = createWordTokenizer(getLocaleLanguage(app, localePath))
+  const language = getLocaleLanguage(app, localePath)
 
+  warnUnserializableOptions(localePath, language, options)
+
+  // The same tokenizer has to be used for the index and the queries, see
+  // the `createIndexTokenizer` helper
   return createIndex<string, IndexItem, IndexItem>({
-    tokenize: (text, fieldName) =>
-      fieldName === 'id' ? [text] : tokenize(text),
+    tokenize: createIndexTokenizer(language),
     ...options.indexOptions,
     ...options.indexLocaleOptions?.[localePath],
     ...INDEX_FIELD_CONFIG,

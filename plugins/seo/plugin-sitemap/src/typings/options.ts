@@ -1,7 +1,7 @@
 import type { GitData } from '@vuepress/plugin-git'
 import type { App, Page } from 'vuepress/core'
 
-import type { SitemapChangeFrequency } from '.'
+import type { SitemapChangeFrequency } from './index.js'
 
 export type PageModifyTimeGetter = <
   ExtraPageData extends Record<string, unknown> & {

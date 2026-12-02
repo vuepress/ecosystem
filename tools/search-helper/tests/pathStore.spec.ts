@@ -34,6 +34,7 @@ describe(PathStore, () => {
     store.addPath('/c')
 
     store.deletePath('/b')
+
     // New path should reuse freed slot 1
     expect(store.addPath('/d')).toBe(1)
     // Next new path should get slot 3
@@ -45,6 +46,7 @@ describe(PathStore, () => {
 
     store.addPath('/a')
     store.deletePath('/nonexistent')
+
     expect(store.addPath('/b')).toBe(1)
   })
 

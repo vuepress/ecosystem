@@ -52,5 +52,6 @@
     "extends": ["group:allNonMajor", "schedule:weekly"]
   },
   "minimumReleaseAge": "1 day",
+  "schedule": ["* 0-3 * * 6"],
   "timezone": "Asia/Shanghai"
 }

@@ -7,9 +7,13 @@ import { loadIndex } from 'slimsearch'
 import type { IndexObject } from 'slimsearch'
 
 import database from '@temp/slimsearch/index.js'
-import { sortStrategy } from '@temp/slimsearch/worker-options.js'
+import { languages, sortStrategy } from '@temp/slimsearch/worker-options.js'
 
-import { INDEX_FIELD_CONFIG } from '../shared/index.js'
+import {
+  INDEX_FIELD_CONFIG,
+  createIndexTokenizer,
+  resolveLocaleLanguage,
+} from '../shared/index.js'
 import type {
   IndexItem,
   SearchIndex,
@@ -32,7 +36,15 @@ globalThis.onmessage = async ({
 
     searchLocaleIndex = loadIndex<string, IndexItem, IndexItem>(
       JSON.parse(decodeData(encoded)) as IndexObject<IndexItem>,
-      INDEX_FIELD_CONFIG,
+      {
+        ...INDEX_FIELD_CONFIG,
+        // The index was built with the tokenizer of the locale language, so
+        // the same tokenizer has to be restored with it, otherwise a query
+        // would be tokenized differently from the indexed content
+        tokenize: createIndexTokenizer(
+          resolveLocaleLanguage(languages, data.locale),
+        ),
+      },
     )
   }
 
