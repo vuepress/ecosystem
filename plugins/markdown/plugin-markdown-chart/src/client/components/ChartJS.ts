@@ -74,6 +74,9 @@ export default defineComponent({
 
     let chartjs: Chart | null
 
+    let isUnmounted = false
+    let latestRenderId = 0
+
     const destroyChart = (): void => {
       chartjs?.destroy()
       chartjs = null
@@ -82,9 +85,18 @@ export default defineComponent({
     const renderChart = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      latestRenderId += 1
+      const renderId = latestRenderId
+
       const { default: ChartJs } = await import(
         /* webpackChunkName: "chart" */ 'chart.js/auto'
       )
+
+      // The ref is read again after the await: the component may have been
+      // unmounted, or a newer render may have been requested, while the chart
+      // was loading.
+      if (isUnmounted || renderId !== latestRenderId || !chartElement.value)
+        return
 
       ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
       ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'
@@ -112,7 +124,10 @@ export default defineComponent({
       )
     })
 
-    onUnmounted(destroyChart)
+    onUnmounted(() => {
+      isUnmounted = true
+      destroyChart()
+    })
 
     return (): (VNode | null)[] => [
       props.title

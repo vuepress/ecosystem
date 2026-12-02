@@ -77,6 +77,9 @@ export default defineComponent({
     let markmap: Markmap | null = null
     let toolbar: { element: HTMLElement; destroy: () => void } | null = null
 
+    let isUnmounted = false
+    let latestRenderId = 0
+
     useEventListener(
       'resize',
       useDebounceFn(() => {
@@ -94,11 +97,22 @@ export default defineComponent({
     const renderMarkmap = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      latestRenderId += 1
+      const renderId = latestRenderId
+
       const [{ parse }, markmapView, { createToolbar }] = await Promise.all([
         import(/* webpackChunkName: "markmap" */ '@markmap/parse'),
         import(/* webpackChunkName: "markmap" */ '@markmap/view'),
         import(/* webpackChunkName: "markmap" */ '@markmap/toolbar'),
       ])
+
+      // The refs are read again after the await: the component may have been
+      // unmounted, or a newer render may have been requested, while the modules
+      // were loading.
+      const svg = markmapSVG.value
+      const wrapper = markmapWrapper.value
+
+      if (isUnmounted || renderId !== latestRenderId || !svg || !wrapper) return
 
       const { Markmap, resolveViewOptions } = markmapView
 
@@ -120,15 +134,17 @@ export default defineComponent({
         console.warn(`[markmap]: ${warnings.join('\n')}`)
       }
 
-      markmap = Markmap.create(markmapSVG.value!, root, options)
+      const map = Markmap.create(svg, root, options)
 
-      const mapToolbar = createToolbar(markmap)
+      markmap = map
+
+      const mapToolbar = createToolbar(map)
 
       // Let the toolbar use the theme tokens of the map
-      mapToolbar.element.classList.add(markmap.themeClass)
+      mapToolbar.element.classList.add(map.themeClass)
 
       toolbar = mapToolbar
-      markmapWrapper.value!.append(mapToolbar.element)
+      wrapper.append(mapToolbar.element)
     }
 
     onMounted(() => {
@@ -146,7 +162,10 @@ export default defineComponent({
       )
     })
 
-    onUnmounted(destroyMarkmap)
+    onUnmounted(() => {
+      isUnmounted = true
+      destroyMarkmap()
+    })
 
     return (): VNode =>
       h('div', { class: 'markmap-wrapper', ref: markmapWrapper }, [
