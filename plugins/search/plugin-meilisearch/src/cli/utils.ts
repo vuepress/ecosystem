@@ -6,9 +6,20 @@ import path from 'node:path'
 /**
  * Gets the relative path from git root to the current directory
  *
- * @param cwd Current working directory
- * @returns Relative path from git root to cwd, or empty string if cwd is the
- *   git root
+ * Both paths are resolved with `realpath` before comparison, so symlinked paths
+ * and platform-specific separators are handled. The result uses forward slashes
+ * to match Git output. Returns an empty string when `cwd` is the repository
+ * root, and throws when `cwd` is outside the repository.
+ *
+ * 获取从 git 根目录到当前目录的相对路径
+ *
+ * 比较前会通过 `realpath` 解析两个路径，因此可以处理符号链接和平台特定的分隔符。返回值使用正斜杠以匹配 Git 输出。当 `cwd`
+ * 是仓库根目录时返回空字符串，当 `cwd` 位于仓库之外时抛出错误。
+ *
+ * @param cwd - Current working directory / 当前工作目录
+ * @returns Relative path from git root to cwd, using forward slashes, or an
+ *   empty string if cwd is the git root / 从 git 根目录到 cwd 的相对路径（使用正斜杠），如果 cwd 是
+ *   git 根目录则为空字符串
  */
 export const getGitRelativePath = (cwd = process.cwd()): string => {
   let gitProcess: SpawnSyncReturns<string>

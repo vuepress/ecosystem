@@ -1,6 +1,7 @@
 import {
   Logger,
   addViteSsrExternal,
+  deepAssign,
   entries,
   fromEntries,
   getFullLocaleConfig,
@@ -57,10 +58,11 @@ export const meilisearchPlugin =
               ...locales,
               '/': {
                 ...locales['/'],
-                translations: {
-                  ...rootTranslations,
-                  ...locales['/']?.translations,
-                },
+                translations: deepAssign(
+                  {},
+                  rootTranslations ?? {},
+                  locales['/']?.translations ?? {},
+                ),
               },
             }).map(([localePath, localeOptions]) => [
               localePath,

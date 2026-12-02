@@ -1,5 +1,11 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -70,6 +76,45 @@ describe(getGitRelativePath, () => {
       // On Windows this mixes backslashes from `repoDir` with forward slashes
       expect(getGitRelativePath(`${repoDir}/docs/./`)).toBe('docs')
     } finally {
+      rmSync(repoDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should resolve a symlinked source inside the repository', (context) => {
+    const repoDir = createRepo()
+    const sourceDir = path.join(repoDir, 'docs', 'guide')
+    const linkPath = path.join(repoDir, 'link')
+
+    try {
+      mkdirSync(sourceDir, { recursive: true })
+
+      try {
+        symlinkSync(sourceDir, linkPath, 'dir')
+      } catch {
+        // Creating symlinks requires extra privileges on Windows
+        context.skip('The platform cannot create directory symlinks')
+
+        return
+      }
+
+      expect(getGitRelativePath(linkPath)).toBe('docs/guide')
+    } finally {
+      rmSync(repoDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should reject a path outside the repository', () => {
+    const repoDir = createRepo()
+    const outsideDir = realpathSync(
+      mkdtempSync(path.join(tmpdir(), 'vp-meilisearch-outside-')),
+    )
+
+    try {
+      expect(() => getGitRelativePath(outsideDir)).toThrow(
+        /Git command failed/u,
+      )
+    } finally {
+      rmSync(outsideDir, { force: true, recursive: true })
       rmSync(repoDir, { force: true, recursive: true })
     }
   })

@@ -94,6 +94,49 @@ describe('meilisearch plugin', () => {
     }
   })
 
+  it('should deep merge partial nested translations of the root locale', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en-US', title: 'Home' },
+      },
+      plugins: [
+        meilisearchPlugin({
+          apiKey: 'ROOT_API_KEY',
+          host: 'https://root.example.com',
+          indexUid: 'root-docs',
+          translations: {
+            button: {
+              buttonText: 'Root Search',
+              buttonAriaLabel: 'Root Search Aria Label',
+            },
+          },
+          locales: {
+            '/': {
+              translations: {
+                button: { buttonText: 'Custom Search' },
+              },
+            },
+          },
+        }),
+      ],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+      const locales = defines.__ML_SEARCH_LOCALES__ as Record<
+        string,
+        MeiliSearchLocaleOptions
+      >
+
+      expect(locales['/'].translations.button.buttonText).toBe('Custom Search')
+      expect(locales['/'].translations.button.buttonAriaLabel).toBe(
+        'Root Search Aria Label',
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should be a no-op when the required options are missing', async () => {
     const app = await createTestApp({
       plugins: [meilisearchPlugin({ apiKey: '', host: '', indexUid: '' })],
