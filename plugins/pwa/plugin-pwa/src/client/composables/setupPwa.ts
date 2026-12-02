@@ -2,6 +2,7 @@ import mitt from 'mitt'
 import { onMounted, provide } from 'vue'
 
 import { forceUpdate } from '../utils/index.js'
+import { reloadPage } from '../utils/reloadPage.js'
 import type { PwaEvent } from './index.js'
 import { pwaEventSymbol } from './usePwaEvent.js'
 import { useRegisterSW } from './useRegisterSW.js'
@@ -28,17 +29,9 @@ export const setupPwa = (
   onMounted(async () => {
     if (__VUEPRESS_DEV__ || !('serviceWorker' in navigator)) return
 
-    let refreshing = false
-
     // Only listen controllerchange event when a serviceWorker is active
-    if (navigator.serviceWorker.controller) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) return
-
-        refreshing = true
-        window.location.reload()
-      })
-    }
+    if (navigator.serviceWorker.controller)
+      navigator.serviceWorker.addEventListener('controllerchange', reloadPage)
 
     if (shouldForceUpdate) forceUpdate()
 

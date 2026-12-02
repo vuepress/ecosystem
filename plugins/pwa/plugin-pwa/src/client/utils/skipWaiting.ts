@@ -7,13 +7,13 @@
  *   activate / 想要激活的 Service Worker 的注册
  */
 export const skipWaiting = (registration: ServiceWorkerRegistration): void => {
-  // Get the waiting worker
-  const worker = registration.waiting
+  // Get the pending worker, which is waiting for activation or still installing
+  const worker = registration.waiting ?? registration.installing
 
-  // If there is no waiting worker, return directly
+  // If there is no pending worker, return directly
   if (!worker) return
 
-  // Post SKIP_WAITING message to the waiting worker
+  // Post SKIP_WAITING message to the pending worker
   const channel = new MessageChannel()
 
   worker.postMessage({ type: 'SKIP_WAITING' }, [channel.port2])
