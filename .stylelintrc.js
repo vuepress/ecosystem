@@ -11,6 +11,7 @@ export default defineHopeConfig({
     '.temp/',
     '**/__fixtures__/**',
     'node_modules/',
+    '**/coverage/**',
     '**/dist/**',
     '**/*.module.scss',
     '**/empty.scss',
