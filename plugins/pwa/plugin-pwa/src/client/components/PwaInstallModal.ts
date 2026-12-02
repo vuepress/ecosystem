@@ -2,7 +2,7 @@
 import { useLocale } from '@vuepress/helper/client'
 import { useEventListener } from '@vueuse/core'
 import type { PropType, VNode } from 'vue'
-import { defineComponent, h, onMounted, shallowRef } from 'vue'
+import { defineComponent, h, onMounted, shallowRef, watch } from 'vue'
 import { withBase } from 'vuepress/client'
 
 import type { AppManifest } from '../../shared/index.js'
@@ -55,6 +55,13 @@ export const PwaInstallModal = defineComponent({
      * 是否使用提示
      */
     useHint: Boolean,
+
+    /**
+     * Whether the modal is opened
+     *
+     * 弹窗是否已打开
+     */
+    show: Boolean,
   },
 
   emits: ['canInstall', 'hint', 'close'],
@@ -110,25 +117,33 @@ export const PwaInstallModal = defineComponent({
     }
 
     onMounted(() => {
-      // oxlint-disable-next-line no-prototype-builtins
-      if (window.hasOwnProperty('BeforeInstallPromptEvent')) {
-        useEventListener(window, 'beforeinstallprompt', (event) => {
-          deferredPrompt.value = event as InstallPromptEvent
+      // Browsers do not expose `BeforeInstallPromptEvent` as a global
+      // constructor, so the event itself is the only reliable support check.
+      useEventListener(window, 'beforeinstallprompt', (event) => {
+        event.preventDefault()
 
-          emit('canInstall', true)
-          event.preventDefault()
-        })
+        deferredPrompt.value = event as InstallPromptEvent
+        emit('canInstall', true)
+      })
 
-        useEventListener(
-          'keyup',
-          (event): void => {
-            if (event.key === 'Escape') emit('close', false)
-          },
-          { passive: true },
-        )
+      useEventListener(
+        'keyup',
+        (event): void => {
+          if (event.key === 'Escape') emit('close', false)
+        },
+        { passive: true },
+      )
 
-        void getManifest()
-      }
+      // The manifest is only needed by an opened modal, fetching it on mount
+      // would request it on every page of every site that keeps the
+      // installation entry enabled
+      watch(
+        () => props.show,
+        (show) => {
+          if (show) void getManifest()
+        },
+        { immediate: true },
+      )
     })
 
     return (): VNode =>
