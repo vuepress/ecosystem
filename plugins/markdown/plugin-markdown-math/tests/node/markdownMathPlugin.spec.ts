@@ -85,6 +85,7 @@ describe('markdown math plugin', () => {
       expect(app.markdown.render('inline $a^2$ end', {})).toContain(
         'class="katex"',
       )
+
       // the bracket syntax stays literal with the default delimiters
       const bracket = app.markdown.render(String.raw`inline \(a^2\) end`, {})
 

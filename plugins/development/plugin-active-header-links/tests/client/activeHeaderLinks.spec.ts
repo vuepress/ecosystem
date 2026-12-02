@@ -142,10 +142,12 @@ describe('active header links composable', () => {
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
       await triggerScroll()
+
       expect(client.router.currentRoute.value.hash).toBe('#a')
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
       await triggerScroll()
+
       expect(client.router.currentRoute.value.hash).toBe('#b')
     } finally {
       wrapper.unmount()
@@ -246,11 +248,13 @@ describe('active header links composable', () => {
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
       await triggerScroll()
+
       expect(client.router.currentRoute.value.hash).toBe('#a')
 
       // within `offset` pixels of the top
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 2 })
       await triggerScroll()
+
       expect(client.router.currentRoute.value.hash).toBe('')
     } finally {
       wrapper.unmount()
@@ -331,6 +335,7 @@ describe('active header links composable', () => {
 
     setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
     await triggerScroll()
+
     expect(client.router.currentRoute.value.hash).toBe('#a')
 
     removeListenerSpy.mockClear()

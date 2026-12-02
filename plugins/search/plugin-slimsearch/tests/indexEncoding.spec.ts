@@ -57,6 +57,7 @@ describe('search index encoding', () => {
     )
 
     const results = getSearchResults('vuepress', restored)
+
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('VuePress plugin')
   })
