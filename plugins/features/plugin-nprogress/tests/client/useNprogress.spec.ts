@@ -62,6 +62,7 @@ describe('nprogress client config', () => {
 
     try {
       await client.router.push('/guide/')
+
       expect(startSpy).toHaveBeenCalledTimes(1)
 
       // `/` and `/guide/` have both been loaded

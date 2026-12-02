@@ -10,9 +10,7 @@ defineProps<{
   active: boolean
 }>()
 
-defineEmits<{
-  (e: 'click'): void
-}>()
+defineEmits<(e: 'click') => void>()
 
 // register as the screen's trigger so Escape can return focus here
 const el = useTemplateRef('el')

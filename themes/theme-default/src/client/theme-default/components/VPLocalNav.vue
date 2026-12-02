@@ -12,9 +12,7 @@ defineProps<{
   open: boolean
 }>()
 
-defineEmits<{
-  (e: 'open-menu'): void
-}>()
+defineEmits<(e: 'open-menu') => void>()
 
 const { isHome, hasSidebar, headers, hasLocalNav } = useLayout()
 const { y } = useWindowScroll()

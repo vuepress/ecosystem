@@ -85,6 +85,7 @@ describe('theme home page', () => {
     expect(warn.mock.calls[0]?.[0]).toContain(
       '`home: true` frontmatter is deprecated',
     )
+
     warn.mockRestore()
   })
 
