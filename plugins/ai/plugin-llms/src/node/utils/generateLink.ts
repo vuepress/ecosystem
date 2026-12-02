@@ -9,9 +9,16 @@ export const withBase = (link: string, base: string): string =>
 /**
  * Generate a complete link with domain, base, and extension
  *
- * @param path - Page path (e.g., "/guide.html")
- * @param state - State object containing base, domain, and link extension
- * @returns Generated link with all components
+ * The extension of the page path is replaced by the configured link extension.
+ *
+ * 生成包含域名、base 和扩展名的完整链接
+ *
+ * 页面路径的扩展名会被替换为配置的链接扩展名。
+ *
+ * @param path - Page path (e.g., "/guide.html") / 页面路径（如 "/guide.html"）
+ * @param state - State object containing base, domain, and link extension / 包含
+ *   base、domain 和链接扩展名的状态对象
+ * @returns Generated link with all components / 包含所有组成部分的完整链接
  */
 export const generateLink = (
   path: string,
@@ -21,3 +28,23 @@ export const generateLink = (
 
   return `${domain ?? ''}${pagePath}`
 }
+
+/**
+ * Generate a complete link for a static resource with its original extension
+ *
+ * Unlike `generateLink`, the extension of the resource is kept, so it can be
+ * used for files such as `llms.txt`.
+ *
+ * 生成保留原始扩展名的静态资源完整链接
+ *
+ * 与 `generateLink` 不同，资源的扩展名会被保留，因此可用于 `llms.txt` 等文件。
+ *
+ * @param path - Resource path (e.g., "/llms.txt") / 资源路径（如 "/llms.txt"）
+ * @param state - State object containing base and domain / 包含 base 和 domain
+ *   的状态对象
+ * @returns Generated link with base and domain / 带有 base 和 domain 的完整链接
+ */
+export const generateResourceLink = (
+  path: string,
+  { base, domain }: Pick<LLMState, 'base' | 'domain'>,
+): string => `${domain ?? ''}${withBase(path, base)}`

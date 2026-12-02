@@ -236,7 +236,7 @@ export default defineComponent({
         }
 
         case 'open': {
-          globalThis.open(link, '_blank')
+          globalThis.open(link, '_blank', 'noopener,noreferrer')
           break
         }
 
@@ -260,7 +260,7 @@ export default defineComponent({
               )
             })
             .catch(() => {
-              globalThis.open(link, '_blank')
+              globalThis.open(link, '_blank', 'noopener,noreferrer')
             })
           break
         }

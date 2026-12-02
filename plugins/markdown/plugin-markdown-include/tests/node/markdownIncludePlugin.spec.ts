@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import { createTestApp } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
+import type { MarkdownEnv } from 'vuepress/markdown'
 
 import { markdownIncludePlugin } from '../../src/node/index.js'
 
@@ -35,6 +36,31 @@ describe('markdown include plugin', () => {
       })
 
       expect(html).toContain('snippet content')
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('includes a file on a page without a file path', async () => {
+    const app = await createTestApp({
+      plugins: [markdownIncludePlugin({ allowOutsideRoot: true })],
+      files: {
+        'index.md': '',
+        'snippet.md': 'snippet content\n',
+      },
+    })
+
+    try {
+      // Virtual pages have no file, so VuePress passes a `null` relative path
+      const env: MarkdownEnv = { filePathRelative: null, frontmatter: {} }
+      const html = app.markdown.render(
+        `<!-- @include: ${app.dir.source()}/snippet.md -->`,
+        env,
+      )
+
+      expect(html).toContain('snippet content')
+      // such pages are ignored by the git plugin, so no git include is recorded
+      expect(env.frontmatter).not.toHaveProperty('gitInclude')
     } finally {
       app.cleanup()
     }

@@ -19,9 +19,7 @@ defineProps<{
   isScreenOpen: boolean
 }>()
 
-defineEmits<{
-  (e: 'toggle-screen'): void
-}>()
+defineEmits<(e: 'toggle-screen') => void>()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { isHome, hasSidebar, hasLocalNav } = useLayout()

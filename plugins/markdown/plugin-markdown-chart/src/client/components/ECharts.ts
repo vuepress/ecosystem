@@ -97,6 +97,9 @@ export default defineComponent({
 
     let instance: EChartsType | null = null
 
+    let isUnmounted = false
+    let latestRenderId = 0
+
     useEventListener(
       'resize',
       useDebounceFn(() => {
@@ -112,24 +115,57 @@ export default defineComponent({
     const renderECharts = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      latestRenderId += 1
+      const renderId = latestRenderId
+
       const echarts = await import(/* webpackChunkName: "echarts" */ 'echarts')
+
+      // The refs are read again after every await: the component may have been
+      // unmounted, or a newer render may have been requested, while the chart
+      // was loading.
+      const container = echartsContainer.value
+
+      if (isUnmounted || renderId !== latestRenderId || !container) return
 
       if (!echartsConfig.isSetup) {
         await echartsConfig.setup?.()
         echartsConfig.isSetup = true
+
+        if (
+          isUnmounted ||
+          renderId !== latestRenderId ||
+          !echartsContainer.value
+        )
+          return
       }
 
-      instance = echarts.init(echartsContainer.value)
+      const chart = echarts.init(container)
+
+      instance = chart
 
       const { option, ...size } = await parseEChartsConfig(
         decodeData(props.config),
         props.type,
         echarts,
-        instance,
+        chart,
       )
 
-      instance.resize(size)
-      instance.setOption({ ...echartsConfig.option, ...option })
+      if (
+        isUnmounted ||
+        renderId !== latestRenderId ||
+        !echartsContainer.value
+      ) {
+        // A newer render already called `destroyECharts()`, but this instance
+        // did not exist at that time, so it must clean itself up.
+        chart.dispose()
+
+        if (instance === chart) instance = null
+
+        return
+      }
+
+      chart.resize(size)
+      chart.setOption({ ...echartsConfig.option, ...option })
     }
 
     onContentUpdated(async (reason) => {
@@ -154,7 +190,10 @@ export default defineComponent({
       )
     })
 
-    onUnmounted(destroyECharts)
+    onUnmounted(() => {
+      isUnmounted = true
+      destroyECharts()
+    })
 
     return (): (VNode | null)[] => [
       props.title

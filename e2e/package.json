@@ -27,8 +27,8 @@
     "e2e:dev-webpack": "cross-env E2E_COMMAND=dev E2E_BUNDLER=webpack playwright test"
   },
   "dependencies": {
-    "@iconify-json/vscode-icons": "^1.2.101",
-    "@videojs/html": "10.7.0",
+    "@iconify-json/vscode-icons": "^1.2.102",
+    "@videojs/html": "10.7.1",
     "@vuepress/bundler-rspack": "catalog:",
     "@vuepress/bundler-vite": "catalog:",
     "@vuepress/bundler-webpack": "catalog:",

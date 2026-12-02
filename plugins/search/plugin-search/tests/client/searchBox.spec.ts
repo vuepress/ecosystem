@@ -157,9 +157,11 @@ describe('search box', () => {
     await input.trigger('focus')
     await input.setValue('guide')
     await flushPromises()
+
     expect(wrapper.find('.suggestions').exists()).toBe(true)
 
     await input.trigger('blur')
+
     expect(wrapper.find('.suggestions').exists()).toBe(false)
   })
 
@@ -180,13 +182,16 @@ describe('search box', () => {
     expect(getFocused()).toBe('0')
 
     await input.trigger('keydown', { key: 'ArrowDown' })
+
     expect(getFocused()).toBe('1')
 
     await input.trigger('keydown', { key: 'ArrowUp' })
+
     expect(getFocused()).toBe('0')
 
     // wrapping around
     await input.trigger('keydown', { key: 'ArrowUp' })
+
     expect(getFocused()).toBe('1')
   })
 
@@ -231,6 +236,7 @@ describe('search box', () => {
     // `guide` only matches a single suggestion, the stale focus index must reset
     await input.setValue('guide')
     await flushPromises()
+
     expect(wrapper.findAll('.suggestion')).toHaveLength(1)
 
     await input.trigger('keydown', { key: 'Enter' })
@@ -267,6 +273,7 @@ describe('search box', () => {
       key: 's',
     })
     document.body.dispatchEvent(onBody)
+
     expect(onBody.defaultPrevented).toBe(true)
 
     input.element.focus()
@@ -276,6 +283,7 @@ describe('search box', () => {
       key: 's',
     })
     input.element.dispatchEvent(onInput)
+
     expect(onInput.defaultPrevented).toBe(false)
   })
 })

@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { handleInclude } from '../src/node/remark-plugins/remarkInclude'
+import { handleInclude } from '../src/node/remark-plugins/remarkInclude.js'
 
 const fixtureContent = [
   '// #region other',

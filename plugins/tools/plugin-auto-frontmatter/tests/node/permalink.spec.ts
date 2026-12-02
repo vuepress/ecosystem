@@ -40,11 +40,13 @@ describe(createPermalink, () => {
 
     const crc16Data: AutoFrontmatterData = {}
     createPermalink({ ...options, algorithm: 'crc16' })(crc16Data, context)
+
     // CRC-16/XMODEM of "123456789"
     expect(crc16Data.permalink).toBe('/31c3')
 
     const crc32Data: AutoFrontmatterData = {}
     createPermalink({ ...options, algorithm: 'crc32' })(crc32Data, context)
+
     // CRC-32/ISO-HDLC of "123456789"
     expect(crc32Data.permalink).toBe('/cbf43926')
   })
@@ -155,11 +157,13 @@ describe(createPermalink, () => {
 
     const first: AutoFrontmatterData = {}
     createPermalink(options)(first, context)
+
     expect(first.permalink).not.toBe('/31c3')
 
     // the salted value is stable
     const second: AutoFrontmatterData = {}
     createPermalink(options)(second, context)
+
     expect(second.permalink).toBe(first.permalink)
   })
 
@@ -208,6 +212,7 @@ describe(createPermalink, () => {
       )
 
       const result = await readSourceFile(app.dir.source(), 'b.md')
+
       expect(getPermalink(result)).not.toBe('/31c3')
     } finally {
       app.cleanup()

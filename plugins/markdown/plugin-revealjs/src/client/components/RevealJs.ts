@@ -97,8 +97,6 @@ export const RevealJs = defineComponent({
       const container = presentationContainer.value
 
       if (container) {
-        container.dataset.theme = props.theme
-
         loading.value = true
 
         reveal = await renderRevealJs(container)
@@ -124,8 +122,11 @@ export const RevealJs = defineComponent({
         h(
           'div',
           {
-            ref: presentationContainer,
-            class: ['reveal', 'reveal-viewport'],
+            'ref': presentationContainer,
+            'class': ['reveal', 'reveal-viewport'],
+            // The theme selects the Reveal.js variables, so it is rendered
+            // with the container to be available before hydration.
+            'data-theme': props.theme,
             id,
           },
           h('div', {

@@ -228,11 +228,13 @@ describe(markdownRawPlugin, () => {
     const isolated = await postcss(plugins).process('h1 { color: red; }', {
       from: 'custom.css',
     })
+
     expect(isolated.css).toContain(':not(:where(.vp-raw, .vp-raw *))')
 
     const untouched = await postcss(plugins).process('h1 { color: red; }', {
       from: 'other.css',
     })
+
     expect(untouched.css).toBe('h1 { color: red; }')
   })
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { writeSourceMarkdown } from '../../utils/source'
+import { writeSourceMarkdown } from '../../utils/source.js'
 
 const restoreMarkdownContent = async (): Promise<void> => {
   await writeSourceMarkdown(

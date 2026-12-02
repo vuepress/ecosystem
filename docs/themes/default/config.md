@@ -139,11 +139,15 @@ String items, `children` and `prefix` are the syntax of the classic theme; they 
 
 The text of a link item or a children item. It is required for a children item.
 
-For a link item it can be omitted: the theme falls back to the `title` of the page metadata, so a navbar item only needs its `link` and is labelled like the page it leads to.
+For a link item it can be omitted: the theme falls back to the `title` of the page metadata, so a navbar item only needs its `link` and is labelled like the page it leads to. The fallback needs the route of the page, so it only applies to a string `link`: when `link` is a function, `text` is required, otherwise the item is rendered without a label.
 
 @`navbar[*].link` type=`string | ((payload: ThemePageData) => string)`
 
 The link of a link item. Pass a function to compute the link from the current page data, e.g. to keep the reader inside a versioned directory.
+
+The callback is serialized into the client bundle, so it must be self-contained: it cannot reference anything outside the callback itself — a variable of the module scope where the theme config is written, a closure variable, or an imported symbol. Such a reference fails at render time with a `ReferenceError` in the browser, which the build does not report as an error.
+
+The returned link is resolved against the current page, like a relative `link` of a page. Return an absolute path (starting with `/`) or a complete URL to get a stable target, as the group `base` and `prefix` are applied to string links only.
 
 @`navbar[*].icon` type=string
 
@@ -445,6 +449,8 @@ Its fields are:
 @@`editLink.pattern` type=`string | ((payload: ThemePageData) => string)` required
 
 The pattern of the link. In a string pattern, `:path` is replaced by the file path of the page relative to the source directory, for example `'https://github.com/owner/repo/edit/main/docs/:path'`. A function receives the page data and returns the URL, which is useful when the repository or the branch is derived from the page.
+
+The callback is serialized into the client bundle, so it must be self-contained: it cannot reference anything outside the callback itself — a variable of the module scope where the theme config is written, a closure variable, or an imported symbol. Such a reference fails at render time with a `ReferenceError` in the browser, which the build does not report as an error.
 
 @@`editLink.text` type=string default=`'Edit this page'`
 

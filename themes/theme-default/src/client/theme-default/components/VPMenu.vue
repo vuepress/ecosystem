@@ -19,7 +19,7 @@ defineProps<{
           v-bind="item.props"
           menu
         />
-        <VPMenuGroup v-else :text="item.text" :items="item.items" />
+        <VPMenuGroup v-else :text="item.text" :items="item.items ?? []" />
       </template>
     </ul>
 

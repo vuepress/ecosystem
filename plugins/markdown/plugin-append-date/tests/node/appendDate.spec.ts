@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { Page } from 'vuepress/core'
 
 import { appendDateToPage } from '../../src/node/appendDate.js'
+import { appendDatePlugin } from '../../src/node/appendDatePlugin.js'
 import { getDateString } from '../../src/node/formatDate.js'
 
 const CREATED_TIME = 1_700_000_000_000
@@ -47,6 +48,12 @@ const countFrontmatterDelimiters = (content: string): number =>
 // An LF that is not part of a CRLF means the EOL style was mixed
 const hasLoneLf = (content: string): boolean =>
   content.replaceAll('\r\n', '').includes('\n')
+
+describe(appendDatePlugin, () => {
+  it('should use the published package name as the plugin name', () => {
+    expect(appendDatePlugin({}).name).toBe('@vuepress/plugin-append-date')
+  })
+})
 
 describe(appendDateToPage, () => {
   it('should prepend the date to LF frontmatter', async () => {

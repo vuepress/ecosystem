@@ -7,15 +7,7 @@ import {
 } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  onMounted,
-  ref,
-  shallowRef,
-  useId,
-} from 'vue'
+import { computed, defineComponent, h, onMounted, ref, useId } from 'vue'
 
 import { useMermaidOptions } from '../helpers/index.js'
 import { DOWNLOAD_ICON, PREVIEW_ICON } from '../utils/index.js'
@@ -50,7 +42,6 @@ export default defineComponent({
     const id = useId()
     const isDarkMode = useDarkMode()
     const { themeVariables, ...mermaidOptions } = useMermaidOptions()
-    const mermaidElement = shallowRef<HTMLElement>()
 
     const code = computed(() => decodeData(props.code))
 
@@ -135,7 +126,6 @@ export default defineComponent({
       h(
         'div',
         {
-          ref: mermaidElement,
           class: 'mermaid-wrapper',
         },
         svgCode.value

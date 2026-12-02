@@ -30,7 +30,7 @@ export interface SearchClientOptions {
   /** Max stored result history count 存储结果历史的最大数量 */
   resultHistoryCount: number
   /** Hotkeys of the search box 搜索框的热键 */
-  hotKeys: KeyOptions[]
+  hotKeys: (KeyOptions | string)[]
   /** Filename of the search worker 搜索工作线程的文件名 */
   worker: string
 }

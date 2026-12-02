@@ -1,6 +1,6 @@
 // oxlint-disable promise/prefer-await-to-callbacks
 import type { DocSearchProps } from '@docsearch/js'
-import { isMacOS, isiPad } from '@vuepress/helper/client'
+import { isFocusingTextControl, isMacOS, isiPad } from '@vuepress/helper/client'
 import { useEventListener } from '@vueuse/core'
 import type { ComputedRef } from 'vue'
 
@@ -21,7 +21,10 @@ export const useDocSearchHotkeyListener = (
       event.key === 'k' &&
       (isMacOS() || isiPad() ? event.metaKey : event.ctrlKey)
     const triggeredBySlashKey =
-      keyboardShortcuts['/'] !== false && event.key === '/'
+      keyboardShortcuts['/'] !== false &&
+      event.key === '/' &&
+      // do not steal the slash while the user is typing in a text control
+      !isFocusingTextControl(event.target!)
 
     if (triggerByHotKey || triggeredBySlashKey) {
       event.preventDefault()

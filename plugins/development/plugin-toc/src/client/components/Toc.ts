@@ -82,9 +82,9 @@ const renderLink = (
     return h(
       RouteLink,
       {
-        to: hash,
-        class: linkClass,
-        ariaLabel: header.title,
+        'to': hash,
+        'class': linkClass,
+        'aria-label': header.title,
       },
       () => header.title,
     )
@@ -94,9 +94,9 @@ const renderLink = (
     return h(
       RouterLink,
       {
-        to: hash,
-        class: linkClass,
-        ariaLabel: header.title,
+        'to': hash,
+        'class': linkClass,
+        'aria-label': header.title,
       },
       () => header.title,
     )
@@ -105,9 +105,9 @@ const renderLink = (
   return h(
     'a',
     {
-      href: hash,
-      class: linkClass,
-      ariaLabel: header.title,
+      'href': hash,
+      'class': linkClass,
+      'aria-label': header.title,
     },
     header.title,
   )

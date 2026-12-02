@@ -9,9 +9,7 @@ defineProps<{
   active: boolean
 }>()
 
-defineEmits<{
-  (e: 'click'): void
-}>()
+defineEmits<(e: 'click') => void>()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 

@@ -87,7 +87,7 @@ export const useCopyCode = ({
   }
 
   const appendCopyButton = (): void => {
-    document.body.classList.toggle('no-copy-code', !enabled.value)
+    document.body.classList.toggle('vp-no-copy-code', !enabled.value)
     if (!enabled.value) return
 
     document
