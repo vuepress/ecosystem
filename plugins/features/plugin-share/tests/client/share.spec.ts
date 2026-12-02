@@ -300,4 +300,27 @@ describe('share component', () => {
         ?.classList.contains('vp-share-popup-leave'),
     ).toBe(true)
   })
+
+  it('should open the share link without a window opener when the QR code fails', async () => {
+    const { toDataURL } = await import('qrcode')
+
+    vi.mocked(toDataURL).mockRejectedValueOnce(new Error('QR code error'))
+
+    const open = vi
+      .spyOn(window, 'open')
+      .mockReturnValue({ focus: vi.fn<() => void>() } as unknown as Window)
+    const wrapper = await mountShare({ services: 'qrcode' })
+
+    await wrapper.find('.vp-share-button').trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(open).toHaveBeenCalledWith(
+      expect.stringMatching(/^https?:\/\//u),
+      '_blank',
+      'noopener,noreferrer',
+    )
+
+    open.mockRestore()
+  })
 })
