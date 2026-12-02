@@ -245,13 +245,16 @@ describe(useSassPalettePlugin, () => {
       expect(count()).toBe(0)
 
       useSassPalettePlugin(app, { id: 'hope' })
+
       expect(count()).toBe(1)
 
       // the same id is not registered twice
       useSassPalettePlugin(app, { id: 'hope' })
+
       expect(count()).toBe(1)
 
       useSassPalettePlugin(app, { id: 'other' })
+
       expect(count()).toBe(2)
     } finally {
       app.cleanup()

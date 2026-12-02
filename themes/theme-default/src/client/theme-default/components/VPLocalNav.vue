@@ -11,9 +11,7 @@ defineProps<{
   open: boolean
 }>()
 
-defineEmits<{
-  (e: 'open-menu'): void
-}>()
+defineEmits<(e: 'open-menu') => void>()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { isHome, hasSidebar, headers, hasLocalNav } = useLayout()

@@ -4,7 +4,7 @@ import { flushPromises } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
 import { VPCodeTabs } from '../../src/client/components/VPCodeTabs.js'
 import { VPTabs } from '../../src/client/components/VPTabs.js'
@@ -17,6 +17,13 @@ const tabsSlots = {
   title1: (): VNode => h('span', 'TypeScript'),
   tab0: (): VNode => h('div', { class: 'panel-js' }, 'JavaScript content'),
   tab1: (): VNode => h('div', { class: 'panel-ts' }, 'TypeScript content'),
+}
+
+/** Slots of a group with a third tab, used to grow the tab list after mounting */
+const grownTabsSlots = {
+  ...tabsSlots,
+  title2: (): VNode => h('span', 'Markdown'),
+  tab2: (): VNode => h('div', { class: 'panel-md' }, 'Markdown content'),
 }
 
 const TabsHost = defineComponent({
@@ -94,6 +101,32 @@ describe('regular tabs', () => {
     expect(wrapper.findAll('.vp-tab-nav')[0].classes()).toContain('active')
   })
 
+  it('should keep the panel ids in sync when the tabs are added', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }])
+    const Host = defineComponent({
+      name: 'GrowingTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: data.value }, grownTabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    data.value = [{ id: 'js' }, { id: 'ts' }, { id: 'md' }]
+    await flushPromises()
+
+    const ids = wrapper.findAll('.vp-tab').map((el) => el.attributes('id'))
+    const navs = wrapper.findAll('.vp-tab-nav')
+
+    expect(ids).toHaveLength(3)
+    expect(new Set(ids).size).toBe(3)
+
+    // every panel has its own id, and every tab button points at it
+    for (const [index, id] of ids.entries()) {
+      expect(id).toBeTruthy()
+      expect(navs[index].attributes('aria-controls')).toBe(id)
+    }
+  })
+
   it('should render nothing when there is no tab', async () => {
     const html = await renderVuePress({ rootComponent: EmptyTabsHost })
 
@@ -160,6 +193,32 @@ describe('code tabs', () => {
     expect(groups[1].findAll('.vp-code-tab-nav')[0].classes()).not.toContain(
       'active',
     )
+  })
+
+  it('should keep the panel ids in sync when the tabs are added', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }])
+    const Host = defineComponent({
+      name: 'GrowingCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPCodeTabs, { data: data.value }, grownTabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    data.value = [{ id: 'js' }, { id: 'ts' }, { id: 'md' }]
+    await flushPromises()
+
+    const ids = wrapper.findAll('.vp-code-tab').map((el) => el.attributes('id'))
+    const navs = wrapper.findAll('.vp-code-tab-nav')
+
+    expect(ids).toHaveLength(3)
+    expect(new Set(ids).size).toBe(3)
+
+    // every panel has its own id, and every tab button points at it
+    for (const [index, id] of ids.entries()) {
+      expect(id).toBeTruthy()
+      expect(navs[index].attributes('aria-controls')).toBe(id)
+    }
   })
 
   it('should restore the stored tab of the group', async () => {

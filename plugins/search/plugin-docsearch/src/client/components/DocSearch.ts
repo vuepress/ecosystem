@@ -1,6 +1,14 @@
-import type { DocSearchProps } from '@docsearch/js'
+import type { DocSearchInstance, DocSearchProps } from '@docsearch/js'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { useLang, useRouteLocale } from 'vuepress/client'
 
 import type { DocSearchOptions } from '../../shared/index.js'
@@ -38,6 +46,9 @@ export const DocSearch = defineComponent({
 
     const hasInitialized = ref(false)
     const hasTriggered = ref(false)
+    let docSearchInstance: DocSearchInstance | undefined
+    let stopPolling: (() => void) | undefined
+    let isUnmounted = false
 
     // resolve docsearch options for current locale
     const options = computed<DocSearchProps>(() => {
@@ -50,21 +61,75 @@ export const DocSearch = defineComponent({
       }
     })
 
-    /** Import docsearch js and initialize */
-    const initialize = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    /**
+     * Import docsearch js and initialize
+     *
+     * @returns The DocSearch instance / DocSearch 实例
+     */
+    const initialize = async (): Promise<DocSearchInstance | undefined> => {
+      if (__VUEPRESS_SSR__ || isUnmounted) return undefined
 
       const { default: docsearch } = await import('@docsearch/js')
-      const { indices, ...rest } = options.value
 
-      docsearch({
+      if (isUnmounted) return undefined
+
+      // destroy the previous instance when the locale changes
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
+
+      const { indices, ...rest } = options.value
+      const instance = docsearch({
         ...docsearchShim,
         ...rest,
         container: `#${props.containerId}`,
         indices: getIndices(indices, lang.value),
       })
+      docSearchInstance = instance
       // mark as initialized
       hasInitialized.value = true
+
+      return instance
+    }
+
+    /**
+     * Reset the state after a failed initialization or open
+     *
+     * @param err - The error / 错误
+     */
+    const handleDocSearchError = (err: unknown): void => {
+      stopPolling?.()
+      stopPolling = undefined
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
+      hasInitialized.value = false
+      hasTriggered.value = false
+      // oxlint-disable-next-line no-console
+      console.error('[@vuepress/plugin-docsearch] Failed to initialize', err)
+    }
+
+    /** Initialize DocSearch and open it */
+    const openDocSearch = async (): Promise<void> => {
+      try {
+        const instance = await initialize()
+
+        if (isUnmounted || __VUEPRESS_SSR__) return
+
+        // Prefer the instance API, so the modal opens even when hotkeys are
+        // disabled. Fall back to synthetic keydown for older versions.
+        if (instance && typeof instance.open === 'function') instance.open()
+        else stopPolling = pollToOpenDocSearch()
+      } catch (err) {
+        handleDocSearchError(err)
+      }
+    }
+
+    /** Re-initialize DocSearch after the route locale changes */
+    const reinitialize = async (): Promise<void> => {
+      try {
+        await initialize()
+      } catch (err) {
+        handleDocSearchError(err)
+      }
     }
 
     /** Trigger docsearch initialization and open it */
@@ -72,19 +137,28 @@ export const DocSearch = defineComponent({
       if (hasTriggered.value || hasInitialized.value) return
       // mark as triggered
       hasTriggered.value = true
-      // initialize and open
-      void initialize()
-      pollToOpenDocSearch()
-      // re-initialize when route locale changes
-      watch(routeLocale, initialize)
+      void openDocSearch()
     }
 
     // trigger when hotkey is pressed
     useDocSearchHotkeyListener(options, startDocsearch)
 
+    // re-initialize when route locale changes after the first open
+    watch(routeLocale, () => {
+      if (hasInitialized.value) void reinitialize()
+    })
+
     // preconnect to algolia
     onMounted(() => {
       preconnectToAlgolia(options.value.appId)
+    })
+
+    onBeforeUnmount(() => {
+      isUnmounted = true
+      stopPolling?.()
+      stopPolling = undefined
+      docSearchInstance?.destroy()
+      docSearchInstance = undefined
     })
 
     return (): (VNode | null)[] => [

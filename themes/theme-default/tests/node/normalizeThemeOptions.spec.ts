@@ -164,7 +164,9 @@ describe(normalizeThemeConfig, () => {
       })
 
       expect(socialLinks).toHaveLength(1)
+
       const [socialLink] = socialLinks!
+
       expect(socialLink.link).toBe('https://github.com/vuepress/ecosystem')
       expect(socialLink.ariaLabel).toBe('GitHub repository')
       expect((socialLink.icon as { svg: string }).svg).toMatch(/^<svg/u)
@@ -279,6 +281,7 @@ describe(normalizeThemeConfig, () => {
       })
 
       const zhLocale = config.locales?.['/zh/'] as { label?: string }
+
       expect(zhLocale.label).toBe('简体中文')
     })
   })

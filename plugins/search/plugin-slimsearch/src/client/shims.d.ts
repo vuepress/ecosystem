@@ -20,4 +20,5 @@ declare module '@temp/slimsearch/store.js' {
 
 declare module '@temp/slimsearch/worker-options.js' {
   export const sortStrategy: 'max' | 'total'
+  export const languages: Record<string, string>
 }

@@ -3,8 +3,8 @@ import type { App } from 'vue'
 import { watch } from 'vue'
 import { DEVTOOLS } from 'vuepress/client'
 
-import type { ThemeDataRef } from './useThemeData'
-import type { ThemeLocaleDataRef } from './useThemeLocaleData'
+import type { ThemeDataRef } from './useThemeData.js'
+import type { ThemeLocaleDataRef } from './useThemeLocaleData.js'
 
 const PLUGIN_ID = 'org.vuejs.vuepress.plugin-theme-data'
 const PLUGIN_LABEL = 'VuePress Theme Data'

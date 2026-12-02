@@ -198,10 +198,10 @@ describe('photo swipe client config', () => {
       // message of the resolved locale
       expect(instance.options.errorMsg).toBe('The image cannot be loaded')
       expect(dataSource[0].html).toBe(
-        '<div class="photo-swipe-error"><div class="pswp__error-msg">The image cannot be loaded</div></div>',
+        '<div class="vp-photo-swipe-error"><div class="pswp__error-msg">The image cannot be loaded</div></div>',
       )
       expect(dataSource[1].html).toBe(
-        '<div class="photo-swipe-error"><div class="pswp__error-msg">The image cannot be loaded</div></div>',
+        '<div class="vp-photo-swipe-error"><div class="pswp__error-msg">The image cannot be loaded</div></div>',
       )
       expect(instance.refreshSlideContent).toHaveBeenCalledWith(0)
       expect(instance.refreshSlideContent).toHaveBeenCalledWith(1)
@@ -230,7 +230,7 @@ describe('photo swipe client config', () => {
 
       expect(instance.options.errorMsg).toBe('The image is broken')
       expect(dataSource[1].html).toBe(
-        '<div class="photo-swipe-error"><div class="pswp__error-msg">The image is broken</div></div>',
+        '<div class="vp-photo-swipe-error"><div class="pswp__error-msg">The image is broken</div></div>',
       )
     } finally {
       decode.mockResolvedValue(undefined)

@@ -1,6 +1,10 @@
 import type { App } from 'vuepress/core'
 
 import type { ThemeData } from '../shared/index.js'
+import {
+  DESERIALIZE_FUNCTIONS,
+  serializeFunctions,
+} from './utils/fnSerialize.js'
 
 const HMR_CODE = `
 if (import.meta.webpackHot) {
@@ -29,11 +33,20 @@ export const prepareThemeData = async (
   app: App,
   themeData: ThemeData,
 ): Promise<void> => {
-  // theme data file content
+  // the functions of the theme data are collected here, and emitted as plain
+  // code next to the data, so that the client restores them without `eval`
+  const fns: string[] = []
+  const dataStr = JSON.stringify(
+    JSON.stringify(serializeFunctions(themeData, fns)),
+  )
+
+  // theme data file content — the deserializer is only emitted when it is
+  // needed, so that the common case stays a plain JSON module
+  const themeDataExport = fns.length
+    ? `deserializeFunctions(JSON.parse(${dataStr}), [${fns.join(', ')}])`
+    : `JSON.parse(${dataStr})`
   let content = `\
-export const themeData = JSON.parse(${JSON.stringify(
-    JSON.stringify(themeData),
-  )})
+${fns.length ? `${DESERIALIZE_FUNCTIONS};\n` : ''}export const themeData = ${themeDataExport}
 `
 
   // inject HMR code

@@ -1,4 +1,4 @@
-import type { CodeParser } from './getCodeParser'
+import type { CodeParser } from './getCodeParser.js'
 
 export type HighlightLinesRange = [start: number, end: number]
 

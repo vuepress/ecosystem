@@ -357,10 +357,19 @@ An unquoted value ends at the first whitespace, so values containing spaces must
 
 The following table covers the PR / build / release workflows. The repo also has issue-triage automation (`issue-commented.yml`, `issue-daily.yml`, `issue-labeled.yml`) which are not relevant to code changes.
 
-| Workflow       | Trigger        | What it does                            |
-| -------------- | -------------- | --------------------------------------- |
-| `check.yml`    | Push / PR      | Lint, type-check, unit tests            |
-| `e2e.yml`      | Push / PR      | Playwright e2e tests (dev + build)      |
-| `coverage.yml` | Push to `main` | Code coverage report (Coveralls)        |
-| `docs.yml`     | Push to `main` | Deploys the documentation site          |
-| `release.yml`  | Manual         | Full release pipeline incl. docs deploy |
+| Workflow       | Trigger                      | What it does                                        |
+| -------------- | ---------------------------- | --------------------------------------------------- |
+| `check.yml`    | PR / push to `main`          | Lint, docs builds (3 bundlers), unit tests          |
+| `e2e.yml`      | PR / push to `main`          | Playwright e2e on Node 26 × 3 OS × 3 bundlers       |
+| `coverage.yml` | Push to `main`               | Code coverage report (Coveralls)                    |
+| `docs.yml`     | Push to `main`               | Deploys the documentation site                      |
+| `codeql.yml`   | PR / push to `main` / weekly | CodeQL analysis for Actions and JS/TS               |
+| `release.yml`  | Manual                       | Node 22/26 e2e, then publishes and deploys the docs |
+
+Rules that keep the queue short:
+
+- `push` is limited to `main`. Feature branches are covered by `pull_request` only, so a same-repository PR is not tested twice (once for the branch push, once for the PR).
+- Every workflow sets `concurrency` with `cancel-in-progress`, grouped by pull request number (or ref). Pushing a new commit to a PR therefore cancels the previous run instead of queueing it.
+- Pull requests run a single Node.js version (`^26.13.0`). The other supported major (`^22.23.4`) is covered by `release.yml`, which calls the reusable `e2e.yml` for both versions before publishing.
+- To validate a branch that has no pull request, dispatch a workflow against it: `gh workflow run check.yml --ref <branch>`.
+- CodeQL runs from an advanced setup workflow (`codeql.yml`) instead of the dynamic default setup, so its triggers and schedule are explicit: pushes to `main`, pull requests that touch code or workflows, and a weekly cron. Do not re-enable the default setup, the two cannot coexist.

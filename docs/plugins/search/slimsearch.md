@@ -238,11 +238,11 @@ See also: [Customize Index Generation](#customize-index-generation).
 
 @@`indexOptions.tokenize` type=`(text: string, fieldName?: string) => string[]`
 
-Function to tokenize the index field item.
+Function to tokenize the index field item. It only applies to the index built at build time, because a function cannot be embedded into the search worker.
 
 @@`indexOptions.processTerm` type=`(term: string) => string[] | string | false | null | undefined`
 
-Function to process or normalize terms in the index field.
+Function to process or normalize terms in the index field. It only applies to the index built at build time, because a function cannot be embedded into the search worker.
 
 @`indexLocaleOptions` type=`Record<string, SlimSearchIndexOptions>`
 
@@ -332,11 +332,13 @@ Whether to include this page in the search index.
 
 ### Customize Index Generation
 
-You can customize the index generation process using `indexOptions` and `indexLocaleOptions`. This allows you to fine-tune indexing results globally or for specific locales.
+You can customize the index generation process using `indexOptions` and `indexLocaleOptions`. This allows you to fine-tune indexing results globally or for specific locales. The search worker tokenizes the queries with the same tokenizer as the index, based on the language of each locale, so the index and the queries stay consistent.
 
 We use the `Intl.Segmenter` API for tokenization (word-splitting) by default. Tokens are lowercased and the diacritics of their letters are folded, so that `VuePress` matches `vuepress` and `Café` matches `cafe`. While this works well for most languages, you might want to provide a custom `tokenize` function for specific languages to improve search accuracy.
 
 When you provide a custom `tokenize` (or `processTerm`), set the [`querySplitter`](#definesearchconfig) option to split words the same way, otherwise the queries will not match the index.
+
+A custom `tokenize` or `processTerm` function cannot be embedded into the search worker. It only applies to the index built at build time, while the worker tokenizes the queries with the default tokenizer of the locale language and logs a warning. Search results may therefore not match the index unless the custom functions normalize terms the same way as the default tokenizer.
 
 ::: warning Browser support
 

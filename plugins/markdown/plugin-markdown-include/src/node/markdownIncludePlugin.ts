@@ -67,17 +67,18 @@ export const markdownIncludePlugin =
           const env = state.env as IncludeEnv & MarkdownEnv
           const { includedFiles = [], filePathRelative } = env
 
-          if (includedFiles.length) {
-            ;(((env.frontmatter ??= {}).gitInclude as string[] | undefined) ??=
-              []).push(
-              ...includedFiles.map((file) =>
-                path.relative(
-                  path.resolve(source, filePathRelative!, '..'),
-                  path.resolve(source, filePathRelative!, file),
-                ),
-              ),
-            )
-          }
+          // Virtual pages have no file, so they get a `null` relative path.
+          // The git plugin ignores the `gitInclude` of such pages, so skip them.
+          if (!includedFiles.length || filePathRelative == null) return
+
+          const dirname = path.resolve(source, filePathRelative, '..')
+
+          ;(((env.frontmatter ??= {}).gitInclude as string[] | undefined) ??=
+            []).push(
+            ...includedFiles.map((file) =>
+              path.relative(dirname, path.resolve(source, file)),
+            ),
+          )
         })
       },
       extendsPage: ({ deps, markdownEnv }) => {

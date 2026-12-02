@@ -65,12 +65,14 @@ describe('navbar dropdown', () => {
 
     // the mobile trigger opens the menu
     await buttons[1].trigger('click')
+
     expect(
       buttons.map((button) => button.attributes('aria-expanded')),
     ).toStrictEqual(['true', 'true', 'false', 'false'])
 
     // a keyboard activation of the desktop trigger closes it
     await buttons[0].trigger('click', { detail: 0 })
+
     expect(
       buttons.map((button) => button.attributes('aria-expanded')),
     ).toStrictEqual(['false', 'false', 'false', 'false'])

@@ -2,6 +2,8 @@ name: check
 
 on:
   push:
+    branches:
+      - main
     paths-ignore:
       - '**.md'
   pull_request:
@@ -12,9 +14,16 @@ on:
 permissions:
   contents: read
 
+# A newer commit on the same pull request replaces the previous run, so a PR
+# never queues its history. `ref` covers pushes to `main` and manual runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
       - name: Checkout

@@ -43,7 +43,7 @@ function isChildActive(navItem: NavItem): boolean {
     })
   }
 
-  return navItem.items.some(isChildActive)
+  return (navItem.items ?? []).some((child) => isChildActive(child))
 }
 
 // screen accordion state — resets when the screen unmounts
@@ -61,7 +61,7 @@ function toggle() {
     class="vp-nav-menu-group"
     :text="item.text"
     :icon="item.icon"
-    :items="item.items"
+    :items="item.items ?? []"
   />
 
   <VPFlyout
@@ -73,7 +73,7 @@ function toggle() {
     }"
     :icon="item.icon"
     :button="item.text"
-    :items="item.items"
+    :items="item.items ?? []"
   />
 
   <div
@@ -105,7 +105,7 @@ function toggle() {
         <li v-else-if="'component' in child">
           <component :is="child.component" v-bind="child.props" screen-menu />
         </li>
-        <VPMenuGroup v-else :text="child.text" :items="child.items" />
+        <VPMenuGroup v-else :text="child.text" :items="child.items ?? []" />
       </template>
     </ul>
   </div>

@@ -304,8 +304,10 @@ describe('catalog component', () => {
         // the default getter reads `meta.title`, which is absent here
         expect(html).toContain('Custom B')
         expect(html).not.toContain('vp-empty-catalog')
+
         // the documented `order` is honoured
         assertOrdered(html, ['/guide/b/', '/guide/a/'])
+
         // the documented `content` is rendered instead of the title
         expect(html).toContain('custom-content')
         expect(html).not.toContain('Custom A')

@@ -124,6 +124,7 @@ describe('setup photo swipe', () => {
     element.onInit!(link)
 
     photoSwipe.emit('change')
+
     expect(link.getAttribute('href')).toBe('https://example.com/a.png')
 
     // the image of the slide failed to load and an error placeholder is shown
@@ -146,11 +147,12 @@ describe('setup photo swipe', () => {
 
     element.onInit!(wrapper)
 
-    const bullets = [...wrapper.querySelectorAll('.photo-swipe-bullet')]
+    const bullets = [...wrapper.querySelectorAll('.vp-photo-swipe-bullet')]
 
     expect(bullets).toHaveLength(3)
 
     ;(bullets[2] as HTMLElement).click()
+
     expect(photoSwipe.stub.goTo).toHaveBeenCalledWith(2)
 
     photoSwipe.stub.currIndex = 2
