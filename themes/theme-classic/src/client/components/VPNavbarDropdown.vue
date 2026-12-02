@@ -131,26 +131,26 @@ onContentUpdated(() => {
             </h4>
 
             <ul class="vp-navbar-dropdown-subitem-wrapper">
-              <li
+              <template
                 v-for="grandchild in child.children"
-                :key="grandchild.link"
-                class="vp-navbar-dropdown-subitem"
+                :key="grandchild.link ?? grandchild.text"
               >
-                <VPAutoLink
-                  v-if="grandchild.link"
-                  :config="toLinkItem(grandchild)"
-                  @focusout="
-                    () => {
-                      if (
-                        isLastItemOfArray(grandchild, child.children) &&
-                        isLastItemOfArray(child, config.children)
-                      ) {
-                        toggleOpen(false)
+                <li v-if="grandchild.link" class="vp-navbar-dropdown-subitem">
+                  <VPAutoLink
+                    :config="toLinkItem(grandchild)"
+                    @focusout="
+                      () => {
+                        if (
+                          isLastItemOfArray(grandchild, child.children) &&
+                          isLastItemOfArray(child, config.children)
+                        ) {
+                          toggleOpen(false)
+                        }
                       }
-                    }
-                  "
-                />
-              </li>
+                    "
+                  />
+                </li>
+              </template>
             </ul>
           </template>
 
