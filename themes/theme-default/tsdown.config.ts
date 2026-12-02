@@ -76,7 +76,9 @@ const client: UserConfig = {
   ],
 }
 
-const node: UserConfig = tsdownConfig('node/index', {
+// `shared/index` is emitted next to the node entry so that the declarations of
+// `client/index` can import the shared types
+const node: UserConfig = tsdownConfig(['node/index', 'shared/index'], {
   dts: true,
   clean: false,
 })
