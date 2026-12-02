@@ -1,6 +1,12 @@
 import { defaultTheme, getEditLinkPattern } from '@vuepress/theme-default'
 
-import { navbarEn, navbarZh, sidebarEn, sidebarZh } from './configs/index.js'
+import {
+  hostname,
+  navbarEn,
+  navbarZh,
+  sidebarEn,
+  sidebarZh,
+} from './configs/index.js'
 
 // The docs site is written in the classic theme syntax: string items, `prefix`
 // and `children` are normalized by the default theme at build time.
@@ -23,7 +29,7 @@ const editLinkEn = {
 
 export default defaultTheme({
   logo: '/images/hero.png',
-  hostname: 'https://ecosystem.vuejs.press',
+  hostname,
   navbar: navbarConfigEn,
   sidebar: sidebarConfigEn,
   editLink: editLinkEn,

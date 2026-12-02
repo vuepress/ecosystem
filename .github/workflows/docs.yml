@@ -12,6 +12,10 @@ jobs:
   deploy-github-docs:
     name: Deploy ecosystem docs to Github Pages
     runs-on: ubuntu-latest
+    env:
+      # the mirror is served from a sub path of the organization site
+      BASE: /ecosystem/
+      SITE_HOSTNAME: https://vuepress.github.io
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -29,9 +33,11 @@ jobs:
 
       - name: Docs build
         env:
-          BASE: /ecosystem/
           NODE_OPTIONS: --max_old_space_size=8192
         run: pnpm run --filter @vuepress/ecosystem-docs docs:build
+
+      - name: Check docs deployment
+        run: pnpm run docs:check
 
       - name: Deploy docs
         uses: JamesIves/github-pages-deploy-action@v4

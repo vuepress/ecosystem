@@ -24,6 +24,7 @@ import { shikiPlugin } from '@vuepress/plugin-shiki'
 import type { Page } from 'vuepress'
 import { path } from 'vuepress/utils'
 
+import { hostname } from './deployment.js'
 import { tocGetter } from './llmstxtTOC.js'
 import { navbarEn, navbarZh } from './navbar/index.js'
 import { getNavIcons } from './navIcons.js'
@@ -56,7 +57,7 @@ export const plugins = [
     indices: ['ecosystem-vuejs'],
   }),
   feedPlugin({
-    hostname: 'https://ecosystem.vuejs.press',
+    hostname,
     atom: true,
     json: true,
     rss: true,
