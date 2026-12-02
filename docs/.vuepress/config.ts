@@ -9,14 +9,14 @@ import type { Page } from 'vuepress'
 import { defineUserConfig } from 'vuepress'
 import { path } from 'vuepress/utils'
 
-import { head, plugins } from './configs/index.js'
+import { base, head, plugins } from './configs/index.js'
 import theme from './theme.js'
 
 const __dirname = import.meta.dirname
 
 export default defineUserConfig({
-  // set site base to default value
-  base: (process.env.BASE as '/' | `/${string}/` | undefined) ?? '/',
+  // the site base, read from `BASE` by `configs/deployment.ts`
+  base,
 
   // extra tags in `<head>`
   head,
