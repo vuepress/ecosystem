@@ -3,17 +3,28 @@ import process from 'node:process'
 
 import picocolors from 'picocolors'
 
-import { base, hostname } from '../docs/.vuepress/configs/deployment.js'
+import {
+  base,
+  hostname,
+  isMirror,
+  productionHostname,
+} from '../docs/.vuepress/configs/deployment.js'
 import { checkDeployment } from './docsDeployment.js'
 
 // Fail when the docs build cannot be served from where it is deployed.
 //
-// Run it after `docs:build` with `unrun scripts/checkDocsDeployment.ts`: the
-// base and the origin are read from the `BASE` and `SITE_HOSTNAME` environment
-// variables, so the GitHub Pages workflow checks its own sub path build.
+// Runs after `docs:build`, with the base and the origin read from the `BASE`
+// and `SITE_HOSTNAME` environment variables, so the GitHub Pages workflow
+// checks its own sub path build.
 
 const DIST = path.resolve(import.meta.dirname, '../docs/.vuepress/dist')
-const errors = await checkDeployment({ base, dist: DIST, hostname })
+const errors = await checkDeployment({
+  base,
+  canonicalHostname: productionHostname,
+  dist: DIST,
+  hostname,
+  indexable: !isMirror,
+})
 
 if (errors.length > 0) {
   console.error(

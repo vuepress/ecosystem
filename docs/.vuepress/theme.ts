@@ -2,8 +2,10 @@ import { defaultTheme, getEditLinkPattern } from '@vuepress/theme-default'
 
 import {
   hostname,
+  isMirror,
   navbarEn,
   navbarZh,
+  productionHostname,
   sidebarEn,
   sidebarZh,
 } from './configs/index.js'
@@ -40,6 +42,10 @@ export default defaultTheme({
   },
 
   themePlugins: {
+    // every page points search engines at the production site, and the mirror
+    // is a build of `main` that must not be indexed on its own
+    seo: { canonical: productionHostname },
+    sitemap: !isMirror,
     copyCode: {
       inline: true,
     },

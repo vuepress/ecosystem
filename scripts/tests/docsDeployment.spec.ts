@@ -6,9 +6,75 @@ import { describe, expect, it } from 'vitest'
 
 import { checkDeployment } from '../docsDeployment.js'
 
-const BASE = '/ecosystem/'
-const HOSTNAME = 'https://vuepress.github.io'
-const SITE_URL = `${HOSTNAME}${BASE}`
+const PRODUCTION = 'https://ecosystem.vuejs.press'
+const MIRROR_HOSTNAME = 'https://vuepress.github.io'
+
+interface Site {
+  base: string
+  hostname: string
+  indexable: boolean
+}
+
+// the production site, served by its own origin at `/`
+const PRODUCTION_SITE: Site = {
+  base: '/',
+  hostname: PRODUCTION,
+  indexable: true,
+}
+// the GitHub Pages mirror, served from a sub path of the organization site
+const MIRROR_SITE: Site = {
+  base: '/ecosystem/',
+  hostname: MIRROR_HOSTNAME,
+  indexable: false,
+}
+
+const siteUrl = (site: Site): string => `${site.hostname}${site.base}`
+
+const page = (site: Site, pagePath: string): string =>
+  [
+    '<html><head>',
+    `<link rel="icon" type="image/png" href="${site.base}images/icons/favicon-16x16.png">`,
+    `<link rel="manifest" href="${site.base}manifest.webmanifest">`,
+    `<link rel="canonical" href="${PRODUCTION}${pagePath}">`,
+    `<link rel="alternate" hreflang="zh-cn" href="${siteUrl(site)}zh/">`,
+    `<meta property="og:url" content="${siteUrl(site)}">`,
+    ...(site.indexable
+      ? []
+      : ['<meta name="robots" content="noindex, nofollow">']),
+    '</head></html>',
+  ].join('')
+
+const MANIFEST = JSON.stringify({
+  start_url: './',
+  icons: ['192', '512'].map((size) => ({
+    src: `images/icons/android-chrome-${size}x${size}.png`,
+  })),
+})
+
+const sitemapXml = (site: Site): string =>
+  [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<urlset>',
+    `<url><loc>${siteUrl(site)}</loc></url>`,
+    `<url><loc>${siteUrl(site)}zh/</loc></url>`,
+    '</urlset>',
+  ].join('')
+
+const robotsTxt = (site: Site): string =>
+  site.indexable
+    ? `User-agent:*\nDisallow:\n\nSitemap: ${siteUrl(site)}sitemap.xml\n`
+    : 'User-agent:*\nDisallow:\n'
+
+const createFiles = (site: Site): Record<string, string> => ({
+  'images/icons/android-chrome-192x192.png': '',
+  'images/icons/android-chrome-512x512.png': '',
+  'images/icons/favicon-16x16.png': '',
+  'index.html': page(site, '/'),
+  'manifest.webmanifest': MANIFEST,
+  'robots.txt': robotsTxt(site),
+  ...(site.indexable ? { 'sitemap.xml': sitemapXml(site) } : {}),
+  'zh/index.html': page(site, '/zh/'),
+})
 
 // write a minimal docs build and return its directory
 const createDist = async (files: Record<string, string>): Promise<string> => {
@@ -40,98 +106,52 @@ const withDist = async (
   }
 }
 
-// replace a string of the index page of a build
-const replaceInIndex = (
+// replace a string in one file of a build
+const replaceIn = (
   files: Record<string, string>,
+  file: string,
   from: string,
   to: string,
 ): Record<string, string> => ({
   ...files,
-  'index.html': files['index.html'].replaceAll(from, to),
+  [file]: files[file].replaceAll(from, to),
 })
 
-const MANIFEST = JSON.stringify({
-  start_url: './',
-  icons: ['192', '512'].map((size) => ({
-    src: `images/icons/android-chrome-${size}x${size}.png`,
-  })),
-})
+const check = (dist: string, site: Site): Promise<string[]> =>
+  checkDeployment({
+    base: site.base,
+    canonicalHostname: PRODUCTION,
+    dist,
+    hostname: site.hostname,
+    indexable: site.indexable,
+  })
 
-// files of a build that is deployable at `https://vuepress.github.io/ecosystem/`
-const createFiles = (): Record<string, string> => ({
-  'images/icons/android-chrome-192x192.png': '',
-  'images/icons/android-chrome-512x512.png': '',
-  'images/icons/favicon-16x16.png': '',
-  'index.html': [
-    '<html><head>',
-    '<link rel="icon" type="image/png" href="/ecosystem/images/icons/favicon-16x16.png">',
-    '<link rel="manifest" href="/ecosystem/manifest.webmanifest">',
-    `<link rel="canonical" href="${SITE_URL}">`,
-    `<link rel="alternate" hreflang="zh-cn" href="${SITE_URL}zh/">`,
-    `<meta property="og:url" content="${SITE_URL}">`,
-    '</head></html>',
-  ].join(''),
-  'manifest.webmanifest': MANIFEST,
-  'robots.txt': `User-agent: *\nDisallow:\n\nSitemap: ${SITE_URL}sitemap.xml\n`,
-  'sitemap.xml': [
-    '<?xml version="1.0" encoding="utf-8"?>',
-    '<urlset>',
-    `<url><loc>${SITE_URL}</loc></url>`,
-    `<url><loc>${SITE_URL}zh/</loc></url>`,
-    '</urlset>',
-  ].join(''),
-  'zh/index.html': `<html><head><link rel="canonical" href="${SITE_URL}zh/"></head></html>`,
-})
+const canonicalLink = (pagePath: string): string =>
+  `<link rel="canonical" href="${PRODUCTION}${pagePath}">`
 
 describe('docs deployment', () => {
-  it('accepts a build served from a sub path', async () => {
-    await withDist(createFiles(), async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toStrictEqual([])
+  it('accepts the production build', async () => {
+    await withDist(createFiles(PRODUCTION_SITE), async (dist) => {
+      await expect(check(dist, PRODUCTION_SITE)).resolves.toStrictEqual([])
     })
   })
 
-  it('accepts a build served from the root of its origin', async () => {
-    const files = {
-      ...replaceInIndex(
-        replaceInIndex(
-          createFiles(),
-          SITE_URL,
-          'https://ecosystem.vuejs.press/',
-        ),
-        BASE,
-        '/',
-      ),
-      'robots.txt': 'Sitemap: https://ecosystem.vuejs.press/sitemap.xml\n',
-      'sitemap.xml':
-        '<urlset><url><loc>https://ecosystem.vuejs.press/</loc></url></urlset>',
-      'zh/index.html':
-        '<html><head><link rel="canonical" href="https://ecosystem.vuejs.press/zh/"></head></html>',
-    }
-
-    await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({
-          base: '/',
-          dist,
-          hostname: 'https://ecosystem.vuejs.press',
-        }),
-      ).resolves.toStrictEqual([])
+  it('accepts the build of the sub path mirror', async () => {
+    await withDist(createFiles(MIRROR_SITE), async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toStrictEqual([])
     })
   })
 
   it('reports a head file outside of the base', async () => {
-    const files = replaceInIndex(
-      createFiles(),
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'index.html',
       '/ecosystem/images/icons/favicon-16x16.png',
       '/images/icons/favicon-16x16.png',
     )
 
     await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
         expect.stringContaining(
           '"/images/icons/favicon-16x16.png" is not served under the base',
         ),
@@ -140,70 +160,152 @@ describe('docs deployment', () => {
   })
 
   it('reports a head file missing from the build', async () => {
-    await withDist(createFiles(), async (dist) => {
+    await withDist(createFiles(MIRROR_SITE), async (dist) => {
       await rm(path.join(dist, 'images/icons/favicon-16x16.png'), {
         force: true,
       })
 
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
         expect.stringContaining('misses its file in the build'),
       )
     })
   })
 
-  it('reports an absolute URL of another origin', async () => {
-    const files = replaceInIndex(
-      createFiles(),
-      `<meta property="og:url" content="${SITE_URL}">`,
-      '<meta property="og:url" content="https://ecosystem.vuejs.press/ecosystem/">',
+  it('reports a page without canonical URL', async () => {
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'index.html',
+      canonicalLink('/'),
+      '',
     )
 
     await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
-        expect.stringContaining(
-          'is not under https://vuepress.github.io/ecosystem/',
-        ),
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining('misses its canonical URL'),
+      )
+    })
+  })
+
+  it('reports a canonical URL of another page', async () => {
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'zh/index.html',
+      canonicalLink('/zh/'),
+      canonicalLink('/'),
+    )
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining(`is not the canonical URL "${PRODUCTION}/zh/"`),
+      )
+    })
+  })
+
+  it('reports an absolute URL of another origin', async () => {
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'index.html',
+      `<meta property="og:url" content="${siteUrl(MIRROR_SITE)}">`,
+      '<meta property="og:url" content="https://example.com/">',
+    )
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining(`is not under ${MIRROR_HOSTNAME}/ecosystem/`),
       )
     })
   })
 
   it('reports a doubled base path', async () => {
-    const files = {
-      ...createFiles(),
-      'sitemap.xml': `<urlset><url><loc>${SITE_URL}${BASE}</loc></url></urlset>`,
-    }
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'index.html',
+      `<meta property="og:url" content="${siteUrl(MIRROR_SITE)}">`,
+      `<meta property="og:url" content="${MIRROR_HOSTNAME}/ecosystem/ecosystem/">`,
+    )
 
     await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
         expect.stringContaining('repeats the base path'),
       )
     })
   })
 
   it('reports a sitemap page missing from the build', async () => {
+    const site = PRODUCTION_SITE
     const files = {
-      ...createFiles(),
-      'sitemap.xml': `<urlset><url><loc>${SITE_URL}missing.html</loc></url></urlset>`,
+      ...createFiles(site),
+      'sitemap.xml': `<urlset><url><loc>${siteUrl(site)}missing.html</loc></url></urlset>`,
     }
 
     await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
+      await expect(check(dist, site)).resolves.toContainEqual(
         expect.stringContaining('misses its page in the build'),
+      )
+    })
+  })
+
+  it('reports a robots.txt that misses the sitemap of the build', async () => {
+    const files = {
+      ...createFiles(MIRROR_SITE),
+      'sitemap.xml': sitemapXml(MIRROR_SITE),
+    }
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining('sitemap.xml" is missing'),
+      )
+    })
+  })
+
+  it('reports a robots.txt that advertises a missing sitemap', async () => {
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'robots.txt',
+      'Disallow:\n',
+      `Disallow:\n\nSitemap: ${siteUrl(MIRROR_SITE)}sitemap.xml\n`,
+    )
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining('advertises a sitemap the build does not have'),
+      )
+    })
+  })
+
+  it('reports a mirror page that may be indexed', async () => {
+    const files = replaceIn(
+      createFiles(MIRROR_SITE),
+      'zh/index.html',
+      '<meta name="robots" content="noindex, nofollow">',
+      '',
+    )
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
+        expect.stringContaining('is not marked "noindex"'),
+      )
+    })
+  })
+
+  it('reports a production page that is not indexable', async () => {
+    const files = replaceIn(
+      createFiles(PRODUCTION_SITE),
+      'index.html',
+      '</head>',
+      '<meta name="robots" content="noindex"></head>',
+    )
+
+    await withDist(files, async (dist) => {
+      await expect(check(dist, PRODUCTION_SITE)).resolves.toContainEqual(
+        expect.stringContaining('is marked "noindex" although it is indexable'),
       )
     })
   })
 
   it('reports a manifest that hard codes the root of its origin', async () => {
     const files = {
-      ...createFiles(),
+      ...createFiles(MIRROR_SITE),
       'manifest.webmanifest': JSON.stringify({
         start_url: '/index.html',
         icons: [{ src: '/images/icons/android-chrome-192x192.png' }],
@@ -211,11 +313,9 @@ describe('docs deployment', () => {
     }
 
     await withDist(files, async (dist) => {
-      await expect(
-        checkDeployment({ base: BASE, dist, hostname: HOSTNAME }),
-      ).resolves.toContainEqual(
+      await expect(check(dist, MIRROR_SITE)).resolves.toContainEqual(
         expect.stringContaining(
-          '"/index.html" resolves to "https://vuepress.github.io/index.html"',
+          `"/index.html" resolves to "${MIRROR_HOSTNAME}/index.html"`,
         ),
       )
     })
@@ -224,9 +324,11 @@ describe('docs deployment', () => {
   it('reports a missing build', async () => {
     await expect(
       checkDeployment({
-        base: BASE,
+        base: MIRROR_SITE.base,
+        canonicalHostname: PRODUCTION,
         dist: path.join(os.tmpdir(), 'docs-deployment-missing'),
-        hostname: HOSTNAME,
+        hostname: MIRROR_SITE.hostname,
+        indexable: MIRROR_SITE.indexable,
       }),
     ).resolves.toContainEqual(expect.stringContaining('build the docs first'))
   })
