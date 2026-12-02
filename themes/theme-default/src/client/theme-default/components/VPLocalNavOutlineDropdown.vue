@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { onKeyStroke } from '@vueuse/core'
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
-import { resolveTitle } from '../composables/useActiveAnchor.js'
 import { useBodyScrollLock } from '../composables/useBodyScrollLock.js'
-import type { ThemeConfig, OutlineItem } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
+import type { OutlineItem } from '../shared.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
+
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   headers: OutlineItem[]
   navHeight: number
 }>()
 
-const theme = useThemeLocaleData<ThemeConfig>()
 const open = ref(false)
 const vh = ref(0)
 const main = useTemplateRef('main')
@@ -85,11 +85,11 @@ function scrollToTop() {
       :class="{ open }"
       @click="toggle"
     >
-      <span class="menu-text">{{ resolveTitle(theme) }}</span>
+      <span class="menu-text">{{ i18n.outlineLabel }}</span>
       <span class="vpi-chevron-right icon" aria-hidden="true" />
     </button>
     <button v-else type="button" @click="scrollToTop">
-      {{ theme.returnToTopLabel || 'Return to top' }}
+      {{ i18n.returnToTopLabel }}
     </button>
     <Transition name="flyout">
       <div
@@ -101,7 +101,7 @@ function scrollToTop() {
       >
         <div class="header">
           <a class="top-link" href="#" @click="scrollToTop">
-            {{ theme.returnToTopLabel || 'Return to top' }}
+            {{ i18n.returnToTopLabel }}
           </a>
         </div>
         <div class="outline">

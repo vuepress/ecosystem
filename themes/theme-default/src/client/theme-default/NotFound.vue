@@ -4,43 +4,35 @@ import { computed } from 'vue'
 import { withBase } from 'vuepress/client'
 
 import { useLangs } from './composables/useLangs.js'
-import type { ThemeConfig } from './shared.js'
+import { useThemeI18n } from './composables/useThemeI18n.js'
+import type { NotFoundOptions, ThemeConfig } from './shared.js'
+
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const { currentLang } = useLangs()
 
-// the classic theme configures a list of messages, the theme keeps the first
-// one as the quote before the config reaches the client
-const notFound = computed(() => {
-  const value = theme.value.notFound
-
-  if (Array.isArray(value)) return { quote: value[0] }
-
-  return value ?? {}
-})
+const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
 </script>
 
 <template>
   <div class="vp-not-found">
     <p class="code">{{ notFound.code ?? '404' }}</p>
     <h1 class="title">
-      <bdi>{{ notFound.title ?? 'PAGE NOT FOUND' }}</bdi>
+      <bdi>{{ i18n.notFoundTitle }}</bdi>
     </h1>
     <div class="divider" />
     <blockquote class="quote">
-      <bdi>{{
-        notFound.quote ??
-        "But if you don't change your direction, and if you keep looking, you may end up where you are heading."
-      }}</bdi>
+      <bdi>{{ i18n.notFoundQuote }}</bdi>
     </blockquote>
 
     <div class="action">
       <a
         class="link"
         :href="withBase(notFound.link ?? currentLang.link)"
-        :aria-label="notFound.linkLabel ?? 'go to home'"
+        :aria-label="notFound.linkLabel || undefined"
       >
-        <bdi>{{ notFound.linkText ?? 'Take me home' }}</bdi>
+        <bdi>{{ i18n.notFoundLinkText }}</bdi>
       </a>
     </div>
   </div>

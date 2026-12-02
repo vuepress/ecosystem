@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { useTemplateRef } from 'vue'
 
-import {
-  resolveTitle,
-  useActiveAnchor,
-} from '../composables/useActiveAnchor.js'
+import { useActiveAnchor } from '../composables/useActiveAnchor.js'
 import { useLayout } from '../composables/useLayout.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const theme = useThemeLocaleData<ThemeConfig>()
+const i18n = useThemeI18n()
 
 const container = useTemplateRef('container')
 const marker = useTemplateRef('marker')
@@ -36,7 +32,7 @@ useActiveAnchor(container, marker)
         id="doc-outline-aria-label"
         role="heading"
       >
-        {{ resolveTitle(theme) }}
+        {{ i18n.outlineLabel }}
       </div>
 
       <VPDocOutlineItem :headers :root="true" />

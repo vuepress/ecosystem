@@ -76,7 +76,7 @@ Logo 和站点标题的链接。它默认为当前语言的主页链接（根语
 
 @`notFound` type=`NotFoundOptions | string[]`
 
-自定义 404 页面的文字。每个字段都会回退到内置的英文文案，因此站点只需设置自己想翻译的字段。
+自定义 404 页面的文字。每个字段都会回退到站点语言的内置文案，因此站点只需设置自己想翻译的字段。
 
 classic 主题的配置项传入的是随机文案列表：只有第一项会作为 `quote`。
 
@@ -102,9 +102,9 @@ classic 主题的配置项传入的是随机文案列表：只有第一项会作
 
 主页链接的文本。
 
-@@`notFound.linkLabel` type=string default=`'go to home'`
+@@`notFound.linkLabel` type=string
 
-主页链接的 `aria-label`。
+主页链接的无障碍标签。未设置时使用链接的可见文本。
 
 @`externalLinkIcon` type=boolean default=`false`
 
@@ -501,7 +501,7 @@ classic 主题的 `editLink: true`、`editLinkText`、`editLinkPattern`、`docsR
 
 ## 无障碍标签 {#accessibility-labels}
 
-主题的每个交互控件都有一个可翻译的标签。默认值都是英文，标签通常会在 [`locales`](#locale) 中翻译。
+主题的每个交互控件都有一个可翻译的标签。每个标签都内置了[所有支持的语言](../../plugins/supported-locales.md)的翻译，并跟随当前站点语言，因此通常无需设置。下文的默认值是英文文案；只要在主题配置或某个语言的配置中设置了，就以你设置的值为准。
 
 :::: fields
 @`darkModeSwitchLabel` type=string default=`'Appearance'`
@@ -531,6 +531,14 @@ classic 主题的 `editLink: true`、`editLinkText`、`editLinkPattern`、`docsR
 @`navMenuLabel` type=string default=`'Main Navigation'`
 
 主导航地标的无障碍标签。
+
+@`sidebarNavLabel` type=string default=`'Sidebar Navigation'`
+
+侧边栏导航地标的无障碍标签。
+
+@`pagerLabel` type=string default=`'Pager'`
+
+文档页脚中上一页与下一页导航的无障碍标签。
 
 @`mobileMenuLabel` type=string default=`'Menu'`
 

@@ -76,7 +76,7 @@ The copyright line of the footer. HTML is allowed.
 
 @`notFound` type=`NotFoundOptions | string[]`
 
-Customize the text of the 404 page. Every field falls back to the built-in English text, so a site only sets the fields it wants to translate.
+Customize the text of the 404 page. Every field falls back to the built-in text of the site language, so a site only sets the fields it wants to translate.
 
 The classic theme option passes a list of random messages: only the first one is used as the `quote`.
 
@@ -102,9 +102,9 @@ The target of the home link. It defaults to the home link of the current languag
 
 The text of the home link.
 
-@@`notFound.linkLabel` type=string default=`'go to home'`
+@@`notFound.linkLabel` type=string
 
-The `aria-label` of the home link.
+The accessible label of the home link. The visible text of the link is used when it is not set.
 
 @`externalLinkIcon` type=boolean default=`false`
 
@@ -531,7 +531,7 @@ For a first paint without a flash, the resolved appearance value is also written
 
 ## Accessibility labels
 
-Every interactive control of the theme has a translatable label. The defaults are English, and the labels are usually translated inside [`locales`](#locale).
+Every interactive control of the theme has a translatable label. Each label ships with built-in translations for every [supported language](../../plugins/supported-locales.md) and follows the language of the current site locale, so it rarely needs to be set. The `default` below is the English text, and a value set in the options of the theme or of a locale always wins.
 
 :::: fields
 @`darkModeSwitchLabel` type=string default=`'Appearance'`
@@ -561,6 +561,14 @@ The accessible label of the language menu button.
 @`navMenuLabel` type=string default=`'Main Navigation'`
 
 The accessible label of the main navigation landmarks.
+
+@`sidebarNavLabel` type=string default=`'Sidebar Navigation'`
+
+The accessible label of the sidebar navigation landmark.
+
+@`pagerLabel` type=string default=`'Pager'`
+
+The accessible label of the previous/next page navigation in the document footer.
 
 @`mobileMenuLabel` type=string default=`'Menu'`
 

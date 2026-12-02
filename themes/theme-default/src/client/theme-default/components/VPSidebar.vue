@@ -3,7 +3,10 @@ import { ref, useTemplateRef, watch } from 'vue'
 
 import { useBodyScrollLock } from '../composables/useBodyScrollLock.js'
 import { useLayout } from '../composables/useLayout.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSidebarGroup from './VPSidebarGroup.vue'
+
+const i18n = useThemeI18n()
 
 const { sidebarGroups, hasSidebar } = useLayout()
 
@@ -50,13 +53,9 @@ watch(
     <nav
       class="nav"
       id="vp-sidebar-nav"
-      aria-labelledby="sidebar-aria-label"
+      :aria-label="i18n.sidebarNavLabel"
       tabindex="-1"
     >
-      <span class="visually-hidden" id="sidebar-aria-label">
-        Sidebar Navigation
-      </span>
-
       <slot name="sidebar-nav-before" />
       <VPSidebarGroup :items="sidebarGroups" :key />
       <slot name="sidebar-nav-after" />

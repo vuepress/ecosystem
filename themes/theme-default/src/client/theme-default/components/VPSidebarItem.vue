@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 import { useSidebarItemControl } from '../composables/useSidebarControl.js'
 import type { SidebarItem } from '../shared.js'
@@ -27,6 +27,9 @@ const linkTag = computed(() => (isLink.value ? 'a' : 'div'))
 const textTag = computed(() =>
   hasChildren.value && props.depth < 5 ? `h${props.depth + 2}` : 'p',
 )
+
+// a11y: the caret is labelled by the text of its section
+const textId = useId()
 
 // a section needs a heading
 const sectionTag = computed(() =>
@@ -65,14 +68,14 @@ function onItemClick() {
         :rel="item.rel"
         :target="item.target"
       >
-        <component :is="textTag" class="text"
+        <component :is="textTag" class="text" :id="textId"
           ><VPThemeIcon
             v-if="item.icon"
             :icon="item.icon"
             class="text-icon" /><bdi v-html="item.text"
         /></component>
       </VPLink>
-      <component v-else :is="textTag" class="text"
+      <component v-else :is="textTag" class="text" :id="textId"
         ><VPThemeIcon
           v-if="item.icon"
           :icon="item.icon"
@@ -83,11 +86,11 @@ function onItemClick() {
         v-if="collapsible"
         type="button"
         class="caret"
-        aria-label="toggle section"
+        :aria-labelledby="textId"
         :aria-expanded="!collapsed"
         @click.stop="toggle"
       >
-        <span class="vpi-chevron-right caret-icon" />
+        <span class="vpi-chevron-right caret-icon" aria-hidden="true" />
       </button>
     </div>
 

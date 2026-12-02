@@ -30,11 +30,13 @@ import type {
   LocaleConfig,
   MarkdownPluginsOptions,
   NavbarOptions,
+  NotFoundOptions,
   SidebarItem,
   SidebarOptions,
   ThemeConfig,
   ThemePluginsOptions,
 } from '../shared/types.js'
+import { resolveThemeI18ns } from './locales/index.js'
 import {
   normalizeSidebar,
   normalizeThemeConfig,
@@ -271,7 +273,7 @@ const createTemplateBuildRenderer =
  */
 export interface ThemeOptions extends Omit<
   ThemeConfig,
-  'editLink' | 'locales' | 'navbar' | 'sidebar'
+  'editLink' | 'locales' | 'navbar' | 'notFound' | 'sidebar'
 > {
   /**
    * Deployed hostname of the site
@@ -326,6 +328,18 @@ export interface ThemeOptions extends Omit<
    * 接受 classic 主题的布尔写法并在构建期归一化：`true` 会根据仓库配置生成链接，`false` 禁用它。
    */
   editLink?: EditLink | boolean
+
+  /**
+   * Customize text of 404 page
+   *
+   * The classic theme syntax (`notFound: string[]`) is normalized at build
+   * time: the first item is used as the quote.
+   *
+   * 自定义 404 页面的文本
+   *
+   * Classic 主题的写法（`notFound: string[]`）会在构建期被归一化：第一项会被用作引文。
+   */
+  notFound?: NotFoundOptions | string[]
 
   /** Locale configs / 多语言配置 */
   locales?: LocaleConfig<ThemeOptions>
@@ -547,6 +561,15 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
     templateBuildRenderer: createTemplateBuildRenderer(themeData.appearance),
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
+
+    // the built-in texts are resolved at build time for the languages of the
+    // site locales only, so a site never bundles the texts it does not use
+    define: (app) => ({
+      __THEME_I18NS__: resolveThemeI18ns(
+        app.options.locales ?? {},
+        app.options.lang,
+      ),
+    }),
 
     extendsPage: (page) => {
       extendsPageData(page)

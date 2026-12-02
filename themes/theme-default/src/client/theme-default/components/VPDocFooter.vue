@@ -9,10 +9,13 @@ import {
 import { useContributors } from '../composables/useContributors.js'
 import { useEditLink } from '../composables/useEditLink.js'
 import { usePrevNext } from '../composables/usePrevNext.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import type { ThemeConfig } from '../shared.js'
 import VPDocFooterContributors from './VPDocFooterContributors.vue'
 import VPDocFooterLastUpdated from './VPDocFooterLastUpdated.vue'
 import VPLink from './VPLink.vue'
+
+const i18n = useThemeI18n()
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const frontmatter = useThemePageFrontmatter()
@@ -68,10 +71,8 @@ const showFooter = computed(
     <nav
       v-if="control.prev?.link || control.next?.link"
       class="prev-next"
-      aria-labelledby="doc-footer-aria-label"
+      :aria-label="i18n.pagerLabel"
     >
-      <span class="visually-hidden" id="doc-footer-aria-label">Pager</span>
-
       <div class="pager">
         <VPLink
           v-if="control.prev?.link"
@@ -80,10 +81,7 @@ const showFooter = computed(
           :target="control.prev.target"
           :rel="control.prev.rel"
         >
-          <span
-            class="desc"
-            v-html="theme.docFooter?.prev || 'Previous page'"
-          ></span>
+          <span class="desc" v-html="i18n.docFooterPrev"></span>
           <span class="title"><bdi v-html="control.prev.text" /></span>
         </VPLink>
       </div>
@@ -95,10 +93,7 @@ const showFooter = computed(
           :target="control.next.target"
           :rel="control.next.rel"
         >
-          <span
-            class="desc"
-            v-html="theme.docFooter?.next || 'Next page'"
-          ></span>
+          <span class="desc" v-html="i18n.docFooterNext"></span>
           <span class="title"><bdi v-html="control.next.text" /></span>
         </VPLink>
       </div>

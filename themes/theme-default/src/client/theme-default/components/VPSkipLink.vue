@@ -1,16 +1,16 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vuepress/client'
 
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
+
+const i18n = useThemeI18n()
 
 defineProps<{
   // the component has two root nodes, so `inert` can't fall through
   inert?: boolean
 }>()
 
-const theme = useThemeLocaleData<ThemeConfig>()
 const route = useRoute()
 const backToTop = useTemplateRef('backToTop')
 
@@ -23,7 +23,7 @@ watch(
 <template>
   <span ref="backToTop" tabindex="-1" />
   <a href="#vp-content" class="vp-skip-link visually-hidden" :inert>
-    {{ theme.skipToContentLabel || 'Skip to content' }}
+    {{ i18n.skipToContentLabel }}
   </a>
 </template>
 

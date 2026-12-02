@@ -89,7 +89,7 @@ export default defineUserConfig({
 
 ## 内置文案 {#built-in-texts}
 
-主题渲染的文案都可以翻译，无需修改主题。它们是主题配置项，因此可以按语言在 [`locales`](#locale-options) 中设置，也可以为整个站点设置一次。
+主题渲染的文案都可以翻译，无需修改主题。它们是主题配置项，因此可以按语言在 [`locales`](#locale-options) 中设置，也可以为整个站点设置一次。每条文案都内置了[所有支持的语言](../../plugins/supported-locales.md)的翻译，并跟随当前站点语言。语言代码按大小写不敏感地匹配：先精确匹配，再匹配带书写系统或地区子标签的代码，最后匹配语言代码；未标明书写系统的港澳中文使用繁体中文，未知语言回退到英文。翻译只在构建期按站点语言解析，因此站点不会携带未使用到的语言。下文的默认值是英文文案，只要在主题配置或某个语言的配置中设置了，就以你设置的值为准。
 
 ### 文档页面 {#document-page}
 
@@ -162,14 +162,14 @@ defaultTheme({
 
 按钮的文本。
 
-@`notFound.linkLabel` type=string default=`'go to home'`
+@`notFound.linkLabel` type=string
 
-按钮的无障碍标签。
+按钮的无障碍标签。未设置时使用按钮的可见文本。
 :::
 
 ### 无障碍标签 {#accessibility-labels}
 
-这些标签会被屏幕阅读器朗读，或作为纯图标控件的标题显示：
+这些标签会被屏幕阅读器朗读，或作为纯图标控件的标题显示。它们和其他文案一样跟随当前站点语言，也可以在主题配置中设置：
 
 ::: fields
 @`darkModeSwitchLabel` type=string default=`'Appearance'`
@@ -199,6 +199,14 @@ defaultTheme({
 @`navMenuLabel` type=string default=`'Main Navigation'`
 
 导航菜单的标签。
+
+@`sidebarNavLabel` type=string default=`'Sidebar Navigation'`
+
+侧边栏导航地标的标签。
+
+@`pagerLabel` type=string default=`'Pager'`
+
+上一页和下一页导航的标签。
 
 @`mobileMenuLabel` type=string default=`'Menu'`
 

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { inject, ref, watchPostEffect } from 'vue'
 
 import { useDarkMode } from '../../composables/useDarkMode.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitch from './VPSwitch.vue'
 
-const theme = useThemeLocaleData<ThemeConfig>()
+const i18n = useThemeI18n()
+
 const isDark = useDarkMode()
 
 const toggleAppearance = inject('toggle-appearance', () => {
@@ -17,8 +17,8 @@ const switchTitle = ref('')
 
 watchPostEffect(() => {
   switchTitle.value = isDark.value
-    ? theme.value.lightModeSwitchTitle || 'Switch to light theme'
-    : theme.value.darkModeSwitchTitle || 'Switch to dark theme'
+    ? i18n.value.lightModeSwitchTitle
+    : i18n.value.darkModeSwitchTitle
 })
 </script>
 
@@ -27,7 +27,7 @@ watchPostEffect(() => {
   <VPSwitch
     :title="switchTitle"
     class="vp-switch-appearance"
-    :aria-label="theme.darkModeSwitchLabel || 'Appearance'"
+    :aria-label="i18n.darkModeSwitchLabel"
     :aria-checked="isDark"
     @click="toggleAppearance"
   >

@@ -1,7 +1,11 @@
 import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 
-import { createClientConfigs } from './utils.js'
+import { createClientConfigs, stubThemeI18n } from './utils.js'
+
+// the texts are injected by the build, so stub them for the whole file
+// oxlint-disable-next-line vitest/require-hook
+stubThemeI18n()
 
 describe('theme 404 page', () => {
   it('should render the default not-found content', async () => {

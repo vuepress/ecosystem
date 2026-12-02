@@ -1,17 +1,16 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { useTemplateRef, watchEffect } from 'vue'
 
 import { useNav } from '../composables/useNav.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
+
+const i18n = useThemeI18n()
 
 defineProps<{
   active: boolean
 }>()
 
 defineEmits<(e: 'click') => void>()
-
-const theme = useThemeLocaleData<ThemeConfig>()
 
 // register as the screen's trigger so Escape can return focus here
 const el = useTemplateRef('el')
@@ -28,7 +27,7 @@ watchEffect(() => {
     type="button"
     class="vp-navbar-hamburger"
     :class="{ active }"
-    :aria-label="theme.mobileMenuLabel || 'Menu'"
+    :aria-label="i18n.mobileMenuLabel"
     :aria-expanded="active"
     @click="$emit('click')"
   >

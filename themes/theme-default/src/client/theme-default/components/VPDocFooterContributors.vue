@@ -1,19 +1,15 @@
 <script setup lang="ts">
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
-import { computed } from 'vue'
-
 import { useContributors } from '../composables/useContributors.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 
-const theme = useThemeLocaleData<ThemeConfig>()
+const i18n = useThemeI18n()
+
 const contributors = useContributors()
-
-const text = computed(() => theme.value.contributorsText ?? 'Contributors')
 </script>
 
 <template>
   <div v-if="contributors.length" class="vp-doc-footer-contributors">
-    <span class="contributors-text">{{ text }}:</span>
+    <span class="contributors-text">{{ i18n.contributorsText }}:</span>
     <span class="contributors">
       <template
         v-for="(contributor, index) in contributors"

@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed, useId } from 'vue'
 
 import { useAppearanceSwitch } from '../composables/useNav.js'
 import { useNavOverflow } from '../composables/useNavOverflow.js'
-import type { ThemeConfig } from '../shared.js'
+import { useThemeI18n } from '../composables/useThemeI18n.js'
 import VPSwitchAppearance from './VPSwitchAppearance.vue'
+
+const i18n = useThemeI18n()
 
 const props = defineProps<{
   /** Labeled row (nav screen and `⋯` menu) instead of the bare switch */
@@ -14,7 +15,6 @@ const props = defineProps<{
   screen?: boolean
 }>()
 
-const theme = useThemeLocaleData<ThemeConfig>()
 const show = useAppearanceSwitch()
 
 // only the inline bar switch participates in the overflow engine
@@ -42,7 +42,7 @@ const labelId = useId()
     "
   >
     <p v-if="row" :id="labelId" class="text">
-      {{ theme.darkModeSwitchLabel || 'Appearance' }}
+      {{ i18n.darkModeSwitchLabel }}
     </p>
     <VPSwitchAppearance :aria-labelledby="row ? labelId : undefined" />
   </div>
