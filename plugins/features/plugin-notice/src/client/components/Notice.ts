@@ -1,4 +1,10 @@
-import { isLinkAbsolute, isLinkHttp, startsWith } from '@vuepress/helper/client'
+import type { ExactLocaleConfig } from '@vuepress/helper/client'
+import {
+  isLinkAbsolute,
+  isLinkHttp,
+  startsWith,
+  useLocale,
+} from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
 import {
@@ -15,12 +21,15 @@ import {
 } from 'vue'
 import { useRoutePath, useRouter } from 'vuepress/client'
 
+import type { NoticePluginLocaleData } from '../../shared/index.js'
 import { useNoticeOptions } from '../composables/index.js'
 import { CloseIcon } from './CloseIcon.js'
 
 import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '@vuepress/helper/transition/fade-in.css'
 import '../styles/notice.scss'
+
+declare const __NOTICE_LOCALES__: ExactLocaleConfig<NoticePluginLocaleData>
 
 const focusableSelector =
   'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -39,6 +48,7 @@ export const Notice = defineComponent({
     const router = useRouter()
     const routePath = useRoutePath()
     const noticeOptions = useNoticeOptions()
+    const locale = useLocale(__NOTICE_LOCALES__)
 
     const isVisible = ref(false)
 
@@ -242,8 +252,7 @@ export const Notice = defineComponent({
                         {
                           'type': 'button',
                           'class': 'vp-notice-close',
-                          'aria-label':
-                            matchedConfig.value.closeLabel || 'Close',
+                          'aria-label': locale.value.close,
                           'onClick': closeModal,
                         },
                         [h(CloseIcon)],

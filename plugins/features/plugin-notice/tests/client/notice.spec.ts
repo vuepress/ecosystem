@@ -1,5 +1,10 @@
 // @vitest-environment happy-dom
 import { flushPromises } from '@vue/test-utils'
+import {
+  collectClientDefines,
+  createTestApp,
+  stubClientDefines,
+} from '@vuepress/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { Ref } from 'vue'
@@ -7,6 +12,8 @@ import type { Ref } from 'vue'
 import { Notice } from '../../src/client/components/Notice.js'
 import noticeClientConfig from '../../src/client/config.js'
 import { getNoticeOptions } from '../../src/node/getNoticeOptions.js'
+import { noticePlugin } from '../../src/node/index.js'
+import type { NoticePluginOptions } from '../../src/node/index.js'
 import type {
   NoticeAttrOptions,
   NoticeOptions,
@@ -32,6 +39,40 @@ const resetStorage = (): void => {
   sessionStorage.clear()
 }
 
+/**
+ * Stub the client defines that the plugin generates in Node
+ *
+ * The locale config of the close button is a compile-time define, which does
+ * not exist in a unit test.
+ *
+ * @param locales - Locale config to override the built-in one
+ * @returns A function restoring the defines that existed before
+ */
+const stubNoticeDefines = async (
+  locales?: NoticePluginOptions['locales'],
+): Promise<ReturnType<typeof stubClientDefines>> => {
+  const app = await createTestApp({
+    plugins: [noticePlugin({ config: [], locales })],
+  })
+
+  const restore = stubClientDefines(await collectClientDefines(app))
+
+  app.cleanup()
+
+  return restore
+}
+
+let setupPromise: Promise<void> | undefined
+
+/** Stub the client defines of the default options once for the suite */
+const setup = async (): Promise<void> => {
+  setupPromise ??= (async (): Promise<void> => {
+    await stubNoticeDefines()
+  })()
+
+  await setupPromise
+}
+
 // Each notice listens to the keyboard on the document, so the previous
 // wrapper is unmounted before mounting a new one.
 let mountedWrapper: Awaited<ReturnType<typeof mountVuePress>> | null = null
@@ -41,6 +82,8 @@ const mountNotice = async (
   mountOptions: Parameters<typeof mountVuePress>[0] = {},
   storage: Record<string, string> = {},
 ): ReturnType<typeof mountVuePress> => {
+  await setup()
+
   mountedWrapper?.unmount()
 
   resetStorage()
@@ -242,6 +285,8 @@ describe('notice component', () => {
   })
 
   it('should register the notice as a root component of the client config', async () => {
+    await setup()
+
     mountedWrapper?.unmount()
 
     resetStorage()
@@ -258,6 +303,8 @@ describe('notice component', () => {
   })
 
   it('should not render the notice during SSR', async () => {
+    await setup()
+
     mountedWrapper?.unmount()
 
     resetStorage()
@@ -285,19 +332,24 @@ describe('notice accessibility', () => {
     expect(
       close.find('svg.vp-notice-close-icon').attributes('aria-hidden'),
     ).toBe('true')
+  })
 
-    const custom = await mountNotice([
-      {
-        closeLabel: 'Dismiss',
-        path: '/',
-        title: 'Notice Title',
-        content: 'Notice Content',
-      },
-    ])
+  it('should take the close label from the locale config', async () => {
+    await setup()
 
-    expect(custom.find('button.vp-notice-close').attributes('aria-label')).toBe(
-      'Dismiss',
-    )
+    const restore = await stubNoticeDefines({ '/': { close: 'Dismiss' } })
+
+    try {
+      const wrapper = await mountNotice([
+        { path: '/', title: 'Notice Title', content: 'Notice Content' },
+      ])
+
+      expect(
+        wrapper.find('button.vp-notice-close').attributes('aria-label'),
+      ).toBe('Dismiss')
+    } finally {
+      restore()
+    }
   })
 
   it('should hide the close button when the notice requires confirmation', async () => {

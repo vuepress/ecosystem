@@ -106,7 +106,7 @@ export default {
 
 ### 关闭按钮 {#close-button}
 
-默认情况下，通知右侧会有一个关闭按钮，用户可以点击关闭。该按钮可以通过键盘聚焦，它的无障碍标签为 `Close`，你可以通过 `closeLabel` 选项修改。
+默认情况下，通知右侧会有一个关闭按钮，用户可以点击关闭。该按钮可以通过键盘聚焦，它的无障碍标签由插件自动本地化，你可以通过 `locales` 选项覆盖。
 
 用户也可以通过点击遮罩或按 `Esc` 来关闭全屏通知。全屏通知会作为对话框暴露给辅助技术：键盘焦点会移入其中并始终保留在其中，关闭后会回到之前的元素上。
 
@@ -165,12 +165,6 @@ export default {
 
 参考：[关闭按钮](#close-button)。
 
-@@`config[*].closeLabel` type=string default=`'Close'`
-
-关闭按钮的无障碍标签，会被辅助技术读取。
-
-参考：[关闭按钮](#close-button)。
-
 @@`config[*].fullscreen` type=boolean
 
 通知是否应该全屏显示。
@@ -192,5 +186,15 @@ export default {
 @@@`config[*].actions[*].type` type=`'default' | 'primary'` default=`'default'`
 
 操作类型。
+
+@`locales` type=`LocaleConfig<NoticePluginLocaleData>`
+
+插件的多语言配置。
+
+参考：[多语言配置](../supported-locales.md)。
+
+@@`locales.<localePath>.close` type=string
+
+关闭按钮的标签文字。
 
 :::
