@@ -32,14 +32,17 @@ describe(useResultNavigation, () => {
     expect(activatedResultContentIndex.value).toBe(0)
 
     activeNextResultContent()
+
     expect(activatedResultContentIndex.value).toBe(1)
 
     // the content wraps to the next result at the end
     activeNextResultContent()
+
     expect(activatedResultIndex.value).toBe(1)
     expect(activatedResultContentIndex.value).toBe(0)
 
     activePreviousResultContent()
+
     expect(activatedResultIndex.value).toBe(0)
     expect(activatedResultContentIndex.value).toBe(1)
   })
@@ -59,16 +62,19 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(2)
 
     // the last result is skipped when going backwards
     activePreviousResult()
+
     expect(activatedResultIndex.value).toBe(1)
     expect(activatedResultContentIndex.value).toBe(2)
 
     // the last result wraps to the first one
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(0)
     expect(activatedResultContentIndex.value).toBe(0)
   })
@@ -90,10 +96,12 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(2)
 
     // move to a non-zero content index of the previous result
     activePreviousResultContent()
+
     expect(activatedResultIndex.value).toBe(1)
     expect(activatedResultContentIndex.value).toBe(1)
 
@@ -123,6 +131,7 @@ describe(useResultNavigation, () => {
 
     activeNextResultContent()
     activeNextResultContent()
+
     expect(activatedResultContentIndex.value).toBe(2)
 
     activeNextResult()
@@ -151,6 +160,7 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(2)
 
     results.value = []
@@ -187,6 +197,7 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResult.value?.title).toBe('c')
 
     // the indexes are not clamped yet, because the watcher has not run
@@ -214,6 +225,7 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(2)
 
     // the watcher has not clamped the index yet
@@ -240,6 +252,7 @@ describe(useResultNavigation, () => {
 
     activeNextResult()
     activeNextResult()
+
     expect(activatedResultIndex.value).toBe(2)
 
     // the watcher has not clamped the index yet

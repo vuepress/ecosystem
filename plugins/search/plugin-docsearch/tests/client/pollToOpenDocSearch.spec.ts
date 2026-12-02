@@ -24,13 +24,16 @@ describe('poll to open DocSearch', () => {
     expect(dispatchSpy).toHaveBeenCalledTimes(1)
 
     vi.advanceTimersByTime(16)
+
     expect(dispatchSpy).toHaveBeenCalledTimes(2)
 
     vi.advanceTimersByTime(16)
+
     expect(dispatchSpy).toHaveBeenCalledTimes(3)
 
     // No more synthetic keydown events or pending timers after the limit
     vi.advanceTimersByTime(1000)
+
     expect(dispatchSpy).toHaveBeenCalledTimes(3)
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -56,6 +59,7 @@ describe('poll to open DocSearch', () => {
     pollToOpenDocSearch()
 
     vi.advanceTimersByTime(16)
+
     expect(dispatchSpy).toHaveBeenCalledTimes(2)
 
     document.body.append(
@@ -80,6 +84,7 @@ describe('poll to open DocSearch', () => {
     stop()
 
     vi.advanceTimersByTime(1000)
+
     expect(dispatchSpy).toHaveBeenCalledTimes(1)
     expect(vi.getTimerCount()).toBe(0)
   })

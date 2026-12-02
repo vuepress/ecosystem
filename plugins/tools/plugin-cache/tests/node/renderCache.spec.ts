@@ -281,10 +281,12 @@ describe('cache key', () => {
       // a different function reference with the same source is a cache hit
       app.options.markdown.highlight = (): string => 'first'
       md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+
       expect(calls).toBe(1)
 
       app.options.markdown.highlight = (): string => 'second'
       md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+
       expect(calls).toBe(2)
     } finally {
       vi.useRealTimers()
@@ -374,6 +376,7 @@ describe('cache key', () => {
       }
 
       markdown.render(input, firstEnv)
+
       expect(firstEnv.frontmatter).toMatchObject({ lang: 'en', title: 'Hello' })
 
       const nextEnv: MarkdownEnv = {
@@ -382,6 +385,7 @@ describe('cache key', () => {
       }
 
       markdown.render(input, nextEnv)
+
       // the render is skipped, the cached frontmatter is restored
       expect(calls).toBe(1)
       expect(nextEnv.frontmatter).toMatchObject({ lang: 'en', title: 'Hello' })
@@ -444,6 +448,7 @@ describe('cache key', () => {
       }
 
       markdown.render(input, firstEnv)
+
       // the file frontmatter wins on a cold render
       expect(firstEnv.frontmatter).toMatchObject({ title: 'File title' })
 
@@ -453,6 +458,7 @@ describe('cache key', () => {
       }
 
       markdown.render(input, nextEnv)
+
       // the render is skipped, the result must still match the cold render
       expect(calls).toBe(1)
       expect(nextEnv.frontmatter).toMatchObject({ title: 'File title' })
@@ -495,6 +501,7 @@ describe('cache key', () => {
         filePathRelative: 'a.md',
         frontmatter: { id: 2n },
       })
+
       expect(calls).toBe(2)
     } finally {
       vi.useRealTimers()
@@ -538,6 +545,7 @@ describe('cache key', () => {
       // a page without a key is rendered on every run instead of being cached
       // under a key that ignores its configuration
       markdown.render('# hi', { filePathRelative: 'a.md', frontmatter })
+
       expect(calls).toBe(2)
       expect(warn).toHaveBeenCalledTimes(1)
     } finally {
@@ -568,12 +576,14 @@ describe('cache key', () => {
         filePathRelative: 'a.md',
         frontmatter: { title: 'A' },
       })
+
       expect(calls).toBe(1)
 
       md.render('# hi', {
         filePathRelative: 'a.md',
         frontmatter: { title: 'A' },
       })
+
       expect(calls).toBe(1)
 
       // the next run cannot build a key, the cached entry must be ignored
@@ -586,9 +596,11 @@ describe('cache key', () => {
       }
 
       md.render('# hi', { filePathRelative: 'a.md', frontmatter })
+
       expect(calls).toBe(2)
 
       md.render('# hi', { filePathRelative: 'a.md', frontmatter })
+
       expect(calls).toBe(3)
     } finally {
       warn.mockRestore()
@@ -631,6 +643,7 @@ describe('cache key', () => {
       }
 
       md.render('# hi', nextEnv)
+
       expect(calls).toBe(1)
       // the appended value belongs to the page, a hit must not replay it
       expect(nextEnv.frontmatter).toStrictEqual({
@@ -671,6 +684,7 @@ describe('cache key', () => {
       const secondEnv = createEnv()
 
       md.render('# hi', secondEnv)
+
       expect(calls).toBe(1)
       expect(secondEnv.frontmatter).toStrictEqual({ tags: ['a'] })
     } finally {
@@ -719,6 +733,7 @@ describe('cache key', () => {
       const nextEnv = createEnv()
 
       md.render('# hi', nextEnv)
+
       expect(calls).toBe(1)
       expect(nextEnv.headers).toHaveLength(1)
       expect(nextEnv.importedFiles).toStrictEqual(['a.svg'])
@@ -825,6 +840,7 @@ describe(renderCacheWithFilesystem, () => {
         filePathRelative: 'a.md',
         frontmatter: { title: 'A' },
       })
+
       expect(firstCalls).toBe(1)
 
       await delay(300)
@@ -841,6 +857,7 @@ describe(renderCacheWithFilesystem, () => {
         filePathRelative: 'a.md',
         frontmatter: { title: 'B' },
       })
+
       expect(secondCalls).toBe(1)
     } finally {
       app.cleanup()
