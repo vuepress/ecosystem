@@ -62,6 +62,38 @@ describe('meilisearch plugin', () => {
     }
   })
 
+  it('should keep the root translations when the root locale overrides other options', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en-US', title: 'Home' },
+      },
+      plugins: [
+        meilisearchPlugin({
+          apiKey: 'ROOT_API_KEY',
+          host: 'https://root.example.com',
+          indexUid: 'root-docs',
+          translations: { button: { buttonText: 'Root Search' } },
+          locales: {
+            '/': { indexUid: 'custom-docs' },
+          },
+        }),
+      ],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+      const locales = defines.__ML_SEARCH_LOCALES__ as Record<
+        string,
+        MeiliSearchLocaleOptions
+      >
+
+      expect(locales['/'].indexUid).toBe('custom-docs')
+      expect(locales['/'].translations.button.buttonText).toBe('Root Search')
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should be a no-op when the required options are missing', async () => {
     const app = await createTestApp({
       plugins: [meilisearchPlugin({ apiKey: '', host: '', indexUid: '' })],

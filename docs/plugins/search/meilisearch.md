@@ -350,13 +350,13 @@ The index name used for searching.
 
 @`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
 
-Configuration for different locales. Every option above can be overridden for a specific locale path, and the locale options are merged with the root options.
+Configuration for different locales. Every option above can be overridden for a specific locale path, and the locale options are merged with the root options. Locale translations override the built-in translations of that locale.
 
 See also: [Locales](../supported-locales.md).
 
 @`translations` type=DocSearchTranslations
 
-Allows you to replace the default text in the DocSearch button and popup.
+Allows you to replace the default text in the DocSearch button and popup for the root locale. Other locales use their built-in translations unless overridden by `locales`.
 
 @`hotKeys` type=`string[] | false` default=`['ctrl+k', 's', '/']`
 

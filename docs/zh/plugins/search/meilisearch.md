@@ -350,13 +350,13 @@ MeiliSearch 生成的仅限搜索的 API 密钥。
 
 @`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
 
-该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖，且语言环境选项会与根选项合并。
+该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖，且语言环境选项会与根选项合并。语言环境的翻译会覆盖该语言环境的内置翻译。
 
 参考：[多语言配置](../supported-locales.md)。
 
 @`translations` type=DocSearchTranslations
 
-允许你替换 DocSearch 按钮和弹出框中的默认文本。
+允许你替换 DocSearch 按钮和弹出框在根语言环境中的默认文本。其他语言环境使用其内置翻译，除非通过 `locales` 覆盖。
 
 @`hotKeys` type=`string[] | false` default=`['ctrl+k', 's', '/']`
 

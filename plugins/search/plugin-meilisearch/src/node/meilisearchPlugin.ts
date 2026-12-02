@@ -54,11 +54,20 @@ export const meilisearchPlugin =
           default: defaultLocaleOptions,
           config: fromEntries(
             entries({
-              '/': { translations: rootTranslations },
               ...locales,
-            }).map(([localePath, { translations = {}, ...localeOptions }]) => [
+              '/': {
+                ...locales['/'],
+                translations: {
+                  ...rootTranslations,
+                  ...locales['/']?.translations,
+                },
+              },
+            }).map(([localePath, localeOptions]) => [
               localePath,
-              { ...localeOptions, translations },
+              {
+                ...localeOptions,
+                translations: localeOptions.translations ?? {},
+              },
             ]),
           ),
         }),

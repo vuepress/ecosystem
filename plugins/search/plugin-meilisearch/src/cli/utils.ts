@@ -1,5 +1,7 @@
 import type { SpawnSyncReturns } from 'node:child_process'
 import { spawnSync } from 'node:child_process'
+import { realpathSync } from 'node:fs'
+import path from 'node:path'
 
 /**
  * Gets the relative path from git root to the current directory
@@ -33,19 +35,38 @@ export const getGitRelativePath = (cwd = process.cwd()): string => {
 
   const gitRootPath = stdout.trim()
 
-  // If cwd is already the git root, return empty string
-  if (cwd === gitRootPath) return ''
+  let resolvedCwd: string
+  let resolvedGitRootPath: string
 
-  // Calculate relative path from git root to cwd
-  if (cwd.startsWith(gitRootPath)) {
-    // Remove the git root path and the leading slash
-    const relativePath = cwd.slice(gitRootPath.length + 1)
-    return relativePath
+  try {
+    // Resolve symlinks and platform-specific separators before comparing
+    resolvedCwd = realpathSync(path.resolve(cwd))
+    resolvedGitRootPath = realpathSync(path.resolve(gitRootPath))
+  } catch (err) {
+    throw new Error(
+      `Failed to resolve the repository path: ${(err as Error).message}`,
+      { cause: err },
+    )
   }
 
-  throw new Error(
-    `Current directory ${cwd} is not within the git repository root ${gitRootPath}`,
-  )
+  const relativePath = path.relative(resolvedGitRootPath, resolvedCwd)
+
+  // If cwd is already the git root, return empty string
+  if (!relativePath) return ''
+
+  // Reject relative paths that escape the repository
+  if (
+    relativePath === '..' ||
+    relativePath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativePath)
+  ) {
+    throw new Error(
+      `Current directory ${cwd} is not within the git repository root ${gitRootPath}`,
+    )
+  }
+
+  // Git reports paths with forward slashes on every platform
+  return relativePath.split(path.sep).join('/')
 }
 
 export const getWorkspaceStatus = (cwd = process.cwd()): string => {

@@ -29,7 +29,11 @@ export interface GenerateOnlyUrlOptions {
   cleanTemp?: boolean
   /** Whether to enable debug mode */
   debug?: boolean
-  /** Force a full re-scrape regardless of commit message */
+  /**
+   * Force a full re-scrape regardless of commit message. Set it to `false` to
+   * explicitly disable a full re-scrape, even if the commit message contains
+   * `[full-scrape]`.
+   */
   fullScrape?: boolean
   /** Number of commits to look back for changes (default: 1) */
   diffDepth?: number
