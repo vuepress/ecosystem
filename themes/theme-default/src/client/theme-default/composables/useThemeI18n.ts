@@ -68,7 +68,9 @@ export const useThemeI18n = () => {
     const themeData = theme.value
     const { docFooter, editLink, lastUpdated, notFound, outline } = themeData
 
-    const overrides: Partial<ThemeI18n> = {
+    // Every field is listed so that a new text breaks the types until it is
+    // wired to its theme option.
+    const overrides: Record<keyof ThemeI18n, string | undefined> = {
       darkModeSwitchLabel: themeData.darkModeSwitchLabel,
       lightModeSwitchTitle: themeData.lightModeSwitchTitle,
       darkModeSwitchTitle: themeData.darkModeSwitchTitle,

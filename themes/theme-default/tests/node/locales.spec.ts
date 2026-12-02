@@ -1,3 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -93,5 +97,34 @@ describe('built-in texts', () => {
   it('should fall back to the English text for an unknown language', () => {
     expect(resolveThemeI18n('xx-YY')).toStrictEqual(themeI18nInfo[0][1])
     expect(resolveThemeI18n('')).toStrictEqual(themeI18nInfo[0][1])
+  })
+})
+
+const clientDir = fileURLToPath(new URL('../../src/client', import.meta.url))
+
+const clientSources = readdirSync(clientDir, {
+  recursive: true,
+  encoding: 'utf8',
+})
+  .filter((file) => /\.(?:js|ts|vue)$/u.test(file))
+  .map((file) => ({
+    file,
+    source: readFileSync(path.join(clientDir, file), 'utf8'),
+  }))
+
+describe('client entry', () => {
+  it('should not import the built-in texts at runtime', () => {
+    expect(clientSources.length).toBeGreaterThan(0)
+
+    // The texts are injected with `define`, so a runtime import of the
+    // built-in texts would bundle the whole table into the client.
+    const runtimeImport =
+      /(?:import|export)\s+(?!type\s)[^'"]*from\s+['"][^'"]*locales/u
+
+    expect(
+      clientSources
+        .filter(({ source }) => runtimeImport.test(source))
+        .map(({ file }) => file),
+    ).toStrictEqual([])
   })
 })

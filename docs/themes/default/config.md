@@ -76,7 +76,7 @@ The copyright line of the footer. HTML is allowed.
 
 @`notFound` type=`NotFoundOptions | string[]`
 
-Customize the text of the 404 page. Every field falls back to the built-in English text, so a site only sets the fields it wants to translate.
+Customize the text of the 404 page. Every field falls back to the built-in text of the site language, so a site only sets the fields it wants to translate.
 
 The classic theme option passes a list of random messages: only the first one is used as the `quote`.
 
