@@ -2,7 +2,7 @@ import { entries } from '@vuepress/helper'
 
 import { DEFAULT_LLMS_DETAILS, DEFAULT_LLMS_TITLE } from './constants.js'
 import type { TemplateGetter, TemplateGetterOptions } from './types.js'
-import { generateLink, generateTOCLink, logger } from './utils/index.js'
+import { generateResourceLink, generateTOCLink, logger } from './utils/index.js'
 
 export const defaultTitleGetter: TemplateGetter = (pages, { siteLocale }) => {
   const homePage = pages.find((page) => page.path === page.pathLocale)
@@ -61,7 +61,7 @@ export const defaultAlternateLinksGetter: TemplateGetter = (_pages, state) => {
         return null
       }
 
-      return `- [${lang}](${generateLink(`${localePath}llms.txt`, state)})`
+      return `- [${lang}](${generateResourceLink(`${localePath}llms.txt`, state)})`
     })
     .filter((item) => item != null)
 
