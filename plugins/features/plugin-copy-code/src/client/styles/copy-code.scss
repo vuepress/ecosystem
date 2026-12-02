@@ -79,12 +79,12 @@
     }
   }
 
-  .no-copy-code & {
+  .vp-no-copy-code & {
     display: none;
   }
 }
 
-body:not(.no-copy-code) div[class*='language-']:hover {
+body:not(.vp-no-copy-code) div[class*='language-']:hover {
   &::before {
     display: none;
   }
