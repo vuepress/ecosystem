@@ -53,13 +53,44 @@ describe('preview', () => {
     expect(html).toContain('aria-label="Toggle code"')
   })
 
-  it('should render the decoded title', async () => {
+  it('should render a title with a bare percent sign', async () => {
+    const html = await renderVuePress({
+      rootComponent: createPreviewHost('50% off'),
+    })
+
+    expect(html).toContain('<div class="vp-preview-title">50% off</div>')
+  })
+
+  it('should render a bare percent sign at the end of the title', async () => {
+    const html = await renderVuePress({
+      rootComponent: createPreviewHost('100%'),
+    })
+
+    expect(html).toContain('<div class="vp-preview-title">100%</div>')
+  })
+
+  it('should not decode a percent-encoded title', async () => {
     const html = await renderVuePress({
       rootComponent: createPreviewHost('My%20Preview'),
     })
 
-    expect(html).toContain('class="vp-preview-title"')
-    expect(html).toContain('My Preview')
+    expect(html).toContain('<div class="vp-preview-title">My%20Preview</div>')
+  })
+
+  it('should not decode a space escape sequence in the title', async () => {
+    const html = await renderVuePress({
+      rootComponent: createPreviewHost('%20'),
+    })
+
+    expect(html).toContain('<div class="vp-preview-title">%20</div>')
+  })
+
+  it('should not decode a unicode percent sequence in the title', async () => {
+    const html = await renderVuePress({
+      rootComponent: createPreviewHost('%E4%B8%AD'),
+    })
+
+    expect(html).toContain('<div class="vp-preview-title">%E4%B8%AD</div>')
   })
 
   it('should expand and collapse the source code on toggle', async () => {
