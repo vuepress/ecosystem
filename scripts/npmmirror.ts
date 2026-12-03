@@ -141,14 +141,15 @@ export const syncPackage = async (
     })
   }
 
+  // Release the connection before throwing, so a failed run does not leave
+  // unread bodies behind.
+  await response.body?.cancel()
+
   if (!response.ok) {
     const status = `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`
 
     throw new Error(`Failed to sync ${name} to npmmirror: ${status}`)
   }
-
-  // Release the connection instead of leaving the body unread.
-  await response.body?.cancel()
 }
 
 /**

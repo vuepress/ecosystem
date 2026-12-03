@@ -124,6 +124,7 @@ describe('npmmirror sync', () => {
 
       expect(url).toBe(`${SYNC_API}/@vuepress/plugin-a/syncs`)
       expect(init.method).toBe('PUT')
+      expect(init.headers).toStrictEqual({ 'Content-Length': '0' })
       expect(init.body).toBeUndefined()
       expect(init.signal).toBeInstanceOf(AbortSignal)
     })
