@@ -11,11 +11,45 @@ import type { App } from 'vuepress'
 import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
 import { fs, hash } from 'vuepress/utils'
 
-import { checkIOSpeed, readJson, readJSONSync, writeJSON } from './utils.js'
+import {
+  checkIOSpeed,
+  flushWrites,
+  readJson,
+  readJSONSync,
+  writeJSON,
+} from './utils.js'
 
 export interface CacheData {
   content: string
   env: MarkdownEnv
+}
+
+/**
+ * Control the cache written by a render cache.
+ *
+ * 控制渲染缓存写入的控制器。
+ */
+export interface RenderCacheController {
+  /**
+   * Remove the entries of the pages that no longer exist.
+   *
+   * 删除已不存在页面的条目。
+   *
+   * @param filepaths - Relative file paths of the existing pages / 现存页面的相对文件路径
+   * @returns A promise resolved when the cache is updated / 缓存更新完成时 resolve 的
+   *   Promise
+   */
+  prune: (filepaths: Iterable<string>) => Promise<void>
+
+  /**
+   * Cancel the debounced write and wait for every pending write.
+   *
+   * 取消防抖写入并等待所有挂起写入完成。
+   *
+   * @returns A promise resolved when the pending writes are settled / 挂起写入结束后
+   *   resolve 的 Promise
+   */
+  flush: () => Promise<void>
 }
 
 // { [filepath]: CacheDta }
@@ -47,13 +81,12 @@ const writeCacheFile = (
   filepath: string,
   data: unknown,
   onWritten?: () => void,
-): void => {
-  const onError = warnWriteError
-
+): Promise<void> => {
   try {
-    void writeJSON(filepath, data).then(onWritten).catch(onError)
+    return writeJSON(filepath, data).then(onWritten).catch(warnWriteError)
   } catch (err) {
-    onError(err)
+    warnWriteError(err)
+    return Promise.resolve()
   }
 }
 
@@ -72,6 +105,16 @@ const CACHE_FORMAT_VERSION = 2
  * render result, they must not be overwritten by a cached env.
  */
 const PRESERVED_KEYS = new Set(['base', 'filePath', 'filePathRelative'])
+
+/*
+ * Keep the entries whose key is in `keys`, the cache records are rebuilt
+ * instead of deleting the stale keys one by one.
+ */
+const filterRecord = <T>(
+  record: Record<string, T>,
+  keys: Set<string>,
+): Record<string, T> =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => keys.has(key)))
 
 /*
  * Serialize a value that JSON cannot represent, so that it still takes part in
@@ -248,17 +291,17 @@ export const restoreCachedEnv = (
 export const renderCacheWithMemory = async (
   md: Markdown,
   app: App,
-): Promise<void> => {
+): Promise<RenderCacheController | null> => {
   const cacheDir = app.dir.cache(CACHE_DIR)
 
-  if (app.env.isBuild && !(await fs.pathExists(cacheDir))) return
+  if (app.env.isBuild && !(await fs.pathExists(cacheDir))) return null
 
   const metaFilepath = `${cacheDir}/${META_FILE}`
   const cacheFilepath = `${cacheDir}/${CACHE_FILE}`
 
   await fs.ensureDir(cacheDir)
 
-  const [metadata, cache] = await Promise.all([
+  let [metadata, cache] = await Promise.all([
     readJson<Metadata>(metaFilepath),
     readJson<Cache>(cacheFilepath),
   ]).then(
@@ -268,13 +311,44 @@ export const renderCacheWithMemory = async (
 
   let timer: ReturnType<typeof setTimeout> | null = null
 
+  const write = (): void => {
+    if (timer) {
+      clearTimeout(timer)
+      timer = null
+    }
+
+    void writeCacheFile(metaFilepath, metadata)
+    void writeCacheFile(cacheFilepath, cache)
+  }
+
   const update = (): void => {
     if (timer) clearTimeout(timer)
 
-    timer = setTimeout(() => {
-      writeCacheFile(metaFilepath, metadata)
-      writeCacheFile(cacheFilepath, cache)
-    }, 200)
+    timer = setTimeout(write, 200)
+  }
+
+  const prune = async (filepaths: Iterable<string>): Promise<void> => {
+    const existing = new Set(filepaths)
+    const nextMetadata = filterRecord(metadata, existing)
+    const nextCache = filterRecord(cache, existing)
+
+    if (
+      Object.keys(nextMetadata).length === Object.keys(metadata).length &&
+      Object.keys(nextCache).length === Object.keys(cache).length
+    )
+      return
+
+    metadata = nextMetadata
+    cache = nextCache
+
+    write()
+    await flushWrites([metaFilepath, cacheFilepath])
+  }
+
+  const flush = async (): Promise<void> => {
+    if (timer) write()
+
+    await flushWrites([metaFilepath, cacheFilepath])
   }
 
   const rawRender = md.render.bind(md)
@@ -320,13 +394,15 @@ export const renderCacheWithMemory = async (
 
     return content
   }
+
+  return { flush, prune }
 }
 
 export const renderCacheWithFilesystem = async (
   md: Markdown,
   app: App,
-): Promise<void> => {
-  if (app.env.isBuild && !fs.existsSync(app.dir.cache(CACHE_DIR))) return
+): Promise<RenderCacheController | null> => {
+  if (app.env.isBuild && !fs.existsSync(app.dir.cache(CACHE_DIR))) return null
 
   const cacheDir = app.dir.cache(CACHE_DIR)
 
@@ -336,16 +412,98 @@ export const renderCacheWithFilesystem = async (
 
   const metaFilepath = `${cacheDir}/${META_FILE}`
 
-  const metadata = (await readJson<Metadata>(metaFilepath)) ?? {}
+  let metadata = (await readJson<Metadata>(metaFilepath)) ?? {}
 
   let timer: ReturnType<typeof setTimeout> | null = null
+
+  /*
+   * A page cache file is written asynchronously, and its key is recorded in
+   * the metadata once the write is done. Track those writes so that the build
+   * can wait for them instead of leaving half of the cache behind.
+   */
+  const pendingWrites = new Set<Promise<void>>()
+
+  const track = (write: Promise<void>): void => {
+    pendingWrites.add(write)
+
+    const settle = (): void => {
+      pendingWrites.delete(write)
+    }
+
+    void write.then(settle).catch(settle)
+  }
+
+  const waitForPendingWrites = async (): Promise<void> => {
+    // A settled write can schedule another one (the metadata update), so wait
+    // until nothing is pending anymore.
+    const pending = [...pendingWrites]
+
+    if (pending.length === 0) return
+
+    await Promise.allSettled(pending)
+    await waitForPendingWrites()
+  }
+
+  const writeMetadata = (): void => {
+    if (timer) {
+      clearTimeout(timer)
+      timer = null
+    }
+
+    void writeCacheFile(metaFilepath, metadata)
+  }
 
   const updateMetadata = (): void => {
     if (timer) clearTimeout(timer)
 
-    timer = setTimeout(() => {
-      writeCacheFile(metaFilepath, metadata)
-    }, 200)
+    timer = setTimeout(writeMetadata, 200)
+  }
+
+  const prune = async (filepaths: Iterable<string>): Promise<void> => {
+    const existing = new Set(filepaths)
+    const stale = Object.keys(metadata).filter(
+      (filepath) => !existing.has(filepath),
+    )
+
+    if (stale.length === 0) return
+
+    // A pending write would record its key again once it is done, wait for it
+    // before removing the entries.
+    await waitForPendingWrites()
+
+    const removed = await Promise.all(
+      stale.map(async (filepath) => {
+        try {
+          await fs.remove(`${cacheDir}/${hash(filepath)}`)
+          return filepath
+        } catch {
+          // Keep the entry so that the cleanup is retried on the next run.
+          return null
+        }
+      }),
+    )
+    const removedFilepaths = new Set(
+      removed.filter((filepath): filepath is string => filepath != null),
+    )
+
+    if (removedFilepaths.size === 0) return
+
+    metadata = Object.fromEntries(
+      Object.entries(metadata).filter(
+        ([filepath]) => !removedFilepaths.has(filepath),
+      ),
+    )
+
+    writeMetadata()
+    await flushWrites([metaFilepath])
+  }
+
+  const flush = async (): Promise<void> => {
+    await waitForPendingWrites()
+
+    if (timer) writeMetadata()
+
+    await flushWrites([metaFilepath])
   }
 
   const rawRender = md.render.bind(md)
@@ -382,11 +540,15 @@ export const renderCacheWithFilesystem = async (
        * env cannot be serialized is rendered again instead of pointing at a
        * file that does not exist.
        */
-      writeCacheFile(`${cacheDir}/${filename}`, { content, env }, () => {
-        metadata[filepath] = key
-        updateMetadata()
-      })
+      track(
+        writeCacheFile(`${cacheDir}/${filename}`, { content, env }, () => {
+          metadata[filepath] = key
+          updateMetadata()
+        }),
+      )
     }
     return content
   }
+
+  return { flush, prune }
 }

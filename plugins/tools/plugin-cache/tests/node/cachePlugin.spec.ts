@@ -34,6 +34,78 @@ describe(cachePlugin, () => {
     expect(plugin.extendsMarkdown).toBeTypeOf('function')
   })
 
+  it('should prune the entries of the removed pages on initialization', async () => {
+    const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
+    const cacheDir = '.vuepress/.cache/markdown/rendered'
+
+    try {
+      const app = await createTestApp({
+        files: {
+          'a.md': '# hi\n',
+          [`${cacheDir}/_metadata.json`]: JSON.stringify({
+            'a.md': 'old-key',
+            'deleted.md': 'deleted-key',
+          }),
+          [`${cacheDir}/_cache.json`]: JSON.stringify({
+            'a.md': { content: '<p>old</p>', env: {} },
+            'deleted.md': { content: '<p>deleted</p>', env: {} },
+          }),
+        },
+        plugins: [cachePlugin({ enableInCI: true })],
+        source,
+      })
+
+      try {
+        const metadata = (await fs.readJSON(
+          path.join(source, cacheDir, '_metadata.json'),
+        )) as Record<string, string>
+        const cache = (await fs.readJSON(
+          path.join(source, cacheDir, '_cache.json'),
+        )) as Record<string, unknown>
+
+        // the page that still exists keeps its entry, the removed one is gone
+        expect(Object.keys(metadata)).toStrictEqual(['a.md'])
+        expect(Object.keys(cache)).toStrictEqual(['a.md'])
+      } finally {
+        app.cleanup()
+      }
+    } finally {
+      await fs.remove(source)
+    }
+  })
+
+  it('should flush the debounced cache at the end of the build', async () => {
+    const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
+    const cacheDir = path.join(source, '.vuepress/.cache/markdown/rendered')
+
+    // the memory cache is only used when the cache directory already exists
+    await fs.ensureDir(cacheDir)
+
+    const plugin = cachePlugin({ enableInCI: true }) as PluginObject
+    const app = await createTestApp({ plugins: [plugin], source })
+
+    // keep the debounce from firing before the build ends
+    vi.useFakeTimers()
+
+    try {
+      app.markdown.render('# hi', { filePathRelative: 'a.md' })
+
+      const cacheFile = path.join(cacheDir, '_cache.json')
+
+      await expect(fs.pathExists(cacheFile)).resolves.toBe(false)
+
+      await plugin.onGenerated?.(app)
+
+      const cache = (await fs.readJSON(cacheFile)) as Record<string, unknown>
+
+      expect(Object.keys(cache)).toStrictEqual(['a.md'])
+    } finally {
+      vi.useRealTimers()
+      app.cleanup()
+      await fs.remove(source)
+    }
+  })
+
   it('should cache the render result of the app markdown', async () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
 
