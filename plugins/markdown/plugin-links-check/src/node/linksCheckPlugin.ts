@@ -38,7 +38,7 @@ export const linksCheckPlugin =
     build = true,
     exclude: ignore = [],
     anchors = true,
-  }: LinksCheckPluginOptions): Plugin =>
+  }: LinksCheckPluginOptions = {}): Plugin =>
   (app) => {
     const enabled =
       (app.env.isDev && dev) || (app.env.isBuild && build) || false
