@@ -1,54 +1,9 @@
-import { readdir } from 'node:fs/promises'
-import { request } from 'node:https'
-import path from 'node:path'
+/**
+ * Trigger the npmmirror sync of every package of the workspace.
+ *
+ * 触发工作区中每个包的 npmmirror 同步。
+ */
 
-const root = path.resolve(import.meta.dirname, '../')
+import { runSyncNpmmirror } from './npmmirror.js'
 
-const syncNpmMirror = (pkg: string): Promise<void> =>
-  new Promise<void>((resolve) => {
-    const req = request(
-      `https://registry-direct.npmmirror.com/-/package/${pkg}/syncs`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Length': 0,
-        },
-      },
-    )
-
-    req.write('')
-
-    req.on('close', () => {
-      resolve()
-    })
-
-    req.end()
-  })
-
-const getPackageName = (importPath: string): Promise<string> =>
-  import(importPath, { with: { type: 'json' } }).then(
-    ({ default: { name } }: { default: { name: string } }) => name,
-  )
-
-const syncPackage = (importPath: string): Promise<void> =>
-  getPackageName(importPath).then(syncNpmMirror)
-
-const syncDir = (dir: string): Promise<void[]> =>
-  readdir(path.resolve(root, dir)).then((names) =>
-    Promise.all(
-      names
-        .filter((name) => !name.startsWith('.'))
-        .map((name) => syncPackage(`${root}/${dir}/${name}/package.json`)),
-    ),
-  )
-
-const syncPlugins = (): Promise<void[][]> =>
-  readdir(path.resolve(root, 'plugins')).then((categories) =>
-    Promise.all(
-      categories
-        .filter((name) => !name.startsWith('.'))
-        .map((category) => syncDir(`plugins/${category}`)),
-    ),
-  )
-
-await Promise.all([syncPlugins(), syncDir('themes'), syncDir('tools')])
+process.exitCode = await runSyncNpmmirror()
