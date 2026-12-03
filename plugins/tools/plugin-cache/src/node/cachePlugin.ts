@@ -2,6 +2,7 @@ import ci from 'ci-info'
 import type { Plugin } from 'vuepress/core'
 
 import { highlightCache } from './highlightCache.js'
+import type { RenderCacheController } from './renderCache.js'
 import {
   renderCacheWithFilesystem,
   renderCacheWithMemory,
@@ -57,17 +58,39 @@ export const cachePlugin = ({
 
   if (ci.isCI && !enableInCI) return plugin
 
+  let controller: RenderCacheController | null = null
+
   return {
     ...plugin,
 
     async extendsMarkdown(md, app) {
       highlightCache(md, app)
 
-      await (
+      controller = await (
         type === 'filesystem'
           ? renderCacheWithFilesystem
           : renderCacheWithMemory
       )(md, app)
+    },
+
+    /*
+     * `onInitialized` runs after the pages are resolved, so the entries of a
+     * deleted page can be removed before the build renders the existing ones.
+     */
+    async onInitialized(app) {
+      await controller?.prune(
+        app.pages
+          .map(({ filePathRelative }) => filePathRelative)
+          .filter((filepath): filepath is string => filepath != null),
+      )
+    },
+
+    /*
+     * `onGenerated` runs at the end of a build, once every page is rendered.
+     * The debounced write must not be lost when the process exits.
+     */
+    async onGenerated() {
+      await controller?.flush()
     },
   }
 }

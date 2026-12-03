@@ -4,7 +4,7 @@ import { createTestApp, createTestMarkdown } from '@vuepress/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
 import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
-import { fs } from 'vuepress/utils'
+import { fs, hash } from 'vuepress/utils'
 
 import { highlightCache } from '../../src/node/highlightCache.js'
 import {
@@ -12,6 +12,7 @@ import {
   renderCacheWithMemory,
   restoreCachedEnv,
 } from '../../src/node/renderCache.js'
+import { writeJSON } from '../../src/node/utils.js'
 
 const CACHE_DIR = 'markdown/rendered'
 const META_FILE = '_metadata.json'
@@ -776,6 +777,160 @@ describe('cache write', () => {
       ).resolves.toBe(false)
     } finally {
       warn.mockRestore()
+      app.cleanup()
+    }
+  })
+})
+
+describe('cache control', () => {
+  it('should write the debounced cache on flush', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.cache(CACHE_DIR))
+    // fake timers keep the debounce from firing on its own
+    vi.useFakeTimers()
+
+    try {
+      const md = createCountedMarkdown(() => {})
+      const controller = await renderCacheWithMemory(md, app)
+      const metaFile = `${app.dir.cache(CACHE_DIR)}/${META_FILE}`
+      const cacheFile = `${app.dir.cache(CACHE_DIR)}/_cache.json`
+
+      expect(controller).not.toBeNull()
+
+      md.render('# a', { filePathRelative: 'a.md' })
+
+      // the debounced write has not run yet
+      await expect(fs.pathExists(metaFile)).resolves.toBe(false)
+
+      await controller!.flush()
+
+      await expect(fs.readJSON(metaFile)).resolves.toStrictEqual({
+        'a.md': expect.any(String),
+      })
+
+      const cache = (await fs.readJSON(cacheFile)) as Record<string, unknown>
+
+      expect(Object.keys(cache)).toStrictEqual(['a.md'])
+    } finally {
+      vi.useRealTimers()
+      app.cleanup()
+    }
+  })
+
+  it('should prune the entries of the removed pages', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.cache(CACHE_DIR))
+
+    try {
+      const md = createCountedMarkdown(() => {})
+      const controller = await renderCacheWithMemory(md, app)
+
+      md.render('# a', { filePathRelative: 'a.md' })
+      md.render('# b', { filePathRelative: 'b.md' })
+
+      await controller!.flush()
+
+      const metaFile = `${app.dir.cache(CACHE_DIR)}/${META_FILE}`
+      const cacheFile = `${app.dir.cache(CACHE_DIR)}/_cache.json`
+
+      expect(
+        Object.keys((await fs.readJSON(metaFile)) as object),
+      ).toStrictEqual(['a.md', 'b.md'])
+
+      await controller!.prune(['a.md'])
+
+      // both the metadata and the cache lose the removed page
+      expect(
+        Object.keys((await fs.readJSON(metaFile)) as object),
+      ).toStrictEqual(['a.md'])
+      expect(
+        Object.keys((await fs.readJSON(cacheFile)) as object),
+      ).toStrictEqual(['a.md'])
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should remove the cache files of the removed pages', async () => {
+    const app = await createTestApp()
+    const cacheDir = app.dir.cache(CACHE_DIR)
+
+    await fs.ensureDir(cacheDir)
+
+    try {
+      const md = createCountedMarkdown(() => {
+        busyWait(20)
+      }, '<p>slow</p>')
+      const controller = await renderCacheWithFilesystem(md, app)
+
+      md.render('# a', { filePathRelative: 'a.md' })
+      md.render('# b', { filePathRelative: 'b.md' })
+
+      await controller!.flush()
+
+      const aFile = `${cacheDir}/${hash('a.md')}`
+      const bFile = `${cacheDir}/${hash('b.md')}`
+
+      await expect(fs.pathExists(aFile)).resolves.toBe(true)
+      await expect(fs.pathExists(bFile)).resolves.toBe(true)
+
+      await controller!.prune(['a.md'])
+
+      const metadata = await fs.readJSON(`${cacheDir}/${META_FILE}`)
+
+      expect(Object.keys(metadata as object)).toStrictEqual(['a.md'])
+      // the cache file of the removed page is deleted, the kept one stays
+      await expect(fs.pathExists(aFile)).resolves.toBe(true)
+      await expect(fs.pathExists(bFile)).resolves.toBe(false)
+    } finally {
+      app.cleanup()
+    }
+  })
+})
+
+describe(writeJSON, () => {
+  it('should write through a temporary file without leaving it behind', async () => {
+    const app = await createTestApp()
+    const cacheDir = app.dir.cache(CACHE_DIR)
+    const filepath = `${cacheDir}/${META_FILE}`
+
+    try {
+      await fs.ensureDir(cacheDir)
+
+      // the writes of the same file are serialized, the last one wins
+      await Promise.all([
+        writeJSON(filepath, { a: '1' }),
+        writeJSON(filepath, { a: '2' }),
+        writeJSON(filepath, { a: '3' }),
+      ])
+
+      await expect(fs.readdir(cacheDir)).resolves.toStrictEqual([META_FILE])
+      await expect(fs.readJSON(filepath)).resolves.toStrictEqual({ a: '3' })
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should remove the temporary file when the write fails', async () => {
+    const app = await createTestApp()
+    const cacheDir = app.dir.cache(CACHE_DIR)
+    // a directory cannot be replaced by a file, the rename fails after the
+    // temporary file is written
+    const filepath = `${cacheDir}/${META_FILE}`
+
+    try {
+      await fs.ensureDir(filepath)
+
+      await expect(writeJSON(filepath, { a: '1' })).rejects.toThrow(
+        /EISDIR|EPERM|EACCES|ENOTEMPTY|rename/u,
+      )
+
+      const files = await fs.readdir(cacheDir)
+
+      expect(files).toStrictEqual([META_FILE])
+    } finally {
       app.cleanup()
     }
   })
