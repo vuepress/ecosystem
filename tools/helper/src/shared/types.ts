@@ -32,7 +32,7 @@ export type DeepRequired<T> = T extends Primitive
       [Key in keyof T]-?: T[Key] extends (infer ItemType)[]
         ? DeepRequired<ItemType>[]
         : T[Key] extends readonly (infer ReadOnlyItemType)[]
-          ? DeepRequired<ReadOnlyItemType>
+          ? readonly DeepRequired<ReadOnlyItemType>[]
           : DeepRequired<T[Key]>
     }
 
