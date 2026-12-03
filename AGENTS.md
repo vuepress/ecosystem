@@ -21,8 +21,8 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 
 ## Requirements
 
-- **Node.js** ≥ 22.23.4
-- **pnpm** ≥ 10 (`packageManager` is pinned in `package.json`)
+- **Node.js** `^22.23.4 || ^24.22.1 || ^26.13.1` (`devEngines.runtime` in `package.json`)
+- **pnpm** `12.25.1` (pinned by `devEngines.packageManager` in `package.json`)
 
 ## Essential Commands
 
@@ -45,18 +45,18 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 
 Plugins are grouped into sub-categories:
 
-| Category       | Plugins                                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ai/`          | `plugin-llms` — generates `llms.txt` / `llms-full.txt` for LLM crawlers                                                                                                                                                                                                                                                                                                                                             |
-| `analytics/`   | `plugin-baidu-analytics`, `plugin-clarity-analytics`, `plugin-google-analytics`, `plugin-umami-analytics`                                                                                                                                                                                                                                                                                                           |
-| `blog/`        | `plugin-blog`, `plugin-comment`, `plugin-feed`                                                                                                                                                                                                                                                                                                                                                                      |
-| `development/` | `plugin-active-header-links`, `plugin-git`, `plugin-palette`, `plugin-reading-time`, `plugin-rtl`, `plugin-sass-palette`, `plugin-theme-data`, `plugin-toc`                                                                                                                                                                                                                                                         |
-| `features/`    | `plugin-back-to-top`, `plugin-catalog`, `plugin-copy-code`, `plugin-copyright`, `plugin-icon`, `plugin-medium-zoom`, `plugin-notice`, `plugin-nprogress`, `plugin-photo-swipe`, `plugin-watermark`                                                                                                                                                                                                                  |
-| `markdown/`    | `plugin-append-date`, `plugin-links-check`, `plugin-markdown-chart`, `plugin-markdown-container`, `plugin-markdown-ext`, `plugin-markdown-field`, `plugin-markdown-file-tree`, `plugin-markdown-hint`, `plugin-markdown-image`, `plugin-markdown-include`, `plugin-markdown-math`, `plugin-markdown-preview`, `plugin-markdown-stylize`, `plugin-markdown-tab`, `plugin-prismjs`, `plugin-revealjs`, `plugin-shiki` |
-| `pwa/`         | `plugin-pwa`, `plugin-remove-pwa`                                                                                                                                                                                                                                                                                                                                                                                   |
-| `search/`      | `plugin-docsearch`, `plugin-meilisearch`, `plugin-search`, `plugin-slimsearch`, `plugin-orama`, `plugin-flexsearch`                                                                                                                                                                                                                                                                                                 |
-| `seo/`         | `plugin-seo`, `plugin-sitemap`                                                                                                                                                                                                                                                                                                                                                                                      |
-| `tools/`       | `plugin-auto-frontmatter`, `plugin-cache`, `plugin-google-tag-manager`, `plugin-redirect`, `plugin-register-components`, `plugin-replace-assets`                                                                                                                                                                                                                                                                    |
+| Category       | Plugins                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ai/`          | `plugin-llms` — generates `llms.txt` / `llms-full.txt` for LLM crawlers                                                                                                                                                                                                                                                                                                                                                                    |
+| `analytics/`   | `plugin-baidu-analytics`, `plugin-clarity-analytics`, `plugin-google-analytics`, `plugin-umami-analytics`                                                                                                                                                                                                                                                                                                                                  |
+| `blog/`        | `plugin-blog`, `plugin-comment`, `plugin-feed`                                                                                                                                                                                                                                                                                                                                                                                             |
+| `development/` | `plugin-active-header-links`, `plugin-git`, `plugin-palette`, `plugin-reading-time`, `plugin-rtl`, `plugin-sass-palette`, `plugin-theme-data`, `plugin-toc`                                                                                                                                                                                                                                                                                |
+| `features/`    | `plugin-back-to-top`, `plugin-catalog`, `plugin-copy-code`, `plugin-copyright`, `plugin-icon`, `plugin-media`, `plugin-medium-zoom`, `plugin-notice`, `plugin-nprogress`, `plugin-photo-swipe`, `plugin-share`, `plugin-watermark`                                                                                                                                                                                                         |
+| `markdown/`    | `plugin-append-date`, `plugin-links-check`, `plugin-markdown-chart`, `plugin-markdown-container`, `plugin-markdown-ext`, `plugin-markdown-field`, `plugin-markdown-file-tree`, `plugin-markdown-hint`, `plugin-markdown-image`, `plugin-markdown-include`, `plugin-markdown-math`, `plugin-markdown-preview`, `plugin-markdown-raw`, `plugin-markdown-stylize`, `plugin-markdown-tab`, `plugin-prismjs`, `plugin-revealjs`, `plugin-shiki` |
+| `pwa/`         | `plugin-pwa`, `plugin-remove-pwa`                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `search/`      | `plugin-docsearch`, `plugin-meilisearch`, `plugin-search`, `plugin-slimsearch`, `plugin-orama`, `plugin-flexsearch`                                                                                                                                                                                                                                                                                                                        |
+| `seo/`         | `plugin-seo`, `plugin-sitemap`                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `tools/`       | `plugin-auto-frontmatter`, `plugin-cache`, `plugin-google-tag-manager`, `plugin-redirect`, `plugin-register-components`, `plugin-replace-assets`                                                                                                                                                                                                                                                                                           |
 
 ### `themes/`
 
@@ -71,6 +71,8 @@ Plugins are grouped into sub-categories:
 | `highlighter-helper` (`@vuepress/highlighter-helper`) | Shared utilities for syntax highlighter plugins (Shiki, Prism) |
 | `search-helper` (`@vuepress/search-helper`)           | Shared utilities for local search plugins (SlimSearch, Orama)  |
 | `shiki-twoslash` (`@vuepress/shiki-twoslash`)         | TwoSlash integration for the Shiki plugin                      |
+| `test-utils` (`@vuepress/test-utils`)                 | Unit testing utilities for VuePress                            |
+| `theme-helper` (`@vuepress/theme-helper`)             | Helpers for VuePress theme authors                             |
 | `create-vuepress`                                     | CLI scaffolding tool (`npm create vuepress`)                   |
 | `vp-update` (`vp-update`)                             | CLI for updating VuePress project dependencies                 |
 
@@ -357,19 +359,19 @@ An unquoted value ends at the first whitespace, so values containing spaces must
 
 The following table covers the PR / build / release workflows. The repo also has issue-triage automation (`issue-commented.yml`, `issue-daily.yml`, `issue-labeled.yml`) which are not relevant to code changes.
 
-| Workflow       | Trigger                      | What it does                                        |
-| -------------- | ---------------------------- | --------------------------------------------------- |
-| `check.yml`    | PR / push to `main`          | Lint, docs builds (3 bundlers), unit tests          |
-| `e2e.yml`      | PR / push to `main`          | Playwright e2e on Node 26 × 3 OS × 3 bundlers       |
-| `coverage.yml` | Push to `main`               | Code coverage report (Coveralls)                    |
-| `docs.yml`     | Push to `main`               | Deploys the documentation site                      |
-| `codeql.yml`   | PR / push to `main` / weekly | CodeQL analysis for Actions and JS/TS               |
-| `release.yml`  | Manual                       | Node 22/26 e2e, then publishes and deploys the docs |
+| Workflow       | Trigger                                 | What it does                                                                     |
+| -------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
+| `check.yml`    | PR / push to `main` / manual            | Lint (type-aware OxLint, Stylelint, Oxfmt), docs builds (3 bundlers), unit tests |
+| `e2e.yml`      | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                         |
+| `coverage.yml` | Push to `main` / manual                 | Code coverage report (Coveralls)                                                 |
+| `docs.yml`     | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`   |
+| `codeql.yml`   | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                            |
+| `release.yml`  | Manual                                  | Node 22/26 e2e, then publishes and deploys the docs                              |
 
 Rules that keep the queue short:
 
 - `push` is limited to `main`. Feature branches are covered by `pull_request` only, so a same-repository PR is not tested twice (once for the branch push, once for the PR).
 - Every workflow sets `concurrency`. A pull request groups by its number and cancels the previous run, so a PR never queues its history. Everything else (pushes to `main`, scheduled and manual runs) gets a group of its own, so a burst of merges never cancels an earlier run — a cancelled run is listed as a failed check on the commit it belongs to, which makes sound code look broken. `docs.yml` builds and validates the docs on every push but only deploys when its commit is still the tip of `main`, because every deployment force-pushes the same `gh-pages` branch.
-- Pull requests run a single Node.js version (`^26.13.0`). The other supported major (`^22.23.4`) is covered by `release.yml`, which calls the reusable `e2e.yml` for both versions before publishing.
+- Pull requests run a single Node.js version (`^26.13.0`). `release.yml` calls the reusable `e2e.yml` on `^22.23.4` and `^26.13.0` before publishing.
 - To validate a branch that has no pull request, dispatch a workflow against it: `gh workflow run check.yml --ref <branch>`.
 - CodeQL runs from an advanced setup workflow (`codeql.yml`) instead of the dynamic default setup, so its triggers and schedule are explicit: pushes to `main`, pull requests that touch code or workflows, and a weekly cron. Do not re-enable the default setup, the two cannot coexist.
