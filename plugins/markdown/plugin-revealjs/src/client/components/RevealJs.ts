@@ -70,14 +70,13 @@ export const RevealJs = defineComponent({
       reveal = null
     }
 
-    const renderRevealJs = async (
+    const createRevealJs = (
       container: HTMLElement,
-    ): Promise<RevealApi> => {
-      const [Reveal, ...plugins] = await useRevealJs()
-
+      [Reveal, ...plugins]: Awaited<ReturnType<typeof useRevealJs>>,
+    ): RevealApi => {
       const isSlidePage = layout.value.name === 'SlidePage'
 
-      const instance = new Reveal(container, {
+      return new Reveal(container, {
         backgroundTransition: 'slide',
         transition: 'slide',
         slideNumber: true,
@@ -94,10 +93,6 @@ export const RevealJs = defineComponent({
 
         plugins: [plugins, revealOptions.value.plugins ?? []].flat(),
       })
-
-      await instance.initialize()
-
-      return instance
     }
 
     const initRevealJs = async (): Promise<void> => {
@@ -115,11 +110,26 @@ export const RevealJs = defineComponent({
         destroyReveal()
         loading.value = true
 
-        const instance = await renderRevealJs(container)
+        const revealJs = await useRevealJs()
 
         // The code may have changed or the component may have been unmounted
-        // while the reveal.js module was loading, so a stale initialization
-        // must not overwrite the newer instance.
+        // while the reveal.js module was loading. Check before constructing:
+        // reveal.js destroy() removes shared container state, so a stale
+        // instance must never be created at all.
+        if (unmounted || generation !== initGeneration) return
+
+        const instance = createRevealJs(container, revealJs)
+
+        try {
+          await instance.initialize()
+        } catch (err) {
+          // The instance is not tracked yet, so clean it up here before
+          // forwarding the failure.
+          instance.destroy()
+          throw err
+        }
+
+        // The code may have changed while the instance was initializing.
         if (unmounted || generation !== initGeneration) {
           instance.destroy()
           return

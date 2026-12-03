@@ -49,11 +49,13 @@ const clientConfig = {
  *
  * @param events - Lifecycle event collector / 生命周期事件收集器
  * @param id - Instance id / 实例 id
+ * @param error - Error thrown by `initialize()` / `initialize()` 抛出的错误
  * @returns The reveal.js class / reveal.js 类
  */
 const createRevealClass = (
   events: string[],
   id: number,
+  error?: Error,
 ): new () => { initialize: () => Promise<void>; destroy: () => void } =>
   class {
     initialized = false
@@ -63,7 +65,11 @@ const createRevealClass = (
     }
 
     async initialize(): Promise<void> {
+      events.push(`initialize:${id}`)
+
       await Promise.resolve()
+
+      if (error) throw error
 
       this.initialized = true
     }
@@ -145,13 +151,19 @@ describe('reveal.js initialization', () => {
     const code = ref(encodeData('slide 1'))
     const { unmount } = await mountHost(code)
 
-    expect(events).toStrictEqual(['create:1'])
+    expect(events).toStrictEqual(['create:1', 'initialize:1'])
 
     code.value = encodeData('slide 2')
 
     await flushPromises()
 
-    expect(events).toStrictEqual(['create:1', 'destroy:1', 'create:2'])
+    expect(events).toStrictEqual([
+      'create:1',
+      'initialize:1',
+      'destroy:1',
+      'create:2',
+      'initialize:2',
+    ])
 
     unmount()
 
@@ -160,13 +172,15 @@ describe('reveal.js initialization', () => {
     // the current instance is destroyed exactly once on unmount
     expect(events).toStrictEqual([
       'create:1',
+      'initialize:1',
       'destroy:1',
       'create:2',
+      'initialize:2',
       'destroy:2',
     ])
   })
 
-  it('should destroy a stale instance that finishes after a newer one', async () => {
+  it('should not construct a stale instance that finishes after a newer one', async () => {
     const events: string[] = []
     const resolvers: ((value: unknown[]) => void)[] = []
     let count = 0
@@ -194,30 +208,25 @@ describe('reveal.js initialization', () => {
 
     await flushPromises()
 
-    expect(events).toStrictEqual(['create:1'])
+    expect(events).toStrictEqual(['create:1', 'initialize:1'])
 
-    // the stale initialization finishes later and must clean itself up
-    // without touching the newer instance
+    // the stale initialization finishes later and must return before
+    // constructing an instance in the shared container
     resolvers[0]([createRevealClass(events, (count += 1))])
 
     await flushPromises()
 
-    expect(events).toStrictEqual(['create:1', 'create:2', 'destroy:2'])
+    expect(events).toStrictEqual(['create:1', 'initialize:1'])
 
     unmount()
 
     await flushPromises()
 
     // only the newer instance is destroyed on unmount
-    expect(events).toStrictEqual([
-      'create:1',
-      'create:2',
-      'destroy:2',
-      'destroy:1',
-    ])
+    expect(events).toStrictEqual(['create:1', 'initialize:1', 'destroy:1'])
   })
 
-  it('should reset the loading state when initialization fails', async () => {
+  it('should reset the loading state when the module fails to load', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     loadRevealJs = (): Promise<unknown[]> =>
@@ -225,6 +234,28 @@ describe('reveal.js initialization', () => {
 
     const code = ref(encodeData('slide 1'))
     const { wrapper } = await mountHost(code)
+
+    // the loading icon is removed after the failure instead of staying forever
+    expect(wrapper.find('.vp-reveal').element.children).toHaveLength(1)
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to initialize'),
+      expect.any(Error),
+    )
+  })
+
+  it('should destroy the instance when initialization fails', async () => {
+    const events: string[] = []
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    loadRevealJs = (): unknown[] => [
+      createRevealClass(events, 1, new Error('failed to initialize')),
+    ]
+
+    const code = ref(encodeData('slide 1'))
+    const { wrapper } = await mountHost(code)
+
+    // a failed instance is not tracked, so it must be destroyed on site
+    expect(events).toStrictEqual(['create:1', 'initialize:1', 'destroy:1'])
 
     // the loading icon is removed after the failure instead of staying forever
     expect(wrapper.find('.vp-reveal').element.children).toHaveLength(1)
