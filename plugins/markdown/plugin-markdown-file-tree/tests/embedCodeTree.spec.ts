@@ -12,6 +12,8 @@ import type { App } from 'vuepress/core'
 
 import { embedCodeTree } from '../src/node/codeTree/embedCodeTree.js'
 import type { CodeTreeEnv } from '../src/node/codeTree/renderCodeTree.js'
+import { defaultCodeTreeIgnoreFiles } from '../src/node/constants.js'
+import type { MarkdownCodeTreePluginOptions } from '../src/node/options.js'
 
 const FIXTURES_DIR = path.resolve(import.meta.dirname, '__fixtures__')
 const isWindows = process.platform === 'win32'
@@ -53,12 +55,15 @@ const removeTempSource = (dir: string): void => {
 const createApp = (source = FIXTURES_DIR): App =>
   ({ dir: { source: () => source } }) as unknown as App
 
-const createMarkdown = (source = FIXTURES_DIR): MarkdownIt => {
+const createMarkdown = (
+  source = FIXTURES_DIR,
+  options: MarkdownCodeTreePluginOptions = {},
+): MarkdownIt => {
   const md = markdownIt({ linkify: true }).use(codeBlockTitle, {
     codeBlockTitle: true,
   })
 
-  md.use(embedCodeTree, createApp(source), {})
+  md.use(embedCodeTree, createApp(source), options)
 
   return md
 }
@@ -533,6 +538,100 @@ describe(embedCodeTree, () => {
 
       for (const path_ of ['HEAD', '.cache', '.temp', 'blob.ts'])
         expect(result).not.toContain(path_)
+    } finally {
+      removeTempSource(source)
+    }
+  })
+
+  it('should ignore sensitive files by default', () => {
+    const source = createTempSource({
+      '.aws/credentials': '[default]\naws_secret_access_key = secret\n',
+      '.env': 'TOKEN=secret\n',
+      '.env.local': 'TOKEN=local\n',
+      '.netrc': 'machine example.com password secret\n',
+      '.npmrc': '//registry.example.com/:_authToken=secret\n',
+      '.pypirc': '[pypi]\npassword = secret\n',
+      '.ssh/id_ed25519': 'private key\n',
+      '.vuepress/config.ts': 'export default {}\n',
+      '.yarnrc.yml': 'npmAuthToken: secret\n',
+      'cert.pem': 'certificate\n',
+      'id_rsa': 'private key\n',
+      'index.md': '',
+      'ok.ts': 'export const ok = 1\n',
+      'server.key': 'key\n',
+    })
+
+    try {
+      const md = createMarkdown(source)
+      const env = createEnv('index.md', source)
+      const result = md.render('@[code-tree](.)\n', env)
+
+      expect(result).toContain('path="ok.ts"')
+
+      for (const file of [
+        '.aws',
+        '.env',
+        '.env.local',
+        '.netrc',
+        '.npmrc',
+        '.pypirc',
+        '.ssh',
+        '.vuepress',
+        '.yarnrc.yml',
+        'cert.pem',
+        'id_rsa',
+        'server.key',
+      ])
+        expect(result).not.toContain(file)
+
+      expect(env.codeTreeFiles).toStrictEqual([
+        fs.realpathSync(path.resolve(source, 'index.md')),
+        fs.realpathSync(path.resolve(source, 'ok.ts')),
+      ])
+    } finally {
+      removeTempSource(source)
+    }
+  })
+
+  it('should replace the default ignore list with the given patterns', () => {
+    const source = createTempSource({
+      '.env': 'TOKEN=secret\n',
+      'debug.log': 'debug\n',
+      'index.md': '',
+      'ok.ts': 'export const ok = 1\n',
+    })
+
+    try {
+      const md = createMarkdown(source, { ignoreFiles: ['**/*.log'] })
+      const env = createEnv('index.md', source)
+      const result = md.render('@[code-tree](.)\n', env)
+
+      expect(result).toContain('path=".env"')
+      expect(result).toContain('path="ok.ts"')
+      expect(result).not.toContain('debug.log')
+    } finally {
+      removeTempSource(source)
+    }
+  })
+
+  it('should extend the default ignore list', () => {
+    const source = createTempSource({
+      '.env': 'TOKEN=secret\n',
+      'fixtures/data.ts': 'export const data = 1\n',
+      'index.md': '',
+      'ok.ts': 'export const ok = 1\n',
+    })
+
+    try {
+      const md = createMarkdown(source, {
+        ignoreFiles: [...defaultCodeTreeIgnoreFiles, '**/fixtures/**'],
+      })
+      const env = createEnv('index.md', source)
+      const result = md.render('@[code-tree](.)\n', env)
+
+      expect(result).toContain('path="ok.ts"')
+      expect(result).not.toContain('.env')
+      expect(result).not.toContain('fixtures')
     } finally {
       removeTempSource(source)
     }
