@@ -139,7 +139,19 @@ export const createTestApp = async (
   app.cleanup = (): void => {
     app.writeTemp.cleanup()
 
-    if (isTemporary) rmSync(source, { force: true, recursive: true })
+    if (isTemporary) {
+      /*
+       * A background write can create files while the directory is being
+       * removed, which makes the removal fail with `ENOTEMPTY`. `rmSync`
+       * retries the removal with a linear backoff for such errors.
+       */
+      rmSync(source, {
+        force: true,
+        maxRetries: 10,
+        recursive: true,
+        retryDelay: 50,
+      })
+    }
   }
 
   if (init) await app.init()
