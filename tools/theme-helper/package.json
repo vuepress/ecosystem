@@ -37,6 +37,10 @@
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
     },
+    "./client/sidebar": {
+      "types": "./dist/client/sidebar.d.ts",
+      "default": "./dist/client/sidebar.js"
+    },
     "./shared": {
       "types": "./dist/shared/index.d.ts",
       "default": "./dist/shared/index.js"

@@ -57,6 +57,10 @@ const createSourceAliases = (packages: PackageInfo[]): Alias[] =>
       replacement: path.resolve(__dirname, `${dir}/src/node/index.ts`),
     },
     {
+      find: new RegExp(`^@vuepress/${name}/(client|shared)/([\\w-]+)$`, 'u'),
+      replacement: path.resolve(__dirname, `${dir}/src/$1/$2.ts`),
+    },
+    {
       find: new RegExp(`^@vuepress/${name}/(client|shared)$`, 'u'),
       replacement: path.resolve(__dirname, `${dir}/src/$1/index.ts`),
     },

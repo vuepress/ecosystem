@@ -76,10 +76,10 @@ The getters receive the normalized `SidebarInfo` of the item, its page (the inde
 
 `prepare()` writes `@temp/theme-helper/sidebar.js`, which exports the generated data keyed by route scope. It must be called even when there is no scope, so that the generated module exists. `watch()` watches the generated pages in dev and regenerates the data, and it registers a watcher only when there is at least one scope.
 
-In the client, `getSidebarStructure()` reads the data of a scope and returns the items customized by the getters. The scope is normalized, so a leading or a trailing slash is optional:
+In the client, `getSidebarStructure()` reads the data of a scope and returns the items customized by the getters. The scope is normalized, so a leading or a trailing slash is optional. It is exported from `@vuepress/theme-helper/client/sidebar`, so that importing the client does not require the generated module:
 
 ```ts title="src/client/composables/useSidebar.ts"
-import { getSidebarStructure } from '@vuepress/theme-helper/client'
+import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 
 import type { MyThemeItem } from '../shared/index.js'
 
@@ -321,6 +321,8 @@ It accepts the same options as `getSidebarStructureData()`, and writes `@temp/th
 It accepts the same options as `getSidebarStructureData()`, and watches the generated pages of the app in dev. The watcher is added to the `watchers` argument of the `onWatched` hook.
 
 ## Client API
+
+`getSidebarStructure` and `sidebarData` are exported from `@vuepress/theme-helper/client/sidebar`, the other helpers from `@vuepress/theme-helper/client`.
 
 ### getSidebarStructure
 

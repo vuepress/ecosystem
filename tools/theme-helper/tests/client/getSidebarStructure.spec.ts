@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { getSidebarStructure } from '../../src/client/index.js'
+import { getSidebarStructure } from '../../src/client/sidebar.js'
 import type { SidebarStructureData } from '../../src/shared/index.js'
 
 // the data of the generated module is mocked, so that the client is tested

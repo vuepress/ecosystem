@@ -1,10 +1,10 @@
 import { ensureLeadingSlash } from '@vuepress/helper/client'
 import {
-  getSidebarStructure,
   resolveAutoLink,
   resolveDirectoryScope,
   resolveGroupScope,
 } from '@vuepress/theme-helper/client'
+import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 
 import type { Sidebar, SidebarArray, SidebarItem } from '../../shared/index.js'
 import { decodePath, isExternal } from './links.js'
