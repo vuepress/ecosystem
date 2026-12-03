@@ -127,9 +127,31 @@ npm i -D @iconify-json/vscode-icons iconify-icon
 
 - 以 `/` 开头的路径从源目录开始解析，其他路径从当前页面所在目录开始解析。
 - 无法作为代码展示的文件（图片、媒体、字体、文档和压缩包）会被跳过，二进制文件（通过 NUL 字节或控制字符检测）以及大于 128 KB 的文件也是如此。
-- `node_modules`、`.git`、`.cache` 和 `.temp` 会被忽略，`.DS_Store` 和 `.gitkeep` 同样如此。
+- `node_modules`、`.git`、`.cache`、`.temp`、`.DS_Store` 和 `.gitkeep` 会被忽略。环境文件（`.env`、`.env.*`）、`.vuepress/config.*`、证书与私钥，以及 `.npmrc`、`.yarnrc*`、`.pypirc`、`.netrc`、`.ssh`、`.aws` 等凭据同样会被忽略，避免敏感文件被意外公开。
 - 不存在、不是目录、为空，或者位于源目录之外（包括通过符号链接）的目录会被跳过并给出警告。
 - 文件名会原样保留，包括中日韩字符和空格。只有会破坏渲染后的代码块标题的字符 —— 引号、反引号、`<`、`>`、`\`、HTML 实体，以及首尾空白 —— 会被百分号编码，指向这类文件的 `entry` 必须使用编码后的值。
+
+要改变被忽略的文件，使用 `codeTree.ignoreFiles` 选项，其模式相对于代码树的根目录。可以基于 `defaultCodeTreeIgnoreFiles` 扩展默认列表，也可以传入自己的列表完全替换它，此时环境文件、密钥和凭据将失去默认保护：
+
+```ts title=".vuepress/config.ts"
+import {
+  defaultCodeTreeIgnoreFiles,
+  markdownFileTreePlugin,
+} from '@vuepress/plugin-markdown-file-tree'
+
+export default {
+  plugins: [
+    markdownFileTreePlugin({
+      codeTree: {
+        // 扩展默认列表
+        ignoreFiles: [...defaultCodeTreeIgnoreFiles, '**/fixtures/**'],
+        // 或者完全替换
+        // ignoreFiles: ['**/fixtures/**'],
+      },
+    }),
+  ],
+}
+```
 
 **输出：**
 
@@ -203,5 +225,11 @@ createApp(App).mount('#app')
 @@`codeTree.height` type=`number | string` default=`'320px'`
 
 代码树的默认高度。数字会被视为像素值。
+
+@@`codeTree.ignoreFiles` type=string[]
+
+使用 `@[code-tree](dir_path)` 嵌入目录时忽略的文件的 glob 模式，相对于代码树的根目录。
+
+默认值为 `defaultCodeTreeIgnoreFiles`，它还会忽略环境文件、证书、私钥和凭据。该选项会替换默认列表，而不是在其基础上扩展。
 
 :::

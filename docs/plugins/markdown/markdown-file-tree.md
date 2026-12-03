@@ -127,9 +127,31 @@ Use `@[code-tree](dir_path)` to embed a directory as a code tree. All code files
 
 - A path starting with `/` is resolved from the source directory. Any other path is resolved from the directory of the current page.
 - Files that can not be displayed as code (images, media, fonts, documents and archives) are skipped, so do binary files (detected by NUL bytes or control characters) and files larger than 128 KB.
-- `node_modules`, `.git`, `.cache` and `.temp` are ignored, so do `.DS_Store` and `.gitkeep`.
+- `node_modules`, `.git`, `.cache`, `.temp`, `.DS_Store` and `.gitkeep` are ignored. So are environment files (`.env`, `.env.*`), `.vuepress/config.*`, certificates and private keys, and credentials such as `.npmrc`, `.yarnrc*`, `.pypirc`, `.netrc`, `.ssh` and `.aws`, so that sensitive files are not published by accident.
 - A directory that does not exist, is not a directory, is empty, or is outside of the source directory (including through a symbolic link), is skipped with a warning.
 - A file name is kept as it is, including CJK characters and spaces. Only the characters that would break the rendered code block title — a quote, a backtick, `<`, `>`, `\`, an HTML entity, and leading or trailing whitespace — are percent encoded, and an `entry` pointing to such a file must use the encoded value.
+
+To change the ignored files, use the `codeTree.ignoreFiles` option. Its patterns are relative to the root directory of the code tree. Extend the default list with `defaultCodeTreeIgnoreFiles`, or pass your own list to replace it entirely, which also removes the default protection for environment files, keys and credentials:
+
+```ts title=".vuepress/config.ts"
+import {
+  defaultCodeTreeIgnoreFiles,
+  markdownFileTreePlugin,
+} from '@vuepress/plugin-markdown-file-tree'
+
+export default {
+  plugins: [
+    markdownFileTreePlugin({
+      codeTree: {
+        // Extend the default list
+        ignoreFiles: [...defaultCodeTreeIgnoreFiles, '**/fixtures/**'],
+        // Or replace it entirely
+        // ignoreFiles: ['**/fixtures/**'],
+      },
+    }),
+  ],
+}
+```
 
 **Output:**
 
@@ -203,5 +225,11 @@ Whether to enable the code tree, which puts the code blocks of several files tog
 @@`codeTree.height` type=`number | string` default=`'320px'`
 
 The default height of the code tree. A number will be treated as pixels.
+
+@@`codeTree.ignoreFiles` type=string[]
+
+The glob patterns of the files to ignore when embedding a directory with `@[code-tree](dir_path)`, relative to the root directory of the code tree.
+
+Its default value is `defaultCodeTreeIgnoreFiles`, which also ignores environment files, certificates, private keys and credentials. The option replaces the default list instead of extending it.
 
 :::

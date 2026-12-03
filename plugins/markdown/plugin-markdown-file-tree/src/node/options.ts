@@ -5,6 +5,22 @@
  */
 export interface MarkdownCodeTreePluginOptions {
   /**
+   * Glob patterns of the files to ignore when embedding a directory with
+   * `@[code-tree](dir_path)`, relative to the root directory of the code tree
+   *
+   * The patterns replace `defaultCodeTreeIgnoreFiles`, which is exported by the
+   * plugin, so pass `[...defaultCodeTreeIgnoreFiles, ...]` to extend the
+   * default protection instead of losing it.
+   *
+   * 嵌入目录为代码树时忽略的文件的 glob 模式，相对于代码树的根目录
+   *
+   * 该模式会替换插件导出的 `defaultCodeTreeIgnoreFiles`，因此应传入
+   * `[...defaultCodeTreeIgnoreFiles, ...]` 来扩展默认保护，而不是失去它。
+   *
+   * @default defaultCodeTreeIgnoreFiles
+   */
+  ignoreFiles?: string[]
+  /**
    * Default height of the code tree
    *
    * Accepts a CSS length or a number in pixels.

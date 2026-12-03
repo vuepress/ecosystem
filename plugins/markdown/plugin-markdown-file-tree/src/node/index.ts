@@ -1,5 +1,6 @@
 export * from './codeTree/codeTree.js'
 export * from './codeTree/embedCodeTree.js'
+export { defaultCodeTreeIgnoreFiles } from './constants.js'
 export * from './fileTree.js'
 export * from './markdownFileTreePlugin.js'
 export * from './parseFileTreeContent.js'

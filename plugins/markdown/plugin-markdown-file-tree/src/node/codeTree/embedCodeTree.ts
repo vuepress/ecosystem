@@ -2,6 +2,7 @@ import type { App } from 'vuepress/core'
 import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
 import { fs, isChildPath, logger, path, tinyglobby } from 'vuepress/utils'
 
+import { defaultCodeTreeIgnoreFiles } from '../constants.js'
 import type { FileIconOptions } from '../fileIcons/types.js'
 import type { MarkdownCodeTreePluginOptions } from '../options.js'
 import { addPageDependency, renderCodeTree } from './renderCodeTree.js'
@@ -63,20 +64,6 @@ const UNSUPPORTED_FILE_TYPES = new Set([
   'tar',
   'zip',
 ])
-
-/**
- * Paths that are ignored when reading a directory
- *
- * 读取目录时忽略的路径
- */
-const IGNORED_FILES = [
-  '**/node_modules/**',
-  '**/.git/**',
-  '**/.cache/**',
-  '**/.temp/**',
-  '**/.DS_Store',
-  '**/.gitkeep',
-]
 
 /**
  * Size limit of a single file
@@ -327,15 +314,20 @@ const isInsideSource = (
  *
  * @param root - Real path of the directory / 目录的真实路径
  * @param source - Real path of the source directory / 源目录的真实路径
+ * @param ignoreFiles - Glob patterns of the files to ignore / 忽略的文件的 glob 模式
  * @returns Relative paths of the code files / 代码文件的相对路径
  */
-const collectCodeFiles = (root: string, source: string): string[] =>
+const collectCodeFiles = (
+  root: string,
+  source: string,
+  ignoreFiles: string[],
+): string[] =>
   tinyglobby
     .globSync('**/*', {
       cwd: root,
       onlyFiles: true,
       dot: true,
-      ignore: IGNORED_FILES,
+      ignore: ignoreFiles,
     })
     .filter((file) => isSupportedFile(file))
     .filter((file) => isInsideSource(file, root, source))
@@ -363,6 +355,7 @@ export const embedCodeTree = (
   {
     height: defaultHeight = '320px',
     icons = true,
+    ignoreFiles = defaultCodeTreeIgnoreFiles,
   }: MarkdownCodeTreePluginOptions & FileIconOptions = {},
 ): void => {
   const NAME = 'code_tree_embed'
@@ -431,7 +424,11 @@ export const embedCodeTree = (
 
     if (!realRoot) return ''
 
-    const files = collectCodeFiles(realRoot, fs.realpathSync(app.dir.source()))
+    const files = collectCodeFiles(
+      realRoot,
+      fs.realpathSync(app.dir.source()),
+      ignoreFiles,
+    )
 
     if (files.length === 0) {
       logger.warn(`${NAME}: no code file is found in ${dir}`)
