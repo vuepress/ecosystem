@@ -1,6 +1,6 @@
 import { isLinkRelative, keys, startsWith } from '@vuepress/helper/client'
-import { getSidebarStructure } from '@vuepress/theme-helper/client'
 import type { SidebarStructureItem } from '@vuepress/theme-helper/client'
+import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 import type { ComputedRef, InjectionKey } from 'vue'
 import { computed, inject, provide } from 'vue'
 import type { PageData, PageHeader } from 'vuepress/client'

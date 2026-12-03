@@ -30,10 +30,8 @@ const resolveRoute = ((link: string) => {
 
 vi.mock(import('vuepress/client'), () => ({ resolveRoute }))
 
-// the structure sidebar is generated from the file structure at build time,
-// the other helpers are kept as is
-vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => ({
-  ...(await importOriginal()),
+// the structure sidebar is generated from the file structure at build time
+vi.mock(import('@vuepress/theme-helper/client/sidebar'), () => ({
   getSidebarStructure: <T>(scope: string): T[] =>
     [{ link: scope, text: scope }] as T[],
 }))

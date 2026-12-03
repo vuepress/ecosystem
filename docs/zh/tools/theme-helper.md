@@ -74,10 +74,10 @@ getter 会收到条目规范化的 `SidebarInfo`、它对应的页面（目录�
 
 `prepare()` 会写入 `@temp/theme-helper/sidebar.js`，它按路由范围导出生成的数据。即使没有任何范围也必须调用，以保证生成模块存在。`watch()` 会在开发模式下监听生成的页面并重新生成数据，且只在至少有一个范围时注册监听器。
 
-在客户端，`getSidebarStructure()` 读取某个范围的数据，并返回经过 getter 自定义的条目。范围会被规范化，因此开头与结尾的斜线都可以省略：
+在客户端，`getSidebarStructure()` 读取某个范围的数据，并返回经过 getter 自定义的条目。范围会被规范化，因此开头与结尾的斜线都可以省略。它由 `@vuepress/theme-helper/client/sidebar` 导出，因此导入客户端时不需要生成模块：
 
 ```ts title="src/client/composables/useSidebar.ts"
-import { getSidebarStructure } from '@vuepress/theme-helper/client'
+import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 
 import type { MyThemeItem } from '../shared/index.js'
 
@@ -319,6 +319,8 @@ const editLink = useEditLink()
 它接受与 `getSidebarStructureData()` 相同的选项，并在开发模式下监听 app 生成的页面。监听器会被添加到 `onWatched` 钩子的 `watchers` 参数中。
 
 ## Client API
+
+`getSidebarStructure` 与 `sidebarData` 由 `@vuepress/theme-helper/client/sidebar` 导出，其余辅助函数由 `@vuepress/theme-helper/client` 导出。
 
 ### getSidebarStructure
 

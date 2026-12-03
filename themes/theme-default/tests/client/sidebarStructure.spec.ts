@@ -55,16 +55,19 @@ vi.mock(import('vuepress/client'), () => ({ resolveRoute }))
 // the structure data is generated at build time and read by the client of the
 // helper, the reader is replaced with the fixture so that the resolution of the
 // theme can be tested
-vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => {
-  const actual = await importOriginal()
+vi.mock(
+  import('@vuepress/theme-helper/client/sidebar'),
+  async (importOriginal) => {
+    const actual = await importOriginal()
 
-  return {
-    ...actual,
-    getSidebarStructure: ((scope: string) =>
-      structureData[scope] ??
-      []) as unknown as typeof actual.getSidebarStructure,
-  }
-})
+    return {
+      ...actual,
+      getSidebarStructure: ((scope: string) =>
+        structureData[scope] ??
+        []) as unknown as typeof actual.getSidebarStructure,
+    }
+  },
+)
 
 const { getSidebar } = await import('../../src/client/utils/sidebar.js')
 
