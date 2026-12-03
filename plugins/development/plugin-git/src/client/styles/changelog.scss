@@ -36,14 +36,28 @@ $changelog-tag-icon: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#000" stro
   align-items: center;
   justify-content: space-between;
 
+  box-sizing: border-box;
+  width: 100%;
   padding-block: 1rem;
+  padding-inline: 0;
+  border: none;
 
+  background: transparent;
+  color: inherit;
+
+  font: inherit;
   font-weight: bold;
+  text-align: start;
 
   cursor: pointer;
 
   @media (max-width: 419px) {
     flex-wrap: wrap;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--vp-c-accent, currentcolor);
+    outline-offset: 2px;
   }
 
   .vp-changelog-wrapper.active & {
