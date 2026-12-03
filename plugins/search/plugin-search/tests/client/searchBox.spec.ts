@@ -217,6 +217,32 @@ describe('search box', () => {
     expect(wrapper.find('.suggestions').exists()).toBe(false)
   })
 
+  it('should include the site base in the suggestion links', async () => {
+    const client = await createTestClient({
+      base: '/base/',
+      page: { path: '/' },
+      rootComponent: createSearchBox({}),
+      routes: { '/guide/': {} },
+      site,
+    })
+    const wrapper = await client.mount()
+    const input = wrapper.find('input')
+
+    await input.trigger('focus')
+    await input.setValue('getting')
+    await flushPromises()
+
+    expect(wrapper.find('.suggestion a').attributes('href')).toBe(
+      '/base/guide/#getting-started',
+    )
+
+    await input.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+
+    // the router handles the base itself, so the navigation still works
+    expect(client.router.currentRoute.value.path).toBe('/guide/')
+  })
+
   it('should navigate to the first suggestion after the list shrinks', async () => {
     const client = await createTestClient({
       page: { path: '/' },
