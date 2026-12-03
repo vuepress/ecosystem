@@ -54,13 +54,8 @@
   "dependencies": {
     "@vuepress/helper": "workspace:*",
     "@vuepress/search-helper": "workspace:*",
-    "@vueuse/core": "catalog:",
-    "cheerio": "^1.2.0",
     "slimsearch": "^3.0.0",
     "vue": "catalog:"
-  },
-  "devDependencies": {
-    "domhandler": "^5.0.3"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

@@ -58,12 +58,7 @@
     "@orama/tokenizers": "^3.1.18",
     "@vuepress/helper": "workspace:*",
     "@vuepress/search-helper": "workspace:*",
-    "@vueuse/core": "catalog:",
-    "cheerio": "^1.2.0",
     "vue": "catalog:"
-  },
-  "devDependencies": {
-    "domhandler": "^5.0.3"
   },
   "peerDependencies": {
     "vuepress": "catalog:"
