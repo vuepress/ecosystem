@@ -496,7 +496,7 @@ classic 主题的 `editLink: true`、`editLinkText`、`editLinkPattern`、`docsR
 
 所选模式会以 `'auto'`、`'dark'` 或 `'light'` 的形式存储在 `localStorage` 的 `vuepress-color-scheme` 键下。主题会在 `<html>` 上设置 `data-theme` 属性（`'dark'` 或 `'light'`），样式跟随该属性；不存在 `dark` 类。
 
-为了首次绘制时不闪烁，解析后的 appearance 值还会写入构建出的 HTML 模板的 `data-appearance` 属性，内联脚本会在应用加载前解析主题。CSS 相关部分见 [样式](./styles.md)。
+为了首次绘制时不闪烁，构建出的每个页面的 head 中都会注入一段内联脚本。它会解析页面所属语言的 appearance，因此设置了 `appearance` 的语言会按自己的值绘制，并在应用加载前根据存储与系统偏好设置主题。CSS 相关部分见 [样式](./styles.md)。
 ::::
 
 ## 无障碍标签 {#accessibility-labels}

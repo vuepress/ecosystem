@@ -1,40 +1,6 @@
 <!doctype html>
 <html lang="{{ lang }}" data-appearance="auto">
   <head>
-    <script>
-      ;(() => {
-        const root = document.documentElement
-        // appearance is injected into this template at build time, so the very
-        // first paint can follow the site config instead of only the browser
-        // preferences and the storage
-        const appearance = root.dataset.appearance || 'auto'
-        const prefersDark = window.matchMedia(
-          '(prefers-color-scheme: dark)',
-        ).matches
-        let isDark = false
-
-        if (appearance === 'force-dark') {
-          isDark = true
-        } else if (appearance === 'force-light') {
-          isDark = false
-        } else if (appearance === 'force-auto') {
-          isDark = prefersDark
-        } else {
-          // `light` and `dark` only set the initial value, the stored
-          // preference still wins
-          const fallback =
-            appearance === 'light' || appearance === 'dark'
-              ? appearance
-              : 'auto'
-          const preference =
-            localStorage.getItem('vuepress-color-scheme') || fallback
-
-          isDark = preference === 'auto' ? prefersDark : preference === 'dark'
-        }
-
-        root.dataset.theme = isDark ? 'dark' : 'light'
-      })()
-    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="generator" content="VuePress {{ version }}" />

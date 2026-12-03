@@ -19,10 +19,10 @@ icon: git-compare
 
 ## 暗色模式：仅使用 `data-theme` {#dark-mode-data-theme-only}
 
-- **做法**：状态写成 `<html>` 上的 `data-theme="light|dark"`，而不是 `dark` class；移植样式中所有 `.dark` 选择器都改为 `[data-theme='dark']`。存储键是 `vuepress-color-scheme`（VitePress 使用 `vitepress-theme-appearance`）。状态由 `src/client/composables/useDarkMode.ts` 中的 `createDarkModeRef()` 创建（`usePreferredDark()` + `useStorage`，遵循作为 `false` / `'force-dark'` / `'force-auto'` / 对象形式的 `appearance`），并同时提供给主题数据和 `@vuepress/helper/client` 的 `darkModeSymbol`，因此生态插件读到的是同一份状态。`appearance` 会在构建时由 `defaultTheme()` 的 `templateBuildRenderer` 写入 `<html data-appearance="…">`，而 `templates/build.html` 的内联脚本会在首次绘制前利用存储和系统偏好设置 `data-theme`，因此 `'force-dark'` / `'force-auto'` 在构建后的站点中不会闪出错误的颜色；开发模式绕过了构建模板，所以首次绘制由存储和系统偏好决定。
+- **做法**：状态写成 `<html>` 上的 `data-theme="light|dark"`，而不是 `dark` class；移植样式中所有 `.dark` 选择器都改为 `[data-theme='dark']`。存储键是 `vuepress-color-scheme`（VitePress 使用 `vitepress-theme-appearance`）。状态由 `src/client/composables/useDarkMode.ts` 中的 `createDarkModeRef()` 创建（`usePreferredDark()` + `useStorage`，遵循作为 `false` / `'force-dark'` / `'force-auto'` / 对象形式的 `appearance`），并同时提供给主题数据和 `@vuepress/helper/client` 的 `darkModeSymbol`，因此生态插件读到的是同一份状态。`defaultTheme()` 会向每个构建页面的 head 注入一段内联脚本，脚本在首次绘制前利用页面所属语言的 appearance、存储和系统偏好设置 `data-appearance` 与 `data-theme`，因此 `'force-dark'` / `'force-auto'` 在构建后的站点中不会闪出错误的颜色，设置了 `appearance` 的语言也会按其值绘制。开发模式不会注入这段脚本：客户端会在应用挂载前应用外观，因此在此之前服务端返回的 HTML 会以浅色绘制，最终主题仍由外观配置、存储和系统偏好决定。
 - **原因**：生态插件和样式（`@vuepress/helper` 的 `getDarkMode()`、搜索样式、Shiki 的亮色/暗色主题）都会读取并监听 `document.documentElement.dataset.theme`。
 - **收益**：单一数据来源；`dark` class 与 `data-theme` 不可能相互矛盾；插件会自动拿到正确的暗色状态。
-- **取舍**：为 `.dark` 编写的 VitePress 自定义 CSS 必须改用 `[data-theme='dark']` 重写，上游的暗色规则无法原样复用。开发模式下站点级的 `appearance` 在首次绘制时可能不准确，而构建后的站点没有这个问题。
+- **取舍**：为 `.dark` 编写的 VitePress 自定义 CSS 必须改用 `[data-theme='dark']` 重写，上游的暗色规则无法原样复用。开发模式以及禁用了 JavaScript 的构建页面，首次绘制不会遵循 `appearance`；启用了 JavaScript 的构建页面则会遵循。
 
 ## 搜索：主题只提供挂载点 {#search-the-theme-only-provides-the-mount-point}
 

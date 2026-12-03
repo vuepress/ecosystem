@@ -25,7 +25,6 @@ import type { ThemeObject } from 'vuepress'
 import { isString } from 'vuepress/shared'
 
 import type {
-  AppearanceOptions,
   EditLink,
   LocaleConfig,
   MarkdownPluginsOptions,
@@ -36,6 +35,7 @@ import type {
   ThemeConfig,
   ThemePluginsOptions,
 } from '../shared/index.js'
+import { createAppearanceScript, resolvePageAppearance } from './appearance.js'
 import { resolveThemeI18ns } from './locales/index.js'
 import {
   normalizeSidebar,
@@ -132,32 +132,7 @@ export const resolveThemeData = (
   }) as unknown as Record<string, unknown>
 }
 
-/**
- * Resolve the appearance baked into the build template
- *
- * The value is injected into the HTML at build time, so the inline script of
- * the template can apply it before the first paint instead of waiting for the
- * client-side hydration.
- *
- * 解析写入构建模板的外观值
- *
- * 该值在构建期注入 HTML，因此模板里的内联脚本可以在首屏渲染前应用它，而不必等待客户端 hydration。
- *
- * @param appearance - Appearance option / 外观配置
- * @returns The appearance value in the template / 模板中的外观值
- */
-export const resolveTemplateAppearance = (
-  appearance: AppearanceOptions | undefined,
-): 'light' | 'dark' | 'auto' | 'force-light' | 'force-dark' | 'force-auto' => {
-  if (appearance === false) return 'force-light'
-  if (appearance === 'dark') return 'dark'
-  if (appearance === 'force-dark') return 'force-dark'
-  if (appearance === 'force-auto') return 'force-auto'
-  if (typeof appearance === 'object' && appearance.initialValue)
-    return appearance.initialValue
-
-  return 'auto'
-}
+export { resolveTemplateAppearance } from './appearance.js'
 
 /**
  * Pick the hint container labels from the theme options
@@ -241,21 +216,16 @@ interface TemplateRendererContext {
 }
 
 /**
- * Create the build template renderer which injects the appearance option
+ * Create the build template renderer which fills the build template
  *
- * 创建注入外观配置的构建模板渲染器
+ * 创建填充构建模板的模板渲染器
  *
- * @param appearance - Appearance option / 外观配置
  * @returns The template renderer / 模板渲染器
  */
 const createTemplateBuildRenderer =
-  (appearance: AppearanceOptions | undefined) =>
+  () =>
   (template: string, context: TemplateRendererContext): string =>
     template
-      .replace(
-        'data-appearance="auto"',
-        () => `data-appearance="${resolveTemplateAppearance(appearance)}"`,
-      )
       .replace('<!--vuepress-ssr-content-->', () => context.content)
       .replace('<!--vuepress-ssr-head-->', () => context.head)
       .replace('{{ lang }}', () => context.lang)
@@ -554,7 +524,7 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
 
     templateBuild: path.resolve(__dirname, '../../templates/build.html'),
 
-    templateBuildRenderer: createTemplateBuildRenderer(themeData.appearance),
+    templateBuildRenderer: createTemplateBuildRenderer(),
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
     // the built-in texts are resolved at build time for the languages of the
@@ -566,8 +536,24 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
       ),
     }),
 
-    extendsPage: (page) => {
+    extendsPage: (page, app) => {
       extendsPageData(page)
+      // the appearance of the page locale is resolved at build time, so the
+      // first paint follows it instead of the root theme option; the script is
+      // only injected into the built pages, dev mode applies the appearance in
+      // the client before the app mounts
+      if (app.env.isBuild) {
+        page.frontmatter.head = [
+          ...(Array.isArray(page.frontmatter.head)
+            ? page.frontmatter.head
+            : []),
+          [
+            'script',
+            {},
+            createAppearanceScript(resolvePageAppearance(themeData, page.path)),
+          ],
+        ]
+      }
       // normalize the frontmatter sidebar written in the classic theme syntax,
       // so that the client only deals with the normalized items
       if (page.frontmatter.sidebar) {

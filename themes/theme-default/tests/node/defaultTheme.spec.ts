@@ -383,30 +383,18 @@ describe('templateBuildRenderer', () => {
     version: '2.0.0-rc.32',
   }
 
-  it('should inject the fixed appearance and render the template outlets', () => {
+  it('should render the template outlets and keep the static appearance', () => {
     const theme = defaultTheme({ appearance: 'force-dark' })
 
     const html = theme.templateBuildRenderer!(template, context)
 
     expect(html).toContain('lang="en-US"')
-    expect(html).toContain('data-appearance="force-dark"')
+    // the appearance of the page locale is applied by the script injected in
+    // the page head, the template keeps the fallback value
+    expect(html).toContain('data-appearance="auto"')
     expect(html).toContain(context.content)
     expect(html).toContain(context.head)
     expect(html).toContain(context.scripts)
-  })
-
-  it('should fall back to auto for the default appearance', () => {
-    const html = defaultTheme().templateBuildRenderer!(template, context)
-
-    expect(html).toContain('data-appearance="auto"')
-  })
-
-  it('should inject the appearance mapped from the classic color mode', () => {
-    const theme = defaultTheme({ colorMode: 'light' } as never)
-
-    const html = theme.templateBuildRenderer!(template, context)
-
-    expect(html).toContain('data-appearance="light"')
   })
 })
 
