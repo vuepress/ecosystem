@@ -54,6 +54,38 @@ const getOrderGroup = (order: number | undefined): number => {
   return order > 0 ? 0 : 2
 }
 
+/**
+ * Get a unique anchor id for a catalog item
+ *
+ * The id is derived from the page path, because different pages may share the
+ * same title.
+ *
+ * 获取目录项的唯一锚点 id
+ *
+ * Id 基于页面路径生成，因为不同页面可能有相同的标题。
+ *
+ * @param path - Catalog item path / 目录项路径
+ * @param usedIds - Generated anchor ids, used to resolve path collisions /
+ *   已生成的锚点 id，用于处理路径冲突
+ * @returns Anchor id / 锚点 id
+ */
+const getCatalogAnchorId = (
+  path: string,
+  usedIds: Map<string, number>,
+): string => {
+  const slug = path
+    .replace(/\.html$/u, '')
+    .replaceAll(/[^\p{Letter}\p{Number}]+/gu, '-')
+    .replaceAll(/^-+|-+$/gu, '')
+
+  const baseId = `catalog-${slug || 'index'}`
+  const count = usedIds.get(baseId) ?? 0
+
+  usedIds.set(baseId, count + 1)
+
+  return count === 0 ? baseId : `${baseId}-${count + 1}`
+}
+
 export default defineComponent({
   name: 'Catalog',
 
@@ -220,6 +252,17 @@ export default defineComponent({
 
     return (): VNode => {
       const isDeep = catalogData.value.some((item) => item.children)
+      const usedAnchorIds = new Map<string, number>()
+      const anchorIds = new Map<string, string>()
+
+      const collectAnchorIds = (items: CatalogData[]): void => {
+        for (const { path, children = [] } of items) {
+          anchorIds.set(path, getCatalogAnchorId(path, usedAnchorIds))
+          collectAnchorIds(children)
+        }
+      }
+
+      collectAnchorIds(catalogData.value)
 
       return h('div', { class: ['vp-catalog', { index: props.index }] }, [
         props.hideHeading
@@ -245,7 +288,7 @@ export default defineComponent({
                           h(
                             'h3',
                             {
-                              id: title,
+                              id: anchorIds.get(path),
                               class: [
                                 'vp-catalog-child-title',
                                 { 'has-children': children.length },
@@ -253,7 +296,7 @@ export default defineComponent({
                             },
                             [
                               h('a', {
-                                'href': `#${title}`,
+                                'href': `#${anchorIds.get(path)}`,
                                 'class': 'vp-catalog-header-anchor',
                                 'aria-hidden': true,
                               }),
@@ -275,6 +318,7 @@ export default defineComponent({
                                       h(
                                         'div',
                                         {
+                                          id: anchorIds.get(childPath),
                                           class: [
                                             'vp-catalog-sub-title',
                                             {
@@ -285,7 +329,7 @@ export default defineComponent({
                                         },
                                         [
                                           h('a', {
-                                            href: `#${childTitle}`,
+                                            href: `#${anchorIds.get(childPath)}`,
                                             class: 'vp-catalog-header-anchor',
                                           }),
                                           h(

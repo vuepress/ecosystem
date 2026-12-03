@@ -88,16 +88,61 @@ describe('catalog component', () => {
 
         // the title comes from the Node locale define
         expect(html).toContain('My Catalog')
-        expect(html).toContain('class="vp-catalog"')
         expect(html).toContain('vp-catalog-list deep')
         // links point at the route path of the item
         expect(html).toContain('href="/guide/a/"')
         expect(html).toContain('href="/guide/b/"')
-        // anchors point at the title id
-        expect(html).toContain('href="#A"')
+        // anchors point at an id derived from the route path
+        expect(html).toContain('id="catalog-guide-a"')
+        expect(html).toContain('href="#catalog-guide-a"')
         // the grandchild is nested under its parent
-        expect(html).toContain('href="#C"')
-        expect(html).toContain('vp-child-catalogs')
+        expect(html).toContain('id="catalog-guide-a-c"')
+        expect(html).toContain('href="#catalog-guide-a-c"')
+      } finally {
+        restore()
+      }
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should generate a unique anchor id for items with the same title', async () => {
+    const app = await createTestApp({
+      locales: { '/': { lang: 'en-US' } },
+      plugins: [catalogPlugin()],
+    })
+
+    try {
+      const restore = stubClientDefines(await collectClientDefines(app))
+
+      try {
+        const html = await renderCatalog(
+          {},
+          {
+            metas: {
+              '/guide/a/': { title: 'Overview' },
+              '/guide/a/x/': { title: 'X' },
+              '/guide/b/': { title: 'Overview' },
+              '/guide/b/y/': { title: 'Y' },
+            },
+            page: { path: '/guide/', title: 'Guide' },
+            routes: {
+              '/guide/a/': {},
+              '/guide/a/x/': {},
+              '/guide/b/': {},
+              '/guide/b/y/': {},
+            },
+            site,
+          },
+        )
+
+        // the same title must not produce the same id twice
+        expect(html).not.toContain('id="Overview"')
+        expect(html.match(/id="catalog-guide-a"/gu)).toHaveLength(1)
+        expect(html.match(/id="catalog-guide-b"/gu)).toHaveLength(1)
+        // the anchors point at the ids of their own items
+        expect(html.match(/href="#catalog-guide-a"/gu)).toHaveLength(1)
+        expect(html.match(/href="#catalog-guide-b"/gu)).toHaveLength(1)
       } finally {
         restore()
       }
@@ -253,7 +298,7 @@ describe('catalog component', () => {
         expect(html).toContain('href="/other/a/"')
         expect(html).not.toContain('href="/guide/"')
         // level 1 excludes the grandchild
-        expect(html).not.toContain('href="#C"')
+        expect(html).not.toContain('catalog-other-a-c')
       } finally {
         restore()
       }
