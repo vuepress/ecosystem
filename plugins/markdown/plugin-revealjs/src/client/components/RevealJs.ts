@@ -63,6 +63,7 @@ export const RevealJs = defineComponent({
 
     let reveal: RevealApi | null = null
     let initGeneration = 0
+    let initQueue: Promise<void> = Promise.resolve()
     let unmounted = false
 
     const destroyReveal = (): void => {
@@ -95,55 +96,62 @@ export const RevealJs = defineComponent({
       })
     }
 
-    const initRevealJs = async (): Promise<void> => {
-      const container = presentationContainer.value
-
-      if (!container) return
-
+    const initRevealJs = (): Promise<void> => {
       initGeneration += 1
       const generation = initGeneration
+      const isLatest = (): boolean =>
+        !unmounted && generation === initGeneration
 
-      try {
-        // A new initialization replaces the previous instance, which must be
-        // destroyed before creating the new one to avoid stacking instances
-        // and their listeners in development.
-        destroyReveal()
-        loading.value = true
+      const init = async (): Promise<void> => {
+        const container = presentationContainer.value
 
-        const revealJs = await useRevealJs()
-
-        // The code may have changed or the component may have been unmounted
-        // while the reveal.js module was loading. Check before constructing:
-        // reveal.js destroy() removes shared container state, so a stale
-        // instance must never be created at all.
-        if (unmounted || generation !== initGeneration) return
-
-        const instance = createRevealJs(container, revealJs)
+        // A newer initialization has already been queued.
+        if (!container || !isLatest()) return
 
         try {
-          await instance.initialize()
+          // Initializations are serialized, so the previous one has settled
+          // and destroying it here cannot remove state owned by a newer
+          // instance.
+          destroyReveal()
+          loading.value = true
+
+          const revealJs = await useRevealJs()
+
+          // The code may have changed or the component may have been unmounted
+          // while the reveal.js module was loading.
+          if (!isLatest()) return
+
+          const instance = createRevealJs(container, revealJs)
+
+          try {
+            await instance.initialize()
+          } catch (err) {
+            // The instance is not tracked yet, so clean it up here before
+            // forwarding the failure.
+            instance.destroy()
+            throw err
+          }
+
+          // The code may have changed while the instance was initializing.
+          if (!isLatest()) {
+            instance.destroy()
+            return
+          }
+
+          reveal = instance
+          loading.value = false
         } catch (err) {
-          // The instance is not tracked yet, so clean it up here before
-          // forwarding the failure.
-          instance.destroy()
-          throw err
+          // Only the latest initialization owns the loading state.
+          if (isLatest()) loading.value = false
+
+          // oxlint-disable-next-line no-console
+          console.error('[@vuepress/plugin-revealjs] Failed to initialize', err)
         }
-
-        // The code may have changed while the instance was initializing.
-        if (unmounted || generation !== initGeneration) {
-          instance.destroy()
-          return
-        }
-
-        reveal = instance
-        loading.value = false
-      } catch (err) {
-        // Only the latest initialization owns the loading state.
-        if (!unmounted && generation === initGeneration) loading.value = false
-
-        // oxlint-disable-next-line no-console
-        console.error('[@vuepress/plugin-revealjs] Failed to initialize', err)
       }
+
+      initQueue = initQueue.then(init)
+
+      return initQueue
     }
 
     onContentUpdated(async (reason) => {

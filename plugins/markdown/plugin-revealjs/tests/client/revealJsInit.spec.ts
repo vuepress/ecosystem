@@ -50,12 +50,15 @@ const clientConfig = {
  * @param events - Lifecycle event collector / 生命周期事件收集器
  * @param id - Instance id / 实例 id
  * @param error - Error thrown by `initialize()` / `initialize()` 抛出的错误
+ * @param pending - Promise awaited by `initialize()` / `initialize()` 等待的
+ *   Promise
  * @returns The reveal.js class / reveal.js 类
  */
 const createRevealClass = (
   events: string[],
   id: number,
   error?: Error,
+  pending?: Promise<void>,
 ): new () => { initialize: () => Promise<void>; destroy: () => void } =>
   class {
     initialized = false
@@ -65,11 +68,13 @@ const createRevealClass = (
     }
 
     async initialize(): Promise<void> {
-      events.push(`initialize:${id}`)
+      events.push(`init-start:${id}`)
 
-      await Promise.resolve()
+      await (pending ?? Promise.resolve())
 
       if (error) throw error
+
+      events.push(`init-end:${id}`)
 
       this.initialized = true
     }
@@ -151,7 +156,7 @@ describe('reveal.js initialization', () => {
     const code = ref(encodeData('slide 1'))
     const { unmount } = await mountHost(code)
 
-    expect(events).toStrictEqual(['create:1', 'initialize:1'])
+    expect(events).toStrictEqual(['create:1', 'init-start:1', 'init-end:1'])
 
     code.value = encodeData('slide 2')
 
@@ -159,10 +164,12 @@ describe('reveal.js initialization', () => {
 
     expect(events).toStrictEqual([
       'create:1',
-      'initialize:1',
+      'init-start:1',
+      'init-end:1',
       'destroy:1',
       'create:2',
-      'initialize:2',
+      'init-start:2',
+      'init-end:2',
     ])
 
     unmount()
@@ -172,18 +179,77 @@ describe('reveal.js initialization', () => {
     // the current instance is destroyed exactly once on unmount
     expect(events).toStrictEqual([
       'create:1',
-      'initialize:1',
+      'init-start:1',
+      'init-end:1',
       'destroy:1',
       'create:2',
-      'initialize:2',
+      'init-start:2',
+      'init-end:2',
       'destroy:2',
     ])
   })
 
-  it('should not construct a stale instance that finishes after a newer one', async () => {
+  it('should serialize initializations and destroy a stale instance before starting the next', async () => {
+    const events: string[] = []
+    const resolveInitializations: (() => void)[] = []
+    let count = 0
+
+    loadRevealJs = (): unknown[] => {
+      count += 1
+
+      const pending = new Promise<void>((resolve) => {
+        resolveInitializations.push(resolve)
+      })
+
+      return [createRevealClass(events, count, undefined, pending)]
+    }
+
+    const code = ref(encodeData('slide 1'))
+    await mountHost(code)
+
+    expect(events).toStrictEqual(['create:1', 'init-start:1'])
+
+    code.value = encodeData('slide 2')
+
+    await flushPromises()
+
+    // the second initialization is queued, so the newer instance must not be
+    // constructed while the previous initialization is still running
+    expect(events).toStrictEqual(['create:1', 'init-start:1'])
+
+    // the stale instance settles first and is destroyed before the newer
+    // instance starts initializing
+    resolveInitializations[0]()
+
+    await flushPromises()
+
+    expect(events).toStrictEqual([
+      'create:1',
+      'init-start:1',
+      'init-end:1',
+      'destroy:1',
+      'create:2',
+      'init-start:2',
+    ])
+
+    resolveInitializations[1]()
+
+    await flushPromises()
+
+    expect(events).toStrictEqual([
+      'create:1',
+      'init-start:1',
+      'init-end:1',
+      'destroy:1',
+      'create:2',
+      'init-start:2',
+      'init-end:2',
+    ])
+  })
+
+  it('should not construct a stale instance whose module load is superseded', async () => {
     const events: string[] = []
     const resolvers: ((value: unknown[]) => void)[] = []
-    let count = 0
 
     loadRevealJs = (): Promise<unknown[]> =>
       new Promise<unknown[]>((resolve) => {
@@ -199,31 +265,36 @@ describe('reveal.js initialization', () => {
 
     await flushPromises()
 
-    expect(resolvers).toHaveLength(2)
-    // neither initialization has constructed an instance yet
+    // the second initialization is queued behind the first
+    expect(resolvers).toHaveLength(1)
     expect(events).toStrictEqual([])
 
-    // the newer initialization finishes first
-    resolvers[1]([createRevealClass(events, (count += 1))])
+    // the first module load finishes after it was superseded: it must return
+    // without constructing an instance and let the queued one continue
+    resolvers[0]([createRevealClass(events, 1)])
 
     await flushPromises()
 
-    expect(events).toStrictEqual(['create:1', 'initialize:1'])
+    expect(resolvers).toHaveLength(2)
+    expect(events).toStrictEqual([])
 
-    // the stale initialization finishes later and must return before
-    // constructing an instance in the shared container
-    resolvers[0]([createRevealClass(events, (count += 1))])
+    resolvers[1]([createRevealClass(events, 2)])
 
     await flushPromises()
 
-    expect(events).toStrictEqual(['create:1', 'initialize:1'])
+    expect(events).toStrictEqual(['create:2', 'init-start:2', 'init-end:2'])
 
     unmount()
 
     await flushPromises()
 
     // only the newer instance is destroyed on unmount
-    expect(events).toStrictEqual(['create:1', 'initialize:1', 'destroy:1'])
+    expect(events).toStrictEqual([
+      'create:2',
+      'init-start:2',
+      'init-end:2',
+      'destroy:2',
+    ])
   })
 
   it('should reset the loading state when the module fails to load', async () => {
@@ -255,7 +326,7 @@ describe('reveal.js initialization', () => {
     const { wrapper } = await mountHost(code)
 
     // a failed instance is not tracked, so it must be destroyed on site
-    expect(events).toStrictEqual(['create:1', 'initialize:1', 'destroy:1'])
+    expect(events).toStrictEqual(['create:1', 'init-start:1', 'destroy:1'])
 
     // the loading icon is removed after the failure instead of staying forever
     expect(wrapper.find('.vp-reveal').element.children).toHaveLength(1)
