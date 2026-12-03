@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { IS_DEV } from '../../utils/env.js'
+
 test.describe('plugin-markdown-file-tree: code tree', () => {
   test('render code tree', async ({ page }) => {
     await page.goto('code-tree/')
@@ -252,6 +254,10 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
 })
 
 test.describe('plugin-markdown-file-tree: code tree without JavaScript', () => {
+  // The dev server renders the app on the client, so there is no server-rendered
+  // HTML to inspect.
+  test.skip(IS_DEV, 'The dev server renders the app on the client')
+
   // The code tree must display the entry code block before the client takes
   // over, so that the panel is not blank without JavaScript
   test.use({ javaScriptEnabled: false })
