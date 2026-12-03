@@ -8,9 +8,12 @@ on:
 permissions:
   contents: write
 
+# Every run has to end green: a cancelled run is listed as a failed check on the
+# commit it belongs to. Each push therefore gets a group of its own, and the job
+# itself decides whether it is still the tip of `main` before deploying.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   deploy-github-docs:
@@ -42,7 +45,23 @@ jobs:
       - name: Check docs deployment
         run: pnpm run docs:check
 
+      # Every deployment force-pushes `gh-pages`, so two of them must not overlap
+      # and an older snapshot must never land on top of a newer one. Only the
+      # commit that is still the tip of `main` deploys; the runs of the commits
+      # merged a moment earlier skip the deployment and finish green instead of
+      # being cancelled.
+      - name: Check whether `main` has moved on
+        id: tip
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1) || true
+          if [ -z "$tip" ] || [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping the deployment: main has moved to $tip."
+          fi
+
       - name: Deploy docs
+        if: steps.tip.outputs.deploy == 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages

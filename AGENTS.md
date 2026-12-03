@@ -369,7 +369,7 @@ The following table covers the PR / build / release workflows. The repo also has
 Rules that keep the queue short:
 
 - `push` is limited to `main`. Feature branches are covered by `pull_request` only, so a same-repository PR is not tested twice (once for the branch push, once for the PR).
-- Every workflow sets `concurrency` with `cancel-in-progress`, grouped by pull request number (or ref). Pushing a new commit to a PR therefore cancels the previous run instead of queueing it.
+- Every workflow sets `concurrency`. A pull request groups by its number and cancels the previous run, so a PR never queues its history. Everything else (pushes to `main`, scheduled and manual runs) gets a group of its own, so a burst of merges never cancels an earlier run — a cancelled run is listed as a failed check on the commit it belongs to, which makes sound code look broken. `docs.yml` builds and validates the docs on every push but only deploys when its commit is still the tip of `main`, because every deployment force-pushes the same `gh-pages` branch.
 - Pull requests run a single Node.js version (`^26.13.0`). The other supported major (`^22.23.4`) is covered by `release.yml`, which calls the reusable `e2e.yml` for both versions before publishing.
 - To validate a branch that has no pull request, dispatch a workflow against it: `gh workflow run check.yml --ref <branch>`.
 - CodeQL runs from an advanced setup workflow (`codeql.yml`) instead of the dynamic default setup, so its triggers and schedule are explicit: pushes to `main`, pull requests that touch code or workflows, and a weekly cron. Do not re-enable the default setup, the two cannot coexist.

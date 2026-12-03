@@ -28,9 +28,13 @@ env:
   # or `workflow_dispatch`, so the default lives here as well.
   NODE_VERSION: ${{ inputs.node || '^26.13.0' }}
 
+# A newer commit on the same pull request replaces the previous run. Every
+# other trigger (`push` to `main`, manual dispatch, `release.yml` calls) gets a
+# group of its own, so merging several pull requests in a row does not cancel
+# the matrix of an earlier merge.
 concurrency:
-  group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ inputs.node || 'default' }}
-  cancel-in-progress: true
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}-${{ inputs.node || 'default' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
