@@ -250,3 +250,39 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     ).toHaveCSS('padding-inline-start', '16px')
   })
 })
+
+test.describe('plugin-markdown-file-tree: code tree without JavaScript', () => {
+  // The code tree must display the entry code block before the client takes
+  // over, so that the panel is not blank without JavaScript
+  test.use({ javaScriptEnabled: false })
+
+  test('display the entry code block in the server-rendered HTML', async ({
+    page,
+  }) => {
+    await page.goto('code-tree/')
+
+    const codeTree = page.locator('.vp-code-tree').first()
+
+    await expect(
+      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+    ).toHaveCount(1)
+    await expect(
+      codeTree.locator(
+        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+      ),
+    ).toHaveText('src/main.ts')
+    await expect(
+      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+    ).toBeVisible()
+
+    // The embed syntax marks its entry code block while the Markdown is
+    // rendered as well
+    const embedded = page.locator('.vp-code-tree').nth(3)
+
+    await expect(
+      embedded.locator(
+        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+      ),
+    ).toHaveText('b.ts')
+  })
+})

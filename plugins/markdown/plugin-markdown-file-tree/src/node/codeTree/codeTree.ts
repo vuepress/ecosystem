@@ -4,8 +4,49 @@ import type { Markdown } from 'vuepress/markdown'
 
 import type { FileIconOptions } from '../fileIcons/types.js'
 import type { MarkdownCodeTreePluginOptions } from '../options.js'
-import { renderCodeTree } from './renderCodeTree.js'
+import { installActiveCodeBlockRenderer } from './installActiveCodeBlockRenderer.js'
+import { renderCodeTree, resolveActiveFile } from './renderCodeTree.js'
+import type { CodeTreeEnv } from './renderCodeTree.js'
 import { hasMarker, resolveAttrs } from './utils.js'
+
+/**
+ * Set the file whose code block is marked as active
+ *
+ * The active file of the enclosing code tree is kept on a stack, so that it is
+ * restored after a nested code tree.
+ *
+ * 设置被标记为激活的文件的代码块
+ *
+ * 外层代码树的激活文件会保存在栈中，从而在嵌套代码树结束后恢复。
+ *
+ * @param env - Markdown env / Markdown 环境
+ * @param file - Active file / 激活的文件
+ */
+const setActiveFile = (env: CodeTreeEnv, file: string): void => {
+  env.codeTreeActiveFileStack ??= []
+
+  const stack = env.codeTreeActiveFileStack
+
+  stack.push(env.codeTreeActiveFile)
+  env.codeTreeActiveFile = file
+}
+
+/**
+ * Restore the active file of the enclosing code tree
+ *
+ * 恢复外层代码树的激活文件
+ *
+ * @param env - Markdown env / Markdown 环境
+ */
+const restoreActiveFile = (env: CodeTreeEnv): void => {
+  const stack = env.codeTreeActiveFileStack
+  const file = stack?.pop()
+
+  if (file) env.codeTreeActiveFile = file
+  else delete env.codeTreeActiveFile
+
+  if (stack?.length === 0) delete env.codeTreeActiveFileStack
+}
 
 /**
  * Markdown code tree plugin
@@ -32,6 +73,8 @@ export const codeTree = (
     icons = true,
   }: MarkdownCodeTreePluginOptions & FileIconOptions = {},
 ): void => {
+  installActiveCodeBlockRenderer(md)
+
   /**
    * Collect the file path of every code block inside the container
    *
@@ -84,7 +127,12 @@ export const codeTree = (
     return { files, activeFile }
   }
 
-  const openRenderer: RendererRule = (tokens, index): string => {
+  const openRenderer: RendererRule = (
+    tokens,
+    index,
+    _options,
+    env: CodeTreeEnv = {},
+  ): string => {
     const info = tokens[index].info ?? ''
     // Trim the values, as the highlighter trims the code block title as well,
     // otherwise the file path in the file tree does not match the rendered title
@@ -92,11 +140,16 @@ export const codeTree = (
     const entry = resolveAttrs(info, 'entry')?.trim() ?? ''
     const height = resolveAttrs(info, 'height')?.trim() || defaultHeight
     const { files, activeFile } = collectFiles(tokens, index)
+    const resolvedEntry = resolveActiveFile(activeFile || entry, files)
+
+    // The code blocks inside the container are rendered after this renderer,
+    // so the active file reaches the fence renderer through the env
+    setActiveFile(env, resolvedEntry)
 
     return renderCodeTree({
       title,
       height,
-      entry: activeFile || entry,
+      entry: resolvedEntry,
       files,
       icons,
       // The content is rendered by the container plugin itself
@@ -107,6 +160,10 @@ export const codeTree = (
   container(md, {
     name: 'code-tree',
     openRenderer,
-    closeRenderer: () => '</VPCodeTree>',
+    closeRenderer: (_tokens, _index, _options, env: CodeTreeEnv = {}) => {
+      restoreActiveFile(env)
+
+      return '</VPCodeTree>'
+    },
   })
 }
