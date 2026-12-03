@@ -58,10 +58,7 @@ const setup = async (): Promise<void> => {
           translations: { button: { buttonText: 'Root Search' } },
           locales: {
             '/zh/': {
-              apiKey: 'API_KEY',
-              host: 'https://ms.example.com',
-              indexUid: 'docs',
-              translations: { button: { buttonText: '自定义搜索' } },
+              button: { buttonText: '自定义搜索' },
             },
           },
         }),
@@ -149,6 +146,42 @@ describe('meilisearch client config', () => {
           indexUid: 'docs',
           searchParams: expect.objectContaining({
             filter: ['lang=en-US', 'type=doc'],
+          }),
+        }),
+      )
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('should use the shared instance options with the locale translations', async () => {
+    await setup()
+    resetState()
+
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      clientConfigs: [clientConfig],
+      page: { lang: 'zh-CN', path: '/zh/' },
+      rootComponent: SearchBoxHost,
+      site,
+    })
+
+    try {
+      await flushPromises()
+
+      expect(docsearchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          apiKey: 'API_KEY',
+          container: '#docsearch',
+          host: 'https://ms.example.com',
+          indexUid: 'docs',
+          searchParams: expect.objectContaining({
+            filter: ['lang=zh-CN', 'type=doc'],
+          }),
+          translations: expect.objectContaining({
+            button: expect.objectContaining({
+              buttonText: '自定义搜索',
+            }),
           }),
         }),
       )

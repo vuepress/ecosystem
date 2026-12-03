@@ -1,14 +1,16 @@
 import {
   Logger,
   addViteSsrExternal,
-  entries,
-  fromEntries,
+  deepAssign,
   getFullLocaleConfig,
 } from '@vuepress/helper'
 import type { Plugin } from 'vuepress'
 import { colors, getDirname, path } from 'vuepress/utils'
 
-import type { MeiliSearchOptions } from '../shared/index.js'
+import type {
+  MeiliSearchLocaleTranslations,
+  MeiliSearchOptions,
+} from '../shared/index.js'
 import { localeInfo } from './locales.js'
 
 export type MeiliSearchPluginOptions = MeiliSearchOptions
@@ -38,17 +40,16 @@ export const meilisearchPlugin =
       name: PLUGIN_NAME,
 
       define: {
-        __ML_SEARCH_LOCALES__: getFullLocaleConfig({
-          app,
-          name: PLUGIN_NAME,
-          default: localeInfo,
-          config: fromEntries(
-            entries({
-              '/': { translations: rootTranslations },
+        __ML_SEARCH_LOCALES__:
+          getFullLocaleConfig<MeiliSearchLocaleTranslations>({
+            app,
+            name: PLUGIN_NAME,
+            default: localeInfo,
+            config: {
               ...locales,
-            }).map(([key, { translations = {} }]) => [key, translations]),
-          ),
-        }),
+              '/': deepAssign({}, rootTranslations ?? {}, locales['/'] ?? {}),
+            },
+          }),
         __ML_SEARCH_OPTIONS__: options,
       },
 

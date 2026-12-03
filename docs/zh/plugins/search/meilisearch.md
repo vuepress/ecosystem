@@ -176,7 +176,7 @@ docker run -t --rm \
 
 - `vp-meilisearch-scrapper` 需要在 Git 项目中运行。
 - `scraper-path` 必须正确指向你的抓取器配置文件，这个文件应正确设置除了 `only_urls` 之外的所有必要字段。
-- 如果需要完整抓取，请在提交消息中添加 `[full-scrape]`，或传入 `--full-scrape` 参数，CLI 将移除 `only_urls` 字段以执行完整抓取。你也可以传入 `--no-full-scrape` 来显式禁用全量抓取，即使提交消息中包含 `[full-scrape]`。
+- 如果需要完整抓取，请在提交消息中添加 `[full-scrape]`，或传入 `--full-scrape` 参数，CLI 将移除 `only_urls` 字段以执行完整抓取。
 - 当没有 Markdown 文件变更时，CLI 会以退出码 `2` 退出，表示应跳过抓取。
 
 :::
@@ -347,15 +347,15 @@ MeiliSearch 生成的仅限搜索的 API 密钥。
 
 用于搜索的索引名称。
 
-@`locales` type=`LocaleConfig<MeiliSearchDocSearchLocaleOptions>`
+@`locales` type=`LocaleConfig<DocSearchTranslations>`
 
-该插件在不同语言环境下的配置。上述所有选项都可以针对特定语言路径进行覆盖。
+不同语言环境的翻译。搜索实例是共享的，由根选项配置，搜索结果会按当前语言进行过滤。只有翻译可以针对特定语言路径进行覆盖。
 
 参考：[多语言配置](../supported-locales.md)。
 
 @`translations` type=DocSearchTranslations
 
-允许你替换 DocSearch 按钮和弹出框中的默认文本。
+允许你替换 DocSearch 按钮和弹出框在根语言环境中的默认文本。其他语言环境使用其内置翻译，除非通过 `locales` 覆盖。
 
 @`hotKeys` type=`string[] | false` default=`['ctrl+k', 's', '/']`
 

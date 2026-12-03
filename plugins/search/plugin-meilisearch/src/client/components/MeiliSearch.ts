@@ -1,4 +1,5 @@
 import { useLocale } from '@vuepress/helper/client'
+import type { ExactLocaleConfig } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
 import {
   computed,
@@ -10,7 +11,6 @@ import {
   watch,
 } from 'vue'
 import { useData } from 'vuepress/client'
-import type { LocaleConfig } from 'vuepress/shared'
 
 import type {
   MeiliSearchLocaleData,
@@ -28,8 +28,8 @@ export const MeiliSearch = defineComponent({
     },
 
     locales: {
-      type: Object as PropType<LocaleConfig<MeiliSearchLocaleData>>,
-      default: () => ({}),
+      type: Object as PropType<ExactLocaleConfig<MeiliSearchLocaleData>>,
+      required: true,
     },
   },
 
@@ -37,15 +37,10 @@ export const MeiliSearch = defineComponent({
     const { lang, routeLocale } = useData()
     const locale = useLocale(props.locales)
 
-    const meilisearchOptions = computed(() => {
-      const { locales = {}, ...rest } = props.options
-
-      return {
-        translations: locale.value,
-        ...locales[routeLocale.value],
-        ...rest,
-      }
-    })
+    const meilisearchOptions = computed(() => ({
+      ...props.options,
+      translations: locale.value,
+    }))
 
     const hasInitialized = ref(false)
     let currentInitialization: Promise<void>

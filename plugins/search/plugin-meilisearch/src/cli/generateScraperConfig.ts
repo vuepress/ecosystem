@@ -29,7 +29,7 @@ export interface GenerateOnlyUrlOptions {
   cleanTemp?: boolean
   /** Whether to enable debug mode */
   debug?: boolean
-  /** Force a full re-scrape regardless of commit message */
+  /** Force a full re-scrape when true */
   fullScrape?: boolean
   /** Number of commits to look back for changes (default: 1) */
   diffDepth?: number
@@ -90,12 +90,16 @@ export const generateScraperConfig = async (
   // ensure NODE_ENV is set
   process.env.NODE_ENV ??= 'production'
 
-  const scraperPath = output
-    ? path.join(process.cwd(), output)
-    : path.join(source, '.vuepress', 'meilisearch-config.json')
+  // resolve the source directory before any filesystem or git operation,
+  // because git reports absolute paths
+  const sourceDir = path.resolve(source)
 
-  if (!fs.existsSync(source))
-    throw new Error(`Source directory ${source} does not exist!`)
+  const scraperPath = output
+    ? path.resolve(output)
+    : path.join(sourceDir, '.vuepress', 'meilisearch-config.json')
+
+  if (!fs.existsSync(sourceDir))
+    throw new Error(`Source directory ${sourceDir} does not exist!`)
 
   if (!fs.existsSync(scraperPath))
     throw new Error(`Scraper file not found at ${scraperPath}`)
@@ -104,7 +108,7 @@ export const generateScraperConfig = async (
 
   // Full scrape: remove only_urls and exit early — no VuePress app needed
   // If fullScrape is explicitly set (true/false), use it; otherwise fall back to commit message
-  if (fullScrape ?? shouldRescrape()) {
+  if (fullScrape ?? shouldRescrape(sourceDir)) {
     logger.info('A full rescrape is needed, removing only_urls...')
     delete scraperConfig.only_urls
     fs.writeFileSync(scraperPath, JSON.stringify(scraperConfig, null, 2))
@@ -112,15 +116,14 @@ export const generateScraperConfig = async (
   }
 
   // Check for changed markdown files — no VuePress app needed yet
-  const sourceRelativePath = getGitRelativePath(source)
+  const sourceRelativePath = getGitRelativePath(sourceDir)
+  const sourcePathPrefix = sourceRelativePath ? `${sourceRelativePath}/` : ''
 
   const changedMarkdownFilesPathRelative = convertDiffFilesToMarkdown(
-    getChangedFiles(process.cwd(), diffDepth),
+    getChangedFiles(sourceDir, diffDepth),
   )
-    .filter(
-      (line) => line.startsWith(sourceRelativePath) && line.endsWith('.md'),
-    )
-    .map((line) => line.slice(sourceRelativePath.length + 1))
+    .filter((line) => line.startsWith(sourcePathPrefix) && line.endsWith('.md'))
+    .map((line) => line.slice(sourcePathPrefix.length))
 
   if (changedMarkdownFilesPathRelative.length === 0) {
     logger.info('No changed markdown files found, skipping scrape.')
@@ -129,7 +132,7 @@ export const generateScraperConfig = async (
 
   // Now we know scraping is needed — create VuePress app
   // resolve app config from cli options
-  const cliAppConfig = resolveCliAppConfig(source, {})
+  const cliAppConfig = resolveCliAppConfig(sourceDir, {})
 
   // resolve user config file
   const userConfigPath = config
