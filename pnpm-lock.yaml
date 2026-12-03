@@ -1715,9 +1715,6 @@ importers:
       commander:
         specifier: ^15.1.0
         version: 15.1.0
-      meilisearch:
-        specifier: ^0.63.0
-        version: 0.63.0
       meilisearch-docsearch:
         specifier: ^0.8.0
         version: 0.8.0
@@ -1745,22 +1742,12 @@ importers:
       '@vuepress/search-helper':
         specifier: workspace:*
         version: link:../../../tools/search-helper
-      '@vueuse/core':
-        specifier: 'catalog:'
-        version: 15.1.0(vue@3.5.46(typescript@6.0.3))
-      cheerio:
-        specifier: ^1.2.0
-        version: 1.2.0
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@6.0.3)
       vuepress:
         specifier: 'catalog:'
         version: 2.0.0-rc.33(5e8974f2314032bee40704270d7fe3bd)
-    devDependencies:
-      domhandler:
-        specifier: ^5.0.3
-        version: 5.0.3
 
   plugins/search/plugin-search:
     dependencies:
@@ -1782,12 +1769,6 @@ importers:
       '@vuepress/search-helper':
         specifier: workspace:*
         version: link:../../../tools/search-helper
-      '@vueuse/core':
-        specifier: 'catalog:'
-        version: 15.1.0(vue@3.5.46(typescript@6.0.3))
-      cheerio:
-        specifier: ^1.2.0
-        version: 1.2.0
       slimsearch:
         specifier: ^3.0.0
         version: 3.0.0
@@ -1797,10 +1778,6 @@ importers:
       vuepress:
         specifier: 'catalog:'
         version: 2.0.0-rc.33(5e8974f2314032bee40704270d7fe3bd)
-    devDependencies:
-      domhandler:
-        specifier: ^5.0.3
-        version: 5.0.3
 
   plugins/seo/plugin-seo:
     dependencies:
@@ -2070,9 +2047,6 @@ importers:
       '@vueuse/core':
         specifier: 'catalog:'
         version: 15.1.0(vue@3.5.46(typescript@6.0.3))
-      markdown-it:
-        specifier: 'catalog:'
-        version: 15.0.3
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@6.0.3)
@@ -8587,10 +8561,6 @@ packages:
 
   meilisearch@0.50.0:
     resolution: {integrity: sha512-9IzIkobvnuS18Eg4dq/eJB9W+eXqeLZjNRgq/kKMswSmVYYSQsXqGgSuCA0JkF+o5RwJlwIsieQee6rh313VhA==}
-
-  meilisearch@0.63.0:
-    resolution: {integrity: sha512-gpVdo4dpoma7MMVN4vbfZrWZWp1vIyKWRDKNJsHvB+z6+ykc3E210yb2lvbsTrRTNSM1hfq3vmXu4DRO00IDkA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
 
   memfs@4.80.1:
     resolution: {integrity: sha512-TpBOB/np/5Uw1c9Z+NHhrbVVrnvfGyUMM0imlMaMB8pe3glseKeHDPFViNsg59tnoeAI6ubHCs3tWdzqBq3YdQ==}
@@ -18057,8 +18027,6 @@ snapshots:
       solid-js: 1.9.5
 
   meilisearch@0.50.0: {}
-
-  meilisearch@0.63.0: {}
 
   memfs@4.80.1:
     dependencies:
