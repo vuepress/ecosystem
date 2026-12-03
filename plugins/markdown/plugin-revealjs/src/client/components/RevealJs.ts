@@ -62,6 +62,13 @@ export const RevealJs = defineComponent({
     const code = computed(() => decodeData(props.code))
 
     let reveal: RevealApi | null = null
+    let initGeneration = 0
+    let unmounted = false
+
+    const destroyReveal = (): void => {
+      reveal?.destroy()
+      reveal = null
+    }
 
     const renderRevealJs = async (
       container: HTMLElement,
@@ -96,12 +103,36 @@ export const RevealJs = defineComponent({
     const initRevealJs = async (): Promise<void> => {
       const container = presentationContainer.value
 
-      if (container) {
+      if (!container) return
+
+      initGeneration += 1
+      const generation = initGeneration
+
+      try {
+        // A new initialization replaces the previous instance, which must be
+        // destroyed before creating the new one to avoid stacking instances
+        // and their listeners in development.
+        destroyReveal()
         loading.value = true
 
-        reveal = await renderRevealJs(container)
+        const instance = await renderRevealJs(container)
 
+        // The code may have changed or the component may have been unmounted
+        // while the reveal.js module was loading, so a stale initialization
+        // must not overwrite the newer instance.
+        if (unmounted || generation !== initGeneration) {
+          instance.destroy()
+          return
+        }
+
+        reveal = instance
         loading.value = false
+      } catch (err) {
+        // Only the latest initialization owns the loading state.
+        if (!unmounted && generation === initGeneration) loading.value = false
+
+        // oxlint-disable-next-line no-console
+        console.error('[@vuepress/plugin-revealjs] Failed to initialize', err)
       }
     }
 
@@ -114,7 +145,9 @@ export const RevealJs = defineComponent({
     })
 
     onUnmounted(() => {
-      reveal?.destroy()
+      unmounted = true
+      initGeneration += 1
+      destroyReveal()
     })
 
     return (): VNode =>
