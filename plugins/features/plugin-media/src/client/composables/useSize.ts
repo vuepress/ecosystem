@@ -3,10 +3,24 @@ import { useEventListener } from '@vueuse/core'
 import type { MaybeRef, Ref, ShallowRef } from 'vue'
 import { computed, isRef, onMounted, ref, shallowRef, unref, watch } from 'vue'
 
+/**
+ * Whether a value is a plain number, so that a unit has to be appended
+ *
+ * 判断值是否只是普通数字，从而需要补上单位
+ *
+ * CSS values such as `calc()`, `fit-content` or `2ch` are valid sizes and must
+ * be passed through unchanged, while `640` and `"640"` are pixel values.
+ *
+ * `calc()`、`fit-content`、`2ch` 等 CSS 值本身就是合法尺寸，必须原样透传； `640` 与 `"640"` 则是像素值。
+ *
+ * @param value - Size value / 尺寸值
+ * @returns Whether a unit has to be appended / 是否需要补上单位
+ */
+const isPlainNumber = (value: string): boolean =>
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(value)
+
 const getValue = (value: number | string): string =>
-  isString(value) && /(?:%|px|em|rem|vh|vw|auto)$/iu.test(value)
-    ? value
-    : `${value}px`
+  isString(value) && !isPlainNumber(value) ? value : `${value}px`
 
 export interface SizeOptions {
   width: number | string | undefined
