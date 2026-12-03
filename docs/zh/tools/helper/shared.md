@@ -195,3 +195,12 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 - `ensureLeadingSlash(x)`: 确保 x 以斜杠开头。
 - `removeEndingSlash(x)`: 确保 x 不以斜杠结尾。
 - `removeLeadingSlash(x)`: 确保 x 不以斜杠开头。
+
+## 函数相关 {#function-related}
+
+- `throttleAndDebounce(fn, delay)`: 立即调用 `fn`，之后每 `delay` 毫秒最多调用一次；若窗口内还有调用，则在最后一次调用后的 `delay` 毫秒再补一次。
+- `uniqBy(array, keyFn)`: 根据 `keyFn` 返回的键去除重复项，保留第一次出现的条目。
+
+## 文件名相关 {#filename-related}
+
+- `getTitleFromFilename(filename)`: 从文件或目录名获取标题，例如 `'getting-started'` 会得到 `'Getting Started'`。

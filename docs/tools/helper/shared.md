@@ -199,3 +199,12 @@ Return `false` if `a` is not a string.
 - `ensureLeadingSlash(x)`: Ensure `x` starts with a slash.
 - `removeEndingSlash(x)`: Ensure `x` does not end with a slash.
 - `removeLeadingSlash(x)`: Ensure `x` does not start with a slash.
+
+## Function Related
+
+- `throttleAndDebounce(fn, delay)`: Call `fn` immediately, at most once per `delay` milliseconds, plus one trailing call `delay` milliseconds after the last call of a burst.
+- `uniqBy(array, keyFn)`: Remove the duplicated items by the key returned by `keyFn`, keeping the first one.
+
+## Filename Related
+
+- `getTitleFromFilename(filename)`: Get a title from a file or directory name, e.g. `'getting-started'` becomes `'Getting Started'`.

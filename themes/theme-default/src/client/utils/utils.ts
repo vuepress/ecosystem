@@ -3,41 +3,7 @@ import { withBase } from 'vuepress/client'
 import { treatAsHtml } from './html.js'
 import { isExternal } from './links.js'
 
-/**
- * Create a throttled and debounced version of a function
- *
- * The function runs immediately on the first call, then at most once per
- * `delay` milliseconds.
- *
- * 创建函数节流与防抖后的版本
- *
- * 首次调用立即执行，之后每 `delay` 毫秒最多执行一次。
- *
- * @param fn - The function to call / 要调用的函数
- * @param delay - The throttle delay in milliseconds / 节流延迟（毫秒）
- * @returns The throttled function / 节流后的函数
- */
-export const throttleAndDebounce = (
-  fn: () => void,
-  delay: number,
-): (() => void) => {
-  let timeoutId: number
-  let called = false
-
-  return () => {
-    if (timeoutId) clearTimeout(timeoutId)
-
-    if (!called) {
-      fn()
-      called = true
-      window.setTimeout(() => {
-        called = false
-      }, delay)
-    } else {
-      timeoutId = window.setTimeout(fn, delay)
-    }
-  }
-}
+export { throttleAndDebounce, uniqBy } from '@vuepress/helper/client'
 
 /**
  * Check whether a link points outside of the site
@@ -92,25 +58,4 @@ export const normalizeLink = (url: string): string => {
         )
 
   return withBase(normalizedPath)
-}
-
-/**
- * Remove the duplicated items of an array, keeping the first occurrence
- *
- * 去重数组，保留每个键第一次出现的位置
- *
- * @param array - The array to deduplicate / 要去重的数组
- * @param keyFn - The function returning the deduplication key / 返回去重键的函数
- * @returns The deduplicated array / 去重后的数组
- */
-export const uniqBy = <T>(array: T[], keyFn: (item: T) => unknown): T[] => {
-  const seen = new Set<unknown>()
-
-  return array.filter((item) => {
-    const key = keyFn(item)
-    if (seen.has(key)) return false
-
-    seen.add(key)
-    return true
-  })
 }
