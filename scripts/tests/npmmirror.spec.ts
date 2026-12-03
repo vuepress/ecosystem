@@ -145,6 +145,26 @@ describe('npmmirror sync', () => {
       )
     })
 
+    it('preserves the HTTP status when the response body cannot be canceled', async () => {
+      const cancel = vi.fn<() => Promise<void>>(() =>
+        Promise.reject(new Error('cancel failed')),
+      )
+      const request: SyncRequest = () =>
+        Promise.resolve({
+          body: { cancel },
+          ok: false,
+          status: 503,
+          statusText: 'Service Unavailable',
+        } as unknown as Response)
+
+      await expect(
+        syncPackage('@vuepress/plugin-a', { request }),
+      ).rejects.toThrow(
+        'Failed to sync @vuepress/plugin-a to npmmirror: HTTP 503 Service Unavailable',
+      )
+      expect(cancel).toHaveBeenCalledTimes(1)
+    })
+
     it('reports a network error with the package name', async () => {
       const request: SyncRequest = () =>
         Promise.reject(new Error('connect ECONNREFUSED'))

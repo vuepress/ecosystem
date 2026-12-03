@@ -142,8 +142,12 @@ export const syncPackage = async (
   }
 
   // Release the connection before throwing, so a failed run does not leave
-  // unread bodies behind.
-  await response.body?.cancel()
+  // unread bodies behind. A cleanup failure must not mask the HTTP status.
+  try {
+    await response.body?.cancel()
+  } catch {
+    // The status of the response is what the caller has to report.
+  }
 
   if (!response.ok) {
     const status = `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`
