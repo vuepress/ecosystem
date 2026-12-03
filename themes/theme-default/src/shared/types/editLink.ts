@@ -1,3 +1,5 @@
+import type { EditLink as HelperEditLink } from '@vuepress/theme-helper/shared'
+
 import type { ThemePageData } from './page.js'
 
 // prev-next -----------------------------------------------------------------
@@ -12,11 +14,10 @@ export interface DocFooter {
 }
 // edit link -----------------------------------------------------------------
 
-/** The edit link config / 编辑链接配置 */
-export interface EditLink {
-  /** Pattern for edit link / 编辑链接的模式 */
-  pattern: string | ((payload: ThemePageData) => string)
-
-  /** Custom text for edit link / 编辑链接的自定义文本 */
-  text?: string
-}
+/**
+ * The edit link config / 编辑链接配置
+ *
+ * The shape is shared with `@vuepress/theme-helper`, so a theme can reuse it.
+ * 该结构由 `@vuepress/theme-helper` 提供，主题之间可以复用。
+ */
+export type EditLink = HelperEditLink<ThemePageData>
