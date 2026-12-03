@@ -83,7 +83,34 @@ describe('art player', () => {
     wrapper.unmount()
   })
 
-  it('should keep an absolute poster unchanged', async () => {
+  it('should resolve a relative poster from the config', async () => {
+    const wrapper = await mountArtPlayer({
+      src: '/media/a.mp4',
+      config: { poster: 'config.png' },
+    })
+
+    await vi.waitFor(() => expect(initOptionsList).toHaveLength(1))
+
+    expect(initOptionsList[0].poster).toBe('/config.png')
+
+    wrapper.unmount()
+  })
+
+  it('should prefer the poster prop over the config', async () => {
+    const wrapper = await mountArtPlayer({
+      src: '/media/a.mp4',
+      poster: 'cover.png',
+      config: { poster: 'config.png' },
+    })
+
+    await vi.waitFor(() => expect(initOptionsList).toHaveLength(1))
+
+    expect(initOptionsList[0].poster).toBe('/cover.png')
+
+    wrapper.unmount()
+  })
+
+  it('should keep an http poster unchanged', async () => {
     const wrapper = await mountArtPlayer({
       src: '/media/a.mp4',
       poster: 'https://example.com/cover.png',
