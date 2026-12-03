@@ -4,6 +4,7 @@ import type { Page, PluginObject } from 'vuepress/core'
 import { appendDateToPage } from './appendDate.js'
 import { isGitPluginEnabled } from './checkGitPlugin.js'
 import { PLUGIN_NAME } from './logger.js'
+import { normalizeAppendDateOptions } from './normalizeOptions.js'
 import type { AppendDatePluginOptions } from './options.js'
 
 /**
@@ -25,16 +26,22 @@ import type { AppendDatePluginOptions } from './options.js'
  */
 export const appendDatePlugin = (
   options: AppendDatePluginOptions = {},
-): PluginObject => ({
-  name: PLUGIN_NAME,
+): PluginObject => {
+  // Normalize once so a fallback warning is logged only once instead of once
+  // per page
+  const resolvedOptions = normalizeAppendDateOptions(options)
 
-  onInitialized: async (app) => {
-    if (isGitPluginEnabled(app)) {
-      await Promise.all(
-        (app.pages as Page<GitPluginPageData>[]).map((page) =>
-          appendDateToPage(options, page),
-        ),
-      )
-    }
-  },
-})
+  return {
+    name: PLUGIN_NAME,
+
+    onInitialized: async (app) => {
+      if (isGitPluginEnabled(app)) {
+        await Promise.all(
+          (app.pages as Page<GitPluginPageData>[]).map((page) =>
+            appendDateToPage(resolvedOptions, page),
+          ),
+        )
+      }
+    },
+  }
+}
