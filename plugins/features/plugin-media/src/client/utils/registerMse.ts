@@ -13,7 +13,22 @@ if (typeof HLS_JS_INSTALLED !== 'undefined' && HLS_JS_INSTALLED)
 if (typeof MPEGTS_JS_INSTALLED !== 'undefined' && MPEGTS_JS_INSTALLED)
   SUPPORTED_VIDEO_TYPES.push('ts', 'flv')
 
-export const getTypeByUrl = (url: string): string => url.split('.').pop() ?? ''
+/**
+ * Get the media type from the file extension of a URL
+ *
+ * 从 URL 的文件扩展名获取媒体类型
+ *
+ * The query string and the hash are not part of the file name, so they are
+ * removed before the extension is read.
+ *
+ * 查询字符串与哈希不属于文件名，因此在读取扩展名前会被移除。
+ *
+ * @param url - Media URL / 媒体地址
+ * @returns The file extension, or the last path segment when the URL has no
+ *   extension / 文件扩展名；URL 无扩展名时返回最后一段路径
+ */
+export const getTypeByUrl = (url: string): string =>
+  url.split(/[?#]/u)[0].split('.').pop() ?? ''
 
 export const registerMseDash = async (
   mediaElement: HTMLMediaElement,
