@@ -4,14 +4,14 @@
   "type": "module",
   "scripts": {
     "docs:build": "vuepress build . --clean-cache --clean-temp",
-    "docs:build-rspack": "DOCS_BUNDLER=rspack pnpm docs:build",
-    "docs:build-webpack": "DOCS_BUNDLER=webpack pnpm docs:build",
+    "docs:build-rspack": "cross-env DOCS_BUNDLER=rspack pnpm docs:build",
+    "docs:build-webpack": "cross-env DOCS_BUNDLER=webpack pnpm docs:build",
     "docs:clean-dev": "vuepress dev . --clean-cache --clean-temp",
-    "docs:clean-dev-rspack": "DOCS_BUNDLER=rspack pnpm docs:clean-dev",
-    "docs:clean-dev-webpack": "DOCS_BUNDLER=webpack pnpm docs:clean-dev",
+    "docs:clean-dev-rspack": "cross-env DOCS_BUNDLER=rspack pnpm docs:clean-dev",
+    "docs:clean-dev-webpack": "cross-env DOCS_BUNDLER=webpack pnpm docs:clean-dev",
     "docs:dev": "vuepress dev .",
-    "docs:dev-rspack": "DOCS_BUNDLER=rspack pnpm docs:dev",
-    "docs:dev-webpack": "DOCS_BUNDLER=webpack pnpm docs:dev",
+    "docs:dev-rspack": "cross-env DOCS_BUNDLER=rspack pnpm docs:dev",
+    "docs:dev-webpack": "cross-env DOCS_BUNDLER=webpack pnpm docs:dev",
     "docs:serve": "serve .vuepress/dist"
   },
   "dependencies": {
