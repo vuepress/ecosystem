@@ -320,12 +320,9 @@ const installApp = (context: TestClientContext, app: App): App => {
  * 它提供 `vuepress/client` 所需的客户端数据、路由与生成模块，使插件或主题的客户端代码可以在单元测试中被渲染与交互。
  *
  * @example
- *   const client = await createTestClient({
- *     page: { path: '/', title: 'Home' },
- *     content: MyContent,
- *   })
+ *   const client = await createTestClient({ content: '<p>Hello</p>' })
  *
- *   expect(await client.renderToString()).toContain('Home')
+ *   expect(await client.renderToString()).toContain('<p>Hello</p>')
  *
  * @param options - Options to create the test client / 创建测试客户端的选项
  * @returns The test client / 测试客户端

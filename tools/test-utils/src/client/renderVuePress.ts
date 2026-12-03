@@ -12,12 +12,9 @@ import { createTestClient } from './createTestClient.js'
  * 它可在 `node` 环境下工作，因此无需 DOM 即可断言各种选项组合的渲染结果。
  *
  * @example
- *   const html = await renderVuePress({
- *     content: '<p>Hello</p>',
- *     page: { path: '/', title: 'Home' },
- *   })
+ *   const html = await renderVuePress({ content: '<p>Hello</p>' })
  *
- *   expect(html).toContain('<h1>Home</h1>')
+ *   expect(html).toContain('<p>Hello</p>')
  *
  * @param options - Options to create the test client / 创建测试客户端的选项
  * @returns The rendered HTML / 渲染后的 HTML
