@@ -45,7 +45,15 @@ export const setupWatermark = (
     }
   }
 
-  watchImmediate([enabled, isRef(options) ? options : null], updateWaterMark, {
-    flush: 'post',
-  })
+  watchImmediate(
+    [
+      enabled,
+      isRef(options) ? options : null,
+      // the default content falls back to the site title, which changes with
+      // the locale of the current route
+      (): string => siteLocale.value.title,
+    ],
+    updateWaterMark,
+    { flush: 'post' },
+  )
 }
