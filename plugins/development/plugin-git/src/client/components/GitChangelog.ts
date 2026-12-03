@@ -1,6 +1,6 @@
 import { useToggle } from '@vueuse/core'
 import type { FunctionalComponent, VNode } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, useId } from 'vue'
 
 import type { GitChangelogItem } from '../composables/index.js'
 import {
@@ -49,17 +49,24 @@ export const GitChangelog = defineComponent({
     const lastUpdated = useLastUpdated()
 
     const [active, toggleActive] = useToggle()
+    const listId = `${useId()}-changelog-list`
 
     const ChangelogHeader: FunctionalComponent = () =>
       h(
-        'div',
-        { class: 'vp-changelog-header', onClick: () => toggleActive() },
+        'button',
+        {
+          'class': 'vp-changelog-header',
+          'type': 'button',
+          'aria-controls': listId,
+          'aria-expanded': active.value ? 'true' : 'false',
+          'onClick': () => toggleActive(),
+        },
         [
-          h('div', { class: 'vp-latest-updated' }, [
+          h('span', { class: 'vp-latest-updated' }, [
             h('span', { class: 'vp-changelog-icon' }),
             h('span', { 'data-allow-mismatch': '' }, lastUpdated.value!.text),
           ]),
-          h('div', [
+          h('span', [
             h('span', { class: 'vp-changelog-menu-icon' }),
             h('span', locale.value.viewChangelog),
           ]),
@@ -127,7 +134,7 @@ export const GitChangelog = defineComponent({
               [
                 h(ChangelogHeader),
 
-                h('ul', { class: 'vp-changelog-list' }, [
+                h('ul', { class: 'vp-changelog-list', id: listId }, [
                   changelog.value.map((item) =>
                     item.tag
                       ? h(ReleaseTag, { item, key: item.tag })

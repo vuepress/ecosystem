@@ -8,7 +8,7 @@ import type {
   GitPluginPageData,
 } from '../../shared/index.js'
 import { gitOptions } from '../options.js'
-import { resolveRepoLink } from '../utils/index.js'
+import { linkIssues, resolveRepoLink } from '../utils/index.js'
 
 declare const __GIT_CHANGELOG__: boolean
 
@@ -20,8 +20,6 @@ declare const __GIT_CHANGELOG__: boolean
 export interface GitChangelogItem extends GitChangelogInfo {
   date: string
 }
-
-const RE_ISSUE = /#(?<issue>\d+)/gu
 
 /**
  * Changelog composable
@@ -42,6 +40,7 @@ export const useChangelog =
         >()
 
         const { pattern = {}, provider } = gitOptions
+        const { issue } = pattern
         const mainRepo = resolveRepoLink(gitOptions.repo, provider)
 
         return computed(() => {
@@ -60,15 +59,9 @@ export const useChangelog =
 
             const repo = item.submodule?.repoUrl ?? mainRepo
 
-            if (pattern.issue && repo) {
-              res.message = res.message.replaceAll(
-                RE_ISSUE,
-                (matched, issue: string) => {
-                  const url = pattern
-                    .issue!.replace(':issue', issue)
-                    .replace(':repo', repo)
-                  return `<a href="${url}" target="_blank" rel="noopener noreferrer">${matched}</a>`
-                },
+            if (issue && repo) {
+              res.message = linkIssues(res.message, (id) =>
+                issue.replace(':issue', id).replace(':repo', repo),
               )
             }
 

@@ -1,21 +1,10 @@
-import {
-  collectClientDefines,
-  createTestApp,
-  stubClientDefines,
-} from '@vuepress/test-utils'
-import type { TestClientOptions } from '@vuepress/test-utils/client'
-import { describe, expect, it, vi } from 'vitest'
-import type { Component, ComputedRef } from 'vue'
+import { describe, expect, it } from 'vitest'
+import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
 
-import type {
-  GitChangelog,
-  GitContributors,
-  VPHeader,
-} from '../../src/client/components/index.js'
-import type { LastUpdated } from '../../src/client/composables/useLastUpdated.js'
 import type { GitPluginOptions } from '../../src/node/index.js'
-import { gitPlugin } from '../../src/node/index.js'
+import type { GitClient } from './withGitClient.js'
+import { withGitClient } from './withGitClient.js'
 
 const REPO_URL = 'https://github.com/vuepress/ecosystem'
 
@@ -24,60 +13,6 @@ const CHANGELOG_OPTIONS: GitPluginOptions['changelog'] = {
   issueUrlPattern: ':repo/issues/:issue',
   repoUrl: REPO_URL,
   tagUrlPattern: ':repo/releases/tag/:tag',
-}
-
-interface GitClient {
-  components: {
-    GitChangelog: typeof GitChangelog
-    GitContributors: typeof GitContributors
-    VPHeader: typeof VPHeader
-  }
-  composables: {
-    useLastUpdated: () => ComputedRef<LastUpdated | null>
-  }
-  renderVuePress: (options: TestClientOptions) => Promise<string>
-}
-
-/**
- * Run a callback with the git client modules loaded against the defines of a
- * real plugin
- *
- * The composables read `__GIT_CONTRIBUTORS__` / `__GIT_CHANGELOG__` at module
- * scope, so the modules are imported after the defines are stubbed, and the
- * test client is imported in the same module generation to keep the injection
- * symbols identical.
- *
- * @param options - The git plugin options / git 插件配置
- * @param callback - The callback to run / 要执行的回调
- * @returns The result of the callback / 回调的返回值
- */
-const withGitClient = async <T>(
-  options: GitPluginOptions,
-  // oxlint-disable-next-line promise/prefer-await-to-callbacks
-  callback: (client: GitClient) => Promise<T>,
-): Promise<T> => {
-  const app = await createTestApp({ plugins: [gitPlugin(options)] })
-
-  try {
-    const restore = stubClientDefines(await collectClientDefines(app))
-
-    try {
-      vi.resetModules()
-
-      const [{ renderVuePress }, components, composables] = await Promise.all([
-        import('@vuepress/test-utils/client'),
-        import('../../src/client/components/index.js'),
-        import('../../src/client/composables/index.js'),
-      ])
-
-      // oxlint-disable-next-line promise/prefer-await-to-callbacks
-      return await callback({ components, composables, renderVuePress })
-    } finally {
-      restore()
-    }
-  } finally {
-    app.cleanup()
-  }
 }
 
 const withProps = (
