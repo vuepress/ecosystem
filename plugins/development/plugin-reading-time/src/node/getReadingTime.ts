@@ -1,42 +1,63 @@
 import type { ReadingTime } from '../shared/index.js'
 
+// Scripts that do not separate words with whitespace and need dictionary-based segmentation
+const COMPLEX_SCRIPT_REGEX =
+  /[\p{Script=Thai}\p{Script=Khmer}\p{Script=Lao}\p{Script=Myanmar}]+/gu
+
+// Han and Kana characters are counted one by one
+const HAN_KANA_REGEX =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30FC]\p{Mark}*/gu
+
+// Other scripts are counted by whitespace-separated words.
+// \p{Mark} keeps decomposed diacritics attached to their base letter.
+// . @ / : keep emails and URLs in one piece.
+const WORD_REGEX = /[\p{Letter}\p{Mark}\p{Nd}_\s.@/:]+/gu
+
+const HAN_REGEX = /\p{Script=Han}/gu
+const KANA_REGEX = /[\p{Script=Hiragana}\p{Script=Katakana}\u30FC]/gu
+const WORD_CHARACTER_REGEX = /[\p{Letter}\p{Nd}_]/u
+
+let wordSegmenter: Intl.Segmenter | undefined
+
 /**
- * Extract Latin, Cyrillic and Korean words from content
+ * Extract whitespace-separated words from content
  *
- * 从内容中提取拉丁、西里尔与韩文单词
+ * 从内容中提取以空白分隔的单词
  *
  * @param content - Content to extract words from
  * @returns Matched words or null
  */
 const getWords = (content: string): RegExpMatchArray | null =>
-  // \u00C0-\u024F are Latin Supplement letters, maybe used in language like french
-  // \u0400-\u04FF are Cyrillic letters, used in russian
-  // \p{Script=Hangul} is Hangul, used in korean with whitespace-separated words
-  // . @ / are added to ensure email and urls are not splitted
-  content.match(/[\w\d\s\u00C0-\u024F\u0400-\u04FF\p{Script=Hangul}.@/]+/giu)
+  content.match(WORD_REGEX)
 
 /**
- * Extract Chinese Characters from content
+ * Get the word count of scripts that do not use whitespace
  *
- * 从内容中提取中文字符
+ * 获取不以空白分词的语言的字数
  *
- * @param content - Content to extract Chinese characters from
- * @returns Matched Chinese characters or null
+ * @param content - Content to count words
+ * @returns Word count
  */
-const getChinese = (content: string): RegExpMatchArray | null =>
-  content.match(/[\u4E00-\u9FD5]/gu)
+const getComplexWordNumber = (content: string): number => {
+  const matches = content.match(COMPLEX_SCRIPT_REGEX)
 
-/**
- * Extract Japanese Kana from content
- *
- * 从内容中提取日文假名
- *
- * @param content - Content to extract Japanese Kana from
- * @returns Matched Japanese Kana or null
- */
-const getKana = (content: string): RegExpMatchArray | null =>
-  // \u30FC is the prolonged sound mark used inside Japanese words
-  content.match(/[\p{Script=Hiragana}\p{Script=Katakana}\u30FC]/gu)
+  if (!matches) return 0
+
+  const text = matches.join(' ')
+
+  // Fall back to whitespace segmentation when Intl.Segmenter is unavailable
+  if (typeof Intl.Segmenter !== 'function')
+    return text.trim().split(/\s+/u).length
+
+  wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' })
+
+  let count = 0
+
+  for (const { isWordLike } of wordSegmenter.segment(text))
+    if (isWordLike) count += 1
+
+  return count
+}
 
 /**
  * Get word number of given string
@@ -52,14 +73,26 @@ const getKana = (content: string): RegExpMatchArray | null =>
  * @param content - Content to count words
  * @returns Word count
  */
-export const getWordNumber = (content: string): number =>
-  (getWords(content)?.reduce(
-    (accumulator, word) =>
-      accumulator + (word.trim() === '' ? 0 : word.trim().split(/\s+/u).length),
-    0,
-  ) ?? 0) +
-  (getChinese(content)?.length ?? 0) +
-  (getKana(content)?.length ?? 0)
+export const getWordNumber = (content: string): number => {
+  const wordContent = content
+    .replaceAll(COMPLEX_SCRIPT_REGEX, ' ')
+    .replaceAll(HAN_KANA_REGEX, ' ')
+
+  return (
+    (getWords(wordContent)?.reduce(
+      (accumulator, word) =>
+        accumulator +
+        word
+          .trim()
+          .split(/\s+/u)
+          .filter((part) => WORD_CHARACTER_REGEX.test(part)).length,
+      0,
+    ) ?? 0) +
+    (content.match(HAN_REGEX)?.length ?? 0) +
+    (content.match(KANA_REGEX)?.length ?? 0) +
+    getComplexWordNumber(content)
+  )
+}
 
 /**
  * Get reading time info
