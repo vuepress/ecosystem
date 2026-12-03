@@ -2,7 +2,7 @@ import { defineHopeConfig } from 'oxc-config-hope/oxlint'
 
 export default defineHopeConfig(
   {
-    ignore: ['template/', '**/tests/__fixtures__/'],
+    ignore: ['tools/create-vuepress/template/', '**/tests/__fixtures__/'],
 
     node: [
       '**/src/{cli,node}/**/*.ts',
@@ -11,7 +11,7 @@ export default defineHopeConfig(
       // the docs read their deployment settings from the environment
       '**/.vuepress/configs/**/*.ts',
       '*.config.ts',
-      '.ncurc.cjs',
+      '.ncurc.js',
     ],
     vue: true,
     vitest: [
@@ -269,18 +269,6 @@ export default defineHopeConfig(
     plugins: ['node'],
     rules: {
       'node/no-sync': 'off',
-    },
-  },
-  {
-    files: ['**/template/**'],
-    rules: {
-      // to simplify template code, we use some single-word component names
-      // 'vue/multi-word-component-names': [
-      //   'error',
-      //   {
-      //     ignores: ['Article', 'Category', 'Tag', 'Timeline'],
-      //   },
-      // ],
     },
   },
   {
