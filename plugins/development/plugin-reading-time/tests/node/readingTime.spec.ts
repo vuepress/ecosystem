@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getReadingTime, getWordNumber } from '../../src/node/getReadingTime.js'
 
@@ -74,6 +74,64 @@ describe('words test', () => {
     })
   })
 
+  describe('should handle vietnamese', () => {
+    it('should count precomposed words', () => {
+      expect(getWordNumber('Tiếng Việt rất đẹp.')).toBe(4)
+    })
+
+    it('should count decomposed words', () => {
+      expect(getWordNumber('Tiếng Việt rất đẹp.'.normalize('NFD'))).toBe(4)
+    })
+  })
+
+  describe('should handle fullwidth characters', () => {
+    it('should count fullwidth letters and digits', () => {
+      expect(getWordNumber('Ｈｅｌｌｏ　ｗｏｒｌｄ！１２３')).toBe(3)
+    })
+  })
+
+  describe('should handle cjk extensions', () => {
+    it('should count extension A characters', () => {
+      expect(getWordNumber('㐀㐁㐂')).toBe(3)
+    })
+
+    it('should count extension B characters', () => {
+      expect(getWordNumber('𠀀𠀁𠀂')).toBe(3)
+    })
+
+    it('should count compatibility ideographs and iteration marks', () => {
+      expect(getWordNumber('豈更々〇')).toBe(4)
+    })
+  })
+
+  describe('should handle complex scripts', () => {
+    it('should segment thai words', () => {
+      expect(getWordNumber('ภาษาไทย')).toBe(2)
+    })
+
+    it('should count thai mixed with english', () => {
+      expect(getWordNumber('ภาษาไทย English')).toBe(3)
+    })
+
+    it('should count thai mixed with chinese', () => {
+      expect(getWordNumber('ภาษาไทย 中文')).toBe(4)
+    })
+
+    it('should ignore punctuation between thai and english', () => {
+      expect(getWordNumber('ภาษาไทย: English')).toBe(3)
+    })
+  })
+
+  describe('should handle urls and emails', () => {
+    it('should keep urls in one piece', () => {
+      expect(getWordNumber('Visit https://example.com now')).toBe(3)
+    })
+
+    it('should keep emails in one piece', () => {
+      expect(getWordNumber('Contact foo@example.com')).toBe(2)
+    })
+  })
+
   describe('should handle mixed content', () => {
     it('should count words', () => {
       expect(
@@ -119,6 +177,16 @@ describe('reading Time Test', () => {
       words: 3,
     })
 
+    expect(getReadingTime('Tiếng Việt rất đẹp.')).toStrictEqual({
+      minutes: 0.01,
+      words: 4,
+    })
+
+    expect(getReadingTime('ภาษาไทย')).toStrictEqual({
+      minutes: 0.01,
+      words: 2,
+    })
+
     expect(
       getReadingTime(
         '  春眠不觉晓，处处闻啼鸟。\n   Mr.Hope is handsome, and he is a great man.',
@@ -136,5 +204,29 @@ describe('reading Time Test', () => {
       minutes: 0.44,
       words: 133,
     })
+  })
+})
+
+describe('without Intl.Segmenter', () => {
+  it('should fall back to whitespace segmentation', async () => {
+    const { Segmenter } = Intl
+
+    Reflect.deleteProperty(Intl, 'Segmenter')
+    vi.resetModules()
+
+    try {
+      const { getWordNumber: getWordNumberFallback } =
+        await import('../../src/node/getReadingTime.js')
+
+      expect(getWordNumberFallback('ภาษา ไทย')).toBe(2)
+      expect(getWordNumberFallback('ภาษาไทย English')).toBe(2)
+    } finally {
+      Object.defineProperty(Intl, 'Segmenter', {
+        configurable: true,
+        value: Segmenter,
+        writable: true,
+      })
+      vi.resetModules()
+    }
   })
 })
