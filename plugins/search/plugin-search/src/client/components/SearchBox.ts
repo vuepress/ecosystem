@@ -154,7 +154,7 @@ export const SearchBox = defineComponent({
                   h(
                     'a',
                     {
-                      href: link,
+                      href: router.resolve(link).href,
                       onClick: (event) => {
                         event.preventDefault()
                       },
