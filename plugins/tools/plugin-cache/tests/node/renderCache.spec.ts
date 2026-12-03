@@ -7,6 +7,7 @@ import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
 import { fs, hash } from 'vuepress/utils'
 
 import { highlightCache } from '../../src/node/highlightCache.js'
+import type { RenderCacheController } from '../../src/node/renderCache.js'
 import {
   renderCacheWithFilesystem,
   renderCacheWithMemory,
@@ -18,6 +19,13 @@ const CACHE_DIR = 'markdown/rendered'
 const META_FILE = '_metadata.json'
 
 type RenderImpl = (input: string, env: MarkdownEnv) => void
+
+// Wait for the cache writes before the temporary directory is removed
+const flushCaches = async (
+  caches: (RenderCacheController | null)[],
+): Promise<void> => {
+  await Promise.all(caches.map(async (cache) => cache?.flush()))
+}
 
 // Create a markdown instance whose render calls the given implementation
 const createCountedMarkdown = (
@@ -942,6 +950,8 @@ describe(renderCacheWithFilesystem, () => {
 
     await fs.ensureDir(app.dir.cache(CACHE_DIR))
 
+    const caches: (RenderCacheController | null)[] = []
+
     try {
       let firstCalls = 0
       const firstMd = createCountedMarkdown(() => {
@@ -949,7 +959,7 @@ describe(renderCacheWithFilesystem, () => {
         busyWait(20)
       }, '<p>slow</p>')
 
-      await renderCacheWithFilesystem(firstMd, app)
+      caches.push(await renderCacheWithFilesystem(firstMd, app))
 
       expect(firstMd.render('# a', { filePathRelative: 'a.md' })).toBe(
         '<p>slow</p>',
@@ -966,13 +976,14 @@ describe(renderCacheWithFilesystem, () => {
         secondCalls += 1
       })
 
-      await renderCacheWithFilesystem(secondMd, app)
+      caches.push(await renderCacheWithFilesystem(secondMd, app))
 
       expect(secondMd.render('# a', { filePathRelative: 'a.md' })).toBe(
         '<p>slow</p>',
       )
       expect(secondCalls).toBe(0)
     } finally {
+      await flushCaches(caches)
       app.cleanup()
     }
   })
@@ -982,6 +993,8 @@ describe(renderCacheWithFilesystem, () => {
 
     await fs.ensureDir(app.dir.cache(CACHE_DIR))
 
+    const caches: (RenderCacheController | null)[] = []
+
     try {
       let firstCalls = 0
       const firstMd = createCountedMarkdown(() => {
@@ -989,7 +1002,7 @@ describe(renderCacheWithFilesystem, () => {
         busyWait(20)
       }, '<p>slow</p>')
 
-      await renderCacheWithFilesystem(firstMd, app)
+      caches.push(await renderCacheWithFilesystem(firstMd, app))
 
       firstMd.render('# a', {
         filePathRelative: 'a.md',
@@ -1006,7 +1019,7 @@ describe(renderCacheWithFilesystem, () => {
         secondCalls += 1
       })
 
-      await renderCacheWithFilesystem(secondMd, app)
+      caches.push(await renderCacheWithFilesystem(secondMd, app))
 
       secondMd.render('# a', {
         filePathRelative: 'a.md',
@@ -1015,6 +1028,7 @@ describe(renderCacheWithFilesystem, () => {
 
       expect(secondCalls).toBe(1)
     } finally {
+      await flushCaches(caches)
       app.cleanup()
     }
   })
