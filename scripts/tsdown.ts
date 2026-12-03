@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import { NodePackageImporter } from 'sass-embedded'
 import type {
   UserConfig,
@@ -24,6 +26,16 @@ const defaultModuleSideEffects: ModuleSideEffectsOptions = [
     sideEffects: true,
   },
 ]
+
+/**
+ * A file or directory entry of the `copy` option
+ *
+ * `copy` 选项的文件或目录项
+ */
+export type CopyItem =
+  | string
+  | [from: string | string[], to?: string]
+  | CopyEntry
 
 /**
  * Tsdown options
@@ -95,27 +107,77 @@ export interface TsdownOptions extends Omit<UserConfig, 'entry' | 'copy'> {
   /**
    * Additional files to copy to the output directory
    *
+   * Each item is a source path relative to `src`, a `[from, to]` tuple or a
+   * tsdown `CopyEntry` object. `from` is relative to `src`, and `to` is the
+   * destination directory relative to the output directory. If `to` is omitted,
+   * the file keeps its path relative to `src`.
+   *
    * 要复制到输出目录的额外文件
    *
-   * Each item is a tuple of [from, to], where 'from' is the source path
-   * relative to src, and 'to' is the destination path relative to the output
-   * directory. To can be omitted to copy to the same relative path in the
-   * output directory.
-   *
-   * 每个项都是一个 [from, to] 的元组，其中 'from' 是相对于 src 目录的源路径，'to' 是相对于输出目录的目标路径。to
-   * 可以省略，表示复制到输出目录的相同相对路径。
+   * 每个项可以是相对于 `src` 的源路径、`[from, to]` 元组或 tsdown 的 `CopyEntry` 对象。`from` 相对于
+   * `src`，`to` 是相对于输出目录的目标目录。省略 `to` 时，文件保留相对于 `src` 的路径。
    *
    * @example
    *   copy: [
-   *     ['assets/'], // Copy src/assets/ folder to dist/assets/
-   *     ['types/global.d.ts', 'global.d.ts'], // Copy src/types/global.d.ts to dist/global.d.ts
+   *     'client/components/*.vue', // Copy src/client/components/*.vue to dist/client/components/
+   *     ['assets/'], // Copy src/assets/ to dist/assets/
+   *     ['types/global.d.ts', 'types'], // Copy src/types/global.d.ts to dist/types/global.d.ts
    *   ]
    */
-  copy?: (string | CopyEntry)[]
+  copy?: CopyItem[]
 }
 
 const resolveEntry = (entryItem: string): string =>
   `./src/${entryItem.includes('.') ? entryItem : `${entryItem}.ts`}`
+
+const SRC_DIR = './src'
+const OUT_DIR = './dist'
+
+const isAbsolutePath = (filePath: string): boolean =>
+  path.isAbsolute(filePath) || /^[a-z]:[\\/]/iu.test(filePath)
+
+const withPrefix = (prefix: string, filePath: string): string => {
+  if (isAbsolutePath(filePath)) return filePath
+
+  const normalized = filePath.replaceAll('\\', '/')
+
+  if (normalized === prefix || normalized.startsWith(`${prefix}/`))
+    return normalized
+
+  return `${prefix}/${normalized.replace(/^\.\//u, '')}`
+}
+
+const resolveCopyFrom = (from: string): string =>
+  from.startsWith('!')
+    ? `!${withPrefix(SRC_DIR, from.slice(1))}`
+    : withPrefix(SRC_DIR, from)
+
+const resolveCopyTo = (to: string): string => withPrefix(OUT_DIR, to)
+
+const resolveCopyPath = (from: string | string[]): string | string[] =>
+  Array.isArray(from)
+    ? from.map((fromItem) => resolveCopyFrom(fromItem))
+    : resolveCopyFrom(from)
+
+const resolveCopyItem = (item: CopyItem): CopyEntry => {
+  if (typeof item === 'string')
+    return { from: resolveCopyFrom(item), flatten: false }
+
+  if (Array.isArray(item)) {
+    const [from, to] = item
+
+    return {
+      from: resolveCopyPath(from),
+      ...(to === undefined ? { flatten: false } : { to: resolveCopyTo(to) }),
+    }
+  }
+
+  return {
+    ...item,
+    from: resolveCopyPath(item.from),
+    ...(item.to === undefined ? {} : { to: resolveCopyTo(item.to) }),
+  }
+}
 
 /**
  * Create tsdown configuration
@@ -162,7 +224,7 @@ export const tsdownConfig = (
   return defineConfig({
     entry,
     format: 'esm',
-    outDir: './dist',
+    outDir: OUT_DIR,
     sourcemap: true,
     minify: isProduction,
     platform,
@@ -187,16 +249,7 @@ export const tsdownConfig = (
         },
       },
     },
-    copy: copy.map((item) => {
-      if (typeof item === 'string') {
-        return {
-          from: `./src/${item}`,
-          flatten: false,
-        }
-      }
-
-      return item
-    }),
+    copy: copy.map((item) => resolveCopyItem(item)),
     inputOptions: {
       experimental: {
         lazyBarrel: true,
