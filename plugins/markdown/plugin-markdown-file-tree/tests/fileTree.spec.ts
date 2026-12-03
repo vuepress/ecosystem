@@ -129,6 +129,34 @@ describe(fileTree, () => {
     expect(result).toContain(' empty')
   })
 
+  it('should support every unordered list marker', () => {
+    const content = `
+::: file-tree
+* file1.js
++ file2.ts
+:::
+`
+    const result = md.render(content)
+
+    expect(result).toContain('filename="file1.js"')
+    expect(result).toContain('filename="file2.ts"')
+  })
+
+  it('should not produce a negative level when a later item is indented less', () => {
+    const content = `
+::: file-tree
+  - file1.js
+- file2.ts
+:::
+`
+    const result = md.render(content)
+
+    expect(result).toContain('filename="file1.js"')
+    expect(result).toContain('filename="file2.ts"')
+    expect(result).toContain(':level="0"')
+    expect(result).not.toContain(':level="-')
+  })
+
   it('should not resolve the icons when they are disabled', () => {
     const content = `
 ::: file-tree

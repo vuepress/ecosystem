@@ -3,6 +3,12 @@ import { removeEndingSlash } from 'vuepress/shared'
 import type { FileTreeNode, FileTreeNodeProps } from './types.js'
 
 const FOCUS_RE = /^\*\*(?<filename>.*)\*\*(?:$|\s+)/u
+// An unordered list item, with any of the three Markdown markers. The marker
+// must be followed by whitespace, so that bold text such as `**README.md**` is
+// not mistaken for a list item.
+const LIST_ITEM_RE = /^(?<indent>[ \t]*)[-*+](?:[ \t]+(?<info>.*))?$/u
+// A tab advances to the next tab stop, as in CommonMark.
+const TAB_WIDTH = 4
 
 /**
  * Parse the info string of a single node to extract attributes such as file
@@ -53,6 +59,24 @@ export const parseFileTreeNodeInfo = (rawInfo: string): FileTreeNodeProps => {
 }
 
 /**
+ * Get the indentation width of a line, counting a tab as the distance to the
+ * next tab stop.
+ *
+ * 获取一行的缩进宽度，制表符按到下一个制表位计算。
+ *
+ * @param indent The leading whitespace of a line. 一行的前导空白
+ * @returns The indentation width in columns. 缩进宽度（列）
+ */
+const getIndentWidth = (indent: string): number => {
+  let width = 0
+
+  for (const char of indent)
+    width = char === '\t' ? width + TAB_WIDTH - (width % TAB_WIDTH) : width + 1
+
+  return width
+}
+
+/**
  * Parse the original file tree content into a node tree structure
  *
  * 解析原始文件树内容，将其转换为节点树结构。
@@ -65,29 +89,40 @@ export const parseFileTreeContent = (content: string): FileTreeNode[] => {
     level: -1,
     children: [],
   } as unknown as FileTreeNode
-  const stack: FileTreeNode[] = [root]
-  const lines = content.trimEnd().split('\n')
-  const spaceLength = /^\s*/u.exec(lines[0])?.[0].length ?? 0
+  // The open nodes, with the indentation width that opened each of them.
+  const stack: { node: FileTreeNode; indent: number }[] = [
+    { node: root, indent: -1 },
+  ]
+  let baseIndent: number | undefined
 
-  for (const line of lines) {
-    const match = /^(?<indent>\s*)-(?<info>.*)$/u.exec(line)
+  for (const line of content.trimEnd().split(/\r?\n/u)) {
+    const match = LIST_ITEM_RE.exec(line)
     if (!match) continue
 
-    const { indent, info: rawInfo } = match.groups!
-    const level = Math.floor((indent.length - spaceLength) / 2)
-    const info = rawInfo.trim()
+    const { indent = '', info = '' } = match.groups!
+    const width = getIndentWidth(indent)
 
-    while (stack.length > 0 && stack[stack.length - 1].level >= level)
+    // The raw content keeps the indentation of the surrounding Markdown, so
+    // the first item decides where the tree starts. Every other item only
+    // needs to be indented deeper than its parent, and an item that is
+    // indented less than the first one is still a top-level item.
+    baseIndent ??= width
+    const currentIndent = Math.max(width - baseIndent, 0)
+
+    while (stack.length > 1 && stack[stack.length - 1].indent >= currentIndent)
       stack.pop()
 
-    const parent = stack[stack.length - 1]
+    const { node: parent } = stack[stack.length - 1]
+    // The level is the nesting depth, so it stays contiguous however wide the
+    // indentation is.
     const node: FileTreeNode = {
-      level,
+      level: parent.level + 1,
       children: [],
-      ...parseFileTreeNodeInfo(info),
+      ...parseFileTreeNodeInfo(info.trim()),
     }
+
     parent.children.push(node)
-    stack.push(node)
+    stack.push({ node, indent: currentIndent })
   }
 
   return root.children
