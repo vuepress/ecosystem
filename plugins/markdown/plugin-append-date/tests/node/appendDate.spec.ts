@@ -5,6 +5,8 @@ import path from 'node:path'
 import type { GitPluginPageData } from '@vuepress/plugin-git'
 import { describe, expect, it, vi } from 'vitest'
 import type { App, Page } from 'vuepress/core'
+import { createMarkdown } from 'vuepress/markdown'
+import type { MarkdownEnv } from 'vuepress/markdown'
 
 import { appendDateToPage } from '../../src/node/appendDate.js'
 import { appendDatePlugin } from '../../src/node/appendDatePlugin.js'
@@ -56,6 +58,15 @@ const countFrontmatterDelimiters = (content: string): number =>
 // An LF that is not part of a CRLF means the EOL style was mixed
 const hasLoneLf = (content: string): boolean =>
   content.replaceAll('\r\n', '').includes('\n')
+
+// Parse frontmatter with the same VuePress markdown pipeline used by builds
+const parseFrontmatter = (content: string): Record<string, unknown> => {
+  const env: MarkdownEnv = {}
+
+  createMarkdown().render(content, env)
+
+  return env.frontmatter ?? {}
+}
 
 describe(appendDatePlugin, () => {
   it('should use the published package name as the plugin name', () => {
@@ -349,7 +360,7 @@ describe(appendDateToPage, () => {
     }
   })
 
-  it('should append time under the time key by default in time format', async () => {
+  it('should append quoted time under the time key by default in time format', async () => {
     const dir = await createTempDir()
 
     try {
@@ -362,10 +373,11 @@ describe(appendDateToPage, () => {
       const content = await readFile(filePath, 'utf-8')
 
       expect(content).toBe(
-        `---\ntime: ${TIME_TEXT}\ntitle: Hello\n---\n\nBody text\n`,
+        `---\ntime: "${TIME_TEXT}"\ntitle: Hello\n---\n\nBody text\n`,
       )
       expect(page.frontmatter.time).toBe(TIME_TEXT)
       expect(page.frontmatter.date).toBeUndefined()
+      expect(parseFrontmatter(content).time).toBe(TIME_TEXT)
     } finally {
       await rm(dir, { force: true, recursive: true })
     }
@@ -415,6 +427,11 @@ describe(appendDateToPage, () => {
       )
       expect(page.frontmatter.date).toBeInstanceOf(Date)
       expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+
+      const parsedFrontmatter = parseFrontmatter(content)
+
+      expect(parsedFrontmatter.date).toBeInstanceOf(Date)
+      expect(parsedFrontmatter.date).toStrictEqual(new Date(CREATED_TIME))
     } finally {
       await rm(dir, { force: true, recursive: true })
     }
@@ -447,21 +464,21 @@ describe(appendDateToPage, () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
     try {
-      const original = '---\ndate: 00:00:00\ntitle: Hello\n---\n\nBody text\n'
+      const original = '---\ndate: 12:34:56\ntitle: Hello\n---\n\nBody text\n'
       const filePath = await writeTempFile(
         dir,
         'existing-unquoted-time.md',
         original,
       )
-      // YAML parses 00:00:00 as the sexagesimal number 0, which is falsy
-      const page = createPage(filePath, { date: 0 })
+      // js-yaml 3 parses 12:34:56 as the sexagesimal number 45296
+      const page = createPage(filePath, { date: 45_296 })
 
       await appendDateToPage({}, page)
 
       const content = await readFile(filePath, 'utf-8')
 
       expect(content).toBe(original)
-      expect(page.frontmatter.date).toBe(0)
+      expect(page.frontmatter.date).toBe(45_296)
       expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       warn.mockRestore()

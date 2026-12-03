@@ -13,7 +13,7 @@ export interface AppendDatePluginOptions {
    *
    * 当 `format` 为 `time` 时默认为 `time`，否则为 `date`。
    *
-   * @default 'date'
+   * @default 'date', or 'time' when `format` is `time`
    */
   key?: string
 

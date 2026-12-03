@@ -43,7 +43,7 @@ export const appendDateToPage = async (
 
   const existingValue = frontmatter[key]
 
-  if (existingValue != null) {
+  if (existingValue) {
     if (key === 'date' && isTimeOnlyValue(existingValue)) {
       logger.warn(
         `The ${colors.magenta('date')} frontmatter in ${filePath} is a time-only value, which cannot be used as the page date. Replace it with a full date.`,
@@ -66,6 +66,10 @@ export const appendDateToPage = async (
         ? getFullDateString(date)
         : getDateString(date)
 
+  // YAML parses an unquoted time such as `12:34:56` as a sexagesimal number,
+  // so time-only values are quoted to stay strings on the next build
+  const frontmatterText = format === 'time' ? JSON.stringify(text) : text
+
   // Keep the in-memory value consistent with the written value: a time-only
   // string stays a string, while date values are parsed back as Date
   frontmatter[key] = format === 'time' ? text : date
@@ -84,7 +88,7 @@ export const appendDateToPage = async (
     // file's own EOL style and the rest of the document untouched
     await fs.writeFile(
       filePath,
-      `${bom}---${eol}${key}: ${text}${eol}${markdownContent.slice(frontmatterMatch[0].length)}`,
+      `${bom}---${eol}${key}: ${frontmatterText}${eol}${markdownContent.slice(frontmatterMatch[0].length)}`,
       'utf-8',
     )
 
@@ -97,7 +101,7 @@ export const appendDateToPage = async (
 
   await fs.writeFile(
     filePath,
-    `${bom}---\n${key}: ${text}\n---\n\n${content}`,
+    `${bom}---\n${key}: ${frontmatterText}\n---\n\n${content}`,
     'utf-8',
   )
 }
