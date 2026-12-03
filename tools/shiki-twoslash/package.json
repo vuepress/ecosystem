@@ -20,7 +20,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vuepress/ecosystem.git",
-    "directory": "tools/tools/shiki-twoslash"
+    "directory": "tools/shiki-twoslash"
   },
   "files": [
     "dist"
