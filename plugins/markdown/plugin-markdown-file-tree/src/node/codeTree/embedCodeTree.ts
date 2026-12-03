@@ -5,7 +5,12 @@ import { fs, isChildPath, logger, path, tinyglobby } from 'vuepress/utils'
 import { defaultCodeTreeIgnoreFiles } from '../constants.js'
 import type { FileIconOptions } from '../fileIcons/types.js'
 import type { MarkdownCodeTreePluginOptions } from '../options.js'
-import { addPageDependency, renderCodeTree } from './renderCodeTree.js'
+import { installActiveCodeBlockRenderer } from './installActiveCodeBlockRenderer.js'
+import {
+  addPageDependency,
+  renderCodeTree,
+  resolveActiveFile,
+} from './renderCodeTree.js'
 import { resolveAttrs, sanitizeFilePath } from './utils.js'
 
 /**
@@ -358,6 +363,8 @@ export const embedCodeTree = (
     ignoreFiles = defaultCodeTreeIgnoreFiles,
   }: MarkdownCodeTreePluginOptions & FileIconOptions = {},
 ): void => {
+  installActiveCodeBlockRenderer(md)
+
   const NAME = 'code_tree_embed'
   const SYNTAX_PATTERN =
     /^@\[code-tree(?: (?<info>[^\]]*))?\]\((?<dir>[^)]*)\)$/u
@@ -456,11 +463,17 @@ export const embedCodeTree = (
       return ''
     }
 
+    const filePaths = contents.map(({ file }) => file)
+    const entry = resolveAttrs(info, 'entry')?.trim() ?? ''
+    // The active file is resolved before rendering, so that the fence renderer
+    // can mark its code block while the Markdown is rendered
+    const activeFile = resolveActiveFile(entry, filePaths)
+
     return renderCodeTree({
       title: resolveAttrs(info, 'title')?.trim() ?? '',
       height: resolveAttrs(info, 'height')?.trim() || defaultHeight,
-      entry: resolveAttrs(info, 'entry')?.trim() ?? '',
-      files: contents.map(({ file }) => file),
+      entry,
+      files: filePaths,
       icons,
       // Render the code blocks with a fresh env, so that the embedded content
       // does not pollute the env of the current page
@@ -468,7 +481,7 @@ export const embedCodeTree = (
         contents
           .map(({ file, content }) => wrapWithFence(file, content))
           .join('\n\n'),
-        {},
+        { codeTreeActiveFile: activeFile },
       ),
     })
   }

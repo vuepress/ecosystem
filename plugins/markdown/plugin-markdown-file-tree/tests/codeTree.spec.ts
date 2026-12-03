@@ -245,9 +245,98 @@ export const foo = 'foo'
     // The wrapper is a direct child of the code tree, which is required by the
     // styles that hide the inactive code blocks
     expect(result).toMatch(
-      /<VPCodeTree[^>]*>(?:<template #file-tree>.*?<\/template>)?<div class="code-block-with-title">/su,
+      /<VPCodeTree[^>]*>(?:<template #file-tree>.*?<\/template>)?<div class="code-block-with-title(?: active)?">/su,
     )
     expect(result).toContain('</VPCodeTree>')
+  })
+
+  it('should mark the entry code block as active in the rendered HTML', () => {
+    const markdown = markdownIt({ linkify: true })
+      .use(codeBlockTitle, { codeBlockTitle: true })
+      .use(codeTree)
+
+    const result = markdown.render(`\
+::: code-tree entry="src/main.ts"
+\`\`\`ts title="src/utils.ts"
+export const foo = 'foo'
+\`\`\`
+
+\`\`\`ts title="src/main.ts"
+console.log('main')
+\`\`\`
+:::
+`)
+
+    // The entry code block is marked while the Markdown is rendered, so that
+    // it is displayed in the SSR output
+    expect(
+      result.match(/<div class="code-block-with-title[^"]*">/gu),
+    ).toStrictEqual([
+      '<div class="code-block-with-title">',
+      '<div class="code-block-with-title active">',
+    ])
+    expect(result).toMatch(
+      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="src\/main\.ts">/u,
+    )
+  })
+
+  it('should mark the :active code block as active in the rendered HTML', () => {
+    const markdown = markdownIt({ linkify: true })
+      .use(codeBlockTitle, { codeBlockTitle: true })
+      .use(codeTree)
+
+    const result = markdown.render(`\
+::: code-tree entry="src/main.ts"
+\`\`\`ts title="src/main.ts"
+console.log('main')
+\`\`\`
+
+\`\`\`ts title="src/utils.ts" :active
+export const foo = 'foo'
+\`\`\`
+:::
+`)
+
+    expect(result).toMatch(
+      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="src\/utils\.ts">/u,
+    )
+  })
+
+  it('should restore the active file after a nested code tree', () => {
+    const markdown = markdownIt({ linkify: true })
+      .use(codeBlockTitle, { codeBlockTitle: true })
+      .use(codeTree)
+    const env = {}
+
+    const result = markdown.render(
+      `\
+:::: code-tree entry="outer.ts"
+\`\`\`ts title="outer.ts"
+outer
+\`\`\`
+
+::: code-tree entry="inner.ts"
+\`\`\`ts title="inner.ts"
+inner
+\`\`\`
+:::
+::::
+`,
+      env,
+    )
+
+    expect(
+      result.match(/<div class="code-block-with-title active">/gu),
+    ).toHaveLength(2)
+    expect(result).toMatch(
+      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="outer\.ts">/u,
+    )
+    expect(result).toMatch(
+      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="inner\.ts">/u,
+    )
+    // The env of the page is restored after the code trees
+    expect(env).not.toHaveProperty('codeTreeActiveFile')
+    expect(env).not.toHaveProperty('codeTreeActiveFileStack')
   })
 
   it('should not affect other containers', () => {

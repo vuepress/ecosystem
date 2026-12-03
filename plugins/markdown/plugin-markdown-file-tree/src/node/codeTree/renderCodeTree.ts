@@ -15,6 +15,19 @@ export interface CodeTreeEnv extends MarkdownEnv {
    * 嵌入的代码树所读取的文件
    */
   codeTreeFiles?: string[]
+  /**
+   * File whose code block is marked as active while the code tree is rendered
+   *
+   * 渲染代码树时被标记为激活的文件
+   */
+  codeTreeActiveFile?: string
+  /**
+   * Stack of the active files of the enclosing code trees, used to restore the
+   * active file after a nested code tree
+   *
+   * 外层代码树的激活文件栈，用于在嵌套代码树结束后恢复
+   */
+  codeTreeActiveFileStack?: (string | undefined)[]
 }
 
 /**
@@ -130,6 +143,22 @@ export const normalizeHeight = (height: number | string): string | null => {
 }
 
 /**
+ * Resolve the file whose code block is displayed by default
+ *
+ * Fallback to the first code block when the expected entry does not exist.
+ *
+ * 解析默认显示代码块的文件
+ *
+ * 期望的入口不存在时，回退到第一个代码块。
+ *
+ * @param entry - Expected entry file / 期望的入口文件
+ * @param files - File paths / 文件路径
+ * @returns Active file / 激活的文件
+ */
+export const resolveActiveFile = (entry: string, files: string[]): string =>
+  entry && files.includes(entry) ? entry : (files[0] ?? '')
+
+/**
  * Render the code tree component
  *
  * 渲染代码树组件
@@ -191,8 +220,7 @@ export const renderCodeTree = ({
   autoClose?: boolean
 }): string => {
   const fileTree = buildFileTree(files)
-  // Fallback to the first code block when the expected entry does not exist
-  const active = entry && files.includes(entry) ? entry : (files[0] ?? '')
+  const active = resolveActiveFile(entry, files)
 
   return `<VPCodeTree${renderAttrs({
     title,

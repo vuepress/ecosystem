@@ -159,6 +159,37 @@ describe(embedCodeTree, () => {
     expect(result).toMatchSnapshot()
   })
 
+  it('should mark the entry code block as active in the rendered HTML', () => {
+    const md = createMarkdown()
+    const env = createEnv('index.md')
+    const result = md.render('@[code-tree entry="utils.ts"](embed)\n', env)
+
+    // Only the entry code block is marked, so that it is displayed in the SSR
+    // output
+    expect(
+      result.match(/<div class="code-block-with-title active">/gu),
+    ).toHaveLength(1)
+    expect(result).toMatch(
+      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="utils\.ts">/u,
+    )
+  })
+
+  it('should mark the first code block as active when the entry is missing', () => {
+    const md = createMarkdown()
+    const env = createEnv('index.md')
+
+    for (const attrs of ['', ' entry="missing.ts"']) {
+      const result = md.render(`@[code-tree${attrs}](embed)\n`, env)
+
+      expect(
+        result.match(/<div class="code-block-with-title active">/gu),
+      ).toHaveLength(1)
+      expect(result).toMatch(
+        /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="index\.ts">/u,
+      )
+    }
+  })
+
   it('should build the file tree from the files of the directory', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')
