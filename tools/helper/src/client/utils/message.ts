@@ -9,6 +9,7 @@ const containerId = 'message-container'
  */
 export class Message {
   private elements: Record<number, HTMLDivElement>
+  private nextId = 1
 
   constructor() {
     this.elements = {}
@@ -58,7 +59,8 @@ export class Message {
    * @returns Message ID / 消息 ID
    */
   pop(html: string, duration = 2000, clickToClose = true): number {
-    const messageId = Date.now()
+    const messageId = this.nextId
+    this.nextId += 1
     const messageElement = document.createElement('div')
     messageElement.className = 'message-item move-in'
     messageElement.innerHTML = html
@@ -96,6 +98,8 @@ export class Message {
       })
     } else {
       const messageElement = this.elements[messageId]
+
+      if (!messageElement) return
 
       messageElement.classList.remove('move-in')
       messageElement.classList.add('move-out')
