@@ -173,7 +173,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-The theme options are typed by `EditLinkOptions`, and the page frontmatter can override `editLink` and `editLinkPattern`. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
+The theme options the helper reads are typed by `EditLinkThemeData`, and the page frontmatter can override `editLink` and `editLinkPattern`. A theme that only supports the pattern form can call `resolveEditLinkUrl` with the pattern directly. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
 
 ### Extending the page data
 
@@ -394,11 +394,11 @@ It resolves the edit link of the current page from the theme data and the page f
 
 The link or `owner/repo` of the documentation repository.
 
-@`docsBranch` type=string required
+@`docsBranch` type=string default=`'main'`
 
 The branch of the documentation repository.
 
-@`docsDir` type=string required
+@`docsDir` type=string default=`''`
 
 The directory of the documentation in the repository.
 
@@ -412,6 +412,23 @@ The custom pattern of the edit link, it overrides the default pattern of the rep
 :::
 
 It returns the edit link, or `null` when it cannot be resolved. The `EDIT_LINK_PATTERNS` constant provides the default patterns of the supported repositories.
+
+### resolveEditLinkUrl
+
+```ts
+const link = resolveEditLinkUrl({
+  pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+  filePathRelative: 'guide/getting-started.md',
+  docsRepo: 'vuepress/ecosystem',
+})
+// 'https://github.com/vuepress/ecosystem/edit/main/guide/getting-started.md'
+```
+
+It resolves an edit link from a pattern and the page data, which is the shared part of the `useEditLink` composables of the themes.
+
+A string pattern replaces `:path` with the relative file path of the page, prefixed by `docsDir`, and replaces `:repo` and `:branch` when `docsRepo` is provided (`docsBranch` defaults to `main`). Without a pattern, the default pattern of the repository is used. A function pattern receives the page data, and an empty result of the pattern returns `null`.
+
+It returns `null` when the page has no relative file path, or when neither a pattern nor a known repository is provided.
 
 ### resolveRepoType
 
@@ -471,7 +488,7 @@ The helpers above are exported from `@vuepress/theme-helper/shared`, so a theme 
 
 The types of the shared conventions are exported from the package root and the `shared` entry:
 
-- `EditLinkOptions`, `EditLinkThemeData`, `EditLinkFrontmatter`, `EditLinkPageData`: the options, the theme data, the frontmatter and the page data of the edit link. A theme can extend them in its own types.
+- `EditLinkThemeData`, `EditLinkFrontmatter`, `EditLinkPageData`: the theme data, the frontmatter and the page data of the edit link. A theme can extend them in its own types.
 - `SidebarItemInfo`, `SidebarFileInfo`, `SidebarDirInfo`, `SidebarInfo`: the normalized information of a page or a directory.
 - `SidebarFrontmatter`, `SidebarDirOptions`: the default frontmatter fields and the directory group options read by the built-in `getSidebarInfo()`.
 - `SidebarStructureData`, `SidebarStructureItem`, `SidebarStructureHelper`, `SidebarStructureHelperOptions`, `SidebarPageInfoGetter`, `SidebarDirInfoGetter`, `SidebarSorter`, `SidebarSorterFunction`, `SidebarSorterKeyword`: the types of the generated sidebar data.

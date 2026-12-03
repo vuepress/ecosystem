@@ -10,7 +10,7 @@ import type {
   EditLinkPageData,
   EditLinkThemeData,
 } from '../../shared/index.js'
-import { resolveEditLink } from '../utils/index.js'
+import { resolveEditLinkUrl } from '../utils/index.js'
 
 /**
  * Get the edit link of the current page
@@ -47,13 +47,17 @@ export const useEditLink = (): ComputedRef<AutoLinkConfig | null> => {
 
     if (!docsRepo) return null
 
-    const editLink = resolveEditLink({
+    // a page without a relative file (for example a generated page) has no
+    // source to edit
+    if (!page.value.filePathRelative) return null
+
+    const editLink = resolveEditLinkUrl({
+      pattern: frontmatter.value.editLinkPattern ?? theme.value.editLinkPattern,
+      pageData: page.value,
+      filePathRelative: page.value.filePathRelative,
       docsRepo,
       docsBranch,
       docsDir,
-      filePathRelative: page.value.filePathRelative,
-      editLinkPattern:
-        frontmatter.value.editLinkPattern ?? theme.value.editLinkPattern,
     })
 
     if (!editLink) return null

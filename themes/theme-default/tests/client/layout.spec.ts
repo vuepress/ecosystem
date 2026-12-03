@@ -128,6 +128,29 @@ describe('theme layout', () => {
       'href="https://github.com/vuepress/ecosystem/edit/main/docs/guide/index.md"',
     )
 
+    // a function pattern receives the page data
+    const functionPatternHtml = await renderPage({
+      editLink: {
+        pattern: (page: { filePathRelative: string | null }) =>
+          `https://example.com/edit/${page.filePathRelative}`,
+      },
+    })
+
+    expect(functionPatternHtml).toContain('edit-link-button')
+    expect(functionPatternHtml).toContain(
+      'href="https://example.com/edit/guide/index.md"',
+    )
+
+    // an empty text falls back to the translation of the theme
+    const emptyTextHtml = await renderPage({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+        text: '',
+      },
+    })
+
+    expect(emptyTextHtml).toContain('Edit this page')
+
     // a page cannot enable the edit link when the theme has no pattern
     const noPatternHtml = await renderPage({}, true)
 

@@ -1,4 +1,5 @@
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
+import { resolveEditLinkUrl } from '@vuepress/theme-helper/shared'
 import { computed } from 'vue'
 
 import type { ThemeConfig } from '../../shared/index.js'
@@ -12,15 +13,13 @@ export const useEditLink = () => {
   const relativePath = usePageRelativePath()
 
   return computed(() => {
-    const { pattern = '' } = theme.value.editLink || {}
-    let url: string
-    if (typeof pattern === 'function') {
-      // the callback receives the native VuePress page data of the current page
-      url = pattern(page.value)
-    } else {
-      url = pattern.replace(/:path/g, relativePath.value)
-    }
+    const { pattern = '', text } = theme.value.editLink || {}
+    const url = resolveEditLinkUrl({
+      pattern,
+      pageData: page.value,
+      filePathRelative: relativePath.value,
+    })
 
-    return { url, text: i18n.value.editLinkText }
+    return { url: url ?? '', text: text || i18n.value.editLinkText }
   })
 }

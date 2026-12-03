@@ -171,7 +171,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-主题选项由 `EditLinkOptions` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
+helper 读取的主题配置由 `EditLinkThemeData` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。只支持模式形式的主题可以直接把模式传给 `resolveEditLinkUrl`。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
 
 ### 扩展页面数据 {#extending-the-page-data}
 
@@ -392,11 +392,11 @@ const editLink: ComputedRef<{ text: string; link: string } | null> =
 
 文档仓库的链接或 `owner/repo`。
 
-@`docsBranch` type=string required
+@`docsBranch` type=string default=`'main'`
 
 文档仓库的分支。
 
-@`docsDir` type=string required
+@`docsDir` type=string default=`''`
 
 文档在仓库中的目录。
 
@@ -410,6 +410,23 @@ const editLink: ComputedRef<{ text: string; link: string } | null> =
 :::
 
 它返回编辑链接，无法解析时返回 `null`。`EDIT_LINK_PATTERNS` 常量提供支持的仓库的默认模式。
+
+### resolveEditLinkUrl
+
+```ts
+const link = resolveEditLinkUrl({
+  pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+  filePathRelative: 'guide/getting-started.md',
+  docsRepo: 'vuepress/ecosystem',
+})
+// 'https://github.com/vuepress/ecosystem/edit/main/guide/getting-started.md'
+```
+
+它根据模式与页面数据解析编辑链接，是两个主题的 `useEditLink` composable 共享的部分。
+
+字符串模式会把 `:path` 替换为加了 `docsDir` 前缀的页面相对文件路径，并在设置 `docsRepo` 时替换 `:repo` 与 `:branch`（`docsBranch` 默认为 `main`）。未提供模式时使用仓库的默认模式。函数模式会接收页面数据，模式返回空值时结果为 `null`。
+
+页面没有相对文件路径，或既没有模式也没有可识别的仓库时，它返回 `null`。
 
 ### resolveRepoType
 
@@ -469,7 +486,7 @@ decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
 
 公共约定的类型从包入口与 `shared` 入口导出：
 
-- `EditLinkOptions`、`EditLinkThemeData`、`EditLinkFrontmatter`、`EditLinkPageData`：编辑链接的选项、主题数据、frontmatter 与页面数据。主题可以在自己的类型中扩展它们。
+- `EditLinkThemeData`、`EditLinkFrontmatter`、`EditLinkPageData`：编辑链接的主题配置、frontmatter 与页面数据。主题可以在自己的类型中扩展它们。
 - `SidebarItemInfo`、`SidebarFileInfo`、`SidebarDirInfo`、`SidebarInfo`：页面或目录的规范化信息。
 - `SidebarFrontmatter`、`SidebarDirOptions`：内置 `getSidebarInfo()` 读取的默认 frontmatter 字段与目录分组选项。
 - `SidebarStructureData`、`SidebarStructureItem`、`SidebarStructureHelper`、`SidebarStructureHelperOptions`、`SidebarPageInfoGetter`、`SidebarDirInfoGetter`、`SidebarSorter`、`SidebarSorterFunction`、`SidebarSorterKeyword`：生成的侧边栏数据的类型。

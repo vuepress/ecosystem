@@ -100,4 +100,12 @@ describe(useEditLink, () => {
 
     expect(useEditLink().value).toBeNull()
   })
+
+  it('should return null when the page has no relative file', () => {
+    state.theme = { repo: 'vuepress/ecosystem' }
+    state.frontmatter = {}
+    state.page = { filePathRelative: '' }
+
+    expect(useEditLink().value).toBeNull()
+  })
 })
