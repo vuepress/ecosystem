@@ -1,3 +1,8 @@
+import {
+  ensureEndingSlash,
+  ensureLeadingSlash,
+  isRegExp,
+} from '@vuepress/helper'
 import type { App } from 'vuepress/core'
 import { createPage } from 'vuepress/core'
 import type { PageFrontmatter } from 'vuepress/shared'
@@ -23,6 +28,26 @@ export const generateCatalogPage = async (
 
   const pathToBeGenerated = new Set<string>()
   const existingPaths = new Set(pages.map(({ path }) => path))
+  // A string pattern is an exact catalog page path, while a regular expression
+  // can match any part of it.
+  const excludedPaths = new Set(
+    exclude
+      .filter((pattern): pattern is string => !isRegExp(pattern))
+      .map((pattern) => ensureLeadingSlash(ensureEndingSlash(pattern))),
+  )
+  // Drop the `g` and `y` flags, otherwise `test` is stateful and the result
+  // depends on how many times the pattern has been tested before.
+  const excludedRegExps = exclude
+    .filter((pattern): pattern is RegExp => isRegExp(pattern))
+    .map(
+      (pattern) =>
+        new RegExp(pattern.source, pattern.flags.replaceAll(/[gy]/gu, '')),
+    )
+
+  const isExcluded = (catalogPath: string): boolean =>
+    excludedPaths.has(catalogPath) ||
+    excludedRegExps.some((pattern) => pattern.test(catalogPath))
+
   const content = `\
 <${component}${[1, 2].includes(level) ? ` :level="${level}"` : ''}${
     index ? ' index' : ''
@@ -41,8 +66,7 @@ export const generateCatalogPage = async (
           // not discovered yet
           !pathToBeGenerated.has(catalogPath) &&
           // not being excluded
-          // oxlint-disable-next-line no-loop-func, unicorn/prefer-regexp-test
-          exclude.every((pattern) => !catalogPath.match(pattern)) &&
+          !isExcluded(catalogPath) &&
           // path not found
           !existingPaths.has(catalogPath)
         ) {
