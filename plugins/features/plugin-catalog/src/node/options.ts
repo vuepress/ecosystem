@@ -40,7 +40,12 @@ export interface CatalogPluginOptions {
   /**
    * Catalog page path to be excluded during generation.
    *
+   * A string pattern is matched against the exact catalog page path, while a
+   * regular expression can match any part of it.
+   *
    * 生成中需要排除的目录页路径。
+   *
+   * 字符串按目录页路径精确匹配，而正则表达式可以匹配路径的任意部分。
    *
    * @default [ ]
    */

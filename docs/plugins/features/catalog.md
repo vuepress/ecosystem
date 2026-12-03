@@ -115,7 +115,7 @@ export default {
 
 @`exclude` type=`(RegExp | string)[]` default=`[]`
 
-Catalog page path to be excluded during generation.
+Catalog page path to be excluded during generation. A string is matched against the exact catalog page path, while a regular expression can match any part of it.
 
 - `"/foo/"` means only exclude catalog page generation at the `/foo/` folder.
 - `/^\/foo\//` means exclude catalog page generation at the `/foo/` folder and its subfolders.
