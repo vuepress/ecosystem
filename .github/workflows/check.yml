@@ -15,10 +15,12 @@ permissions:
   contents: read
 
 # A newer commit on the same pull request replaces the previous run, so a PR
-# never queues its history. `ref` covers pushes to `main` and manual runs.
+# never queues its history. Anything else (`push` to `main`, manual dispatch)
+# gets a group of its own: merges land in bursts, and a run for an earlier
+# merge must not be cancelled by a later one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:

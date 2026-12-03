@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# Coverage is reported per commit, so every run on `main` has to finish: each
+# one gets its own group instead of sharing the ref.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   coverage:
