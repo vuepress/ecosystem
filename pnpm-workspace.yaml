@@ -30,6 +30,7 @@ overrides:
   'glob@^13.0.0': ^15.0.0 # GHSA-3g3m-2fjr-6pw4
   'micromark-extension-math>katex': ^0.19.1 # GHSA-238p-pmpm-9mq7
   'minimatch@^10.0.0': ^11.0.8 # GHSA-g3hv-75wg-m249
+  'tar': ^8.0.2 # GHSA-wpwg-r92p-fjjh and 15 more, tar 8 is a breaking API rewrite
 
 allowBuilds:
   '@parcel/watcher': true
