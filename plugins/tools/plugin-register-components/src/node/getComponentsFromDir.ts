@@ -17,10 +17,24 @@ export const getComponentsFromDir = async ({
   })
 
   // transform files to name => filepath map
-  return Object.fromEntries(
-    componentsDirFiles.map((filename) => [
-      getComponentName(filename),
-      path.resolve(componentsDir, filename),
-    ]),
-  )
+  const componentsMap = new Map<string, string>()
+
+  for (const filename of componentsDirFiles) {
+    const name = getComponentName(filename)
+    const filepath = path.resolve(componentsDir, filename)
+    const existingFilepath = componentsMap.get(name)
+
+    // component names must be unique, otherwise one of the files would
+    // silently override the other
+    if (existingFilepath !== undefined) {
+      throw new Error(
+        `Duplicate component name "${name}" generated for "${existingFilepath}" and "${filepath}". ` +
+          'Please make sure that `getComponentName` returns a unique name for every component file.',
+      )
+    }
+
+    componentsMap.set(name, filepath)
+  }
+
+  return Object.fromEntries(componentsMap)
 }

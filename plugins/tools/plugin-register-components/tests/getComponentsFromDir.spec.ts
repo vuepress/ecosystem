@@ -43,4 +43,25 @@ describe('plugin-register-components > node > getComponentsFromDir', () => {
       FooBaz: path.resolve(__dirname, './__fixtures__/components/FooBaz.ts'),
     })
   })
+
+  it('should throw an error if multiple files get the same component name', async () => {
+    const componentsDir = path.resolve(
+      __dirname,
+      './__fixtures__/duplicate-components',
+    )
+    const promise = getComponentsFromDir({
+      componentsDir,
+      componentsPatterns: ['**/*.vue'],
+      getComponentName: (filename) =>
+        path.trimExt(filename.replaceAll(/\/|\\/gu, '-')),
+    })
+
+    await expect(promise).rejects.toThrow('Duplicate component name "foo-Bar"')
+    await expect(promise).rejects.toThrow(
+      path.resolve(componentsDir, 'foo/Bar.vue'),
+    )
+    await expect(promise).rejects.toThrow(
+      path.resolve(componentsDir, 'foo-Bar.vue'),
+    )
+  })
 })

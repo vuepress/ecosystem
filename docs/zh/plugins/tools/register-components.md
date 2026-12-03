@@ -32,6 +32,8 @@ export default {
 
 将 `componentsDir` 设为组件目录的绝对路径。该目录下匹配 `componentsPatterns` 的文件会被自动注册为 Vue 组件，组件名称由 `getComponentName` 根据相对于 `componentsDir` 的文件路径生成。
 
+组件名称必须唯一。若多个文件生成了相同的组件名称，插件会抛出错误，此时请调整 `getComponentName` 以生成不同的名称。
+
 对于以下组件目录：
 
 ```bash
