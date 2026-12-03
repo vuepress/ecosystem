@@ -1,4 +1,4 @@
-import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
+import { useThemeData } from '@vuepress/plugin-theme-data/client'
 import { useMediaQuery, whenever } from '@vueuse/core'
 import {
   computed,
@@ -65,14 +65,11 @@ export const useNav = () => {
 // whether the theme shows a light/dark switch (guard shared by the inline
 // switch, the `⋯` menu and the nav screen)
 export const useAppearanceSwitch = () => {
-  // VitePress falls back to `true` when the appearance option is not
-  // configured, so the default value is applied after the locale level option.
-  const themeLocaleData = useThemeLocaleData<{
+  // the appearance is a site-wide option, so the switch follows the root config
+  const themeData = useThemeData<{
     appearance?: ThemeConfig['appearance']
   }>()
-  return computed(
-    () => !isFixedAppearance(themeLocaleData.value.appearance ?? true),
-  )
+  return computed(() => !isFixedAppearance(themeData.value.appearance ?? true))
 }
 
 export const useNavItemLink = (item: MaybeRefOrGetter<NavItemWithLink>) => {

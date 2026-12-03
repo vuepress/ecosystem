@@ -15,6 +15,30 @@ const renderWithAppearance = async (
     themeData: appearance === undefined ? {} : { appearance },
   })
 
+// the locale config has no appearance option, so the value is not part of the
+// public type, but a config written for the former behaviour can still pass it
+const renderLocaleWithAppearance = async (
+  appearance?: AppearanceOptions,
+  localeAppearance?: AppearanceOptions | false,
+): Promise<string> =>
+  renderVuePress({
+    clientConfigs: await createClientConfigs(),
+    content: '<h1 id="guide">Guide</h1>',
+    page: { path: '/zh/guide/', title: '指南' },
+    site: { locales: { '/zh/': { lang: 'zh-CN', title: '中文' } } },
+    themeData: {
+      ...(appearance === undefined ? {} : { appearance }),
+      locales: {
+        '/zh/': {
+          ...(localeAppearance === undefined
+            ? {}
+            : { appearance: localeAppearance }),
+          label: '简体中文',
+        },
+      },
+    },
+  })
+
 describe('theme appearance switch', () => {
   it('should render the appearance switch by default', async () => {
     await expect(renderWithAppearance()).resolves.toContain(
@@ -36,5 +60,17 @@ describe('theme appearance switch', () => {
     )
 
     expect(htmls.join('')).not.toContain('vp-switch-appearance')
+  })
+
+  it('should ignore the appearance of a locale config', async () => {
+    await expect(
+      renderLocaleWithAppearance(true, 'force-dark'),
+    ).resolves.toContain('vp-switch-appearance')
+  })
+
+  it('should hide the appearance switch when the root appearance is fixed', async () => {
+    await expect(
+      renderLocaleWithAppearance('force-dark', true),
+    ).resolves.not.toContain('vp-switch-appearance')
   })
 })

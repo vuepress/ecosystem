@@ -35,7 +35,10 @@ import type {
   ThemeableImage,
 } from '../shared/index.js'
 import { REPO_ICONS } from './repoIcons.js'
-import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
+import {
+  warnDeprecatedThemeOption,
+  warnSiteWideThemeOption,
+} from './warnDeprecatedThemeOption.js'
 
 type SidebarItemInput = SidebarItemOptions | SidebarStructureItem | string
 
@@ -111,13 +114,84 @@ type ThemeConfigInput = Omit<
     editLink?: EditLink | boolean
     label?: string
     link?: string
-    locales?: LocaleConfig<ThemeConfigInput>
+    locales?: LocaleConfig<ThemeLocaleConfigInput>
     markdownPlugins?: MarkdownPluginsOptions
     navbar?: NavbarOptions | false
     notFound?: NotFoundOptions | string[]
     sidebar?: SidebarOptions
     themePlugins?: ThemePluginsOptions & ClassicThemePluginsOptions
   }
+
+/**
+ * The site-wide options that are read from the root theme config only
+ *
+ * 只从根主题配置中读取的站点级配置项
+ */
+const SITE_WIDE_LOCALE_OPTIONS = [
+  'appearance',
+  'colorMode',
+  'colorModeSwitch',
+  'markdownPlugins',
+  'sidebarSorter',
+  'themePlugins',
+] as const
+
+/**
+ * Remove the site-wide options from a locale config
+ *
+ * 从语言配置中移除站点级配置项
+ *
+ * @param config - The locale config / 语言配置
+ * @param localePath - The path of the locale / 语言路径
+ * @returns The locale config without the site-wide options /
+ * 不含站点级配置项的语言配置
+ */
+const stripSiteWideOptions = (
+  config: ThemeConfigInput,
+  localePath: string,
+): ThemeConfigInput => {
+  // keep the destructured keys in sync with `SITE_WIDE_LOCALE_OPTIONS`
+  const {
+    appearance,
+    colorMode,
+    colorModeSwitch,
+    markdownPlugins,
+    sidebarSorter,
+    themePlugins,
+    ...rest
+  } = config
+  const siteWideOptions: Record<string, unknown> = {
+    appearance,
+    colorMode,
+    colorModeSwitch,
+    markdownPlugins,
+    sidebarSorter,
+    themePlugins,
+  }
+
+  for (const option of SITE_WIDE_LOCALE_OPTIONS) {
+    if (siteWideOptions[option] !== undefined)
+      warnSiteWideThemeOption(`locales['${localePath}'].${option}`)
+  }
+
+  return rest
+}
+
+/**
+ * The locale config written in the classic theme syntax
+ *
+ * 使用 classic 主题写法编写的语言配置
+ */
+type ThemeLocaleConfigInput = Omit<
+  ThemeConfigInput,
+  | 'appearance'
+  | 'colorMode'
+  | 'colorModeSwitch'
+  | 'locales'
+  | 'markdownPlugins'
+  | 'sidebarSorter'
+  | 'themePlugins'
+>
 
 /**
  * Whether the value is a non-empty string
@@ -975,7 +1049,7 @@ export const normalizeThemeConfig = (
           locales: Object.fromEntries(
             Object.entries(locales).map(([key, value]) => [
               key,
-              normalizeThemeConfig(value, key),
+              normalizeThemeConfig(stripSiteWideOptions(value, key), key),
             ]),
           ),
         }),

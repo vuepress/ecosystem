@@ -21,7 +21,7 @@ export default defineUserConfig({
 
 下面每个配置项都是 `ThemeConfig` 接口的字段，只有 `hostname` 是 `defaultTheme()` 的额外配置项。不支持的配置项 —— 包括仅 VitePress 支持的配置项 —— 会被 TypeScript 类型检查拒绝，而不会被静默忽略。
 
-配置项由根主题配置和 [`locales`](#locale) 中对应的条目合并而来：只在 `locales['/zh/']` 中设置的配置项不会作用于其他语言。诸如 `hostname` 这类不应被翻译的站点级配置项，只在根配置中有意义。
+配置项由根主题配置和 [`locales`](#locale) 中对应的条目合并而来：只在 `locales['/zh/']` 中设置的配置项不会作用于其他语言。站点级配置——`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`，以及 `defaultTheme()` 的 `hostname`——只从根配置读取：写在语言配置里会被忽略并给出警告。
 
 ## 基础配置 {#basic-config}
 
@@ -496,6 +496,8 @@ classic 主题的 `editLink: true`、`editLinkText`、`editLinkPattern`、`docsR
 
 所选模式会以 `'auto'`、`'dark'` 或 `'light'` 的形式存储在 `localStorage` 的 `vuepress-color-scheme` 键下。主题会在 `<html>` 上设置 `data-theme` 属性（`'dark'` 或 `'light'`），样式跟随该属性；不存在 `dark` 类。
 
+appearance 是站点级配置：它只从根主题配置中读取，语言配置里的值会被忽略。
+
 为了首次绘制时不闪烁，解析后的 appearance 值还会写入构建出的 HTML 模板的 `data-appearance` 属性，内联脚本会在应用加载前解析主题。CSS 相关部分见 [样式](./styles.md)。
 ::::
 
@@ -556,9 +558,11 @@ classic 主题的 `editLink: true`、`editLinkText`、`editLinkPattern`、`docsR
 ## 语言配置 {#locale}
 
 :::: fields
-@`locales` type=`LocaleConfig<ThemeConfig>`
+@`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
 每种语言的主题配置。键是语言路径，值包含任意主题配置项，以及语言信息 `label`、`lang`、`dir` 和 `link`。
+
+站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）不能按语言设置，它们只从根主题配置中读取。
 
 ```ts
 export default defineUserConfig({

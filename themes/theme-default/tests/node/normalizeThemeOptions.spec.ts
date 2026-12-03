@@ -46,6 +46,130 @@ describe(normalizeThemeConfig, () => {
     })
   })
 
+  describe('site-wide options', () => {
+    it('should ignore the site-wide options of a locale config', () => {
+      const config = normalize({
+        appearance: 'dark',
+        markdownPlugins: { hint: false },
+        sidebarSorter: ['readme'],
+        themePlugins: { externalLinkIcon: false },
+        locales: {
+          '/zh/': {
+            appearance: false,
+            colorMode: 'light',
+            label: '简体中文',
+            markdownPlugins: { hint: true },
+            sidebarSorter: ['order'],
+            themePlugins: { externalLinkIcon: true },
+          },
+        },
+      })
+
+      expect(config.locales?.['/zh/']).toStrictEqual({ label: '简体中文' })
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("locales['/zh/'].appearance"),
+      )
+    })
+
+    it('should keep the site-wide options of the root config', () => {
+      const config = normalize({
+        appearance: 'dark',
+        sidebarSorter: ['readme'],
+        themePlugins: { externalLinkIcon: false },
+      })
+
+      expect(config.appearance).toBe('dark')
+      expect(config.sidebarSorter).toStrictEqual(['readme'])
+      expect(config.themePlugins).toStrictEqual({ externalLinkIcon: false })
+    })
+
+    it('should warn about every site-wide option of a locale config', () => {
+      normalize({
+        locales: {
+          '/fr/': {
+            appearance: false,
+            label: 'Français',
+            markdownPlugins: { hint: false },
+            sidebarSorter: ['readme'],
+            themePlugins: { externalLinkIcon: false },
+          },
+        },
+      })
+
+      for (const option of [
+        'appearance',
+        'markdownPlugins',
+        'sidebarSorter',
+        'themePlugins',
+      ]) {
+        expect(console.warn).toHaveBeenCalledWith(
+          expect.stringContaining(`locales['/fr/'].${option}`),
+        )
+      }
+    })
+
+    it('should not warn about the site-wide options of the root config', () => {
+      normalize({
+        appearance: 'dark',
+        markdownPlugins: { hint: false },
+        sidebarSorter: ['readme'],
+        themePlugins: { externalLinkIcon: false },
+      })
+
+      const warnings = vi
+        .mocked(console.warn)
+        .mock.calls.map(([message]) => String(message))
+        .filter((message) => message.includes('site-wide option'))
+
+      expect(warnings).toStrictEqual([])
+    })
+
+    it('should report the deprecated colorMode of a locale config as a site-wide option', () => {
+      normalize({
+        locales: {
+          '/de/': { colorMode: 'light', label: 'Deutsch' },
+        },
+      })
+
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("locales['/de/'].colorMode"),
+      )
+    })
+
+    it('should report the deprecated colorModeSwitch of a locale config as a site-wide option', () => {
+      normalize({
+        locales: {
+          '/it/': { colorModeSwitch: false, label: 'Italiano' },
+        },
+      })
+
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("locales['/it/'].colorModeSwitch"),
+      )
+    })
+
+    it('should warn about each site-wide option only once', () => {
+      normalize({
+        locales: {
+          '/ja/': { appearance: false, label: '日本語' },
+        },
+      })
+      normalize({
+        locales: {
+          '/ja/': { appearance: true, label: '日本語' },
+        },
+      })
+
+      expect(
+        vi
+          .mocked(console.warn)
+          .mock.calls.filter(([message]) =>
+            String(message).includes("locales['/ja/'].appearance"),
+          ),
+      ).toHaveLength(1)
+    })
+  })
+
   describe('logo', () => {
     it('should merge logoDark and logoAlt into logo', () => {
       expect(

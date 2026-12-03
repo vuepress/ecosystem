@@ -1,8 +1,5 @@
 import { darkModeSymbol } from '@vuepress/helper/client'
-import {
-  useThemeData,
-  useThemeLocaleData,
-} from '@vuepress/plugin-theme-data/client'
+import { useThemeData } from '@vuepress/plugin-theme-data/client'
 import { watchImmediate } from '@vueuse/core'
 import { defineClientConfig } from 'vuepress/client'
 
@@ -18,18 +15,9 @@ import theme from './theme.js'
 
 export default defineClientConfig({
   enhance({ app }) {
-    // the raw theme data is a module-level ref, so it is available before the
-    // app is set up, unlike the merged theme locale data
+    // the appearance is a site-wide option, it is read from the root theme data
     const themeData = useThemeData<ThemeConfig>()
-    // the merged locale data is a computed ref, so the locale level option is
-    // read lazily and follows the route
-    const themeLocaleData = app.runWithContext(() =>
-      useThemeLocaleData<ThemeConfig>(),
-    )
-    const isDark = createDarkModeRef(
-      () =>
-        themeLocaleData.value.appearance ?? themeData.value.appearance ?? true,
-    )
+    const isDark = createDarkModeRef(() => themeData.value.appearance ?? true)
 
     app.provide(themeDarkModeSymbol, isDark)
     // share the writable dark mode state with the ecosystem plugins

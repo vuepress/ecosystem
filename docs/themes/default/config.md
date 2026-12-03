@@ -21,7 +21,7 @@ export default defineUserConfig({
 
 Every option below is a field of the `ThemeConfig` interface, except `hostname`, which is an extra option of `defaultTheme()`. Options that are not supported — including the VitePress-only ones — are rejected by the TypeScript type checker rather than silently ignored.
 
-The options are merged from the root theme config and the matching entry of [`locales`](#locale): an option set only in `locales['/zh/']` does not apply to the other languages. Site-wide options that must not be translated, such as `hostname`, only make sense at the root.
+The options are merged from the root theme config and the matching entry of [`locales`](#locale): an option set only in `locales['/zh/']` does not apply to the other languages. Site-wide options — `appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`, and the `hostname` of `defaultTheme()` — are read from the root only: a value in a locale config is ignored with a warning.
 
 ## Basic Config
 
@@ -526,6 +526,8 @@ The color mode of the site. The value is one of:
 
 The chosen mode is stored in `localStorage` under the `vuepress-color-scheme` key, as `'auto'`, `'dark'` or `'light'`. The theme sets the `data-theme` attribute (`'dark'` or `'light'`) on `<html>`, and styles follow that attribute; there is no `dark` class.
 
+The appearance is a site-wide option: it is read from the root theme config, and a value in a locale config is ignored.
+
 For a first paint without a flash, the resolved appearance value is also written into the `data-appearance` attribute of the built HTML template, and an inline script resolves the theme before the app loads. See [Styles](./styles.md) for the CSS side.
 ::::
 
@@ -586,9 +588,11 @@ The text of the "skip to content" link, which is the first focusable element of 
 ## Locale
 
 :::: fields
-@`locales` type=`LocaleConfig<ThemeConfig>`
+@`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
 The theme config of each language. The key is the locale path and the value contains any theme option plus the language information `label`, `lang`, `dir` and `link`.
+
+The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`) cannot be set per locale, they are read from the root theme config.
 
 ```ts
 export default defineUserConfig({

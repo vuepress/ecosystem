@@ -29,7 +29,9 @@ export type {
   AppearanceOptions,
   ThemeConfig,
   ThemeContributor,
+  ThemeGlobalConfig,
   ThemeLayout,
+  ThemeLocaleConfig,
   ThemePageData,
   ThemePluginsOptions,
 } from '../shared/index.js'

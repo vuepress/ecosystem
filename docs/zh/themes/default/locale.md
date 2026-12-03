@@ -60,9 +60,11 @@ export default defineUserConfig({
 ## 语言配置 {#locale-options}
 
 ::: fields
-@`locales` type=`LocaleConfig<ThemeConfig>`
+@`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
 每种语言的主题配置项，以语言路径为键。每个值接受下文中语言配置的字段，以及任意其他[主题配置项](./config.md)，后者会为该语言的页面覆盖站点配置中的同名配置项。
+
+站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）与 `defaultTheme()` 的 `hostname` 只从根配置读取：写在语言配置里会被忽略并给出警告。
 
 @@`locales.<localePath>.label` type=string
 

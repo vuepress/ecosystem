@@ -60,9 +60,11 @@ The `lang` of a locale is used by the document, while `label` is what the langua
 ## Locale Config
 
 ::: fields
-@`locales` type=`LocaleConfig<ThemeConfig>`
+@`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
 The theme options of every language, keyed by the locale path. Each value accepts the fields of the locale config below, plus any other [theme option](./config.md), which overrides the same option of the site config for the pages of that language.
+
+The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`) and the `hostname` of `defaultTheme()` are read from the root config only: a value in a locale config is ignored with a warning.
 
 @@`locales.<localePath>.label` type=string
 

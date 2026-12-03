@@ -31,3 +31,33 @@ export const warnDeprecatedThemeOption = (
     `[theme-default] The \`${option}\` option is deprecated and will be removed in a future major release. ${replacement}`,
   )
 }
+
+/**
+ * The site-wide options that have already been warned about
+ *
+ * 已经警告过的站点级配置项
+ */
+const warnedSiteWideOptions = new Set<string>()
+
+/**
+ * Warn about a site-wide option set in a locale config
+ *
+ * The site-wide options are read from the root theme config only, a value in a
+ * locale config has no effect.
+ *
+ * 对语言配置中出现的站点级配置项给出警告
+ *
+ * 站点级配置只从根主题配置中读取，语言配置中的值不会生效。
+ *
+ * @param option - The option path, such as `locales['/zh/'].appearance` /
+ *   配置项路径，例如 `locales['/zh/'].appearance`
+ */
+export const warnSiteWideThemeOption = (option: string): void => {
+  if (warnedSiteWideOptions.has(option)) return
+
+  warnedSiteWideOptions.add(option)
+  // oxlint-disable-next-line no-console -- the warning is the purpose of this module
+  console.warn(
+    `[theme-default] The \`${option}\` option is a site-wide option, it is ignored in a locale config. Set it in the root theme config instead.`,
+  )
+}
