@@ -1,5 +1,13 @@
+const SVG_XMLNS = 'xmlns="http://www.w3.org/2000/svg"'
+
 export const encodeSVG = (svg: string): string => {
-  let encoded = svg
+  // Add the namespace before percent-encoding, otherwise `<svg` is already
+  // replaced by `%3Csvg` and cannot be matched anymore.
+  const source = svg.includes('xmlns')
+    ? svg
+    : svg.replace('<svg', `<svg ${SVG_XMLNS}`)
+
+  const encoded = source
     .replaceAll('<br>', '<br />')
     .replaceAll('%', '%25')
     .replaceAll('"', '%22')
@@ -10,9 +18,6 @@ export const encodeSVG = (svg: string): string => {
     .replaceAll('}', '%7D')
     .replaceAll('<', '%3C')
     .replaceAll('>', '%3E')
-
-  if (!svg.includes('xmlns'))
-    encoded = encoded.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
 
   return `data:image/svg+xml;charset=utf8,${encoded}`
 }
