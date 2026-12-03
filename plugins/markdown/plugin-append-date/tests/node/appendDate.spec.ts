@@ -3,15 +3,23 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { GitPluginPageData } from '@vuepress/plugin-git'
-import { describe, expect, it } from 'vitest'
-import type { Page } from 'vuepress/core'
+import { describe, expect, it, vi } from 'vitest'
+import type { App, Page } from 'vuepress/core'
 
 import { appendDateToPage } from '../../src/node/appendDate.js'
 import { appendDatePlugin } from '../../src/node/appendDatePlugin.js'
-import { getDateString } from '../../src/node/formatDate.js'
+import {
+  getDateString,
+  getFullDateString,
+  getTimeString,
+} from '../../src/node/formatDate.js'
+import { logger } from '../../src/node/logger.js'
+import { normalizeAppendDateOptions } from '../../src/node/normalizeOptions.js'
 
 const CREATED_TIME = 1_700_000_000_000
 const DATE_TEXT = getDateString(new Date(CREATED_TIME))
+const TIME_TEXT = getTimeString(new Date(CREATED_TIME))
+const FULL_DATE_TEXT = getFullDateString(new Date(CREATED_TIME))
 
 const createTempDir = (): Promise<string> =>
   mkdtemp(path.join(tmpdir(), 'vuepress-append-date-'))
@@ -52,6 +60,88 @@ const hasLoneLf = (content: string): boolean =>
 describe(appendDatePlugin, () => {
   it('should use the published package name as the plugin name', () => {
     expect(appendDatePlugin({}).name).toBe('@vuepress/plugin-append-date')
+  })
+
+  it('should warn only once for multiple pages using time format with the date key', async () => {
+    const dir = await createTempDir()
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+    try {
+      const pages = await Promise.all(
+        ['one.md', 'two.md'].map(async (name) =>
+          createPage(
+            await writeTempFile(
+              dir,
+              name,
+              '---\ntitle: Hello\n---\n\nBody text\n',
+            ),
+          ),
+        ),
+      )
+      const plugin = appendDatePlugin({ format: 'time', key: 'date' })
+      const onInitialized = plugin.onInitialized as unknown as (
+        app: App,
+      ) => Promise<void>
+
+      await onInitialized({
+        pages,
+        pluginApi: { plugins: [{ name: '@vuepress/plugin-git' }] },
+      } as unknown as App)
+
+      expect(warn).toHaveBeenCalledTimes(1)
+
+      const contents = await Promise.all(
+        pages.map((page) => readFile(page.filePath!, 'utf-8')),
+      )
+
+      for (const content of contents)
+        expect(content).toContain(`date: ${FULL_DATE_TEXT}`)
+    } finally {
+      warn.mockRestore()
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+})
+
+describe(normalizeAppendDateOptions, () => {
+  it('should default to the date key and date format', () => {
+    expect(normalizeAppendDateOptions({})).toStrictEqual({
+      key: 'date',
+      format: 'date',
+    })
+  })
+
+  it('should default to the time key for time format', () => {
+    expect(normalizeAppendDateOptions({ format: 'time' })).toStrictEqual({
+      key: 'time',
+      format: 'time',
+    })
+  })
+
+  it('should keep an explicitly configured key for time format', () => {
+    expect(
+      normalizeAppendDateOptions({ format: 'time', key: 'updated' }),
+    ).toStrictEqual({
+      key: 'updated',
+      format: 'time',
+    })
+  })
+
+  it('should fall back to full format for the date key in time format', () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+    try {
+      expect(
+        normalizeAppendDateOptions({ format: 'time', key: 'date' }),
+      ).toStrictEqual({
+        key: 'date',
+        format: 'full',
+      })
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('"full"')
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 
@@ -255,6 +345,126 @@ describe(appendDateToPage, () => {
       expect(page.frontmatter.date).toBe(existingDate)
       expect(page.frontmatter.date).not.toStrictEqual(new Date(CREATED_TIME))
     } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should append time under the time key by default in time format', async () => {
+    const dir = await createTempDir()
+
+    try {
+      const original = '---\ntitle: Hello\n---\n\nBody text\n'
+      const filePath = await writeTempFile(dir, 'time.md', original)
+      const page = createPage(filePath)
+
+      await appendDateToPage({ format: 'time' }, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(
+        `---\ntime: ${TIME_TEXT}\ntitle: Hello\n---\n\nBody text\n`,
+      )
+      expect(page.frontmatter.time).toBe(TIME_TEXT)
+      expect(page.frontmatter.date).toBeUndefined()
+    } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should warn and append a full date when time format uses the date key', async () => {
+    const dir = await createTempDir()
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+    try {
+      const original = '---\ntitle: Hello\n---\n\nBody text\n'
+      const filePath = await writeTempFile(dir, 'time-date.md', original)
+      const page = createPage(filePath)
+
+      await appendDateToPage({ format: 'time', key: 'date' }, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(
+        `---\ndate: ${FULL_DATE_TEXT}\ntitle: Hello\n---\n\nBody text\n`,
+      )
+      expect(page.frontmatter.date).toBeInstanceOf(Date)
+      expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should append a full date that can be parsed back as Date', async () => {
+    const dir = await createTempDir()
+
+    try {
+      const original = '---\ntitle: Hello\n---\n\nBody text\n'
+      const filePath = await writeTempFile(dir, 'full.md', original)
+      const page = createPage(filePath)
+
+      await appendDateToPage({ format: 'full' }, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(FULL_DATE_TEXT).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u)
+      expect(new Date(FULL_DATE_TEXT).getTime()).toBe(CREATED_TIME)
+      expect(content).toBe(
+        `---\ndate: ${FULL_DATE_TEXT}\ntitle: Hello\n---\n\nBody text\n`,
+      )
+      expect(page.frontmatter.date).toBeInstanceOf(Date)
+      expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+    } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should warn about an existing quoted time-only date without touching the file', async () => {
+    const dir = await createTempDir()
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+    try {
+      const original = '---\ndate: "12:34:56"\ntitle: Hello\n---\n\nBody text\n'
+      const filePath = await writeTempFile(dir, 'existing-time.md', original)
+      const page = createPage(filePath, { date: '12:34:56' })
+
+      await appendDateToPage({}, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(original)
+      expect(page.frontmatter.date).toBe('12:34:56')
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should warn about an existing unquoted time-only date without touching the file', async () => {
+    const dir = await createTempDir()
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+    try {
+      const original = '---\ndate: 00:00:00\ntitle: Hello\n---\n\nBody text\n'
+      const filePath = await writeTempFile(
+        dir,
+        'existing-unquoted-time.md',
+        original,
+      )
+      // YAML parses 00:00:00 as the sexagesimal number 0, which is falsy
+      const page = createPage(filePath, { date: 0 })
+
+      await appendDateToPage({}, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(original)
+      expect(page.frontmatter.date).toBe(0)
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
       await rm(dir, { force: true, recursive: true })
     }
   })

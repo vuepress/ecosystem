@@ -1,13 +1,27 @@
 import type { GitPluginPageData } from '@vuepress/plugin-git'
 import type { Page } from 'vuepress/core'
-import { fs } from 'vuepress/utils'
+import { colors, fs } from 'vuepress/utils'
 
 import {
   getDateString,
   getFullDateString,
   getTimeString,
 } from './formatDate.js'
+import { logger } from './logger.js'
+import { normalizeAppendDateOptions } from './normalizeOptions.js'
 import type { AppendDatePluginOptions } from './options.js'
+
+const TIME_ONLY_REGEXP = /^\d{1,2}:\d{2}(?::\d{2})?$/u
+const SECONDS_PER_DAY = 86_400
+
+// YAML parses an unquoted time such as `12:34:56` as a sexagesimal number of
+// seconds, so both the string form and the numeric form need detection
+const isTimeOnlyValue = (value: unknown): boolean =>
+  (typeof value === 'string' && TIME_ONLY_REGEXP.test(value)) ||
+  (typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value < SECONDS_PER_DAY)
 
 /**
  * Append date to page frontmatter
@@ -20,10 +34,24 @@ import type { AppendDatePluginOptions } from './options.js'
  * @param page - Page object / 页面对象
  */
 export const appendDateToPage = async (
-  { key = 'date', format = 'date' }: AppendDatePluginOptions,
+  options: AppendDatePluginOptions,
   { data, filePath, frontmatter }: Page<GitPluginPageData>,
 ): Promise<void> => {
-  if (frontmatter[key] || !filePath) return
+  if (!filePath) return
+
+  const { key, format } = normalizeAppendDateOptions(options)
+
+  const existingValue = frontmatter[key]
+
+  if (existingValue != null) {
+    if (key === 'date' && isTimeOnlyValue(existingValue)) {
+      logger.warn(
+        `The ${colors.magenta('date')} frontmatter in ${filePath} is a time-only value, which cannot be used as the page date. Replace it with a full date.`,
+      )
+    }
+
+    return
+  }
 
   const { createdTime } = data.git
 
@@ -38,7 +66,9 @@ export const appendDateToPage = async (
         ? getFullDateString(date)
         : getDateString(date)
 
-  frontmatter[key] = new Date(createdTime)
+  // Keep the in-memory value consistent with the written value: a time-only
+  // string stays a string, while date values are parsed back as Date
+  frontmatter[key] = format === 'time' ? text : date
 
   const markdownContent = await fs.readFile(filePath, 'utf-8')
 
