@@ -246,6 +246,7 @@ To configure the sidebar items manually, you can set this option to a _sidebar a
 You can also use objects when an item needs more control:
 
 - A link item object should have a `link` field, and can omit `text` and `icon` like a `NavbarLink` object: the page title is used as the text, and the frontmatter `icon` of the page is used as the icon. Unlike a string, it does not generate `children` from the page headers, and it can have a custom `activeMatch`.
+- A link item is only active on its own page by default. Set `exact: false` to keep it active on its sub pages as well, or set `activeMatch` to a regular expression to decide it yourself.
 - A group item object should have a `text` field and a `children` field, and could have an optional `link` field, an optional `icon` field, an optional `collapsible` field and an optional `prefix` field. The `children` field should be a _sidebar array_, where `prefix` will be prepended to every link inside it. The `collapsible` field controls whether the item is collapsible.
 
 If you want to set different sidebar for different sub paths, you can set this option to a _sidebar object_:
