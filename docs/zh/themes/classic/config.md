@@ -247,6 +247,7 @@ export default {
 当条目需要更多控制时，你也可以使用对象：
 
 - 链接条目对象应该有一个 `link` 字段，并且可以和 `NavbarLink` 对象一样省略 `text` 与 `icon`：使用页面标题作为文本，使用页面的 frontmatter `icon` 作为图标。与字符串不同，它不会根据页面小标题生成 `children`，并且可以设置 `activeMatch`。
+- 链接条目默认只在自己的页面激活。设置 `exact: false` 可以让它在子页面中保持激活，或者通过 `activeMatch` 设置正则表达式自行决定。
 - 分组条目对象应该有一个 `text` 字段和一个 `children` 字段，可以有可选的 `link` 字段、可选的 `icon` 字段、可选的 `collapsible` 字段和可选的 `prefix` 字段。`children` 字段同样是一个 _侧边栏数组_，`prefix` 会作为每个子项目的路径前缀。`collapsible` 字段来控制它是否可折叠。
 
 如果你想在不同子路径中使用不同的侧边栏，你可以将该配置项设置为 _侧边栏对象_：
