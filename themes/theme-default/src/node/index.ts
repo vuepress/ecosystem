@@ -2,6 +2,8 @@ export type {
   AppearanceOptions,
   ThemeConfig,
   ThemeContributor,
+  ThemeGlobalConfig,
+  ThemeLocaleConfig,
   ThemeLayout,
   ThemePageData,
   ThemePluginsOptions,
@@ -40,4 +42,4 @@ export type {
 export { getEditLinkPattern } from '@vuepress/theme-helper'
 export type { GetEditLinkPatternOptions } from '@vuepress/theme-helper'
 export { defaultTheme } from './defaultTheme.js'
-export type { ThemeOptions } from './defaultTheme.js'
+export type { ThemeLocaleOptions, ThemeOptions } from './defaultTheme.js'

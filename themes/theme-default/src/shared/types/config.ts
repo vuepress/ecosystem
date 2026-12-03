@@ -483,7 +483,7 @@ export interface ThemeConfig {
   next?: never
 
   /** Locale configs / 多语言配置 */
-  locales?: LocaleConfig<ThemeConfig>
+  locales?: LocaleConfig<ThemeLocaleConfig>
 
   /** Appearance option / 外观选项 */
   appearance?: AppearanceOptions
@@ -491,6 +491,36 @@ export interface ThemeConfig {
   /** Text direction of the site / 站点的文本方向 */
   dir?: 'ltr' | 'rtl' | 'auto'
 }
+
+/**
+ * Site-wide options of the theme
+ *
+ * They are read from the root theme config only, a value in a locale config is
+ * ignored.
+ *
+ * 主题的站点级配置
+ *
+ * 它们只从根主题配置中读取，语言配置中的值会被忽略。
+ */
+export type ThemeGlobalConfig = Pick<
+  ThemeConfig,
+  'appearance' | 'markdownPlugins' | 'sidebarSorter' | 'themePlugins'
+>
+
+/**
+ * The theme config of a locale
+ *
+ * The site-wide options ({@link ThemeGlobalConfig}) are not part of a locale
+ * config, they are ignored there.
+ *
+ * 语言的主题配置
+ *
+ * 站点级配置（{@link ThemeGlobalConfig}）不属于语言配置，语言配置中的这些值会被忽略。
+ */
+export type ThemeLocaleConfig = Omit<
+  ThemeConfig,
+  keyof ThemeGlobalConfig | 'locales'
+>
 
 /**
  * Layout state of the current page

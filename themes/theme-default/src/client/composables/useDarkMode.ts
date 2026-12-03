@@ -69,10 +69,10 @@ export const isFixedAppearance = (
  *
  * 依据 `appearance` 选项创建可写的暗色模式引用
  *
- * The option can be a getter, so that the locale level `appearance` is applied
- * to the initial value.
+ * The option can be a getter, so that the site-wide `appearance` of the root
+ * theme config is applied to the initial value.
  *
- * 选项可以是 getter，从而让语言级别的 `appearance` 作用于初始值。
+ * 选项可以是 getter，从而让根主题配置中站点级的 `appearance` 作用于初始值。
  *
  * @param appearance - Appearance option, or a getter of it / 外观配置或其 getter
  * @returns The writable dark mode ref / 可写暗色模式引用

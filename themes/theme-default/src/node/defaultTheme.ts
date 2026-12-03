@@ -34,6 +34,7 @@ import type {
   SidebarItem,
   SidebarOptions,
   ThemeConfig,
+  ThemeGlobalConfig,
   ThemePluginsOptions,
 } from '../shared/index.js'
 import { resolveThemeI18ns } from './locales/index.js'
@@ -341,8 +342,29 @@ export interface ThemeOptions extends Omit<
   notFound?: NotFoundOptions | string[]
 
   /** Locale configs / 多语言配置 */
-  locales?: LocaleConfig<ThemeOptions>
+  locales?: LocaleConfig<ThemeLocaleOptions>
 }
+
+/**
+ * The theme options of a locale
+ *
+ * The site-wide options ({@link ThemeGlobalConfig}) and the Node.js only
+ * `hostname` are not part of a locale config, they are read from the root theme
+ * options.
+ *
+ * 语言的主题配置
+ *
+ * 站点级配置（{@link ThemeGlobalConfig}）以及仅 Node.js 使用的 `hostname`
+ * 不属于语言配置，它们只从根主题配置中读取。
+ */
+export type ThemeLocaleOptions = Omit<
+  ThemeOptions,
+  | keyof ThemeGlobalConfig
+  | 'colorMode'
+  | 'colorModeSwitch'
+  | 'hostname'
+  | 'locales'
+>
 
 /**
  * Create the markdown plugin list wired by the theme
