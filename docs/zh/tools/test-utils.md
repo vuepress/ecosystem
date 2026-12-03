@@ -80,9 +80,9 @@ await wrapper.find('.my-button').trigger('click')
 两者的选项与 `createTestClient()` 相同。`createTestClient()` 返回的客户端可以多次渲染与挂载，并暴露客户端数据与路由：
 
 ```ts
-const client = await createTestClient({ page: { path: '/', title: 'Home' } })
+const client = await createTestClient({ content: '<p>Hello</p>' })
 
-expect(await client.renderToString()).toContain('Home')
+expect(await client.renderToString()).toContain('<p>Hello</p>')
 
 await client.router.push('/other/')
 ```

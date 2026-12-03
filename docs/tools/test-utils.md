@@ -80,9 +80,9 @@ Put `// @vitest-environment happy-dom` at the top of the file, before every impo
 Both accept the same options as `createTestClient()`, which returns a client that can render and mount multiple times, and exposes the client data and the router:
 
 ```ts
-const client = await createTestClient({ page: { path: '/', title: 'Home' } })
+const client = await createTestClient({ content: '<p>Hello</p>' })
 
-expect(await client.renderToString()).toContain('Home')
+expect(await client.renderToString()).toContain('<p>Hello</p>')
 
 await client.router.push('/other/')
 ```
