@@ -72,6 +72,22 @@ import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
 
 经典主题将所有 [非全局的组件](https://github.com/vuepress/ecosystem/tree/main/themes/theme-classic/src/client/components) 都注册了一个带 `@theme` 前缀的 [alias](https://v2.vuepress.vuejs.org/zh/reference/plugin-api.html#alias) 。例如，`VPHomeFooter.vue` 的别名是 `@theme/VPHomeFooter.vue` 。
 
+每个组件还带有生成的类型声明，因此通过别名导入组件时会有类型检查，并且组件的 props 与插槽可以在编辑器中看到。声明依赖项目里的 `@theme/*` 路径别名，主题并不会提供该别名，需要你自己添加到 `tsconfig.json` 并指向构建后的组件：
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@theme/*": [
+        "./node_modules/@vuepress/theme-classic/dist/client/components/*"
+      ]
+    }
+  }
+}
+```
+
+请使用 vue-tsc v3 或更高版本，这样它的 `@vue/language-core` 与 `@volar/typescript` 依赖才能解析 Vue SFC 声明。
+
 接下来，如果你想要替换 `VPHomeFooter.vue` 组件，只需要在配置文件 `.vuepress/config.ts` 中覆盖这个别名即可：
 
 ```ts title=".vuepress/config.ts"

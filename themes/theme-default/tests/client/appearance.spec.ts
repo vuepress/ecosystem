@@ -1,7 +1,7 @@
 import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 
-import type { AppearanceOptions } from '../../src/shared/types.js'
+import type { AppearanceOptions } from '../../src/shared/index.js'
 import { createClientConfigs } from './utils.js'
 
 const renderWithAppearance = async (

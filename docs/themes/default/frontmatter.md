@@ -272,6 +272,10 @@ Whether to render the aside, or to render it on the left. See [aside](./config.m
 
 Whether to render the edit link on this page. It does not change the link target.
 
+@`externalLinkIcon` type=boolean
+
+Whether to show an icon after the external links of this page. See [externalLinkIcon](./config.md#basic-config).
+
 @`lastUpdated` type=`boolean | number`
 
 Whether to show the last updated time on this page. A number is used as the timestamp in milliseconds, which is useful when the git history is not available:

@@ -168,3 +168,56 @@ describe(getSidebarSorter, () => {
     ).toStrictEqual(['a.md', 'b.md'])
   })
 })
+
+describe(sidebarOrderSorter, () => {
+  it('should put positive orders first, then items without order, then negative ones', () => {
+    expect(
+      sort(
+        [
+          createFile('a.md', { order: 5 }),
+          createFile('b.md'),
+          createFile('c.md', { order: -3 }),
+          createFile('d.md', { order: 0 }),
+        ],
+        'order',
+      ),
+    ).toStrictEqual(['a.md', 'b.md', 'd.md', 'c.md'])
+  })
+
+  it('should treat `0` as no order', () => {
+    expect(
+      sidebarOrderSorter(createFile('a.md', { order: 0 }), createFile('b.md')),
+    ).toBe(0)
+    expect(
+      sidebarOrderSorter(
+        createFile('a.md', { order: 0 }),
+        createFile('b.md', { order: -1 }),
+      ),
+    ).toBeLessThan(0)
+    expect(
+      sidebarOrderSorter(
+        createFile('a.md', { order: -1 }),
+        createFile('b.md', { order: 0 }),
+      ),
+    ).toBeGreaterThan(0)
+  })
+
+  it('should be antisymmetric for `0` and negative orders', () => {
+    const zero = createFile('a.md', { order: 0 })
+    const negative = createFile('b.md', { order: -1 })
+
+    expect(sidebarOrderSorter(zero, negative)).toBe(
+      -sidebarOrderSorter(negative, zero),
+    )
+    expect(sidebarOrderSorter(zero, zero)).toBe(0)
+  })
+
+  it('should sort negative orders in ascending order', () => {
+    expect(
+      sidebarOrderSorter(
+        createFile('a.md', { order: -5 }),
+        createFile('b.md', { order: -1 }),
+      ),
+    ).toBeLessThan(0)
+  })
+})

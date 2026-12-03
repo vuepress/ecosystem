@@ -78,6 +78,11 @@
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
+  "devDependencies": {
+    "@volar/typescript": "^2.4.31",
+    "@vue/language-core": "^3.3.14",
+    "vue-sfc-transformer": "^0.3.6"
+  },
   "peerDependencies": {
     "sass": "catalog:",
     "sass-embedded": "catalog:",

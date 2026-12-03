@@ -33,14 +33,29 @@ export const sidebarReadmeSorter = (
 }
 
 /**
+ * Split the items into positive, unset and negative order groups
+ *
+ * 把条目分为正数、未设置与负数三个顺序分组
+ *
+ * @param order - The order of the item / 条目的顺序
+ * @returns The group of the order / 顺序分组
+ */
+const getOrderGroup = (order: number | null | undefined): number => {
+  if (order == null || order === 0) return 1
+
+  return order > 0 ? 0 : 2
+}
+
+/**
  * Sort the items by their normalized `order`
  *
  * Positive orders are sorted in ascending order before the items without order,
- * negative orders are sorted in ascending order after them.
+ * negative orders are sorted in ascending order after them, `0` is treated as
+ * "no order".
  *
  * 按条目的规范化 `order` 排序
  *
- * 正数按升序排在未设置顺序的条目之前，负数按升序排在它们之后。
+ * 正数按升序排在未设置顺序的条目之前，负数按升序排在它们之后，`0` 视作未设置顺序。
  *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
@@ -50,34 +65,15 @@ export const sidebarOrderSorter = (
   infoA: SidebarInfo,
   infoB: SidebarInfo,
 ): number => {
-  // itemA order is absent
-  if (infoA.order == null) {
-    // both item do not have orders
-    if (infoB.order == null) return 0
+  const groupA = getOrderGroup(infoA.order)
+  const groupB = getOrderGroup(infoB.order)
 
-    // itemA order is absent while itemB order is present
-    return infoB.order
-  }
+  if (groupA !== groupB) return groupA - groupB
 
-  // itemA order is present while itemB order is absent
-  if (infoB.order == null) return -infoA.order
+  // items within the same group keep their original order
+  if (groupA === 1) return 0
 
-  // now we are sure both orders exist
-
-  // itemA order is positive
-  if (infoA.order > 0) {
-    // both orders are positive
-    if (infoB.order > 0) return infoA.order - infoB.order
-
-    // infoA.order is positive while infoB.order is negative
-    return -1
-  }
-
-  // both orders are negative
-  if (infoB.order < 0) return infoA.order - infoB.order
-
-  // infoA.order is negative while infoB.order is positive
-  return 1
+  return infoA.order! - infoB.order!
 }
 
 /**
@@ -129,7 +125,7 @@ export const sidebarDateDescSorter = (
 }
 
 const getFilename = (info: SidebarInfo): string =>
-  info.type === 'file' ? info.filename.replace(/\.md$/u, '') : info.dirname
+  info.type === 'file' ? info.filename.replace(/\.md$/iu, '') : info.dirname
 
 /**
  * Sort the items by their file or directory name

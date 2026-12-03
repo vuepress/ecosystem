@@ -67,15 +67,29 @@ export const watchSidebarData = <
       Boolean(stats?.isFile() && !filePath.endsWith('.vue')),
   })
 
-  watcher.on('add', () => {
-    void prepareSidebarData(app, options)
-  })
-  watcher.on('change', () => {
-    void prepareSidebarData(app, options)
-  })
-  watcher.on('unlink', () => {
-    void prepareSidebarData(app, options)
-  })
+  // the events of a batch of file changes are debounced into one regeneration,
+  // and the failure must not become an unhandled rejection
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const regenerate = (): void => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      // oxlint-disable-next-line promise/prefer-await-to-callbacks -- the watcher callback is synchronous
+      prepareSidebarData(app, options).catch((err: unknown) => {
+        logger.error('Failed to regenerate the sidebar structure data:', err)
+      })
+    }, 50)
+  }
 
-  watchers.push(watcher)
+  watcher.on('add', regenerate)
+  watcher.on('change', regenerate)
+  watcher.on('unlink', regenerate)
+
+  // drop the pending regeneration when VuePress closes the watchers, so a
+  // closed app never writes the sidebar data again
+  watchers.push({
+    close: () => {
+      clearTimeout(timer)
+      void watcher.close()
+    },
+  })
 }

@@ -2,13 +2,14 @@
 import type { RestoreColorMode } from '@vuepress/test-utils/client'
 import { setColorMode } from '@vuepress/test-utils/client'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, shallowRef } from 'vue'
 
 import {
   COLOR_MODE_STORAGE_KEY,
   createDarkModeRef,
   isFixedAppearance,
 } from '../../src/client/composables/useDarkMode.js'
+import type { AppearanceOptions } from '../../src/shared/index.js'
 
 const createColorMode = (
   colorMode: 'light' | 'dark',
@@ -82,6 +83,28 @@ describe(createDarkModeRef, () => {
     createColorMode('light')
 
     expect(createDarkModeRef('force-auto').value).toBe(false)
+  })
+
+  it('should follow the appearance returned by a getter', async () => {
+    createColorMode('light')
+    const appearance = shallowRef<AppearanceOptions>('force-dark')
+    const isDark = createDarkModeRef(
+      (): AppearanceOptions | undefined => appearance.value,
+    )
+
+    expect(isDark.value).toBe(true)
+
+    appearance.value = false
+
+    await nextTick()
+
+    expect(isDark.value).toBe(false)
+
+    appearance.value = 'force-dark'
+
+    await nextTick()
+
+    expect(isDark.value).toBe(true)
   })
 
   it('should disable the dark mode with appearance false', () => {

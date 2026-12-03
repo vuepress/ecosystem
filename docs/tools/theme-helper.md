@@ -421,6 +421,52 @@ const repoType: RepoType = resolveRepoType('vuepress/ecosystem') // 'GitHub'
 
 It resolves the type of a repository: `'GitHub'`, `'GitLab'`, `'Gitee'`, `'Bitbucket'` or `null`.
 
+## Shared API
+
+### normalize
+
+```ts
+normalize('/guide/README.md') // '/guide/'
+```
+
+It removes the hash, the query, the `index` / `README` file name and the `.md` / `.html` extension, so that every path of a page is compared in the same form.
+
+### isLinkActive
+
+```ts
+const active = isLinkActive('guide/install.html', '', '/guide/', {
+  exact: false,
+})
+```
+
+It checks whether a link is active on the current route. The link is active for its sub paths unless `exact` is enabled, and `activeMatch` tests the route with a regular expression.
+
+### isActive
+
+```ts
+isActive('guide/install.html', '#usage', '/guide/install.html#usage')
+```
+
+It checks whether the current route matches the given path, including the hash unless `skipHashCheck` is set.
+
+### hasActiveLink
+
+```ts
+const active = hasActiveLink('guide/install.html', '', sidebarItems)
+```
+
+It walks the sidebar items and returns whether any of them is active. Both `items` and `children` are supported as the children key, and the link of an item is matched exactly by default. Pass `true` as the fourth argument to skip the hash check, e.g. on a page that only tracks the path.
+
+### decodePath
+
+```ts
+decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+```
+
+It decodes a percent-encoded route path, and returns the raw path when the escape is malformed, so a broken link never throws.
+
+The helpers above are exported from `@vuepress/theme-helper/shared`, so a theme can use them in both the client and the node side.
+
 ## Types
 
 The types of the shared conventions are exported from the package root and the `shared` entry:

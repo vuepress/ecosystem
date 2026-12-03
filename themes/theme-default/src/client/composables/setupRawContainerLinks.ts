@@ -29,11 +29,9 @@ export const setupRawContainerLinks = (): void => {
         event.shiftKey
       )
         return
-
       const { target } = event
 
       if (!(target instanceof Element)) return
-
       const anchor = target.closest<HTMLAnchorElement>(RAW_LINK_SELECTOR)
 
       if (
@@ -42,16 +40,13 @@ export const setupRawContainerLinks = (): void => {
         anchor.hasAttribute('download')
       )
         return
-
       const url = new URL(anchor.href)
 
       if (url.origin !== window.location.origin) return
-
       // `preventDefault()` alone is enough: the VuePress router bails out on
       // the default-prevented event, while the listeners of the page inside the
       // container still receive the click
       event.preventDefault()
-
       // keep the native in-page hash navigation
       if (
         url.hash &&
@@ -61,7 +56,6 @@ export const setupRawContainerLinks = (): void => {
         window.location.hash = url.hash
         return
       }
-
       // the links inside the container never go through the SPA router, so the
       // page is loaded again like a normal link
       window.location.assign(url.href)

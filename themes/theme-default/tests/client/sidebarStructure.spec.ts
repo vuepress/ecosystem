@@ -66,8 +66,7 @@ vi.mock(import('@vuepress/theme-helper/client'), async (importOriginal) => {
   }
 })
 
-const { getSidebar } =
-  await import('../../src/client/theme-default/support/sidebar.js')
+const { getSidebar } = await import('../../src/client/utils/sidebar.js')
 
 const guideItems = structureData['/guide/']
 

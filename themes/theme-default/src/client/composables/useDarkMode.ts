@@ -2,7 +2,7 @@ import { usePreferredDark, useStorage } from '@vueuse/core'
 import type { InjectionKey, WritableComputedRef } from 'vue'
 import { computed, inject } from 'vue'
 
-import type { AppearanceOptions } from '../../shared/types.js'
+import type { AppearanceOptions } from '../../shared/index.js'
 
 /**
  * Symbol of the writable dark mode ref of the theme
@@ -32,7 +32,6 @@ const THEME_TRANSITION_CLASS = 'vp-theme-transition'
  * 颜色过渡的持续时间（毫秒）
  */
 const THEME_TRANSITION_DURATION = 300
-
 let transitionTimer: ReturnType<typeof setTimeout> | undefined
 
 /**
@@ -70,37 +69,51 @@ export const isFixedAppearance = (
  *
  * 依据 `appearance` 选项创建可写的暗色模式引用
  *
- * @param appearance - Appearance option / 外观配置
+ * The option can be a getter, so that the locale level `appearance` is applied
+ * to the initial value.
+ *
+ * 选项可以是 getter，从而让语言级别的 `appearance` 作用于初始值。
+ *
+ * @param appearance - Appearance option, or a getter of it / 外观配置或其 getter
  * @returns The writable dark mode ref / 可写暗色模式引用
  */
 export const createDarkModeRef = (
-  appearance: AppearanceOptions | undefined,
+  appearance:
+    | AppearanceOptions
+    | undefined
+    | (() => AppearanceOptions | undefined),
 ): WritableComputedRef<boolean> => {
+  const getAppearance = (): AppearanceOptions | undefined =>
+    typeof appearance === 'function' ? appearance() : appearance
   const isDarkPreferred = usePreferredDark()
   // `true` / object forms mean "auto" unless the object asks for `'dark'` as
   // its initial value, mirroring VitePress' `appearance` semantics
+  const initialAppearance = getAppearance()
   const initialValue =
-    appearance === 'dark' ||
-    (typeof appearance === 'object' && appearance.initialValue === 'dark')
+    initialAppearance === 'dark' ||
+    (typeof initialAppearance === 'object' &&
+      initialAppearance.initialValue === 'dark')
       ? 'dark'
-      : typeof appearance === 'object' && appearance.initialValue === 'light'
+      : typeof initialAppearance === 'object' &&
+          initialAppearance.initialValue === 'light'
         ? 'light'
         : 'auto'
   const darkStorage = useStorage(COLOR_MODE_STORAGE_KEY, initialValue)
 
   return computed({
     get() {
-      if (appearance === false) return false
-      if (appearance === 'force-dark') return true
-      if (appearance === 'force-auto') return isDarkPreferred.value
+      const currentAppearance = getAppearance()
 
+      if (currentAppearance === false) return false
+      if (currentAppearance === 'force-dark') return true
+      if (currentAppearance === 'force-auto') return isDarkPreferred.value
       // auto detected from prefers-color-scheme
       if (darkStorage.value === 'auto') return isDarkPreferred.value
 
       return darkStorage.value === 'dark'
     },
     set(value: boolean) {
-      if (isFixedAppearance(appearance)) return
+      if (isFixedAppearance(getAppearance())) return
 
       startThemeTransition()
 

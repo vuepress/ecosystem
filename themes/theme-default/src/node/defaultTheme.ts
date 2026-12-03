@@ -35,12 +35,13 @@ import type {
   SidebarOptions,
   ThemeConfig,
   ThemePluginsOptions,
-} from '../shared/types.js'
+} from '../shared/index.js'
 import { resolveThemeI18ns } from './locales/index.js'
 import {
   normalizeSidebar,
   normalizeThemeConfig,
 } from './normalizeThemeOptions.js'
+import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
 
 /**
  * The sidebar item of the theme generated from the file structure
@@ -55,7 +56,6 @@ type StructureSidebarItem = SidebarItem & { text: string }
  * 主题的插件列表
  */
 type ThemePluginList = NonNullable<ThemeObject['plugins']>
-
 const __dirname = import.meta.dirname
 
 /**
@@ -88,7 +88,6 @@ const resolveLocalePath = (key: string, link?: string): string => {
  */
 const resolvePageDirectory = (routePath: string): string => {
   if (routePath.endsWith('/')) return routePath
-
   const index = routePath.lastIndexOf('/')
 
   return index === -1 ? '/' : routePath.slice(0, index + 1)
@@ -534,14 +533,12 @@ const resolveThemePlugins = (
  */
 export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
   const { hostname, sidebarSorter } = options
-
   // normalize the classic options once, the plugin wiring and the theme data
   // both read the normalized result
   const themeData = resolveThemeData(options) as unknown as ThemeConfig
   const plugins: ThemePluginsOptions = themeData.themePlugins ?? {}
   const markdownPlugins: MarkdownPluginsOptions =
     themeData.markdownPlugins ?? {}
-
   const sidebarHelper = createSidebarStructureHelper<StructureSidebarItem>({
     themeData,
     childrenKey: 'items',
@@ -551,7 +548,6 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
 
   return {
     name: '@vuepress/theme-default',
-
     // the default theme exposes its style entry instead of a Sass palette,
     // users can override the CSS variables there
     userStyle: '.vuepress/styles/index.css',
@@ -561,7 +557,6 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
     templateBuildRenderer: createTemplateBuildRenderer(themeData.appearance),
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
-
     // the built-in texts are resolved at build time for the languages of the
     // site locales only, so a site never bundles the texts it does not use
     define: (app) => ({
@@ -573,22 +568,31 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
 
     extendsPage: (page) => {
       extendsPageData(page)
-
       // normalize the frontmatter sidebar written in the classic theme syntax,
       // so that the client only deals with the normalized items
       if (page.frontmatter.sidebar) {
+        // a string sidebar is the classic theme syntax, only `'structure'` has
+        // a meaning in this theme
+        if (
+          isString(page.frontmatter.sidebar) &&
+          page.frontmatter.sidebar !== 'structure'
+        ) {
+          warnDeprecatedThemeOption(
+            'frontmatter.sidebar (string)',
+            'Use the sidebar items, or `@vuepress/plugin-toc` for the headers of the page.',
+          )
+        }
+
         page.data.frontmatter.sidebar = normalizeSidebar(
           page.frontmatter.sidebar as SidebarOptions,
           resolvePageDirectory(page.path),
         )
       }
-
       // save the icon into the route meta, so that the navbar and the sidebar
       // fill the icon of the items that only define a link
       if (isString(page.frontmatter.icon))
         page.routeMeta.icon = page.frontmatter.icon
     },
-
     // the client reads the sidebar generated from the file structure from a
     // generated module, which must exist even when no sidebar uses
     // `'structure'`, so the data is always prepared

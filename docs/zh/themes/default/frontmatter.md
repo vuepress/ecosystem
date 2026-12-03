@@ -272,6 +272,10 @@ const members = [
 
 是否在本页渲染编辑链接。它不会改变链接目标。
 
+@`externalLinkIcon` type=boolean
+
+是否在本页的外链之后显示图标。见 [externalLinkIcon](./config.md#basic-config)。
+
 @`lastUpdated` type=`boolean | number`
 
 是否在本页显示最后更新时间。数字会被用作以毫秒为单位的时间戳，这在 git 历史不可用时很有用：

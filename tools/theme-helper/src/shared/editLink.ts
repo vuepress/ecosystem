@@ -194,7 +194,7 @@ export interface GetEditLinkPatternOptions {
  *
  * @example
  *   getEditLinkPattern({ repo: 'vuepress/ecosystem' })
- *   // => '<https://github.com/vuepress/ecosystem/edit/main/:path>'
+ *   // => 'https://github.com/vuepress/ecosystem/edit/main/:path'
  *
  * @param options - Options of the pattern / 模式的选项
  * @returns The edit link pattern / 编辑链接模式

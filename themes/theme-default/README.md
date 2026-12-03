@@ -11,7 +11,7 @@ theme, which is now published as `@vuepress/theme-classic`.
 - CSS classes use the `vp-` prefix (`vp-theme-container`, `vp-navbar`, `vp-doc`, …). The theme
   defines its own token set, and the token names are compatible with `@vuepress/theme-classic`, so
   ecosystem plugins that style themselves against those names keep working; see
-  `src/client/theme-default/styles/vars.css`.
+  `src/client/styles/vars.css`.
 - A single `Layout` is registered (plus `NotFound` for the core 404 page). The page type is set with
   the theme's own `type` frontmatter field: `type: home | doc | page | content` (default
   `doc`), and `type: content` renders the page content without the layout shell. The VuePress `layout` frontmatter

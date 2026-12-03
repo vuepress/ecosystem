@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { normalizeThemeConfig } from '../../src/node/normalizeThemeOptions.js'
-import type { ThemeConfig } from '../../src/shared/types.js'
+import type { ThemeConfig } from '../../src/shared/index.js'
 
 const normalize = (config: Record<string, unknown>): ThemeConfig =>
   normalizeThemeConfig(config)

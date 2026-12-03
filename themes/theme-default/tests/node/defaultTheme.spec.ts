@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { ThemeObject } from 'vuepress/core'
 
 import clientConfig from '../../src/client/config.js'
-import { getSidebar } from '../../src/client/theme-default/support/sidebar.js'
+import { getSidebar } from '../../src/client/utils/sidebar.js'
 import {
   resolveTemplateAppearance,
   resolveThemeData,

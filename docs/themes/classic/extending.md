@@ -72,6 +72,22 @@ The layout slots are useful, but sometimes you might find it's not flexible enou
 
 Classic theme has registered [alias](https://v2.vuepress.vuejs.org/plugin-api.html#alias) for every [non-global components](https://github.com/vuepress/ecosystem/tree/main/themes/theme-classic/src/client/components) with a `@theme` prefix. For example, the alias of `HomeFooter.vue` is `@theme/HomeFooter.vue`.
 
+Every component also ships with a generated type declaration, so importing a component through its alias is type checked, and the props and slots of the component are visible in your editor. The declaration is resolved through the `@theme/*` path alias of your project tsconfig, which the theme does not ship, so add it yourself and point it at the built components:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@theme/*": [
+        "./node_modules/@vuepress/theme-classic/dist/client/components/*"
+      ]
+    }
+  }
+}
+```
+
+Use vue-tsc v3 or later, so that its `@vue/language-core` and `@volar/typescript` dependencies resolve the Vue SFC declarations.
+
 Then, if you want to replace the `HomeFooter.vue` component, just override the alias in your config file `.vuepress/config.ts`:
 
 ```ts title=".vuepress/config.ts"

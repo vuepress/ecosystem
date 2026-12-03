@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { resolveRoute as resolveRouteType } from 'vuepress/client'
 import { normalizeRoutePath, splitPath } from 'vuepress/shared'
 
-import type { NavItemWithLink } from '../../src/shared/types.js'
+import type { NavItemWithLink } from '../../src/shared/index.js'
 
 // the route table of a site, the core resolves the page forms of a link
 const pageMeta: Record<string, { icon: string; title: string }> = {
@@ -31,8 +31,7 @@ const resolveRoute = ((link: string) => {
 
 vi.mock(import('vuepress/client'), () => ({ resolveRoute }))
 
-const { resolveNavData } =
-  await import('../../src/client/theme-default/support/nav.js')
+const { resolveNavData } = await import('../../src/client/utils/nav.js')
 
 describe(resolveNavData, () => {
   it('should resolve the text and the icon from the page meta', () => {
