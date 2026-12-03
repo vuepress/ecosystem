@@ -196,7 +196,7 @@ export const ArtPlayer = defineComponent({
 
       // Artplayer validates the type of every option it receives,
       // so options with `undefined` value should not be passed
-      if (props.poster) initOptions.poster = props.poster
+      if (props.poster) initOptions.poster = getLink(props.poster)
 
       const attrsKeys = keys(attrs)
 
