@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
-import { defineComponent, h, onMounted, ref } from 'vue'
+import { defineComponent, h, inject, onMounted, ref } from 'vue'
 import { usePageData, useSiteLocaleData } from 'vuepress/client'
 
 import { mountVuePress } from '../../src/client/mountVuePress.js'
@@ -99,6 +99,43 @@ describe(mountVuePress, () => {
 
     expect(wrapper.find('.floating').text()).toBe('Floating')
     expect(wrapper.find('.counter').text()).toBe('0')
+  })
+
+  it('should finish the async enhance hooks before rendering the page', async () => {
+    const injectedKey = Symbol('injected')
+    const order: string[] = []
+
+    const EnhanceProbe = defineComponent({
+      name: 'EnhanceProbe',
+      setup() {
+        const value = inject(injectedKey, 'fallback')
+
+        order.push(`probe:${value}`)
+
+        return (): VNode => h('span', { class: 'enhanced' }, value)
+      },
+    })
+
+    const wrapper = await mountVuePress({
+      clientConfigs: [
+        {
+          enhance: async ({ app }): Promise<void> => {
+            order.push('enhance:start')
+            await Promise.resolve()
+            app.provide(injectedKey, 'enhanced')
+            order.push('enhance:end')
+          },
+        },
+      ],
+      content: EnhanceProbe,
+    })
+
+    expect(order).toStrictEqual([
+      'enhance:start',
+      'enhance:end',
+      'probe:enhanced',
+    ])
+    expect(wrapper.find('.enhanced').text()).toBe('enhanced')
   })
 
   it('should attach the app to the given element', async () => {
