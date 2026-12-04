@@ -450,7 +450,11 @@
     opacity 0.35s;
 }
 
-.vp-doc [class*='language-'] .has-focused-lines .line:not(.has-focus) {
+[data-theme='dark']
+  .vp-doc
+  [class*='language-']
+  .has-focused-lines
+  .line:not(.has-focus) {
   opacity: 0.7;
   transition:
     filter 0.35s,
