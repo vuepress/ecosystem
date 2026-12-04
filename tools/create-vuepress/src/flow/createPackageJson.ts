@@ -22,32 +22,19 @@ interface CreatePackageJsonOptions {
   bundler: 'vite' | 'webpack'
 }
 
-// Pin the package manager version when Corepack is not available,
-// so workflows relying on the `packageManager` field keep working.
-const pinPackageManager = (
+// Read the package manager version in use, so the generated project and its CI
+// install dependencies with the same package manager
+const getLocalVersion = (
   packageManager: PackageManager,
   targetDir: string,
-  packageJsonPath: string,
-  packageContent: Record<string, unknown>,
-): boolean => {
+): string => {
   try {
-    const content: Record<string, unknown> = {
-      ...packageContent,
-      packageManager: `${packageManager}@${execSync(
-        `${packageManager} --version`,
-        { cwd: targetDir, encoding: 'utf-8' },
-      ).trim()}`,
-    }
-
-    writeFileSync(
-      packageJsonPath,
-      `${JSON.stringify(content, null, 2)}\n`,
-      'utf-8',
-    )
-
-    return true
+    return execSync(`${packageManager} --version`, {
+      cwd: targetDir,
+      encoding: 'utf-8',
+    }).trim()
   } catch {
-    return false
+    return ''
   }
 }
 
@@ -126,22 +113,25 @@ export const createPackageJson = async ({
 
   // npm is bundled with Node.js, so do not replace it
   if (packageManager !== 'npm') {
-    try {
-      execSync(`corepack use ${packageManager}@latest`, {
-        cwd: targetDir,
-        stdio: 'ignore',
-      })
-    } catch {
-      // Corepack is no longer bundled with Node.js 25+, so write the pin ourselves
-      if (
-        pinPackageManager(
-          packageManager,
-          targetDir,
+    const localVersion = getLocalVersion(packageManager, targetDir)
+
+    if (localVersion) {
+      try {
+        execSync(`corepack use ${packageManager}@${localVersion}`, {
+          cwd: targetDir,
+          stdio: 'ignore',
+        })
+      } catch {
+        // Corepack is no longer bundled with Node.js 25+,
+        // so pin the version through the `packageManager` field ourselves
+        writeFileSync(
           packageJsonPath,
-          packageContent,
+          `${JSON.stringify({ ...packageContent, packageManager: `${packageManager}@${localVersion}` }, null, 2)}\n`,
+          'utf-8',
         )
-      )
+
         console.warn(locale.hint.corepack(packageManager))
+      }
     }
   }
 

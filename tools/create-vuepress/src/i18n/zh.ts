@@ -29,7 +29,7 @@ export const zh: CreateLocaleOptions = {
       '这可能需要数分钟，请耐心等待.\n我们无法正确输出子进程的进度条，所以进程可能会看似未响应',
     finish: '模板已成功生成!',
     corepack: (packageManager: PackageManager): string =>
-      `Corepack 不可用，已使用本地安装的 ${packageManager} 版本锁定 packageManager 字段`,
+      `无法使用 Corepack，已通过 package.json 的 "packageManager" 字段锁定 ${packageManager} 版本`,
     devServer: (packageManager: PackageManager): string =>
       `提示: 请使用 "${packageManager} run docs:dev" 命令启动开发服务器`,
   },

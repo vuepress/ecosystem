@@ -35,28 +35,52 @@ const DEFAULT_THEME = '@vuepress/theme-classic'
 const bundlers: Bundler[] = ['vite', 'webpack']
 const presets: Preset[] = ['blog', 'docs']
 
+/**
+ * Get the arguments delegating the scaffold to the theme package
+ *
+ * `yarn create <name>` is resolved to `yarn dlx create-<name>`, so the
+ * `create-` prefix has to be added back when `yarn dlx` is used directly.
+ *
+ * 获取将脚手架委派给主题包的参数
+ *
+ * `yarn create <name>` 会被解析为 `yarn dlx create-<name>`，因此直接使用 `yarn dlx` 时需要补回
+ * `create-` 前缀。
+ *
+ * @param packageManager - Package manager to delegate with / 用于委派的包管理器
+ * @param themeCommand - Scaffold package of the theme / 主题的脚手架包
+ * @param targetDir - Target directory / 目标目录
+ * @param yarnClassic - Whether the Yarn in use is Yarn Classic / 当前 Yarn 是否为
+ *   Yarn Classic
+ * @param platform - Current platform / 当前平台
+ * @returns Arguments passed to the package manager / 传给包管理器的参数
+ */
+export const getThemeCommandArgs = (
+  packageManager: PackageManager,
+  themeCommand: string,
+  targetDir: string,
+  yarnClassic: boolean = packageManager === 'yarn' && checkYarnClassic(),
+  platform: NodeJS.Platform = process.platform,
+): string[] => [
+  ...(packageManager === 'yarn' && !yarnClassic
+    ? // `yarn create` no longer works in Yarn Berry, and `yarn dlx` needs the scaffold package name
+      ['dlx', `create-${themeCommand}`]
+    : ['create', themeCommand]),
+  // Windows needs `shell: true` to find the `pnpm`/`yarn` scripts,
+  // and the directory has to be quoted for the shell
+  platform === 'win32' ? `"${targetDir}"` : targetDir,
+]
+
 // Delegate to the scaffold command shipped by the theme package
 const runThemeCommand = (
   packageManager: PackageManager,
   themeCommand: string,
   targetDir: string,
 ): void => {
-  // `yarn create` is removed in Yarn 2+, so use `yarn dlx` for Yarn Berry
-  const subCommand =
-    packageManager === 'yarn' && !checkYarnClassic() ? 'dlx' : 'create'
-
-  // Windows needs `shell: true` to find the `pnpm`/`yarn` scripts,
-  // and the directory has to be quoted for the shell
-  const args = [
-    subCommand,
-    themeCommand,
-    process.platform === 'win32' ? `"${targetDir}"` : targetDir,
-  ]
-
-  const { status, error } = spawnSync(packageManager, args, {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
+  const { status, error } = spawnSync(
+    packageManager,
+    getThemeCommandArgs(packageManager, themeCommand, targetDir),
+    { stdio: 'inherit', shell: process.platform === 'win32' },
+  )
 
   if (error) throw error
 
