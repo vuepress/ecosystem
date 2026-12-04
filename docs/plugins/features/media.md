@@ -100,6 +100,8 @@ The link becomes the `src` of the component, except `bilibili`, whose link is th
 
 ## Components
 
+The `src` and `poster` of the components below are resolved against the site base, so give them as paths relative to the site, e.g. `assets/video.mp4` or `/assets/video.mp4`. Do not include the base prefix yourself. URLs that start with `http://`, `https://` or `//` are used as they are.
+
 ### ArtPlayer
 
 Play videos with [ArtPlayer](https://artplayer.org/).

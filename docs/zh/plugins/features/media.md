@@ -102,6 +102,8 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 
 ## 组件 {#components}
 
+下方组件的 `src` 与 `poster` 会按站点 base 解析，请写成相对站点的路径，例如 `assets/video.mp4` 或 `/assets/video.mp4`，不要自行添加 base 前缀。以 `http://`、`https://` 或 `//` 开头的地址会原样使用。
+
 ### ArtPlayer
 
 使用 [ArtPlayer](https://artplayer.org/) 播放视频。
