@@ -4,7 +4,10 @@ import path from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { generateTemplate } from '../../src/flow/generateTemplate.js'
+import {
+  generateTemplate,
+  getWorkflowContent,
+} from '../../src/flow/generateTemplate.js'
 import { en } from '../../src/i18n/en.js'
 
 const { confirmMock } = vi.hoisted(() => ({
@@ -138,6 +141,31 @@ describe(generateTemplate, () => {
       expect(workflow).toContain('npm ci')
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+})
+
+describe(getWorkflowContent, () => {
+  it('should enable Corepack for yarn', () => {
+    const workflow = getWorkflowContent('yarn', 'en')
+
+    expect(workflow).toContain('cache: yarn')
+    // Yarn projects pin their version, so CI has to enable Corepack first.
+    expect(workflow).toContain(
+      'cache: yarn\n\n' +
+        '      - name: Enable Corepack\n' +
+        '        run: corepack enable\n\n' +
+        '      - name: Install Deps',
+    )
+    expect(workflow).toContain('yarn install --frozen-lockfile')
+  })
+
+  it('should not enable Corepack for npm and pnpm', () => {
+    for (const packageManager of ['npm', 'pnpm'] as const) {
+      const workflow = getWorkflowContent(packageManager, 'en')
+
+      expect(workflow).toContain(`cache: ${packageManager}`)
+      expect(workflow).not.toContain('corepack enable')
     }
   })
 })

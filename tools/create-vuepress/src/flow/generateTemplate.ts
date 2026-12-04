@@ -14,7 +14,7 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
-const getWorkflowContent = (
+export const getWorkflowContent = (
   packageManager: PackageManager,
   lang: Lang,
 ): string =>
@@ -63,7 +63,14 @@ ${
         with:
           node-version: 24
           cache: ${packageManager}
-
+${
+  packageManager === 'yarn'
+    ? `
+      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
+        run: corepack enable
+`
+    : ''
+}
       - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
         run: ${
           packageManager === 'npm'

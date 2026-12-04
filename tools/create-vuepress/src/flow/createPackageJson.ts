@@ -95,10 +95,17 @@ export const createPackageJson = async ({
     'utf-8',
   )
 
-  execSync(`corepack use ${packageManager}@latest`, {
-    cwd: targetDir,
-    stdio: 'ignore',
-  })
+  // npm is bundled with Node.js, so do not replace it
+  if (packageManager !== 'npm') {
+    try {
+      execSync(`corepack use ${packageManager}@latest`, {
+        cwd: targetDir,
+        stdio: 'ignore',
+      })
+    } catch {
+      // Corepack is no longer bundled with Node.js 25+, so the pin is best-effort
+    }
+  }
 
   if (packageManager === 'pnpm' && bundler === 'webpack') {
     writeFileSync(
