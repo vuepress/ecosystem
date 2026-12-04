@@ -90,7 +90,7 @@ The theme borrows the layout and the styles of the VitePress default theme, but 
 
 ## Fonts
 
-- **Approach**: The theme bundles the Inter webfont subsets and declares them with local `@font-face` rules; no stylesheet is loaded from Google Fonts, so a build never depends on a third-party CDN.
+- **Approach**: The theme bundles the Inter webfont subsets and declares them with local `@font-face` rules; no stylesheet is loaded from Google Fonts, so a page load never depends on a third-party CDN.
 - **Trade-off**: The subsets are part of the build output, while the browser only downloads the files its characters require.
 - **Interface note**: The font variables are the `--font-family` and `--font-family-mono` ones required by the [theme guidelines](../guidelines.md#typography), not the VitePress `--vp-font-family-base` and `--vp-font-family-mono`; override them to change the text font of the theme and of the plugins that render their own text, or the code font of the theme.
 
