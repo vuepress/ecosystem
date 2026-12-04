@@ -28,4 +28,8 @@ describe(normalizeThemeName, () => {
       '@vuepress/theme-default',
     )
   })
+
+  it('should expand the short name of an official theme', () => {
+    expect(normalizeThemeName('classic')).toBe('@vuepress/theme-classic')
+  })
 })

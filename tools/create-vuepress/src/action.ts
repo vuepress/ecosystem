@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console */
-import { execSync, spawn } from 'node:child_process'
+import { execSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
@@ -10,12 +10,16 @@ import type { Command } from 'commander'
 import { KNOWN_THEME_COMMANDS } from './config/index.js'
 import { createPackageJson, generateTemplate } from './flow/index.js'
 import { getLanguage } from './i18n/index.js'
+import type { CreateLocaleOptions, Lang } from './i18n/index.js'
 import {
+  checkYarnClassic,
   ensureDirExistSync,
+  getInstallCommand,
   getPackageManager,
   getRegistry,
   normalizeThemeName,
 } from './utils/index.js'
+import type { PackageManager } from './utils/index.js'
 
 type Bundler = 'vite' | 'webpack'
 type Preset = 'blog' | 'docs'
@@ -26,41 +30,123 @@ interface CreateOptions {
   theme?: string
 }
 
+const DEFAULT_THEME = '@vuepress/theme-classic'
+
 const bundlers: Bundler[] = ['vite', 'webpack']
 const presets: Preset[] = ['blog', 'docs']
+
+/**
+ * Get the arguments delegating the scaffold to the theme package
+ *
+ * `yarn create <name>` is resolved to `yarn dlx create-<name>`, so the
+ * `create-` prefix has to be added back when `yarn dlx` is used directly.
+ *
+ * 获取将脚手架委派给主题包的参数
+ *
+ * `yarn create <name>` 会被解析为 `yarn dlx create-<name>`，因此直接使用 `yarn dlx` 时需要补回
+ * `create-` 前缀。
+ *
+ * @param packageManager - Package manager to delegate with / 用于委派的包管理器
+ * @param themeCommand - Scaffold package of the theme / 主题的脚手架包
+ * @param targetDir - Target directory / 目标目录
+ * @param yarnClassic - Whether the Yarn in use is Yarn Classic / 当前 Yarn 是否为
+ *   Yarn Classic
+ * @param platform - Current platform / 当前平台
+ * @returns Arguments passed to the package manager / 传给包管理器的参数
+ */
+export const getThemeCommandArgs = (
+  packageManager: PackageManager,
+  themeCommand: string,
+  targetDir: string,
+  yarnClassic: boolean = packageManager === 'yarn' && checkYarnClassic(),
+  platform: NodeJS.Platform = process.platform,
+): string[] => [
+  ...(packageManager === 'yarn' && !yarnClassic
+    ? // `yarn create` no longer works in Yarn Berry, and `yarn dlx` needs the scaffold package name
+      ['dlx', `create-${themeCommand}`]
+    : ['create', themeCommand]),
+  // Windows needs `shell: true` to find the `pnpm`/`yarn` scripts,
+  // and the directory has to be quoted for the shell
+  platform === 'win32' ? `"${targetDir}"` : targetDir,
+]
+
+// Delegate to the scaffold command shipped by the theme package
+const runThemeCommand = (
+  packageManager: PackageManager,
+  themeCommand: string,
+  targetDir: string,
+): void => {
+  const { status, error } = spawnSync(
+    packageManager,
+    getThemeCommandArgs(packageManager, themeCommand, targetDir),
+    { stdio: 'inherit', shell: process.platform === 'win32' },
+  )
+
+  if (error) throw error
+
+  // keep the exit code of the delegated command
+  process.exitCode = status ?? 1
+}
+
+// Install deps in the target directory
+const installDependencies = async (
+  packageManager: PackageManager,
+  lang: Lang,
+  targetDirPath: string,
+  locale: CreateLocaleOptions,
+): Promise<void> => {
+  const yarnClassic =
+    packageManager === 'yarn' && checkYarnClassic(targetDirPath)
+  const registry =
+    packageManager === 'pnpm'
+      ? ''
+      : await getRegistry(packageManager, lang, targetDirPath, yarnClassic)
+
+  console.log(locale.flow.install)
+  console.warn(locale.hint.install)
+
+  const { command, env: installEnv } = getInstallCommand(
+    packageManager,
+    registry,
+    yarnClassic,
+  )
+
+  execSync(command, {
+    cwd: targetDirPath,
+    stdio: 'inherit',
+    encoding: 'utf-8',
+    env: { ...process.env, ...installEnv },
+  })
+}
 
 export const mainAction = async function (
   this: Command,
   targetDir: string,
-  { bundler, preset, theme = '@vuepress/theme-classic' }: CreateOptions,
+  { bundler, preset, theme = DEFAULT_THEME }: CreateOptions,
 ): Promise<void> {
   // get language
   const { lang, locale } = await getLanguage()
+
+  // check bundler
+  if (bundler && !bundlers.includes(bundler)) this.error(locale.error.bundler)
+
+  // check presets
+  if (preset && !presets.includes(preset)) this.error(locale.error.preset)
 
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
   // handle theme
   const themePackageName = normalizeThemeName(theme)
+  const themeCommand = KNOWN_THEME_COMMANDS[themePackageName]
 
-  if (themePackageName in KNOWN_THEME_COMMANDS) {
-    execSync(
-      `${packageManager} ${KNOWN_THEME_COMMANDS[themePackageName]} ${targetDir}`,
-      { stdio: 'inherit', encoding: 'utf-8' },
-    )
+  if (themeCommand) {
+    runThemeCommand(packageManager, themeCommand, targetDir)
 
     return
   }
 
-  if (theme !== '@vuepress/theme-classic') console.warn(locale.error.theme)
-
-  // check bundler
-  if (bundler && !['vite', 'webpack'].includes(bundler))
-    this.error(locale.error.bundler)
-
-  // check presets
-  if (preset && !['docs', 'blog'].includes(preset))
-    this.error(locale.error.preset)
+  if (themePackageName !== DEFAULT_THEME) console.warn(locale.error.theme)
 
   // check if the user is a noob and warn him
   if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
@@ -117,16 +203,7 @@ export const mainAction = async function (
   /*
    * Install deps
    */
-  const registry =
-    packageManager === 'pnpm' ? '' : await getRegistry(packageManager, lang)
-
-  console.log(locale.flow.install)
-  console.warn(locale.hint.install)
-
-  execSync(
-    `${packageManager} install ${registry ? `--registry ${registry}` : ''}`,
-    { cwd: targetDirPath, stdio: 'inherit', encoding: 'utf-8' },
-  )
+  await installDependencies(packageManager, lang, targetDirPath, locale)
 
   console.log(locale.hint.finish)
 

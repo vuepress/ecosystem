@@ -1,10 +1,19 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { generateTemplate } from '../../src/flow/generateTemplate.js'
+import {
+  generateTemplate,
+  getWorkflowContent,
+} from '../../src/flow/generateTemplate.js'
 import { en } from '../../src/i18n/en.js'
 
 const { confirmMock } = vi.hoisted(() => ({
@@ -107,9 +116,75 @@ describe(generateTemplate, () => {
         'utf-8',
       )
 
-      expect(workflow).toContain('pnpm/action-setup@v6')
+      // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies
+      // in a single step, like the workflow of this repository
+      expect(workflow).toContain('pnpm/setup@v3')
+      expect(workflow).toContain('runtime: node@24')
+      expect(workflow).toContain('require-lockfile: true')
+      expect(workflow).not.toContain('pnpm/action-setup')
+      expect(workflow).not.toContain('actions/setup-node')
+      expect(workflow).not.toContain('pnpm install --frozen-lockfile')
       expect(workflow).toContain('pnpm run docs:build')
     } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should warn when the pinned pnpm is older than 11', async () => {
+    confirmMock.mockResolvedValue(true)
+
+    const targetDirPath = createTargetDir()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      writeFileSync(
+        path.join(targetDirPath, 'package.json'),
+        JSON.stringify({ packageManager: 'pnpm@10.15.0' }),
+        'utf-8',
+      )
+
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDirPath,
+      })
+
+      // `pnpm/setup` would reject the pinned major version on CI
+      expect(warn).toHaveBeenCalledWith(en.hint.pnpmSetup('10'))
+    } finally {
+      warn.mockRestore()
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should not warn when the pinned pnpm is supported', async () => {
+    confirmMock.mockResolvedValue(true)
+
+    const targetDirPath = createTargetDir()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      writeFileSync(
+        path.join(targetDirPath, 'package.json'),
+        JSON.stringify({ packageManager: 'pnpm@12.25.1' }),
+        'utf-8',
+      )
+
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDirPath,
+      })
+
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
       rmSync(targetDirPath, { force: true, recursive: true })
     }
   })
@@ -134,10 +209,41 @@ describe(generateTemplate, () => {
         'utf-8',
       )
 
-      expect(workflow).not.toContain('pnpm/action-setup@v6')
+      expect(workflow).not.toContain('pnpm/setup@v3')
+      expect(workflow).toContain('cache: npm')
       expect(workflow).toContain('npm ci')
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
     }
+  })
+})
+
+describe(getWorkflowContent, () => {
+  it('should enable Corepack before setting up Node.js for yarn', () => {
+    const workflow = getWorkflowContent('yarn', 'en')
+
+    expect(workflow).toContain(
+      '      - name: Enable Corepack\n' +
+        '        run: corepack enable\n\n' +
+        '      - name: Setup Node.js',
+    )
+    expect(workflow).toContain('cache: yarn')
+    expect(workflow).toContain('yarn install --frozen-lockfile')
+    // `setup-node` resolves the Yarn cache from the binary on PATH, so the
+    // pinned Yarn version has to be active before the cache is computed.
+    expect(workflow.indexOf('corepack enable')).toBeLessThan(
+      workflow.indexOf('cache: yarn'),
+    )
+  })
+
+  it('should not enable Corepack for npm and pnpm', () => {
+    const npmWorkflow = getWorkflowContent('npm', 'en')
+
+    expect(npmWorkflow).toContain('cache: npm')
+    expect(npmWorkflow).not.toContain('corepack enable')
+
+    // `pnpm/setup` installs the runtime itself, so there is no `setup-node`
+    // step to cache for
+    expect(getWorkflowContent('pnpm', 'en')).not.toContain('corepack enable')
   })
 })

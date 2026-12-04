@@ -28,6 +28,10 @@ export const en: CreateLocaleOptions = {
     install:
       'This may take a few minutes, please be patient.\nWe can not correctly output progress bar from child process, so the process may look stuck.',
     finish: 'Successful Generated!',
+    corepack: (packageManager: PackageManager): string =>
+      `Corepack could not be used, so the ${packageManager} version is pinned in the "packageManager" field.`,
+    pnpmSetup: (version: string): string =>
+      `The generated deployment workflow requires pnpm 11 or newer, but this project is pinned to pnpm ${version}. Upgrade pnpm to 11 or newer and regenerate the project.`,
     devServer: (packageManager: PackageManager): string =>
       `Hint: You should execute "${packageManager} run docs:dev" to start dev server.`,
   },

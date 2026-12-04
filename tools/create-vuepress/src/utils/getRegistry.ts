@@ -11,21 +11,24 @@ const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 const getUserRegistry = (
   packageManager: PackageManager,
   isYarnModern: boolean,
+  cwd?: string,
 ): string =>
   execSync(
     `${packageManager} config get ${
       isYarnModern ? 'npmRegistryServer' : 'registry'
     }`,
-    { encoding: 'utf-8' },
+    { cwd, encoding: 'utf-8' },
   ).trim()
 
 export const getRegistry = async (
   packageManager: PackageManager,
   lang: Lang,
+  cwd?: string,
+  yarnClassic: boolean = packageManager === 'yarn' && checkYarnClassic(cwd),
 ): Promise<string> => {
-  const isYarnModern = packageManager === 'yarn' && !checkYarnClassic()
+  const isYarnModern = packageManager === 'yarn' && !yarnClassic
 
-  const userRegistry = getUserRegistry(packageManager, isYarnModern)
+  const userRegistry = getUserRegistry(packageManager, isYarnModern, cwd)
 
   if (lang === 'zh') {
     return select({

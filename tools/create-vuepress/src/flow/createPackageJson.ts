@@ -22,6 +22,22 @@ interface CreatePackageJsonOptions {
   bundler: 'vite' | 'webpack'
 }
 
+// Read the package manager version in use, so the generated project and its CI
+// install dependencies with the same package manager
+const getLocalVersion = (
+  packageManager: PackageManager,
+  targetDir: string,
+): string => {
+  try {
+    return execSync(`${packageManager} --version`, {
+      cwd: targetDir,
+      encoding: 'utf-8',
+    }).trim()
+  } catch {
+    return ''
+  }
+}
+
 /** Generate package.json */
 export const createPackageJson = async ({
   targetDir,
@@ -95,10 +111,29 @@ export const createPackageJson = async ({
     'utf-8',
   )
 
-  execSync(`corepack use ${packageManager}@latest`, {
-    cwd: targetDir,
-    stdio: 'ignore',
-  })
+  // npm is bundled with Node.js, so do not replace it
+  if (packageManager !== 'npm') {
+    const localVersion = getLocalVersion(packageManager, targetDir)
+
+    if (localVersion) {
+      try {
+        execSync(`corepack use ${packageManager}@${localVersion}`, {
+          cwd: targetDir,
+          stdio: 'ignore',
+        })
+      } catch {
+        // Corepack is no longer bundled with Node.js 25+,
+        // so pin the version through the `packageManager` field ourselves
+        writeFileSync(
+          packageJsonPath,
+          `${JSON.stringify({ ...packageContent, packageManager: `${packageManager}@${localVersion}` }, null, 2)}\n`,
+          'utf-8',
+        )
+
+        console.warn(locale.hint.corepack(packageManager))
+      }
+    }
+  }
 
   if (packageManager === 'pnpm' && bundler === 'webpack') {
     writeFileSync(

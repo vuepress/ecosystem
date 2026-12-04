@@ -1,0 +1,180 @@
+import type { execSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+import { describe, expect, it, vi } from 'vitest'
+
+import { createPackageJson } from '../../src/flow/createPackageJson.js'
+import { en } from '../../src/i18n/en.js'
+
+type ExecSync = typeof execSync
+
+const { execSyncMock, inputMock } = vi.hoisted(() => ({
+  execSyncMock: vi.fn<(command: string) => string>(),
+  inputMock: vi.fn<(config: { message: string }) => Promise<string>>(),
+}))
+
+vi.mock(import('node:child_process'), () => ({
+  execSync: execSyncMock as unknown as ExecSync,
+}))
+
+vi.mock(import('@inquirer/prompts'), () => ({ input: inputMock }))
+
+const mockAnswers = (): void => {
+  inputMock.mockResolvedValueOnce('my-vuepress-site')
+  inputMock.mockResolvedValueOnce('A VuePress site')
+  inputMock.mockResolvedValueOnce('0.0.1')
+  inputMock.mockResolvedValueOnce('MIT')
+}
+
+const createTargetDir = (): string =>
+  mkdtempSync(path.join(tmpdir(), 'create-vuepress-'))
+
+describe(createPackageJson, () => {
+  it('should write package.json', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDir,
+      })
+
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.name).toBe('my-vuepress-site')
+      expect(packageJson.version).toBe('0.0.1')
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should not replace npm, which ships with Node.js', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDir,
+      })
+
+      expect(execSyncMock).not.toHaveBeenCalled()
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should pin the package manager version in use', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+      execSyncMock.mockReturnValue('4.5.0\n')
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'yarn',
+        preset: 'docs',
+        targetDir,
+      })
+
+      expect(execSyncMock).toHaveBeenNthCalledWith(
+        1,
+        'yarn --version',
+        expect.objectContaining({ cwd: targetDir, encoding: 'utf-8' }),
+      )
+      expect(execSyncMock).toHaveBeenNthCalledWith(
+        2,
+        'corepack use yarn@4.5.0',
+        expect.objectContaining({ cwd: targetDir, stdio: 'ignore' }),
+      )
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  // Corepack is no longer bundled with Node.js 25+,
+  // so the version has to be pinned through the `packageManager` field.
+  it('should pin the version itself when Corepack is not available', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      mockAnswers()
+      execSyncMock
+        .mockReturnValueOnce('12.25.1\n')
+        .mockImplementationOnce(() => {
+          throw new Error('corepack: not found')
+        })
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDir,
+      })
+
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.packageManager).toBe('pnpm@12.25.1')
+      expect(warnSpy).toHaveBeenCalledWith(en.hint.corepack('pnpm'))
+    } finally {
+      warnSpy.mockRestore()
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should skip pinning when the version cannot be detected', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      mockAnswers()
+      execSyncMock.mockImplementation(() => {
+        throw new Error('pnpm: not found')
+      })
+
+      await expect(
+        createPackageJson({
+          bundler: 'vite',
+          locale: en,
+          packageManager: 'pnpm',
+          preset: 'docs',
+          targetDir,
+        }),
+      ).resolves.toBeUndefined()
+
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.packageManager).toBeUndefined()
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      warnSpy.mockRestore()
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+})

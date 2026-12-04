@@ -14,7 +14,70 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
-const getWorkflowContent = (
+// Major version of the pinned pnpm, or 0 when it cannot be determined
+const getPinnedPnpmMajor = (targetDirPath: string): number => {
+  try {
+    const content = readFileSync(
+      path.join(targetDirPath, 'package.json'),
+      'utf-8',
+    )
+    const { packageManager } = JSON.parse(content) as {
+      packageManager?: string
+    }
+
+    return Number(packageManager?.split('@')[1]?.split('.')[0]) || 0
+  } catch {
+    return 0
+  }
+}
+
+// Steps that prepare the package manager and the runtime
+const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
+  // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies at once
+  if (packageManager === 'pnpm') {
+    return `      - name: ${lang === 'zh' ? '设置 pnpm' : 'Setup pnpm'}
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          require-lockfile: true`
+  }
+
+  const nodeSetup = `      - name: ${lang === 'zh' ? '设置 Node.js' : 'Setup Node.js'}
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: ${packageManager}`
+
+  if (packageManager === 'npm') return nodeSetup
+
+  // `setup-node` resolves the Yarn cache from the binary on PATH,
+  // so the pinned Yarn version has to be active before the cache is computed
+  return `      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
+        run: corepack enable
+
+${nodeSetup}`
+}
+
+const getInstallStep = (
+  packageManager: PackageManager,
+  lang: Lang,
+): string => `      - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
+        run: ${
+          packageManager === 'npm'
+            ? 'npm ci'
+            : `${packageManager} install --frozen-lockfile`
+        }`
+
+// Steps between the checkout and the docs build
+const getSteps = (packageManager: PackageManager, lang: Lang): string =>
+  packageManager === 'pnpm'
+    ? // `pnpm/setup` has already installed the dependencies
+      getSetupSteps(packageManager, lang)
+    : `${getSetupSteps(packageManager, lang)}
+
+${getInstallStep(packageManager, lang)}`
+
+export const getWorkflowContent = (
   packageManager: PackageManager,
   lang: Lang,
 ): string =>
@@ -49,27 +112,7 @@ jobs:
           }
           # submodules: true
 
-${
-  packageManager === 'pnpm'
-    ? `\
-      - name: ${lang === 'zh' ? '安装 pnpm' : 'Install pnpm'}
-        uses: pnpm/action-setup@v6
-`
-    : ''
-}
-
-      - name: ${lang === 'zh' ? '设置 Node.js' : 'Setup Node.js'}
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: ${packageManager}
-
-      - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
-        run: ${
-          packageManager === 'npm'
-            ? 'npm ci'
-            : `${packageManager} install --frozen-lockfile`
-        }
+${getSteps(packageManager, lang)}
 
       - name: ${lang === 'zh' ? '构建文档' : 'Build Docs'}
         env:
@@ -142,5 +185,14 @@ export const generateTemplate = async ({
       getWorkflowContent(packageManager, lang),
       'utf-8',
     )
+
+    // `pnpm/setup` only installs pnpm 11+, so a project pinned to an older
+    // pnpm is told about the mismatch instead of failing on CI
+    if (packageManager === 'pnpm') {
+      const pnpmMajor = getPinnedPnpmMajor(targetDirPath)
+
+      if (pnpmMajor > 0 && pnpmMajor < 11)
+        console.warn(locale.hint.pnpmSetup(String(pnpmMajor)))
+    }
   }
 }
