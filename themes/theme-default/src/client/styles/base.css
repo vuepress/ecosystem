@@ -42,7 +42,6 @@
 
   abbr:where([title]) {
     text-decoration: underline dotted;
-    text-decoration: underline dotted;
   }
 
   h1,
@@ -57,7 +56,6 @@
 
   a {
     color: inherit;
-    text-decoration: inherit;
     text-decoration: inherit;
   }
 
