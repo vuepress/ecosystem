@@ -84,6 +84,17 @@ describe(isLinkActive, () => {
     expect(isLinkActive('guide/foobar.html', '', '/guide/foo.html')).toBe(false)
   })
 
+  it('should match the same route of the link regardless of the extension', () => {
+    // the current path may be resolved without an extension, while the link
+    // may keep one, and both describe the same route
+    expect(isLinkActive('guide/install', '', '/guide/install')).toBe(true)
+    expect(isLinkActive('guide/install.md', '', '/guide/install')).toBe(true)
+    expect(isLinkActive('guide/install.html', '', '/guide/install')).toBe(true)
+
+    // a longer path segment is still not the same route
+    expect(isLinkActive('guide/installation', '', '/guide/install')).toBe(false)
+  })
+
   it('should never match an empty link', () => {
     expect(isLinkActive('guide/install.html', '', '')).toBe(false)
   })
