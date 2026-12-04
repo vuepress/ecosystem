@@ -354,7 +354,7 @@ export default defineComponent({
                   {
                     'class': 'vp-search-records',
                     'role': 'listbox',
-                    'aria-labeledby': 'vp-search-label',
+                    'aria-labelledby': 'vp-search-label',
                   },
                   results.value.map(({ title, contents }, index) => {
                     const isCurrentResultActive =
