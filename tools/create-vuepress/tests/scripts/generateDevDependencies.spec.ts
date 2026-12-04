@@ -14,6 +14,18 @@ const GENERATED_FILE = path.resolve(
   import.meta.dirname,
   '../../src/utils/devDependencies.generated.ts',
 )
+const ROOT_MANIFEST = path.resolve(
+  import.meta.dirname,
+  '../../../../package.json',
+)
+
+const readVersionScript = (): string => {
+  const rootManifest = JSON.parse(readFileSync(ROOT_MANIFEST, 'utf-8')) as {
+    scripts?: Record<string, string>
+  }
+
+  return rootManifest.scripts?.version ?? ''
+}
 
 const PROTOCOL_REG = /^(?:catalog|workspace):/u
 const SEMVER_RANGE_REG = /^(?:[~^])?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u
@@ -153,8 +165,10 @@ describe('generated devDependencies', () => {
 
   it('keeps the committed file in sync with the workspace manifest', () => {
     // The generated file is committed so that a clean checkout can build and
-    // test without running the generator first. Regenerating it must be a
-    // no-op, otherwise the committed table has drifted from the versions that
+    // test without running the generator first. `lerna version` refreshes it
+    // before the release commit (see the root `version` script), so the table
+    // matches the versions installed in the workspace. Regenerating it must be
+    // a no-op, otherwise it has drifted from the versions that
     // `pnpm-workspace.yaml` and the installed dependencies define.
     expect(readFileSync(GENERATED_FILE, 'utf-8')).toBe(
       renderDevDependenciesFile(resolveDevDependencies()),
@@ -175,5 +189,23 @@ describe('generated devDependencies', () => {
     expect(() => renderDevDependenciesFile({ vue: 'catalog:' })).toThrow(
       /Cannot resolve/u,
     )
+  })
+})
+
+describe('release lifecycle', () => {
+  it('refreshes the committed file before the release commit', () => {
+    // `lerna version` bumps the workspace versions and then runs the root
+    // `version` lifecycle before git adds the changed files and commits them.
+    // Refreshing the generated file here keeps the committed table, the
+    // rebuilt bundle and the drift test aligned with the released versions.
+    const versionScript = readVersionScript()
+
+    expect(versionScript).toContain(
+      'tools/create-vuepress/scripts/generateDevDependencies.ts',
+    )
+    expect(versionScript).toContain(
+      'tools/create-vuepress/src/utils/devDependencies.generated.ts',
+    )
+    expect(versionScript).toMatch(/\bgit add\b/u)
   })
 })

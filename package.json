@@ -17,7 +17,8 @@
     "test": "pnpm run test:unit && pnpm run test:e2e",
     "test:cov": "cross-env TZ=Etc/UTC vitest run --coverage",
     "test:e2e": "pnpm run --filter ecosystem-e2e e2e:dev && pnpm run --filter ecosystem-e2e e2e:build",
-    "test:unit": "cross-env TZ=Etc/UTC vitest run"
+    "test:unit": "cross-env TZ=Etc/UTC vitest run",
+    "version": "node tools/create-vuepress/scripts/generateDevDependencies.ts && git add tools/create-vuepress/src/utils/devDependencies.generated.ts"
   },
   "devDependencies": {
     "@lerna-lite/cli": "^5.9.0",

@@ -54,10 +54,15 @@ const unquote = (value: string): string =>
  *
  * Only the top-level `catalog` block is read, which is the field pnpm uses to
  * resolve the `catalog:` protocol of the dependencies of a workspace package.
+ * The hand-rolled parser supports the block-style entries used by this
+ * repository; flow-style objects are not supported, which the drift test in
+ * `tests/scripts/generateDevDependencies.spec.ts` catches.
  *
  * 解析 `pnpm-workspace.yaml` 的 `catalog` 字段
  *
  * 只读取顶层的 `catalog` 块，即 pnpm 用来解析工作区包的 `catalog:` 依赖协议的字段。
+ * 手写解析器只支持本仓库使用的块状条目；不支持流式对象，漂移测试
+ * （`tests/scripts/generateDevDependencies.spec.ts`）会捕获这类遗漏。
  *
  * @param content - Content of `pnpm-workspace.yaml` / `pnpm-workspace.yaml` 的内容
  * @returns Version range of each catalog entry / 每个 catalog 条目的版本范围
