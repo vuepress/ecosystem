@@ -22,10 +22,11 @@ const renderFirstPaint = (
   colorMode: string,
   colorModeSwitch: boolean,
   storage?: string,
+  prefersDark = false,
 ): string => {
   vi.stubGlobal(
     'matchMedia',
-    vi.fn(() => ({ matches: false })),
+    vi.fn(() => ({ matches: prefersDark })),
   )
 
   document.documentElement.dataset.colorMode = colorMode
@@ -52,6 +53,12 @@ describe('build template color mode', () => {
   it('should follow the stored preference for the auto mode', () => {
     expect(renderFirstPaint('auto', true, 'dark')).toBe('dark')
     expect(renderFirstPaint('auto', true)).toBe('light')
+  })
+
+  it('should follow the system preference for the auto mode', () => {
+    expect(renderFirstPaint('auto', true, 'auto', true)).toBe('dark')
+    expect(renderFirstPaint('auto', true, 'auto')).toBe('light')
+    expect(renderFirstPaint('auto', true, undefined, true)).toBe('dark')
   })
 
   it('should follow the configured mode when switching is disabled', () => {
@@ -86,6 +93,9 @@ describe('build template renderer', () => {
     expect(html).toContain('<html lang="en-US"')
     expect(html).toContain('<p>Content</p>')
     expect(html).toContain('VuePress 2.0.0')
+    expect(html).not.toMatch(/<!--vuepress-ssr-/u)
+    expect(html).not.toContain('{{ lang }}')
+    expect(html).not.toContain('{{ version }}')
   })
 
   it('should keep the default color mode options', async () => {
