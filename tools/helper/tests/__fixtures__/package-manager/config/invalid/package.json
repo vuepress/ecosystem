@@ -1,0 +1,4 @@
+{
+  "name": "test",
+  "packageManager": "npm; touch /tmp/vp-helper-pwned@10.0.0"
+}

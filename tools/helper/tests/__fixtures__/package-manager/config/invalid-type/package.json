@@ -1,0 +1,6 @@
+{
+  "name": "test",
+  "packageManager": [
+    "pnpm@12.0.0"
+  ]
+}

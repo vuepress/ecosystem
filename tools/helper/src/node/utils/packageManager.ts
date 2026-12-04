@@ -4,6 +4,8 @@ import { fs, path } from 'vuepress/utils'
 
 export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn'
 
+const PACKAGE_MANAGERS = new Set(['bun', 'npm', 'pnpm', 'yarn'])
+
 const globalCache = new Map<string, boolean>()
 const localCache = new Map<string, PackageManager>()
 
@@ -13,11 +15,17 @@ const YARN_LOCK = 'yarn.lock'
 const PNPM_LOCK = 'pnpm-lock.yaml'
 const BUN_LOCK = 'bun.lockb'
 
+const isPackageManager = (value: string): value is PackageManager =>
+  PACKAGE_MANAGERS.has(value)
+
 const isInstalled = (packageManager: PackageManager): boolean => {
   try {
     return (
-      spawnSync(`${packageManager} --version`, { shell: true, stdio: 'ignore' })
-        .status === 0
+      spawnSync(packageManager, ['--version'], {
+        // A shell is only needed on Windows to run the `.cmd` shims.
+        shell: process.platform === 'win32',
+        stdio: 'ignore',
+      }).status === 0
     )
   } catch {
     return false
@@ -56,13 +64,17 @@ const readPackageManagerSetting = (dir: string): PackageManager | null => {
   if (!fs.existsSync(configPath)) return null
 
   try {
-    const { packageManager: packageManagerSettings } = JSON.parse(
+    const { packageManager } = JSON.parse(
       fs.readFileSync(configPath, 'utf-8'),
-    ) as Record<string, unknown> & { packageManager?: string }
+    ) as Record<string, unknown>
 
-    if (!packageManagerSettings) return null
+    if (typeof packageManager !== 'string') return null
 
-    return packageManagerSettings.split('@')[0] as PackageManager
+    const [name] = packageManager.split('@')
+
+    // Ignore an unknown or crafted package manager, and keep searching the
+    // parents instead of running it as a command later.
+    return isPackageManager(name) ? name : null
   } catch {
     // Ignore an invalid package.json, and keep searching the parents
     return null
