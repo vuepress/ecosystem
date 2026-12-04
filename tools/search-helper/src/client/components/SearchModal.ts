@@ -81,7 +81,9 @@ export default defineComponent({
     const inputElement = shallowRef<HTMLInputElement>()
     const suggestionsElement = shallowRef<HTMLDivElement>()
     const body = shallowRef<HTMLElement>()
-    const isLocked = useScrollLock(body.value)
+    // The lock must follow the body element, which is only available after
+    // mounting, so the ref is passed instead of its current value
+    const isLocked = useScrollLock(body)
 
     const hasSuggestions = computed(
       () =>
@@ -136,9 +138,12 @@ export default defineComponent({
       watch(
         isActive,
         (value) => {
+          // the page behind the modal must not scroll while it is open
+          isLocked.value = value
+
           if (value) inputElement.value?.focus()
         },
-        { flush: 'post' },
+        { flush: 'post', immediate: true },
       )
     })
 
