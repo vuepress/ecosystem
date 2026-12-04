@@ -31,6 +31,14 @@ type DetectedPackageManager = PackageManager | 'yarn1'
 
 优先检查最近的 `package.json` 中的 `packageManager` 字段，然后是最近的锁文件，最后使用全局安装的包管理器。
 
+`packageManager` 字段总是优先于锁文件。当存在多个锁文件时，按以下顺序优先使用仍在维护的包管理器：
+
+```plain
+pnpm > yarn (Berry) > bun > npm > yarn1
+```
+
+Yarn 经典版已停止维护，且存在已知的严重漏洞，因此只有在没有检测到仍在维护的包管理器时，才会使用 v1 格式的 `yarn.lock`。会检查 `yarn.lock` 的内容，以区分 Yarn Berry 与 Yarn 经典版。
+
 ```ts
 const getPackageManager: (
   cwd?: string,
@@ -56,6 +64,8 @@ const getPackageManagerSetting: (
 ## getTypeofLockFile
 
 获取最近的锁文件的类型。
+
+锁文件按相同的优先级顺序检查：pnpm、yarn (Berry)、bun、npm，最后才是 yarn1。
 
 ```ts
 const getTypeofLockFile: (

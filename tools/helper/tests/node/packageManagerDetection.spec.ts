@@ -44,7 +44,7 @@ describe(getPackageManagerSetting, () => {
 })
 
 describe(getTypeofLockFile, () => {
-  it('should detect the yarn classic lock file', () => {
+  it('should treat a standalone yarn classic lock file as the last resort', () => {
     expect(
       getTypeofLockFile(
         path.resolve(fixtures, 'lock-file/yarn-classic'),
@@ -57,6 +57,39 @@ describe(getTypeofLockFile, () => {
     expect(
       getTypeofLockFile(path.resolve(fixtures, 'lock-file/yarn'), false),
     ).toBe('yarn')
+  })
+
+  it('should prefer pnpm over a yarn classic lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/pnpm-classic-yarn'),
+        false,
+      ),
+    ).toBe('pnpm')
+  })
+
+  it('should prefer npm over a yarn classic lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/npm-classic-yarn'),
+        false,
+      ),
+    ).toBe('npm')
+  })
+
+  it('should prefer yarn berry over an npm lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/yarn-berry-npm'),
+        false,
+      ),
+    ).toBe('yarn')
+  })
+
+  it('should prefer bun over an npm lock file', () => {
+    expect(
+      getTypeofLockFile(path.resolve(fixtures, 'lock-file/bun-npm'), false),
+    ).toBe('bun')
   })
 })
 
@@ -97,6 +130,19 @@ describe(isPackageManagerInstalled, () => {
 describe(getPackageManager, () => {
   afterEach(() => {
     vi.clearAllMocks()
+  })
+
+  it('should prefer npm over a yarn classic lock file', () => {
+    expect(
+      getPackageManager(path.resolve(fixtures, 'lock-file/npm-classic-yarn')),
+    ).toBe('npm')
+  })
+
+  it('should let the packageManager field win over the lock files', () => {
+    const dir = path.resolve(fixtures, 'precedence/package-manager-field')
+
+    expect(getPackageManagerSetting(dir, false)).toBe('pnpm')
+    expect(getPackageManager(dir)).toBe('pnpm')
   })
 
   it('should detect a globally installed yarn classic', async () => {
