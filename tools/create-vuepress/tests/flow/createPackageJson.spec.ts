@@ -65,6 +65,40 @@ describe(createPackageJson, () => {
     }
   })
 
+  it('should write the classic theme for the blog preset', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'blog',
+        targetDir,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.devDependencies).toHaveProperty(
+        '@vuepress/theme-classic',
+      )
+      expect(packageJson.devDependencies).toHaveProperty(
+        '@vuepress/plugin-blog',
+      )
+      expect(packageJson.devDependencies).not.toHaveProperty(
+        '@vuepress/theme-default',
+      )
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
   it('should not replace npm, which ships with Node.js', async () => {
     vi.clearAllMocks()
     const targetDir = createTargetDir()

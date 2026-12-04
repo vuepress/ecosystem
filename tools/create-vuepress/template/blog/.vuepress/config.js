@@ -1,5 +1,5 @@
 import { blogPlugin } from '@vuepress/plugin-blog'
-import { classicTheme } from '@vuepress/theme-classic'
+import { defaultTheme } from '@vuepress/theme-default'
 import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
@@ -8,7 +8,7 @@ export default defineUserConfig({
   title: 'VuePress',
   description: 'My first VuePress Site',
 
-  theme: classicTheme({
+  theme: defaultTheme({
     logo: 'https://vuejs.press/images/hero.png',
 
     navbar: [
@@ -54,7 +54,7 @@ export default defineUserConfig({
 
       // Generate excerpt for all pages excerpt those users choose to disable
       excerptFilter: ({ frontmatter }) =>
-        !frontmatter.home &&
+        frontmatter.type !== 'home' &&
         frontmatter.excerpt !== false &&
         typeof frontmatter.excerpt !== 'string',
 
@@ -66,11 +66,11 @@ export default defineUserConfig({
           itemLayout: 'Category',
           frontmatter: () => ({
             title: 'Categories',
-            sidebar: false,
+            type: 'page',
           }),
           itemFrontmatter: (name) => ({
             title: `Category ${name}`,
-            sidebar: false,
+            type: 'page',
           }),
         },
         {
@@ -80,11 +80,11 @@ export default defineUserConfig({
           itemLayout: 'Tag',
           frontmatter: () => ({
             title: 'Tags',
-            sidebar: false,
+            type: 'page',
           }),
           itemFrontmatter: (name) => ({
             title: `Tag ${name}`,
-            sidebar: false,
+            type: 'page',
           }),
         },
       ],
@@ -97,7 +97,7 @@ export default defineUserConfig({
           layout: 'Article',
           frontmatter: () => ({
             title: 'Articles',
-            sidebar: false,
+            type: 'page',
           }),
           // Sort pages with time and sticky
           sorter: (pageA, pageB) => {
@@ -128,7 +128,7 @@ export default defineUserConfig({
           layout: 'Timeline',
           frontmatter: () => ({
             title: 'Timeline',
-            sidebar: false,
+            type: 'page',
           }),
         },
       ],

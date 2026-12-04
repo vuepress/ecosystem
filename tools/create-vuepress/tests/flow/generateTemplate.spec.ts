@@ -25,6 +25,22 @@ vi.mock(import('@inquirer/prompts'), () => ({ confirm: confirmMock }))
 const createTargetDir = (): string =>
   mkdtempSync(path.join(tmpdir(), 'create-vuepress-'))
 
+// the blog layouts wrap the layout of the theme, so they have to use the theme
+// the page is rendered with, and fill a slot the theme forwards on a page
+const expectDefaultThemeBlogLayout = (layout: string): void => {
+  expect(layout).toContain("import theme from '@vuepress/theme-default/client'")
+  expect(layout).toContain('const ParentLayout = theme.Layout')
+  expect(layout).toContain('<template #page-top>')
+  expect(layout).not.toContain('@vuepress/theme-classic')
+}
+
+// the guide of the generated site links to the pages of the theme it is built on
+const expectDefaultThemeGuide = (guide: string): void => {
+  expect(guide).toContain('`.vuepress/styles/index.css`')
+  expect(guide).toContain('/themes/default/styles.html#custom-styles')
+  expect(guide).not.toContain('style-file')
+}
+
 describe(generateTemplate, () => {
   it('should scaffold the docs preset and inject the vite bundler', async () => {
     confirmMock.mockResolvedValue(false)
@@ -338,15 +354,83 @@ describe(generateTemplate, () => {
         'utf-8',
       )
 
-      // the blog layouts extend the classic theme, so its config has to stay
       expect(config).toContain(
         "import { classicTheme } from '@vuepress/theme-classic'",
       )
       expect(config).toContain('theme: classicTheme(')
-      expect(config).not.toContain('defaultTheme')
+      expect(config.match(/sidebar: false/gu)).toHaveLength(6)
+
+      const articleLayout = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/layouts/Article.vue'),
+        'utf-8',
+      )
+
+      expect(articleLayout).toContain(
+        "from '@vuepress/theme-classic/layouts/Layout.vue'",
+      )
+      expect(articleLayout).toContain('<template #page>')
+
+      const readme = readFileSync(
+        path.join(targetDirPath, 'docs/README.md'),
+        'utf-8',
+      )
+
+      expect(readme).toContain('home: true')
+      expect(readme).toContain('/themes/classic/')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should use the default theme for the blog preset', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'blog',
+        targetDirPath,
+        theme: '@vuepress/theme-default',
+      })
+
+      const config = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/config.js'),
+        'utf-8',
+      )
+
+      expect(config).toContain(
+        "import { defaultTheme } from '@vuepress/theme-default'",
+      )
+      expect(config).toContain('theme: defaultTheme(')
+      expect(config).not.toContain('theme-classic')
+
+      // every generated list is a `type: page` page, so the page slots of the
+      // theme render and the layouts below get a page to fill
+      expect(config.match(/type: 'page'/gu)).toHaveLength(6)
+      expect(config).not.toContain('sidebar: false')
+      expect(config).toContain("frontmatter.type !== 'home'")
+
+      for (const name of ['Article', 'Category', 'Tag', 'Timeline']) {
+        expectDefaultThemeBlogLayout(
+          readFileSync(
+            path.join(targetDirPath, `docs/.vuepress/layouts/${name}.vue`),
+            'utf-8',
+          ),
+        )
+      }
+
       expect(
-        existsSync(path.join(targetDirPath, 'docs/.vuepress/layouts')),
+        existsSync(path.join(targetDirPath, 'docs/.vuepress/styles/index.css')),
       ).toBe(true)
+
+      expectDefaultThemeGuide(
+        readFileSync(path.join(targetDirPath, 'docs/get-started.md'), 'utf-8'),
+      )
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
     }

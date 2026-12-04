@@ -1,9 +1,11 @@
 <script setup>
 import { useBlogCategory } from '@vuepress/plugin-blog/client'
-import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
+import theme from '@vuepress/theme-default/client'
 import { RouteLink, useRoutePath } from 'vuepress/client'
 
 import ArticleList from '../components/ArticleList.vue'
+
+const ParentLayout = theme.Layout
 
 const categoryMap = useBlogCategory('category')
 const routePath = useRoutePath()
@@ -11,7 +13,7 @@ const routePath = useRoutePath()
 
 <template>
   <ParentLayout>
-    <template #page>
+    <template #page-top>
       <main class="page">
         <div class="category-wrapper">
           <RouteLink
@@ -35,13 +37,7 @@ const routePath = useRoutePath()
 </template>
 
 <style lang="scss">
-@use '@vuepress/theme-classic/styles/mixins';
-
 .category-wrapper {
-  @include mixins.content-wrapper;
-
-  padding-top: calc(var(--navbar-height) + 1rem) !important;
-  padding-bottom: 0 !important;
   font-size: 0.875em;
 
   .route-link {
@@ -83,11 +79,11 @@ const routePath = useRoutePath()
     }
 
     &.route-link-active {
-      background: var(--vp-c-accent-bg);
-      color: var(--vp-c-accent-text);
+      background: var(--vp-c-brand-soft);
+      color: var(--vp-c-brand);
 
       .category-num {
-        color: var(--vp-c-accent-text);
+        color: var(--vp-c-brand);
       }
     }
   }

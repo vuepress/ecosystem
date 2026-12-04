@@ -24,14 +24,14 @@ Meanwhile, you can also add configuration per page with [frontmatter][].
 
 ## Layouts and customization
 
-Here are common configuration controlling layout of `@vuepress/theme-classic`:
+Here are common configuration controlling layout of `@vuepress/theme-default`:
 
 - [navbar][]
 - [sidebar][]
 
 Check [default theme docs][default-theme] for full reference.
 
-You can [add extra style][style] with `.vuepress/styles/index.scss` file.
+You can [add extra style][style] with `.vuepress/styles/index.css` file.
 
 [routing]: https://vuejs.press/guide/page.html#routing
 [content]: https://vuejs.press/guide/page.html#content
@@ -40,7 +40,7 @@ You can [add extra style][style] with `.vuepress/styles/index.scss` file.
 [config]: https://vuejs.press/guide/configuration.html#client-config-file
 [client-config]: https://vuejs.press/guide/configuration.html#client-config-file
 [frontmatter]: https://vuejs.press/guide/page.html#frontmatter
-[navbar]: https://ecosystem.vuejs.press/themes/classic/config.html#navbar
-[sidebar]: https://ecosystem.vuejs.press/themes/classic/config.html#sidebar
-[default-theme]: https://ecosystem.vuejs.press/themes/classic/
-[style]: https://ecosystem.vuejs.press/themes/classic/styles.html#style-file
+[navbar]: https://ecosystem.vuejs.press/themes/default/config.html#navbar
+[sidebar]: https://ecosystem.vuejs.press/themes/default/config.html#sidebar
+[default-theme]: https://ecosystem.vuejs.press/themes/default/
+[style]: https://ecosystem.vuejs.press/themes/default/styles.html#custom-styles

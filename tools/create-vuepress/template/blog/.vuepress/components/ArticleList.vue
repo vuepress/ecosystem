@@ -49,11 +49,7 @@ const { items, isTimeline } = defineProps({
 </template>
 
 <style lang="scss">
-@use '@vuepress/theme-classic/styles/mixins';
-
 .article-wrapper {
-  @include mixins.content-wrapper;
-  padding-top: calc(var(--navbar-height) + 1rem) !important;
   text-align: center;
 }
 
@@ -95,7 +91,7 @@ const { items, isTimeline } = defineProps({
       width: 100%;
       height: 2px;
 
-      background: var(--vp-c-accent-bg);
+      background: var(--vp-c-brand);
 
       visibility: hidden;
 
