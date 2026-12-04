@@ -1,4 +1,3 @@
-import { startsWith } from '@vuepress/helper'
 import type { Page } from 'vuepress/core'
 
 import type {
@@ -176,9 +175,6 @@ const getSidebarInfoFromStructure = (
 
   // handle dir
 
-  const relatedPages = sidebarPages.filter(({ filePathRelative }) =>
-    startsWith(filePathRelative, `${scope}${info.path}/`),
-  )
   const indexFile = findIndexFile(info.children)
 
   if (indexFile) {
@@ -201,7 +197,7 @@ const getSidebarInfoFromStructure = (
         type: 'dir',
         dirname: info.dirname,
         children: getSidebarChildrenInfo(
-          { pages: relatedPages, scope, sorters },
+          { pages, scope, sorters },
           dirOptions?.link
             ? info.children.filter(
                 // the index page becomes the link of the group, whichever
@@ -230,10 +226,7 @@ const getSidebarInfoFromStructure = (
   const dirInfo: SidebarDirInfo = {
     type: 'dir',
     dirname: info.dirname,
-    children: getSidebarChildrenInfo(
-      { pages: relatedPages, scope, sorters },
-      info.children,
-    ),
+    children: getSidebarChildrenInfo({ pages, scope, sorters }, info.children),
 
     text: getTitleFromFilename(info.dirname),
     order: null,

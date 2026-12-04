@@ -1,5 +1,5 @@
 import { createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getSidebarInfo } from '../../src/node/getSidebarInfo.js'
 import { getSidebarSorter } from '../../src/node/getSidebarSorter.js'
@@ -262,6 +262,37 @@ describe(getSidebarInfo, () => {
       expect(items[0].date).toBeInstanceOf(Date)
       expect(items[1].date).toBeUndefined()
     } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should build the page map only once for the same pages array', async () => {
+    const app = await createTestApp({
+      files: {
+        'README.md': '---\ntitle: Home\n---\n',
+        'guide/README.md': '---\ntitle: Guide\ndir:\n  link: true\n---\n',
+        'guide/a.md': '---\ntitle: A\n---\n',
+        'config/README.md': '---\ntitle: Config\ndir:\n  link: true\n---\n',
+        'config/b.md': '---\ntitle: B\n---\n',
+      },
+    })
+
+    try {
+      const setPage = vi.spyOn(Map.prototype, 'set')
+      const pages = new Set<unknown>(app.pages)
+      const options = { pages: app.pages, sorters, scope: '' }
+
+      // the page map is cached by the pages array reference, so repeating the
+      // call with the same pages must not rebuild it
+      getSidebarInfo(options)
+      getSidebarInfo(options)
+
+      // every page of the site enters a page map exactly once
+      expect(
+        setPage.mock.calls.filter(([, value]) => pages.has(value)),
+      ).toHaveLength(app.pages.length)
+    } finally {
+      vi.restoreAllMocks()
       app.cleanup()
     }
   })
