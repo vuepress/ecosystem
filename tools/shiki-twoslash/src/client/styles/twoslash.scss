@@ -337,6 +337,18 @@ $popper: v-popper;
     transition: background-color var(--vp-t-color);
   }
 
+  /* The popup is teleported to `body` by floating-vue, so it is rendered
+     outside the code block wrapper that forces LTR. Force LTR on its code
+     content again; the documentation text of the popup keeps following the
+     document direction. */
+  .twoslash-popup-code,
+  .twoslash-popup-docs pre,
+  .twoslash-popup-error pre {
+    text-align: left;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
   .twoslash-popup-docs-tags {
     display: flex;
     flex-flow: column;
