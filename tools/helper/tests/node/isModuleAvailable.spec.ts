@@ -12,6 +12,10 @@ describe(isModuleAvailable, () => {
     expect(isModuleAvailable('node:path', import.meta)).toBe(true)
   })
 
+  it('should return false with empty module name', () => {
+    expect(isModuleAvailable('', import.meta)).toBe(false)
+  })
+
   it('should return false with not existed', () => {
     expect(isModuleAvailable('not-existed', import.meta)).toBe(false)
   })

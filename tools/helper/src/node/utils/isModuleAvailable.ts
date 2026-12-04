@@ -12,7 +12,9 @@ export const isModuleAvailable = (
   meta: ImportMeta,
 ): boolean => {
   try {
-    if (module) meta.resolve(module)
+    if (!module) return false
+
+    meta.resolve(module)
 
     return true
   } catch {
