@@ -31,7 +31,9 @@ export const FadeInExpandTransition = defineComponent({
 
   setup(props, { slots }) {
     const handleBeforeLeave = (el: HTMLElement): void => {
-      el.style[props.width ? 'maxWidth' : 'maxHeight'] = `${el.offsetHeight}px`
+      const size = props.width ? el.offsetWidth : el.offsetHeight
+
+      el.style[props.width ? 'maxWidth' : 'maxHeight'] = `${size}px`
       forceReflow(el)
     }
 
