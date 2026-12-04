@@ -262,7 +262,7 @@ const members = [
 ::: fields
 @`outline` type=`Outline | Outline['level'] | false`
 
-大纲的标题级别。见 [outline](./config.md#page)。
+大纲的标题级别与标题。页面级 `outline.label` 会覆盖主题的标题。见 [outline](./config.md#page)。
 
 @`aside` type=`boolean | 'left'`
 

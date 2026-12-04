@@ -262,7 +262,7 @@ The following fields override the theme options for one page:
 ::: fields
 @`outline` type=`Outline | Outline['level'] | false`
 
-The heading levels of the outline. See [outline](./config.md#page).
+The heading levels and the title of the outline. A page-level `outline.label` overrides the theme label. See [outline](./config.md#page).
 
 @`aside` type=`boolean | 'left'`
 
