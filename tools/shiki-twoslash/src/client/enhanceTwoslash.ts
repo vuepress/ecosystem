@@ -1,65 +1,34 @@
 import { isMobile } from '@vuepress/helper/client'
 import FloatingVue, { recomputeAllPoppers } from 'floating-vue'
-import { nextTick } from 'vue'
 import type { App } from 'vue'
 
 import 'floating-vue/dist/style.css'
 
-// Class of the buttons that switch a code tab, see `VPCodeTabs` of
-// `@vuepress/plugin-markdown-tab`
-const CODE_TAB_BUTTON_CLASS = 'vp-code-tab-nav'
-
-// Keys that activate or switch a code tab button
-const CODE_TAB_KEYS = new Set([' ', 'ArrowLeft', 'ArrowRight', 'Enter'])
-
-// Whether an element of the event path has the class
-const pathHasClass = (event: Event, className: string): boolean =>
-  event
-    .composedPath()
-    .some((element) => (element as HTMLElement)?.classList?.contains(className))
+// Event dispatched by `VPCodeTabs` of `@vuepress/plugin-markdown-tab` once a code
+// tab is switched and its panel is rendered
+const CODE_TAB_ACTIVATE_EVENT = 'vuepress:codeTabActivate'
 
 let recomputePoppersRegistered = false
 
 /**
- * Register the listeners that recompute the poppers when a code tab changes
+ * Register the listener that recomputes the poppers when a code tab changes
  *
  * A popper is positioned when it is opened, so it keeps a stale position when
- * the element it is attached to moves. Switching a code tab only toggles the
- * classes of the buttons and the panels, so it is not a resize and the poppers
- * have to be recomputed after Vue has patched the DOM.
+ * the panel it is attached to is replaced. Switching a code tab only toggles
+ * the classes of the buttons and the panels, which is neither a resize nor a
+ * scroll, so the poppers have to be recomputed. The event is dispatched after
+ * the new panel is rendered, so the positions are measured against the updated
+ * DOM.
  *
  * 注册在代码选项卡变化时重新计算弹窗位置的监听器
  *
- * 弹窗在打开时定位，因此当其依附的元素移动后会停留在旧位置。切换代码选项卡只会切换按钮与面板的类名，并不会触发尺寸变化，因此需要等 Vue 更新 DOM
- * 后再重新计算弹窗位置。
+ * 弹窗在打开时定位，因此当其依附的面板被替换后会停留在旧位置。切换代码选项卡只会切换按钮与面板的类名，既不是尺寸变化也不是滚动，因此需要重新计算弹窗位置。事件在新面板渲染后才会派发，所以测量的是更新后的
+ * DOM。
  */
 const registerRecomputePoppers = (): void => {
   if (recomputePoppersRegistered) return
 
-  // Switching a tab moves the poppers, so they are recomputed once Vue has
-  // patched the DOM
-  window.addEventListener(
-    'click',
-    (event) => {
-      if (pathHasClass(event, CODE_TAB_BUTTON_CLASS))
-        void nextTick(recomputeAllPoppers)
-    },
-    { passive: true },
-  )
-
-  // A code tab button prevents the default action of these keys, so it never
-  // dispatches a click event when it is activated or switched with a keyboard
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      if (
-        CODE_TAB_KEYS.has(event.key) &&
-        pathHasClass(event, CODE_TAB_BUTTON_CLASS)
-      )
-        void nextTick(recomputeAllPoppers)
-    },
-    { passive: true },
-  )
+  window.addEventListener(CODE_TAB_ACTIVATE_EVENT, recomputeAllPoppers)
 
   recomputePoppersRegistered = true
 }
