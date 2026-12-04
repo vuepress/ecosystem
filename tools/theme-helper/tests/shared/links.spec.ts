@@ -95,34 +95,49 @@ describe(isLinkActive, () => {
     expect(isLinkActive('guide/installation', '', '/guide/install')).toBe(false)
   })
 
-  it('should accept unnormalized page paths on both sides', () => {
-    // the current path may keep the extension, the index file name, the query
-    // or the hash, or omit the leading slash and the extension
-    const currentPaths = [
-      'guide/install',
-      'guide/install.md',
-      '/guide/install.md',
-      'guide/install/index.html',
-      'guide/install/README.md',
-      '/guide/install/?tab=1#usage',
-    ]
+  it('should normalize the current path before matching', () => {
+    // without an extension, with the markdown or html extension, or without the
+    // leading slash
+    expect(isLinkActive('guide/install', '', '/guide/install')).toBe(true)
+    expect(isLinkActive('guide/install.md', '', '/guide/install')).toBe(true)
+    expect(isLinkActive('/guide/install.md', '', '/guide/install')).toBe(true)
 
-    for (const currentPath of currentPaths) {
-      expect(isLinkActive(currentPath, '', '/guide/install/')).toBe(true)
-      expect(isLinkActive(currentPath, '', '/guide/install')).toBe(true)
-    }
+    // the index page of a directory is normalized to the directory itself
+    expect(isLinkActive('guide/install/README.md', '', '/guide/install/')).toBe(
+      true,
+    )
+    expect(
+      isLinkActive('guide/install/index.html', '', '/guide/install/'),
+    ).toBe(true)
+    expect(
+      isLinkActive('/guide/install/?tab=1#usage', '', '/guide/install/'),
+    ).toBe(true)
+  })
 
-    // the link accepts the same unnormalized forms, including a relative link
-    // without the leading slash
-    const links = [
-      '/guide/install/README.md',
-      'guide/install/index.html',
-      'guide/install.md',
-      '/guide/install.html?tab=1#usage',
-    ]
+  it('should keep the trailing slash of the current path as a route boundary', () => {
+    // a directory is active on its own link and the parent link of its index
+    // page, but a page route is not active on the directory link
+    expect(isLinkActive('/guide/install/', '', '/guide/install/')).toBe(true)
+    expect(isLinkActive('/guide/install/', '', '/guide/install')).toBe(true)
+    expect(isLinkActive('guide/install/README.md', '', '/guide/install')).toBe(
+      true,
+    )
+    expect(isLinkActive('/guide/install', '', '/guide/install/')).toBe(false)
+  })
 
-    for (const link of links)
-      expect(isLinkActive('/guide/install/', '', link)).toBe(true)
+  it('should accept unnormalized links, including a relative one', () => {
+    // the link may keep the index file name, the extension, the query or the
+    // hash, or omit the leading slash
+    expect(
+      isLinkActive('/guide/install/', '', '/guide/install/README.md'),
+    ).toBe(true)
+    expect(
+      isLinkActive('/guide/install/', '', 'guide/install/index.html'),
+    ).toBe(true)
+    expect(isLinkActive('/guide/install/', '', 'guide/install.md')).toBe(true)
+    expect(
+      isLinkActive('/guide/install/', '', '/guide/install.html?tab=1#usage'),
+    ).toBe(true)
   })
 
   it('should never match an empty link', () => {

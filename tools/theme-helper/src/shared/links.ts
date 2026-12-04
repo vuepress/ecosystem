@@ -1,5 +1,4 @@
 import { ensureLeadingSlash } from '@vuepress/helper/shared'
-import { removeEndingSlash } from 'vuepress/shared'
 
 /**
  * The pattern of an external URL
@@ -127,14 +126,16 @@ export const isActive = (
  * Both the current path and the link accept unnormalized page paths: the
  * `index` / `README` file name, the `.md` / `.html` extension, the query and
  * the hash are normalized internally, and the leading slash is optional for
- * both of them. A trailing slash does not change the page a link points to.
+ * both of them. The trailing slash is kept, so `/guide/install` and
+ * `/guide/install/` are different routes.
  *
  * 判断链接在当前路由下是否激活
  *
  * 行为与客户端 `AutoLink` 解析器一致：未启用 `exact` 时子路径同样算激活，`activeMatch` 则用正则匹配当前路由。
  *
  * 当前路径与链接都接受未规范化的页面路径：`index` / `README` 文件名、`.md` / `.html` 扩展名、查询参数与 hash
- * 都会在内部归一化，两者都可以省略前导斜杠，末尾斜杠不影响链接指向的页面。
+ * 都会在内部归一化，两者都可以省略前导斜杠。末尾斜杠会被保留，因此 `/guide/install` 与 `/guide/install/`
+ * 是不同的路由。
  *
  * @param currentPath - The route path of the current page, unnormalized page
  *   paths are accepted / 当前页面的路由路径，接受未规范化的页面路径
@@ -176,22 +177,20 @@ export const isLinkActive = (
   if (isActive(currentPath, currentHash, linkPath, false, skipHashCheck))
     return true
 
-  // the root link is an exact match, otherwise every page would be active
   if (exact) return false
 
   const normalizedLink = normalize(linkPath)
 
-  if (normalizedLink === '/') return normalizedPath === '/'
-
-  // a directory link and the page route of the same page differ by the trailing
-  // slash, e.g. `/guide/install/` and `/guide/install.html`
-  const pathSegment = removeEndingSlash(normalizedPath)
-  const linkSegment = removeEndingSlash(normalizedLink)
+  // the root link is an exact match, otherwise every page would be active
+  if (normalizedLink === '/') return false
 
   // the link must end at a path segment boundary, otherwise `/guide` would be
   // active on `/guidebook/` as well
   return (
-    pathSegment === linkSegment || pathSegment.startsWith(`${linkSegment}/`)
+    normalizedLink === normalizedPath ||
+    normalizedPath.startsWith(
+      normalizedLink.endsWith('/') ? normalizedLink : `${normalizedLink}/`,
+    )
   )
 }
 
