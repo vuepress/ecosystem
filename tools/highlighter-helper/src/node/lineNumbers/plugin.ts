@@ -1,5 +1,6 @@
 import type { Markdown } from 'vuepress/markdown'
 
+import { resolveRenderedCodeLines } from '../utils/resolveRenderedCodeLines.js'
 import type { MarkdownItLineNumbersOptions } from './options.js'
 import { resolveLineNumbers } from './resolveLineNumbers.js'
 
@@ -37,14 +38,11 @@ export const lineNumbers = (
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const rawCode = rawFence(...args)
 
-    const code = rawCode.slice(
-      rawCode.indexOf('<code class="language-'),
-      rawCode.indexOf('</code>'),
+    const lines = resolveRenderedCodeLines(
+      rawCode,
+      token.content,
+      Boolean(removeLastLine),
     )
-
-    const lines = code.split('\n')
-
-    if (removeLastLine) lines.pop()
 
     // resolve line-numbers mark from token info
     const lineNumbersInfo =

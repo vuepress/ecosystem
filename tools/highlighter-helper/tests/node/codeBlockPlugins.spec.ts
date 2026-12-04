@@ -32,6 +32,57 @@ const createHighlighterMarkdown = (): Markdown => {
 const resolveSkipLine = (info: string): boolean | undefined =>
   info.includes('skip') ? false : undefined
 
+/**
+ * Create a markdown instance whose fence renderer renders the code element with
+ * a different attribute order and no language class on that element.
+ *
+ * A custom fence renderer is allowed to emit any shape of markup, so the code
+ * helpers must locate the rendered code by the element itself instead of by a
+ * fixed attribute prefix.
+ *
+ * 创建一个 fence 渲染器的 code 元素属性顺序不同、且该元素上没有 language 类的 markdown 实例。
+ *
+ * 自定义 fence 渲染器可以输出任意结构，因此代码辅助函数必须按元素本身定位渲染后的代码， 而不是按固定的属性前缀定位。
+ *
+ * @returns A markdown-it instance with a custom fence renderer / 带有自定义 fence
+ *   渲染器的 markdown-it 实例
+ */
+const createCustomRendererMarkdown = (): Markdown => {
+  const md = createTestMarkdown()
+
+  md.renderer.rules.fence = (tokens, index): string => {
+    const token = tokens[index]
+    const lang = token.info.trim().split(/\s+/u)[0] || 'text'
+    const content = md.utils.escapeHtml(token.content.replace(/\n$/u, ''))
+
+    return `<div class="language-${lang}"><pre><code data-lang="${lang}" class="hl">${content}</code></pre></div>`
+  }
+
+  return md
+}
+
+/**
+ * Create a markdown instance whose fence renderer does not render a code
+ * element at all.
+ *
+ * 创建一个 fence 渲染器完全不输出 code 元素的 markdown 实例。
+ *
+ * @returns A markdown-it instance with a fence renderer without code element /
+ *   带有不输出 code 元素的 fence 渲染器的 markdown-it 实例
+ */
+const createCodeElementlessMarkdown = (): Markdown => {
+  const md = createTestMarkdown()
+
+  md.renderer.rules.fence = (tokens, index): string => {
+    const token = tokens[index]
+    const lang = token.info.trim().split(/\s+/u)[0] || 'text'
+
+    return `<div class="language-${lang}"><pre>${md.utils.escapeHtml(token.content)}</pre></div>`
+  }
+
+  return md
+}
+
 describe(codeBlockTitle, () => {
   it('wraps a titled code block with a title bar', () => {
     const md = createTestMarkdown()
@@ -169,6 +220,19 @@ describe(lineNumbers, () => {
     expect(html).not.toContain('line-numbers')
   })
 
+  it('supports a custom fence renderer without inline language class', () => {
+    const md = createCustomRendererMarkdown()
+
+    md.use(lineNumbers, { lineNumbers: true })
+
+    const html = md.render(
+      '```js\nconst a = 1\nconst b = 2\nconst c = 3\n```',
+      {},
+    )
+
+    expect(html.match(/<div class="line-number"><\/div>/gu)?.length).toBe(3)
+  })
+
   it('honors a custom resolve function', () => {
     const md = createHighlighterMarkdown()
 
@@ -200,6 +264,33 @@ describe(collapsedLines, () => {
     expect(html).toContain('has-collapsed-lines collapsed')
     expect(html).toContain('--vp-collapsed-lines:2;')
     expect(html).toContain('<div class="collapsed-lines"></div>')
+  })
+
+  it('supports a custom fence renderer without inline language class', () => {
+    const md = createCustomRendererMarkdown()
+
+    md.use(collapsedLines, { collapsedLines: 3 })
+
+    const html = md.render(
+      '```js\nconst a = 1\nconst b = 2\nconst c = 3\nconst d = 4\nconst e = 5\n```',
+      {},
+    )
+
+    expect(html).toContain('has-collapsed-lines collapsed')
+    expect(html).toContain('--vp-collapsed-lines:3;')
+  })
+
+  it('falls back to the raw code when no code element is rendered', () => {
+    const md = createCodeElementlessMarkdown()
+
+    md.use(collapsedLines, { collapsedLines: 3 })
+
+    const html = md.render(
+      '```js\nconst a = 1\nconst b = 2\nconst c = 3\nconst d = 4\nconst e = 5\n```',
+      {},
+    )
+
+    expect(html).toContain('has-collapsed-lines collapsed')
   })
 
   it('leaves a short code block untouched', () => {
