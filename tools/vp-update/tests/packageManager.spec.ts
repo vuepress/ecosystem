@@ -5,8 +5,10 @@ import path from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 import {
+  getPackageManager,
   getPackageManagerBinary,
   getPackageManagerSetting,
+  getSpawnCommand,
   getUpdateArgs,
 } from '../src/utils/packageManager.js'
 
@@ -114,6 +116,23 @@ describe(getPackageManagerSetting, () => {
     expect(getPackageManagerSetting(dir, false)).toBeNull()
   })
 
+  it('should ignore a versionless yarn setting', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'yarn')
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
+
+  it('should let the lock file decide for a versionless yarn setting', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'yarn')
+    writeFileSync(path.join(dir, 'yarn.lock'), '# yarn lockfile v1\n')
+
+    expect(getPackageManager(dir)).toBe('yarn1')
+  })
+
   it('should ignore a non-string package manager value', () => {
     const dir = createTempDir()
 
@@ -145,6 +164,24 @@ describe(getPackageManagerBinary, () => {
     expect(getPackageManagerBinary('pnpm')).toBe('pnpm')
     expect(getPackageManagerBinary('npm')).toBe('npm')
     expect(getPackageManagerBinary('bun')).toBe('bun')
+  })
+})
+
+describe(getSpawnCommand, () => {
+  it('should pass the whole command to the Windows shell', () => {
+    expect(getSpawnCommand('yarn1', ['install'], 'win32')).toStrictEqual({
+      args: [],
+      command: 'yarn install',
+      shell: true,
+    })
+  })
+
+  it('should pass the arguments as an array on other platforms', () => {
+    expect(getSpawnCommand('yarn1', ['install'], 'linux')).toStrictEqual({
+      args: ['install'],
+      command: 'yarn',
+      shell: false,
+    })
   })
 })
 

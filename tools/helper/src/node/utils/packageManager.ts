@@ -20,12 +20,19 @@ const isPackageManager = (value: string): value is PackageManager =>
 
 const isInstalled = (packageManager: PackageManager): boolean => {
   try {
+    // Windows can only start the `.cmd` shims through a shell, and passing an
+    // argument array to a shell triggers the Node.js DEP0190 warning.
+    const isWindows = process.platform === 'win32'
+
     return (
-      spawnSync(packageManager, ['--version'], {
-        // A shell is only needed on Windows to run the `.cmd` shims.
-        shell: process.platform === 'win32',
-        stdio: 'ignore',
-      }).status === 0
+      spawnSync(
+        isWindows ? `${packageManager} --version` : packageManager,
+        isWindows ? [] : ['--version'],
+        {
+          shell: isWindows,
+          stdio: 'ignore',
+        },
+      ).status === 0
     )
   } catch {
     return false
@@ -70,11 +77,14 @@ const readPackageManagerSetting = (dir: string): PackageManager | null => {
 
     if (typeof packageManager !== 'string') return null
 
-    const [name] = packageManager.split('@')
+    const [name, version] = packageManager.split('@')
 
     // Ignore an unknown or crafted package manager, and keep searching the
     // parents instead of running it as a command later.
-    return isPackageManager(name) ? name : null
+    if (!isPackageManager(name)) return null
+
+    // `yarn` without a version cannot tell Yarn Classic and Berry apart
+    return name === 'yarn' && !version ? null : name
   } catch {
     // Ignore an invalid package.json, and keep searching the parents
     return null

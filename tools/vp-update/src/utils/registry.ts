@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
-import { getPackageManagerBinary } from './packageManager.js'
+import { getSpawnCommand } from './packageManager.js'
 import type { PackageManager } from './packageManager.js'
 
 const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
@@ -10,10 +10,10 @@ const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 /**
  * Run a package manager command with a fixed executable and argument list.
  *
- * A shell is only enabled on Windows, where the package managers are `.cmd`
- * shims. Untrusted values never reach the command line, as the executable is
- * resolved from the allowlisted package manager and the arguments are always
- * passed as an array.
+ * The executable is resolved from the allowlisted package manager, and the
+ * arguments are always constants, so untrusted values never reach the command
+ * line. On Windows the whole command is passed to a shell, as required by the
+ * `.cmd` shims.
  *
  * @param packageManager Package manager
  * @param args Arguments of the command
@@ -26,12 +26,15 @@ const runPackageManager = (
   args: string[],
   cwd: string,
   env?: NodeJS.ProcessEnv,
-): ReturnType<typeof spawnSync> =>
-  spawnSync(getPackageManagerBinary(packageManager), args, {
-    cwd,
-    env,
-    shell: process.platform === 'win32',
-  })
+): ReturnType<typeof spawnSync> => {
+  const {
+    args: spawnArgs,
+    command,
+    shell,
+  } = getSpawnCommand(packageManager, args)
+
+  return spawnSync(command, spawnArgs, { cwd, env, shell })
+}
 
 /**
  * Read the registry from the standard output of a command.

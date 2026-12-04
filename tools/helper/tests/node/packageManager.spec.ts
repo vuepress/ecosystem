@@ -44,6 +44,15 @@ describe(getPackageManagerSetting, () => {
     ).toBeNull()
   })
 
+  it('should ignore a versionless yarn package manager value', () => {
+    expect(
+      getPackageManagerSetting(
+        path.resolve(fixtures, 'config/yarn-versionless'),
+        false,
+      ),
+    ).toBeNull()
+  })
+
   it('should ignore a non-string package manager value', () => {
     expect(
       getPackageManagerSetting(

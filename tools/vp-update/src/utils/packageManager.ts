@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 
 export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn' | 'yarn1'
 
@@ -31,18 +32,43 @@ export const getPackageManagerBinary = (
   packageManager: PackageManager,
 ): string => (packageManager === 'yarn1' ? 'yarn' : packageManager)
 
+/**
+ * Get the command and arguments for running a package manager.
+ *
+ * On Windows, the package managers are `.cmd` shims that can only be started
+ * through a shell, and passing an argument array to a shell triggers the
+ * Node.js DEP0190 warning. The whole command is therefore passed as a single
+ * string there. The arguments are always constants instead of user input, so
+ * joining them is safe.
+ *
+ * @param packageManager Package manager
+ * @param args Arguments of the command
+ * @param platform Platform to build the command for
+ * @returns The command, its arguments and whether a shell is needed
+ */
+export const getSpawnCommand = (
+  packageManager: PackageManager,
+  args: string[],
+  platform: NodeJS.Platform = process.platform,
+): { args: string[]; command: string; shell: boolean } => {
+  const binary = getPackageManagerBinary(packageManager)
+
+  return platform === 'win32'
+    ? { args: [], command: [binary, ...args].join(' '), shell: true }
+    : { args, command: binary, shell: false }
+}
+
 const isInstalled = (packageManager: PackageManager): boolean => {
   try {
-    const result = spawnSync(
-      getPackageManagerBinary(packageManager),
-      ['--version'],
-      {
-        shell: process.platform === 'win32',
-      },
-    )
+    const { args, command, shell } = getSpawnCommand(packageManager, [
+      '--version',
+    ])
 
+    const result = spawnSync(command, args, { shell })
+
+    // Yarn Classic shares the `yarn` binary, so the version tells them apart.
     if (packageManager === 'yarn1')
-      return result.stdout.toString().trim().startsWith('1.')
+      return result.stdout?.toString().trim().startsWith('1.') ?? false
 
     return result.status === 0
   } catch {
@@ -92,8 +118,12 @@ const readPackageManagerSetting = (dir: string): PackageManager | null => {
     // parents instead of running it as a command later.
     if (!isPackageManager(name)) return null
 
+    // `yarn` without a version cannot tell Yarn Classic and Berry apart, so
+    // let the lock file and the installed version decide.
+    if (name === 'yarn' && !version) return null
+
     // Yarn Classic shares the `yarn` binary but uses different commands.
-    return name === 'yarn' && version?.startsWith('1.') ? 'yarn1' : name
+    return name === 'yarn' && version.startsWith('1.') ? 'yarn1' : name
   } catch {
     // Ignore an invalid package.json, and keep searching the parents
     return null

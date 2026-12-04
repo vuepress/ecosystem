@@ -5,44 +5,41 @@ import path from 'node:path'
 
 import {
   getPackageManager,
-  getPackageManagerBinary,
+  getSpawnCommand,
   getUpdateArgs,
 } from './packageManager.js'
+import type { PackageManager } from './packageManager.js'
 import { checkTaobaoRegistry } from './registry.js'
 import { updatePackages } from './updatePackage.js'
 
 const runCommand = (
-  command: string,
+  packageManager: PackageManager,
   args: string[],
   cwd: string,
 ): Promise<void> =>
   new Promise<void>((resolve, reject) => {
-    const child = spawn(command, args, {
-      // A shell is only needed on Windows to run the `.cmd` shims of the
-      // package managers.
-      shell: process.platform === 'win32',
+    const {
+      args: spawnArgs,
+      command,
+      shell,
+    } = getSpawnCommand(packageManager, args)
+    const commandLine = [command, ...spawnArgs].join(' ')
+
+    const child = spawn(command, spawnArgs, {
+      shell,
       stdio: 'inherit',
       cwd,
     })
 
     child.on('close', (code) => {
-      if (code === 0) {
-        resolve()
-      } else {
-        reject(
-          new Error(`"${command} ${args.join(' ')}" exited with code ${code}`),
-        )
-      }
+      if (code === 0) resolve()
+      else reject(new Error(`"${commandLine}" exited with code ${code}`))
     })
 
     // Without a shell, a missing binary emits `error` instead of exiting with
     // code 127, so report the command and the reason instead of crashing.
     child.on('error', (error) => {
-      reject(
-        new Error(
-          `Failed to run "${command} ${args.join(' ')}": ${error.message}`,
-        ),
-      )
+      reject(new Error(`Failed to run "${commandLine}": ${error.message}`))
     })
   })
 
@@ -87,7 +84,6 @@ export const updateProject = async (targetDir = ''): Promise<void> => {
   }
 
   const packageManager = getPackageManager(dir)
-  const binary = getPackageManagerBinary(packageManager)
 
   checkTaobaoRegistry(packageManager, dir)
 
@@ -114,9 +110,9 @@ export const updateProject = async (targetDir = ''): Promise<void> => {
 
   console.info('Installing deps...')
 
-  await runCommand(binary, ['install'], dir)
+  await runCommand(packageManager, ['install'], dir)
 
   console.info('Upgrading deps...')
 
-  await runCommand(binary, getUpdateArgs(packageManager), dir)
+  await runCommand(packageManager, getUpdateArgs(packageManager), dir)
 }
