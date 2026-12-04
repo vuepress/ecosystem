@@ -51,6 +51,10 @@ export const useLayout = (): ThemeLayout => {
   const hasAside = computed(() => {
     if (isHome.value) return false
     if (frontmatter.value.aside != null) return Boolean(frontmatter.value.aside)
+    // the outline is the only content of the aside, so disabling it removes
+    // the aside as well unless the page asks for it explicitly
+    if ((frontmatter.value.outline ?? theme.value.outline) === false)
+      return false
     return theme.value.aside !== false
   })
   const leftAside = computed(() => {
