@@ -57,13 +57,11 @@ export const isPackageManagerInstalled = (
 
   if (status != null) return status
 
-  if (isInstalled(packageManager)) {
-    globalCache.set(key, true)
+  const installed = isInstalled(packageManager)
 
-    return true
-  }
+  globalCache.set(key, installed)
 
-  return false
+  return installed
 }
 
 const readPackageManagerSetting = (dir: string): PackageManager | null => {
