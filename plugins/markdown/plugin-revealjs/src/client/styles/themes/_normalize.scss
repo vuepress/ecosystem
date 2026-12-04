@@ -101,11 +101,18 @@
     font-size: 0.55em;
     line-height: 1.2em;
     text-align: left;
+
+    /* code content is LTR by design, even in rtl presentations */
+    direction: ltr;
     overflow-wrap: break-word;
   }
 
   code {
     text-transform: none;
+
+    /* inline code content is LTR by design, even in rtl presentations */
+    direction: ltr;
+    unicode-bidi: isolate;
   }
 
   pre code {
