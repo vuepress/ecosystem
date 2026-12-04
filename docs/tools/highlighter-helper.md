@@ -86,6 +86,8 @@ Returning `undefined` falls back to the built-in resolution.
 
 The decorator adds a `.collapsed-lines` element to the code block and switches it to the `has-collapsed-lines collapsed` layout, with the number of visible lines stored in the `--vp-collapsed-lines` CSS variable. The styles are in `styles/collapsed-lines.css`, and the block is expanded by `setupCollapsedLines()` on the client.
 
+The element is an accessible button: it has `role="button"`, `tabindex="0"` and `aria-expanded`, and Enter or Space expands and collapses the block, so the code is reachable from the keyboard.
+
 The feature is off by default: `collapsedLines: true` collapses every code block from the 15th line, and `collapsedLines: <number>` from the given line. A single code block can override the global option with its info string:
 
 - `:collapsed-lines` collapses the block.
@@ -208,7 +210,7 @@ The regular expressions that match the `:whitespace` and `:no-whitespace` marker
 The selector of the element that expands a collapsed code block.
 :::
 
-It registers a click listener that toggles the `collapsed` class of the code block and scrolls it into the center of the viewport, so it must be called once in the client config of the plugin.
+It registers the click and keyboard listeners that toggle the `collapsed` class of the code block, update its `aria-expanded` state and scroll it back to the center of the viewport when it collapses, so it must be called once in the client config of the plugin.
 
 ## Styles
 

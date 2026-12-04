@@ -86,6 +86,8 @@ md.use(lineNumbers, {
 
 该装饰会为代码块添加 `.collapsed-lines` 元素，并把其切换为 `has-collapsed-lines collapsed` 布局，可见行数存放在 `--vp-collapsed-lines` CSS 变量中。样式位于 `styles/collapsed-lines.css`，展开行为由客户端的 `setupCollapsedLines()` 提供。
 
+该元素是一个无障碍按钮：带有 `role="button"`、`tabindex="0"` 与 `aria-expanded`，按 Enter 或空格键即可展开、折叠代码块，因此代码块可以用键盘访问。
+
 该功能默认关闭：`collapsedLines: true` 会从第 15 行开始折叠所有代码块，`collapsedLines: <number>` 则从指定行开始折叠。单个代码块可以在信息串中覆盖全局配置：
 
 - `:collapsed-lines` 折叠该代码块。
@@ -208,7 +210,7 @@ export const myHighlighterPlugin = (): Plugin => ({
 展开已折叠代码块的元素选择器。
 :::
 
-它注册一个点击监听，切换代码块的 `collapsed` 类并把代码块滚动到视口中央，因此需要在插件的客户端配置中调用一次。
+它注册点击与键盘监听，切换代码块的 `collapsed` 类、更新其 `aria-expanded` 状态，并在折叠时把代码块滚动到视口中央，因此需要在插件的客户端配置中调用一次。
 
 ## 样式 {#styles}
 
