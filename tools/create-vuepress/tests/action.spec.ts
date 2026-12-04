@@ -49,29 +49,17 @@ describe(getThemeCommandArgs, () => {
 })
 
 describe(getThemePackageName, () => {
-  it('should default the docs preset to the default theme', () => {
-    expect(getThemePackageName(undefined, 'docs')).toBe(
-      '@vuepress/theme-default',
-    )
+  it('should default to the default theme', () => {
+    expect(getThemePackageName(undefined)).toBe('@vuepress/theme-default')
+    expect(getThemePackageName('default')).toBe('@vuepress/theme-default')
   })
 
-  it('should keep the classic theme for the docs preset', () => {
-    expect(getThemePackageName('classic', 'docs')).toBe(
-      '@vuepress/theme-classic',
-    )
-  })
-
-  it('should always use the classic theme for the blog preset', () => {
-    expect(getThemePackageName(undefined, 'blog')).toBe(
-      '@vuepress/theme-classic',
-    )
-    expect(getThemePackageName('default', 'blog')).toBe(
-      '@vuepress/theme-classic',
-    )
+  it('should keep the classic theme', () => {
+    expect(getThemePackageName('classic')).toBe('@vuepress/theme-classic')
   })
 
   it('should fall back to the default theme for an unsupported theme', () => {
-    expect(getThemePackageName('vuepress-theme-foo', 'docs')).toBe(
+    expect(getThemePackageName('vuepress-theme-foo')).toBe(
       '@vuepress/theme-default',
     )
   })
@@ -79,31 +67,23 @@ describe(getThemePackageName, () => {
 
 describe(resolveTheme, () => {
   it('should not warn for a theme the scaffold can generate', () => {
-    expect(resolveTheme(undefined, 'docs', en)).toStrictEqual({
+    expect(resolveTheme(undefined, en)).toStrictEqual({
       packageName: '@vuepress/theme-default',
     })
-    expect(resolveTheme('classic', 'docs', en)).toStrictEqual({
+    expect(resolveTheme('classic', en)).toStrictEqual({
       packageName: '@vuepress/theme-classic',
-    })
-  })
-
-  it('should warn when the preset cannot render the requested theme', () => {
-    // `--theme default` with the blog preset is silently replaced otherwise
-    expect(resolveTheme('default', 'blog', en)).toStrictEqual({
-      packageName: '@vuepress/theme-classic',
-      warning: en.error.theme('@vuepress/theme-classic'),
     })
   })
 
   it('should warn when the scaffold does not support the requested theme', () => {
-    expect(resolveTheme('vuepress-theme-foo', 'docs', en)).toStrictEqual({
+    expect(resolveTheme('vuepress-theme-foo', en)).toStrictEqual({
       packageName: '@vuepress/theme-default',
       warning: en.error.unsupportedTheme('@vuepress/theme-default'),
     })
   })
 
   it('should use the message of the selected language', () => {
-    expect(resolveTheme('vuepress-theme-foo', 'docs', zh).warning).toBe(
+    expect(resolveTheme('vuepress-theme-foo', zh).warning).toBe(
       zh.error.unsupportedTheme('@vuepress/theme-default'),
     )
   })

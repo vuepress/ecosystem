@@ -1,15 +1,17 @@
 <script setup>
 import { useBlogType } from '@vuepress/plugin-blog/client'
-import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
+import theme from '@vuepress/theme-default/client'
 
 import ArticleList from '../components/ArticleList.vue'
+
+const ParentLayout = theme.Layout
 
 const timelines = useBlogType('timeline')
 </script>
 
 <template>
   <ParentLayout>
-    <template #page>
+    <template #page-top>
       <main class="page">
         <h1 class="timeline-title">Timeline</h1>
 
@@ -21,7 +23,6 @@ const timelines = useBlogType('timeline')
 
 <style lang="scss">
 .timeline-title {
-  padding-top: calc(var(--navbar-height) + 1rem) !important;
   text-align: center;
 }
 </style>

@@ -41,8 +41,6 @@ export const en: CreateLocaleOptions = {
     version: "This version is not a valid one. Version should be like 'x.x.x'",
     bundler: 'bundler (--bundler) only support "vite" or "webpack"',
     preset: 'preset (--preset) only support "doc" or "blog"',
-    theme: (themePackageName: string): string =>
-      `Current theme is not supported for this preset, using ${themePackageName} instead.`,
     unsupportedTheme: (themePackageName: string): string =>
       `Current theme is not supported by the scaffold, using ${themePackageName} instead.`,
     dirMissing: (packageManager: PackageManager): string =>

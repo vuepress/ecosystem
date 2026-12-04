@@ -1,0 +1,13 @@
+/* The blog layouts render their content into the page area of the theme. */
+.page {
+  width: 100%;
+  max-width: 47rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 6rem;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    padding: 3rem 2rem 8rem;
+  }
+}

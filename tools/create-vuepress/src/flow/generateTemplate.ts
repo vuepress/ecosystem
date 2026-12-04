@@ -190,8 +190,15 @@ export const generateTemplate = async ({
 
   console.info(locale.flow.generateTemplate)
 
+  // the classic theme ships its own blog layout, so each theme keeps a template
+  const templateName =
+    preset === 'blog' && theme === CLASSIC_THEME ? 'blog-classic' : preset
+
   // copy template
-  copy(path.join(templateFolder, preset), path.join(targetDirPath, 'docs'))
+  copy(
+    path.join(templateFolder, templateName),
+    path.join(targetDirPath, 'docs'),
+  )
 
   const configFilePath = path.join(targetDirPath, 'docs/.vuepress/config.js')
 

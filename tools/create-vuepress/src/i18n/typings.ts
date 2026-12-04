@@ -37,7 +37,6 @@ export interface CreateLocaleOptions {
     version: string
     bundler: string
     preset: string
-    theme: (themePackageName: string) => string
     unsupportedTheme: (themePackageName: string) => string
     dirMissing: (packageManager: PackageManager) => string
     dirNotEmpty: (targetDir: string) => string
