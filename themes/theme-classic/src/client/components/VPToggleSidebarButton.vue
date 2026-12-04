@@ -1,26 +1,35 @@
 <script setup lang="ts">
 import { useData } from '@theme/useData'
 
+defineProps<{
+  /**
+   * Whether the sidebar is open
+   *
+   * 侧边栏是否已打开
+   */
+  open?: boolean
+}>()
+
 defineEmits<{ toggle: [] }>()
 
 const { themeLocale } = useData()
 </script>
 
 <template>
-  <div
+  <button
     class="vp-toggle-sidebar-button"
+    type="button"
     :title="themeLocale.toggleSidebar"
-    aria-expanded="false"
-    role="button"
-    tabindex="0"
+    :aria-expanded="open"
+    :aria-label="themeLocale.toggleSidebar"
     @click="$emit('toggle')"
   >
-    <div class="icon" aria-hidden="true">
+    <span class="icon" aria-hidden="true">
       <span></span>
       <span></span>
       <span></span>
-    </div>
-  </div>
+    </span>
+  </button>
 </template>
 
 <style lang="scss">
@@ -35,6 +44,12 @@ const { themeLocale } = useData()
   display: none;
 
   padding: 0.6rem;
+  border: none;
+
+  background-color: transparent;
+  color: inherit;
+
+  font: inherit;
 
   cursor: pointer;
 
