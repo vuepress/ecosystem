@@ -1,6 +1,65 @@
-const HASH_REGEXP = /#.*$/u
-const SUFFIX_REGEXP = /[?#]/u
-const ABSOLUTE_URL_REGEXP = /^(?:[a-z][a-z\d+.-]*:)?\/\/[^/?#]*/iu
+const isAlpha = (char: string): boolean => {
+  const code = char.charCodeAt(0)
+
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+}
+
+const isSchemeChar = (char: string): boolean =>
+  isAlpha(char) ||
+  (char >= '0' && char <= '9') ||
+  char === '+' ||
+  char === '-' ||
+  char === '.'
+
+const getAuthorityEnd = (path: string, start: number): number => {
+  let index = start
+
+  while (index < path.length && path.charAt(index) !== '/') index += 1
+
+  return index
+}
+
+const getUrlPrefixLength = (path: string): number => {
+  if (path.startsWith('//')) return getAuthorityEnd(path, 2)
+
+  if (!isAlpha(path.charAt(0))) return 0
+
+  let index = 1
+
+  while (index < path.length && isSchemeChar(path.charAt(index))) index += 1
+
+  return path.charAt(index) === ':' && path.startsWith('//', index + 1)
+    ? getAuthorityEnd(path, index + 3)
+    : 0
+}
+
+const getSuffixIndex = (path: string): number => {
+  const questionIndex = path.indexOf('?')
+  const hashIndex = path.indexOf('#')
+
+  if (questionIndex === -1) return hashIndex
+  if (hashIndex === -1) return questionIndex
+
+  return Math.min(questionIndex, hashIndex)
+}
+
+const normalizePathname = (pathname: string): string => {
+  const lowerCasedPathname = pathname.toLowerCase()
+
+  if (lowerCasedPathname.endsWith('/readme.md'))
+    return `${pathname.slice(0, -'/README.md'.length)}/index.html`
+
+  if (lowerCasedPathname.endsWith('/'))
+    return `${pathname.slice(0, -1)}/index.html`
+
+  if (lowerCasedPathname.endsWith('.md'))
+    return `${pathname.slice(0, -'.md'.length)}.html`
+
+  if (lowerCasedPathname.endsWith('.html'))
+    return `${pathname.slice(0, -'.html'.length)}.html`
+
+  return `${pathname}.html`
+}
 
 /**
  * Normalize a path to its URL form
@@ -25,24 +84,22 @@ const ABSOLUTE_URL_REGEXP = /^(?:[a-z][a-z\d+.-]*:)?\/\/[^/?#]*/iu
  * @returns The normalized path / 规范化后的路径
  */
 export const normalizePath = (path: string, removeHash = false): string => {
-  const suffixIndex = path.search(SUFFIX_REGEXP)
+  const suffixIndex = getSuffixIndex(path)
   const target = suffixIndex === -1 ? path : path.slice(0, suffixIndex)
   let suffix = suffixIndex === -1 ? '' : path.slice(suffixIndex)
 
-  if (removeHash) suffix = suffix.replace(HASH_REGEXP, '')
+  const suffixHashIndex = suffix.indexOf('#')
+
+  if (removeHash && suffixHashIndex !== -1)
+    suffix = suffix.slice(0, suffixHashIndex)
 
   // Keep the protocol and authority of absolute and protocol-relative URLs as-is
-  const prefix = ABSOLUTE_URL_REGEXP.exec(target)?.[0] ?? ''
-  const pathname = target.slice(prefix.length)
+  const prefixLength = getUrlPrefixLength(target)
+  const prefix = target.slice(0, prefixLength)
+  const pathname = target.slice(prefixLength)
 
   // An URL without a path has nothing to normalize
   if (!pathname) return target + suffix
 
-  return (
-    prefix +
-    pathname
-      .replace(/\/(?:README\.md)?$/iu, '/index.html')
-      .replace(/(?:\.(?:md|html))?$/iu, '.html') +
-    suffix
-  )
+  return prefix + normalizePathname(pathname) + suffix
 }
