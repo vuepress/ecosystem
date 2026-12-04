@@ -38,6 +38,27 @@ describe(getPackageManagerSetting, () => {
     ).toBe('pnpm')
   })
 
+  it('should ignore a crafted package manager value', () => {
+    expect(
+      getPackageManagerSetting(path.resolve(fixtures, 'config/invalid'), false),
+    ).toBeNull()
+  })
+
+  it('should ignore a non-string package manager value', () => {
+    expect(
+      getPackageManagerSetting(
+        path.resolve(fixtures, 'config/invalid-type'),
+        false,
+      ),
+    ).toBeNull()
+  })
+
+  it('should keep searching the parents when the setting is invalid', () => {
+    expect(
+      getPackageManagerSetting(path.resolve(fixtures, 'invalid-deep/child')),
+    ).toBe('pnpm')
+  })
+
   it('should not search parent directories when deep is false', () => {
     // The result is cached per directory once it is found, so the shallow
     // lookup has to run before the deep one.
