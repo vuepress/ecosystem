@@ -140,6 +140,7 @@ interface GenerateTemplateOptions {
   locale: CreateLocaleOptions
   preset: 'blog' | 'docs'
   bundler: 'vite' | 'webpack'
+  theme: string
 }
 
 export const generateTemplate = async ({
@@ -149,6 +150,7 @@ export const generateTemplate = async ({
   locale,
   preset,
   bundler,
+  theme,
 }: GenerateTemplateOptions): Promise<void> => {
   const enableWorkflow = await confirm({
     message: locale.question.workflow,
@@ -164,9 +166,19 @@ export const generateTemplate = async ({
 
   const content = readFileSync(configFilePath, 'utf-8')
 
+  // the templates ship the default theme, and the classic theme shares the
+  // same config shape (`logo` and `navbar`)
+  const themeName =
+    theme === '@vuepress/theme-classic' ? 'classicTheme' : 'defaultTheme'
+
   writeFileSync(
     configFilePath,
     content
+      .replace(
+        /^import \{ \w+Theme \} from '@vuepress\/theme-(?:default|classic)'$/mu,
+        `import { ${themeName} } from '${theme}'`,
+      )
+      .replace(/theme: \w+Theme\(/u, `theme: ${themeName}(`)
       .replace(
         /\n\nexport default defineUserConfig\(\{/u,
         `\nimport { ${bundler}Bundler } from '@vuepress/bundler-${bundler}'\n\nexport default defineUserConfig({`,

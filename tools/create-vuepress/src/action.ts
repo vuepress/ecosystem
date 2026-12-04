@@ -30,7 +30,8 @@ interface CreateOptions {
   theme?: string
 }
 
-const DEFAULT_THEME = '@vuepress/theme-classic'
+const DEFAULT_THEME = '@vuepress/theme-default'
+const CLASSIC_THEME = '@vuepress/theme-classic'
 
 const bundlers: Bundler[] = ['vite', 'webpack']
 const presets: Preset[] = ['blog', 'docs']
@@ -69,6 +70,38 @@ export const getThemeCommandArgs = (
   // and the directory has to be quoted for the shell
   platform === 'win32' ? `"${targetDir}"` : targetDir,
 ]
+
+/**
+ * Resolve the theme package used by the generated project
+ *
+ * The blog template renders its own layouts on top of the classic theme, so the
+ * blog preset always uses the classic theme. The docs preset defaults to the
+ * default theme and accepts the classic theme through `--theme classic`.
+ *
+ * 解析生成项目使用的主题包
+ *
+ * Blog 模板在 classic 主题之上渲染自定义布局，因此 blog 预设始终使用 classic 主题。docs 预设默认使用默认主题，并可通过
+ * `--theme classic` 使用 classic 主题。
+ *
+ * @param theme - Theme requested by the user / 用户指定的主题
+ * @param preset - Preset of the generated project / 生成项目的预设
+ * @returns Name of the theme package / 主题包名称
+ */
+export const getThemePackageName = (
+  theme: string | undefined,
+  preset: Preset,
+): string => {
+  if (preset === 'blog') return CLASSIC_THEME
+  if (!theme) return DEFAULT_THEME
+
+  return normalizeThemeName(theme) === CLASSIC_THEME
+    ? CLASSIC_THEME
+    : DEFAULT_THEME
+}
+
+// Official themes that the scaffold can generate for
+const isOfficialThemeName = (themePackageName: string): boolean =>
+  themePackageName === DEFAULT_THEME || themePackageName === CLASSIC_THEME
 
 // Delegate to the scaffold command shipped by the theme package
 const runThemeCommand = (
@@ -122,7 +155,7 @@ const installDependencies = async (
 export const mainAction = async function (
   this: Command,
   targetDir: string,
-  { bundler, preset, theme = DEFAULT_THEME }: CreateOptions,
+  { bundler, preset, theme }: CreateOptions,
 ): Promise<void> {
   // get language
   const { lang, locale } = await getLanguage()
@@ -136,17 +169,16 @@ export const mainAction = async function (
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
-  // handle theme
-  const themePackageName = normalizeThemeName(theme)
-  const themeCommand = KNOWN_THEME_COMMANDS[themePackageName]
+  // delegate to the scaffold command shipped by the requested theme
+  const themeCommand = theme
+    ? KNOWN_THEME_COMMANDS[normalizeThemeName(theme)]
+    : undefined
 
   if (themeCommand) {
     runThemeCommand(packageManager, themeCommand, targetDir)
 
     return
   }
-
-  if (themePackageName !== DEFAULT_THEME) console.warn(locale.error.theme)
 
   // check if the user is a noob and warn him
   if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
@@ -180,6 +212,14 @@ export const mainAction = async function (
     })),
   })
 
+  // resolve the theme of the generated project
+  const themePackageName = getThemePackageName(theme, preset)
+
+  const requestedTheme = theme ? normalizeThemeName(theme) : undefined
+
+  if (requestedTheme && !isOfficialThemeName(requestedTheme))
+    console.warn(locale.error.theme(themePackageName))
+
   /*
    * Generate template
    */
@@ -190,6 +230,7 @@ export const mainAction = async function (
     locale,
     preset,
     bundler,
+    theme: themePackageName,
   })
   await generateTemplate({
     targetDirPath,
@@ -198,6 +239,7 @@ export const mainAction = async function (
     locale,
     preset,
     bundler,
+    theme: themePackageName,
   })
 
   /*

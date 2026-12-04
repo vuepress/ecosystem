@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getThemeCommandArgs } from '../src/action.js'
+import { getThemeCommandArgs, getThemePackageName } from '../src/action.js'
 
 describe(getThemeCommandArgs, () => {
   it('should delegate through yarn dlx on Yarn Berry', () => {
@@ -39,5 +39,34 @@ describe(getThemeCommandArgs, () => {
         'win32',
       ),
     ).toStrictEqual(['create', 'vuepress-theme-hope', String.raw`"C:\my site"`])
+  })
+})
+
+describe(getThemePackageName, () => {
+  it('should default the docs preset to the default theme', () => {
+    expect(getThemePackageName(undefined, 'docs')).toBe(
+      '@vuepress/theme-default',
+    )
+  })
+
+  it('should keep the classic theme for the docs preset', () => {
+    expect(getThemePackageName('classic', 'docs')).toBe(
+      '@vuepress/theme-classic',
+    )
+  })
+
+  it('should always use the classic theme for the blog preset', () => {
+    expect(getThemePackageName(undefined, 'blog')).toBe(
+      '@vuepress/theme-classic',
+    )
+    expect(getThemePackageName('default', 'blog')).toBe(
+      '@vuepress/theme-classic',
+    )
+  })
+
+  it('should fall back to the default theme for an unsupported theme', () => {
+    expect(getThemePackageName('vuepress-theme-foo', 'docs')).toBe(
+      '@vuepress/theme-default',
+    )
   })
 })

@@ -39,6 +39,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const config = readFileSync(
@@ -49,6 +50,11 @@ describe(generateTemplate, () => {
       expect(config).toContain(
         "import { viteBundler } from '@vuepress/bundler-vite'",
       )
+      // the docs template ships the default theme
+      expect(config).toContain(
+        "import { defaultTheme } from '@vuepress/theme-default'",
+      )
+      expect(config).toContain('theme: defaultTheme(')
       expect(config).toContain('bundler: viteBundler(),')
 
       expect(existsSync(path.join(targetDirPath, 'docs/README.md'))).toBe(true)
@@ -80,6 +86,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const config = readFileSync(
@@ -109,6 +116,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const workflow = readFileSync(
@@ -150,6 +158,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       // `pnpm/setup` would reject the pinned major version on CI
@@ -180,6 +189,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       expect(warn).not.toHaveBeenCalled()
@@ -202,6 +212,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const workflow = readFileSync(
@@ -212,6 +223,37 @@ describe(generateTemplate, () => {
       expect(workflow).not.toContain('pnpm/setup@v3')
       expect(workflow).toContain('cache: npm')
       expect(workflow).toContain('npm ci')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should switch the docs config to the classic theme', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDirPath,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const config = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/config.js'),
+        'utf-8',
+      )
+
+      expect(config).toContain(
+        "import { classicTheme } from '@vuepress/theme-classic'",
+      )
+      expect(config).toContain('theme: classicTheme(')
+      expect(config).not.toContain('@vuepress/theme-default')
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
     }

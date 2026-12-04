@@ -24,7 +24,7 @@ Meanwhile, you can also add configuration per page with [frontmatter][].
 
 ## Layouts and customization
 
-Here are common configuration controlling layout of `@vuepress/theme-classic`:
+Here are common configuration controlling layout of `@vuepress/theme-default`:
 
 - [navbar][]
 - [sidebar][]

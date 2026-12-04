@@ -1,4 +1,4 @@
-import { classicTheme } from '@vuepress/theme-classic'
+import { defaultTheme } from '@vuepress/theme-default'
 import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
@@ -7,9 +7,12 @@ export default defineUserConfig({
   title: 'VuePress',
   description: 'My first VuePress Site',
 
-  theme: classicTheme({
+  theme: defaultTheme({
     logo: 'https://vuejs.press/images/hero.png',
 
-    navbar: ['/', '/get-started'],
+    navbar: [
+      { text: 'Home', link: '/' },
+      { text: 'Get Started', link: '/get-started' },
+    ],
   }),
 })

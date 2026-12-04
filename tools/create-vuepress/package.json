@@ -50,6 +50,7 @@
   "devDependencies": {
     "@vuepress/plugin-blog": "workspace:*",
     "@vuepress/theme-classic": "workspace:*",
+    "@vuepress/theme-default": "workspace:*",
     "sass-embedded": "catalog:",
     "sass-loader": "catalog:",
     "vue": "catalog:",

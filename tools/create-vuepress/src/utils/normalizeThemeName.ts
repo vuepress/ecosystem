@@ -3,6 +3,7 @@ const THEME_PREFIX = 'vuepress-theme-'
 /** Official themes that users may refer to by their short name */
 const OFFICIAL_THEME_ALIASES: Record<string, string> = {
   classic: '@vuepress/theme-classic',
+  default: '@vuepress/theme-default',
 }
 
 /**

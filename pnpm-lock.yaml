@@ -2090,6 +2090,9 @@ importers:
       '@vuepress/theme-classic':
         specifier: workspace:*
         version: link:../../themes/theme-classic
+      '@vuepress/theme-default':
+        specifier: workspace:*
+        version: link:../../themes/theme-default
       sass-embedded:
         specifier: 'catalog:'
         version: 1.108.2
