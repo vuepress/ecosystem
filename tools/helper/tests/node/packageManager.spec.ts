@@ -104,6 +104,18 @@ describe(getTypeofLockFile, () => {
       'pnpm',
     )
   })
+
+  it('should be bun with the text lock file', () => {
+    expect(
+      getTypeofLockFile(path.resolve(fixtures, 'lock-file/bun-text')),
+    ).toBe('bun')
+  })
+
+  it('should be bun with the binary lock file', () => {
+    expect(
+      getTypeofLockFile(path.resolve(fixtures, 'lock-file/bun-binary')),
+    ).toBe('bun')
+  })
 })
 
 describe(getPackageManager, () => {
@@ -130,5 +142,17 @@ describe(getPackageManager, () => {
     expect(getPackageManager(path.resolve(fixtures, 'lock-file/pnpm'))).toBe(
       'pnpm',
     )
+  })
+
+  it('should be bun with the text lock file', () => {
+    expect(
+      getPackageManager(path.resolve(fixtures, 'lock-file/bun-text')),
+    ).toBe('bun')
+  })
+
+  it('should be bun with the binary lock file', () => {
+    expect(
+      getPackageManager(path.resolve(fixtures, 'lock-file/bun-binary')),
+    ).toBe('bun')
   })
 })

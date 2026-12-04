@@ -14,6 +14,7 @@ const NPM_LOCK = 'package-lock.json'
 const YARN_LOCK = 'yarn.lock'
 const PNPM_LOCK = 'pnpm-lock.yaml'
 const BUN_LOCK = 'bun.lockb'
+const BUN_TEXT_LOCK = 'bun.lock'
 
 const isPackageManager = (value: string): value is PackageManager =>
   PACKAGE_MANAGERS.has(value)
@@ -138,7 +139,11 @@ export const getPackageManagerSetting = (
 const getLockFileTypeInDir = (dir: string): PackageManager | null => {
   if (fs.existsSync(path.resolve(dir, PNPM_LOCK))) return 'pnpm'
   if (fs.existsSync(path.resolve(dir, YARN_LOCK))) return 'yarn'
-  if (fs.existsSync(path.resolve(dir, BUN_LOCK))) return 'bun'
+  if (
+    fs.existsSync(path.resolve(dir, BUN_LOCK)) ||
+    fs.existsSync(path.resolve(dir, BUN_TEXT_LOCK))
+  )
+    return 'bun'
   if (fs.existsSync(path.resolve(dir, NPM_LOCK))) return 'npm'
   return null
 }
