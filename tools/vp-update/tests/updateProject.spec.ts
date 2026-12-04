@@ -18,17 +18,24 @@ interface SpawnOptions {
 }
 
 interface ChildProcessLike {
-  on: (event: 'close', callback: (code: number) => void) => void
+  on: (
+    event: 'close' | 'error',
+    callback: (value: Error | number) => void,
+  ) => void
 }
 
 type Spawn = typeof import('node:child_process').spawn
 
 const { spawnMock } = vi.hoisted(() => ({
   spawnMock: vi.fn<
-    (command: string, options?: SpawnOptions) => ChildProcessLike
-  >((_command, _options) => ({
+    (
+      command: string,
+      args: string[],
+      options?: SpawnOptions,
+    ) => ChildProcessLike
+  >((_command, _args, _options) => ({
     // oxlint-disable-next-line promise/prefer-await-to-callbacks -- the mocked child process only exposes the callback API
-    on: (event: 'close', callback: (code: number) => void): void => {
+    on: (event, callback): void => {
       if (event === 'close') return callback(0)
     },
   })),
@@ -38,16 +45,24 @@ vi.mock(import('node:child_process'), () => ({
   spawn: spawnMock as unknown as Spawn,
 }))
 
-const { checkTaobaoRegistryMock, getPackageManagerMock, getUpdateCommandMock } =
-  vi.hoisted(() => ({
-    checkTaobaoRegistryMock: vi.fn<() => void>(),
-    getPackageManagerMock: vi.fn<() => PackageManager>(() => 'pnpm'),
-    getUpdateCommandMock: vi.fn<() => string>(() => 'pnpm update'),
-  }))
+const {
+  checkTaobaoRegistryMock,
+  getPackageManagerBinaryMock,
+  getPackageManagerMock,
+  getUpdateArgsMock,
+} = vi.hoisted(() => ({
+  checkTaobaoRegistryMock: vi.fn<() => void>(),
+  getPackageManagerBinaryMock: vi.fn<
+    (packageManager: PackageManager) => string
+  >((packageManager) => (packageManager === 'yarn1' ? 'yarn' : packageManager)),
+  getPackageManagerMock: vi.fn<() => PackageManager>(() => 'pnpm'),
+  getUpdateArgsMock: vi.fn<() => string[]>(() => ['update']),
+}))
 
 vi.mock(import('../src/utils/packageManager.js'), () => ({
   getPackageManager: getPackageManagerMock,
-  getUpdateCommand: getUpdateCommandMock,
+  getPackageManagerBinary: getPackageManagerBinaryMock,
+  getUpdateArgs: getUpdateArgsMock,
 }))
 
 vi.mock(import('../src/utils/registry.js'), () => ({
@@ -101,14 +116,20 @@ describe(updateProject, () => {
 
     await updateProject(dir)
 
-    const [installCall, updateCall] = spawnMock.mock.calls
-
-    expect(installCall?.[0]).toBe('pnpm install')
-    expect(installCall?.[1]?.cwd).toBe(dir)
-    expect(updateCall?.[0]).toBe('pnpm update')
-    expect(updateCall?.[1]?.cwd).toBe(dir)
+    expect(
+      spawnMock.mock.calls.map(([command, args, options]) => [
+        command,
+        args,
+        options?.cwd,
+      ]),
+    ).toStrictEqual([
+      ['pnpm', ['install'], dir],
+      ['pnpm', ['update'], dir],
+    ])
 
     expect(getPackageManagerMock).toHaveBeenCalledWith(dir)
+    expect(getPackageManagerBinaryMock).toHaveBeenCalledWith('pnpm')
+    expect(getUpdateArgsMock).toHaveBeenCalledWith('pnpm')
     expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('pnpm', dir)
     expect(updatePackagesMock).toHaveBeenCalledWith(
       'pnpm',
@@ -119,6 +140,47 @@ describe(updateProject, () => {
       'pnpm',
       { vue: '^3.5.0' },
       dir,
+    )
+  })
+
+  it('should run Yarn Classic with the yarn binary', async () => {
+    getPackageManagerMock.mockReturnValueOnce('yarn1')
+    getUpdateArgsMock.mockReturnValueOnce(['upgrade'])
+
+    const dir = createProject({ vuepress: '^2.0.0' })
+
+    await updateProject(dir)
+
+    expect(spawnMock).toHaveBeenNthCalledWith(
+      1,
+      'yarn',
+      ['install'],
+      expect.objectContaining({ cwd: dir }),
+    )
+    expect(spawnMock).toHaveBeenNthCalledWith(
+      2,
+      'yarn',
+      ['upgrade'],
+      expect.objectContaining({ cwd: dir }),
+    )
+
+    expect(getPackageManagerBinaryMock).toHaveBeenCalledWith('yarn1')
+    expect(getUpdateArgsMock).toHaveBeenCalledWith('yarn1')
+    expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('yarn1', dir)
+  })
+
+  it('should report a missing package manager binary', async () => {
+    spawnMock.mockReturnValueOnce({
+      on: (event, callback): void => {
+        // oxlint-disable-next-line vitest/no-conditional-in-test, node/callback-return -- replay the error event of a missing binary
+        if (event === 'error') callback(new Error('spawn pnpm ENOENT'))
+      },
+    })
+
+    const dir = createProject({ vuepress: '^2.0.0' })
+
+    await expect(updateProject(dir)).rejects.toThrow(
+      'Failed to run "pnpm install": spawn pnpm ENOENT',
     )
   })
 

@@ -4,6 +4,8 @@ import path from 'node:path'
 
 export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn' | 'yarn1'
 
+const PACKAGE_MANAGERS = new Set(['bun', 'npm', 'pnpm', 'yarn'])
+
 const globalCache = new Map<string, boolean>()
 const localCache = new Map<string, PackageManager>()
 
@@ -13,16 +15,34 @@ const YARN_LOCK = 'yarn.lock'
 const PNPM_LOCK = 'pnpm-lock.yaml'
 const BUN_LOCK = 'bun.lockb'
 
+const isPackageManager = (value: string): value is PackageManager =>
+  PACKAGE_MANAGERS.has(value)
+
+/**
+ * Get the executable name of a package manager.
+ *
+ * Yarn Classic is not a separate binary, it is the `yarn` binary with a 1.x
+ * version.
+ *
+ * @param packageManager Package manager
+ * @returns The executable name
+ */
+export const getPackageManagerBinary = (
+  packageManager: PackageManager,
+): string => (packageManager === 'yarn1' ? 'yarn' : packageManager)
+
 const isInstalled = (packageManager: PackageManager): boolean => {
   try {
-    const bin = packageManager === 'yarn1' ? 'yarn' : packageManager
-
-    const result = spawnSync(`${bin} --version`, {
-      shell: true,
-    })
+    const result = spawnSync(
+      getPackageManagerBinary(packageManager),
+      ['--version'],
+      {
+        shell: process.platform === 'win32',
+      },
+    )
 
     if (packageManager === 'yarn1')
-      return result.stdout.toString().startsWith('1')
+      return result.stdout.toString().trim().startsWith('1.')
 
     return result.status === 0
   } catch {
@@ -60,13 +80,20 @@ const readPackageManagerSetting = (dir: string): PackageManager | null => {
   if (!existsSync(configPath)) return null
 
   try {
-    const { packageManager: packageManagerSettings } = JSON.parse(
+    const { packageManager } = JSON.parse(
       readFileSync(configPath, 'utf-8'),
-    ) as Record<string, unknown> & { packageManager?: string }
+    ) as Record<string, unknown>
 
-    if (!packageManagerSettings) return null
+    if (typeof packageManager !== 'string') return null
 
-    return packageManagerSettings.split('@')[0] as PackageManager
+    const [name, version] = packageManager.split('@')
+
+    // Ignore an unknown or crafted package manager, and keep searching the
+    // parents instead of running it as a command later.
+    if (!isPackageManager(name)) return null
+
+    // Yarn Classic shares the `yarn` binary but uses different commands.
+    return name === 'yarn' && version?.startsWith('1.') ? 'yarn1' : name
   } catch {
     // Ignore an invalid package.json, and keep searching the parents
     return null
@@ -186,28 +213,36 @@ export const getPackageManager = (
   getTypeofLockFile(cwd, deep) ||
   (isPackageManagerInstalled('pnpm')
     ? 'pnpm'
-    : isPackageManagerInstalled('yarn')
-      ? 'yarn'
-      : isPackageManagerInstalled('bun')
-        ? 'bun'
-        : 'npm')
+    : isPackageManagerInstalled('yarn1')
+      ? 'yarn1'
+      : isPackageManagerInstalled('yarn')
+        ? 'yarn'
+        : isPackageManagerInstalled('bun')
+          ? 'bun'
+          : 'npm')
 
-export const getUpdateCommand = (packageManager: PackageManager): string => {
+/**
+ * Get the arguments of the update command.
+ *
+ * @param packageManager Package manager
+ * @returns The arguments of the update command
+ */
+export const getUpdateArgs = (packageManager: PackageManager): string[] => {
   switch (packageManager) {
     case 'pnpm': {
-      return 'pnpm update'
+      return ['update']
     }
     case 'yarn1': {
-      return 'yarn upgrade'
+      return ['upgrade']
     }
     case 'yarn': {
-      return 'yarn up'
+      return ['up']
     }
     case 'bun': {
-      return 'bun update'
+      return ['update']
     }
     default: {
-      return 'npm update'
+      return ['update']
     }
   }
 }
