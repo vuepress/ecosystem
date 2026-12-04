@@ -90,8 +90,10 @@ const createConfig = (): SearchClientConfig => ({
   store: { 0: '/page.html' },
 })
 
+let container: HTMLDivElement | undefined
+
 const mountSearchModal = async (): Promise<VueWrapper> => {
-  const container = document.createElement('div')
+  container = document.createElement('div')
 
   document.body.append(container)
 
@@ -158,5 +160,6 @@ describe('search modal accessibility', () => {
     expect(wrapper.html()).not.toContain('aria-labeledby')
 
     wrapper.unmount()
+    container?.remove()
   })
 })
