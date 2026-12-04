@@ -266,7 +266,7 @@ describe(getSidebarInfo, () => {
     }
   })
 
-  it('should build the page map only once for the same pages array', async () => {
+  it('should build the page map only once per call', async () => {
     const app = await createTestApp({
       files: {
         'README.md': '---\ntitle: Home\n---\n',
@@ -280,19 +280,50 @@ describe(getSidebarInfo, () => {
     try {
       const setPage = vi.spyOn(Map.prototype, 'set')
       const pages = new Set<unknown>(app.pages)
-      const options = { pages: app.pages, sorters, scope: '' }
 
-      // the page map is cached by the pages array reference, so repeating the
-      // call with the same pages must not rebuild it
-      getSidebarInfo(options)
-      getSidebarInfo(options)
+      // every page of the site enters the page map exactly once, even though
+      // the sidebar has nested directories
+      getSidebarInfo({ pages: app.pages, sorters, scope: '' })
 
-      // every page of the site enters a page map exactly once
       expect(
         setPage.mock.calls.filter(([, value]) => pages.has(value)),
       ).toHaveLength(app.pages.length)
     } finally {
       vi.restoreAllMocks()
+      app.cleanup()
+    }
+  })
+
+  it('should reflect the pages added to the pages array after a previous call', async () => {
+    const app = await createTestApp({
+      files: {
+        'guide/README.md': '---\ntitle: Guide\ndir:\n  link: true\n---\n',
+        'guide/a.md': '---\ntitle: A\n---\n',
+      },
+    })
+
+    try {
+      const options = { pages: app.pages, sorters, scope: 'guide/' }
+
+      // warm up the sidebar information of the first call
+      getSidebarInfo(options)
+
+      // the dev server appends the page to the pages array in place, so the
+      // next call must not reuse the page map of the first one
+      app.pages.push({
+        path: '/guide/b.html',
+        filePathRelative: 'guide/b.md',
+        title: 'B',
+        frontmatter: { title: 'B' },
+        data: {},
+      } as unknown as (typeof app.pages)[number])
+
+      expect(getSidebarInfo(options)).toMatchObject([
+        { type: 'file', filename: 'a.md' },
+        { type: 'file', filename: 'b.md' },
+        { type: 'file', filename: 'README.md' },
+      ])
+    } finally {
       app.cleanup()
     }
   })
