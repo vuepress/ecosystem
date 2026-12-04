@@ -154,7 +154,7 @@ It returns a `TwoslashTypesCache`, which reads and writes the result of a code s
 
 ### resolveTypeScriptPaths
 
-It reads the `compilerOptions.paths` of the `tsconfig.json` of the working directory and resolves them against its `baseUrl`. It returns `null` when the file does not exist or cannot be parsed, and a `TypeScriptPaths`, i.e. a `Record<string, string[]>`, otherwise.
+It reads the `compilerOptions.paths` of the `tsconfig.json` of the working directory. The file is parsed with [get-tsconfig](https://github.com/privatenumber/get-tsconfig), so JSONC syntax and `extends` are supported. The paths are resolved against `baseUrl` when it is set, otherwise against the directory of the `tsconfig.json`. It returns `null` when the file does not exist or cannot be parsed, and a `TypeScriptPaths`, i.e. a `Record<string, string[]>`, otherwise.
 
 ## Client API
 

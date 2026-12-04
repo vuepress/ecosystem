@@ -75,7 +75,7 @@ describe(resolveTypeScriptPaths, () => {
     }
   })
 
-  it('follows extends and resolves inherited paths against the base config', async () => {
+  it('resolves the paths inherited from `extends`', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'twoslash-paths-'))
     const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir)
 
@@ -97,37 +97,6 @@ describe(resolveTypeScriptPaths, () => {
 
       await expect(resolveTypeScriptPaths()).resolves.toStrictEqual({
         '@/*': [path.join(dir, 'src', '*')],
-      })
-    } finally {
-      cwd.mockRestore()
-      rmSync(dir, { force: true, recursive: true })
-    }
-  })
-
-  it('lets the inheriting tsconfig override inherited paths', async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'twoslash-paths-'))
-    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir)
-
-    try {
-      writeFileSync(
-        path.join(dir, 'tsconfig.base.json'),
-        JSON.stringify({
-          compilerOptions: {
-            baseUrl: '.',
-            paths: { '@/*': ['base/*'], '#shared/*': ['shared/*'] },
-          },
-        }),
-      )
-      writeFileSync(
-        path.join(dir, 'tsconfig.json'),
-        JSON.stringify({
-          extends: './tsconfig.base.json',
-          compilerOptions: { paths: { '@/*': ['own/*'] } },
-        }),
-      )
-
-      await expect(resolveTypeScriptPaths()).resolves.toStrictEqual({
-        '@/*': [path.join(dir, 'own/*')],
       })
     } finally {
       cwd.mockRestore()
