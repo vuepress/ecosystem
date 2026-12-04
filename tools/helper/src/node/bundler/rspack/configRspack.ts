@@ -42,8 +42,9 @@ export const configRspack = (
       isBuild,
     ): RspackConfiguration | void => {
       const result = originalConfigRspack?.(config, isServer, isBuild)
+      const updatedConfig = result ?? config
 
-      configureRspack(config, isServer, isBuild)
+      configureRspack(updatedConfig, isServer, isBuild)
 
       return result
     }
