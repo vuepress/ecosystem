@@ -1,6 +1,7 @@
+// @vitest-environment happy-dom
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-// @vitest-environment happy-dom
 import type { VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
