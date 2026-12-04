@@ -6,8 +6,8 @@
 
 .code-block-with-title {
   div[class*='language-'] {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
 
     &::before {
       display: none;
@@ -20,8 +20,9 @@
 
   margin: 0.75rem 0 -0.75rem;
   padding: 0.5rem 1rem;
-  border-bottom: solid 1px var(--code-title-divider);
-  border-radius: var(--code-border-radius) var(--code-border-radius) 0 0;
+  border-block-end: solid 1px var(--code-title-divider);
+  border-start-start-radius: var(--code-border-radius);
+  border-start-end-radius: var(--code-border-radius);
 
   background: var(--code-title-c-bg);
   color: var(--code-title-c-text);

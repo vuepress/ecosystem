@@ -24,8 +24,8 @@ div[class*='language-'] {
     content: attr(data-ext);
 
     position: absolute;
+    inset-inline-end: 1em;
     top: 0.8em;
-    right: 1em;
     z-index: 3;
 
     color: var(--code-c-text);
