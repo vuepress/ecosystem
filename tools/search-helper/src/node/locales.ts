@@ -131,7 +131,7 @@ export const searchLocaleInfo: DefaultLocaleInfo<SearchLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       cancel: 'Скасувати',
       placeholder: 'Пошук',
