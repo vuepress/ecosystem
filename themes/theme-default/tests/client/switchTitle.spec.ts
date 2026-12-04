@@ -43,20 +43,21 @@ describe('appearance switch', () => {
     const button = await renderSwitch()
 
     expect(button.getAttribute('aria-checked')).toBe('false')
-    expect(button.getAttribute('title')).toBeTruthy()
+    expect(button.getAttribute('title')).toBe('Switch to dark theme')
   })
 
   it('should render the opposite action title in dark mode', async () => {
     const button = await renderSwitch({ appearance: 'force-dark' })
 
     expect(button.getAttribute('aria-checked')).toBe('true')
-    expect(button.getAttribute('title')).toBeTruthy()
+    expect(button.getAttribute('title')).toBe('Switch to light theme')
   })
 
   it('should describe the actions of both modes with different titles', async () => {
     const light = await renderSwitch()
     const dark = await renderSwitch({ appearance: 'force-dark' })
 
-    expect(light.getAttribute('title')).not.toBe(dark.getAttribute('title'))
+    expect(light.getAttribute('title')).toBe('Switch to dark theme')
+    expect(dark.getAttribute('title')).toBe('Switch to light theme')
   })
 })
