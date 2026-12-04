@@ -19,15 +19,15 @@ generated: they live in themes/theme-default/src/client/styles/vars.css and
 differ from the VitePress ones (`--vp-font-family-base`).
 
 Usage:
-    scripts/subsetFonts.py  # `uv` installs the dependencies from the header
-    pnpm lint               # required: normalizes the generated CSS
+    ./scripts/subsetFonts.py  # `uv` installs the dependencies from the header
+    pnpm lint                 # required: normalizes the generated CSS
 
 Without uv, install the dependencies (`python -m pip install fonttools==4.63.0
 brotli`) and run `python3 scripts/subsetFonts.py` instead.
 
-fonttools is pinned on purpose: 4.64 kept every `name` table record by default
-instead of IDs 0-6 only, so newer versions produce larger subsets that are no
-longer byte-identical to the committed woff2 files.
+fonttools is pinned on purpose: the committed subsets were produced with 4.63.0,
+and 4.69 changed the default `name` table ID set from IDs 0-6 to every ID, which
+makes later versions write larger subsets that are no longer byte-identical.
 """
 
 import io
@@ -79,7 +79,7 @@ WEBFONT_IMPORT = """\
 # and WebKit performs this fallback relative to the first face of the first
 # family in the stack (FontCascadeFonts::findBestFallbackFont), i.e. relative
 # to Inter, whose fallback chain reaches Hiragino, Helvetica and Lucida Grande
-# first. The faces below make the system font that base: U+10FFFF is
+# first. The faces below make the system font that base instead: U+10FFFF is
 # a noncharacter, so they never draw anything themselves and do not affect
 # the primary font used for metrics (the face covering U+0020), and other
 # engines never load them. WebKit orders the faces of a family last-declared-
@@ -188,8 +188,11 @@ def build_subsets(release: Path, subsets: dict[str, str]) -> None:
             # keep the OFL license notice (13) and url (14) name records that
             # upstream embeds: the subsets are Modified Versions, and OFL §2
             # requires the license to travel with every copy - including the
-            # ones Vite copies into users' publicly served site builds
-            options.name_IDs = [*options.name_IDs, 13, 14]
+            # ones Vite copies into users' publicly served site builds.
+            # Listed explicitly instead of extending the default: newer fonttools
+            # versions keep every name record by default, which would bloat the
+            # subsets whenever the pin is lifted.
+            options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
             font = subset.load_font(release / file, options)
             subsetter = subset.Subsetter(options)
             subsetter.populate(unicodes=parse_ranges(value) | {ZERO_WIDTH_SPACE})
@@ -257,9 +260,9 @@ def write_css(subsets: dict[str, str], cjk_exclusions: set[int]) -> None:
 
 
 def main() -> None:
-    subsets: dict[str, str] = json.loads(SUBSETS_JSON.read_text())
-    # the source note is metadata only, it is not a subset definition
-    subsets.pop("_comment", None)
+    raw: dict[str, str] = json.loads(SUBSETS_JSON.read_text())
+    # keys starting with "_" are metadata only, not subset definitions
+    subsets = {key: value for key, value in raw.items() if not key.startswith("_")}
     cjk_exclusions = parse_ranges(subsets.pop("cjkExclusions"))
     release = download_release()
     check_coverage(release, subsets)
