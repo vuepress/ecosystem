@@ -74,8 +74,6 @@ export interface SearchWorker {
 const ERR_MSG = 'Canceled because of new search request.'
 const FAILED_MSG = 'Search Worker failed to load or crashed.'
 
-// the worker constructor is resolved at creation time, so that the client
-// config does not have to be read at module scope
 const createWorker = (): Worker => {
   const { createDevWorker, options } = getSearchClientConfig()
 

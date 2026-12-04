@@ -482,6 +482,8 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 
 搜索框与搜索结果共享同一个 Worker。`getSearchWorker()` 返回该 Worker，并在首次调用时创建它，从而在用户打开搜索前不会下载并解析索引。加载失败或崩溃的 Worker 会被下一次调用替换。
 
+返回的 Worker 是 `SharedSearchWorker`，不暴露 `terminate()`；如需停止请使用 `terminateSearchWorker()`。
+
 `terminateSearchWorker()` 停止共享的 Worker 并重置，下一次调用 `getSearchWorker()` 时会创建新的 Worker。
 
 ### defineSearchConfig、injectSearchConfig 与 useSearchOptions

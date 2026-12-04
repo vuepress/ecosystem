@@ -1,7 +1,7 @@
 import { startsWith } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { Ref } from 'vue'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useData } from 'vuepress/client'
 
 import { getSearchClientConfig } from '../define.js'
@@ -55,8 +55,10 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
       }
     }
 
-    watchImmediate([queries, routeLocale], ([newQueries]) => {
-      performSuggestion(newQueries.join(' '))
+    onMounted(() => {
+      watchImmediate([queries, routeLocale], ([newQueries]) => {
+        performSuggestion(newQueries.join(' '))
+      })
     })
   }
 

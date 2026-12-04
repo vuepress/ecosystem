@@ -144,8 +144,11 @@ export default defineComponent({
           if (value) {
             // Create the shared worker as soon as the modal opens, so that the
             // first query does not wait for the search index to be loaded
-            getSearchWorker()
-            inputElement.value?.focus()
+            try {
+              getSearchWorker()
+            } finally {
+              inputElement.value?.focus()
+            }
           }
         },
         { flush: 'post', immediate: true },

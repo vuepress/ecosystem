@@ -1,6 +1,6 @@
 import { useDebounceFn, watchImmediate } from '@vueuse/core'
 import type { Ref } from 'vue'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vuepress/client'
 
 import type { SearchResult } from '../../shared/index.js'
@@ -58,9 +58,11 @@ export const useResults = (queries: Ref<string[]>): Results => {
     { maxWait: 5000 },
   )
 
-  watchImmediate([queries, routeLocale], ([newQueries]) =>
-    performSearch(newQueries.join(' ')),
-  )
+  onMounted(() => {
+    watchImmediate([queries, routeLocale], ([newQueries]) =>
+      performSearch(newQueries.join(' ')),
+    )
+  })
 
   return {
     isSearching,

@@ -35,10 +35,13 @@ let sharedWorker: SearchWorker | null = null
  */
 export const getSearchWorker = (): SharedSearchWorker => {
   if (!sharedWorker) {
-    sharedWorker = createSearchWorker(() => {
+    const worker: SearchWorker = createSearchWorker(() => {
       // A crashed worker never answers again, so it must not be reused
-      sharedWorker = null
+      if (sharedWorker === worker) sharedWorker = null
+      worker.terminate()
     })
+
+    sharedWorker = worker
   }
 
   return sharedWorker

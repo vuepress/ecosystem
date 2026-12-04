@@ -482,6 +482,8 @@ The optional `onFailure` callback is called when the worker fails to load or cra
 
 The search box and the search results share one worker. `getSearchWorker()` returns it, and creates it on the first call, so that the index is not downloaded and parsed before the user opens the search. A worker that failed to load or crashed is replaced by the next call.
 
+The returned worker is a `SharedSearchWorker` and does not expose `terminate()`, use `terminateSearchWorker()` to stop it.
+
 `terminateSearchWorker()` stops the shared worker and resets it, so that the next `getSearchWorker()` call creates a new one.
 
 ### defineSearchConfig, injectSearchConfig and useSearchOptions
