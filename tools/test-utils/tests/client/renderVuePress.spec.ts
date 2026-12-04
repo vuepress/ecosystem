@@ -33,6 +33,39 @@ const Probe = defineComponent({
   },
 })
 
+const SsrProbe = defineComponent({
+  name: 'SsrProbe',
+  setup: (): (() => VNode) => () =>
+    h('span', { class: 'ssr' }, String(getSsrFlag())),
+})
+
+// A gate lets a test hold an async enhance hook open and release it later, so
+// that two renders can overlap deterministically.
+const createEnhanceGate = (): {
+  enhance: () => Promise<void>
+  release: () => void
+  started: Promise<void>
+} => {
+  let releaseGate!: () => void
+  const gate = new Promise<void>((resolve) => {
+    releaseGate = resolve
+  })
+  let markStarted!: () => void
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve
+  })
+
+  return {
+    enhance: async (): Promise<void> => {
+      markStarted()
+
+      await gate
+    },
+    release: releaseGate,
+    started,
+  }
+}
+
 describe(renderVuePress, () => {
   it('should render the component with client data', async () => {
     const html = await renderVuePress({
@@ -189,6 +222,127 @@ describe(renderVuePress, () => {
       expect(getSsrFlag()).toBe(false)
     } finally {
       warn.mockRestore()
+    }
+  })
+
+  it('should restore the SSR flag when an enhance hook throws', async () => {
+    setSsr(false)
+
+    const client = await createTestClient({
+      clientConfigs: [
+        {
+          enhance: (): Promise<void> =>
+            Promise.reject(new Error('enhance failed')),
+        },
+      ],
+      content: '<p>Hello</p>',
+    })
+
+    await expect(client.renderToString()).rejects.toThrow('enhance failed')
+
+    expect(getSsrFlag()).toBe(false)
+  })
+
+  it('should delete the SSR flag when it is not set before rendering', async () => {
+    delete (globalThis as Record<string, unknown>).__VUEPRESS_SSR__
+
+    try {
+      await renderVuePress({ content: '<p>Hello</p>' })
+
+      expect('__VUEPRESS_SSR__' in globalThis).toBe(false)
+    } finally {
+      setSsr(false)
+    }
+  })
+
+  it('should keep the SSR flag until every concurrent render finishes', async () => {
+    setSsr(false)
+
+    const firstGate = createEnhanceGate()
+    const secondGate = createEnhanceGate()
+
+    const firstClient = await createTestClient({
+      clientConfigs: [{ enhance: firstGate.enhance }],
+      rootComponent: SsrProbe,
+    })
+    const secondClient = await createTestClient({
+      clientConfigs: [{ enhance: secondGate.enhance }],
+      rootComponent: SsrProbe,
+    })
+
+    const first = firstClient.renderToString()
+    const second = secondClient.renderToString()
+
+    try {
+      await Promise.all([firstGate.started, secondGate.started])
+
+      firstGate.release()
+
+      await expect(first).resolves.toContain('<span class="ssr">true</span>')
+
+      // The flag is still needed by the second render.
+      expect(getSsrFlag()).toBe(true)
+
+      secondGate.release()
+
+      await expect(second).resolves.toContain('<span class="ssr">true</span>')
+
+      // The last render restores the value captured before the first one.
+      expect(getSsrFlag()).toBe(false)
+    } finally {
+      firstGate.release()
+      secondGate.release()
+      await Promise.allSettled([first, second])
+      setSsr(false)
+    }
+  })
+
+  it('should keep the SSR flag until a failed concurrent render finishes', async () => {
+    setSsr(false)
+
+    const failingGate = createEnhanceGate()
+    const passingGate = createEnhanceGate()
+
+    const failingClient = await createTestClient({
+      clientConfigs: [
+        {
+          enhance: async (): Promise<void> => {
+            await failingGate.enhance()
+
+            throw new Error('enhance failed')
+          },
+        },
+      ],
+      rootComponent: SsrProbe,
+    })
+    const passingClient = await createTestClient({
+      clientConfigs: [{ enhance: passingGate.enhance }],
+      rootComponent: SsrProbe,
+    })
+
+    const failing = failingClient.renderToString()
+    const passing = passingClient.renderToString()
+
+    try {
+      await Promise.all([failingGate.started, passingGate.started])
+
+      failingGate.release()
+
+      await expect(failing).rejects.toThrow('enhance failed')
+
+      // The other render still needs the flag.
+      expect(getSsrFlag()).toBe(true)
+
+      passingGate.release()
+
+      await expect(passing).resolves.toContain('<span class="ssr">true</span>')
+
+      expect(getSsrFlag()).toBe(false)
+    } finally {
+      failingGate.release()
+      passingGate.release()
+      await Promise.allSettled([failing, passing])
+      setSsr(false)
     }
   })
 

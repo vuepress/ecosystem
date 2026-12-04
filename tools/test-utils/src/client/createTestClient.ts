@@ -125,7 +125,6 @@ export interface TestClient {
 interface TestClientContext {
   clientConfigs: ClientConfig[]
   clientData: ClientData
-  enhanceResults: Promise<void>[]
   router: Router
   siteData: Ref<SiteData>
   updateHead: () => void
@@ -147,6 +146,16 @@ const globals = globalThis as Record<string, unknown>
  */
 export const setSsr = (ssr: boolean): void => {
   globals.__VUEPRESS_SSR__ = ssr
+}
+
+// The global can only hold one value, so it is restored once every concurrent
+// render has finished.
+let activeRenders = 0
+let ssrBeforeFirstRender: unknown
+
+const restoreSsr = (): void => {
+  if (ssrBeforeFirstRender === undefined) delete globals.__VUEPRESS_SSR__
+  else globals.__VUEPRESS_SSR__ = ssrBeforeFirstRender
 }
 
 const createPageData = (
@@ -305,11 +314,8 @@ const setupClientConfigs = async (
   context: TestClientContext,
   app: App,
 ): Promise<void> => {
-  const { clientConfigs, enhanceResults, router, siteData } = context
-
-  // Drop the enhance hooks of the previous render, so that they are not
-  // awaited again by this one.
-  enhanceResults.length = 0
+  const { clientConfigs, router, siteData } = context
+  const enhanceResults: Promise<void>[] = []
 
   for (const clientConfig of clientConfigs) {
     const result = clientConfig.enhance?.({ app, router, siteData })
@@ -386,7 +392,9 @@ const renderClient = async (
   rootComponent: Component | undefined,
   ssr: boolean | undefined,
 ): Promise<string> => {
-  const previousSsr = globals.__VUEPRESS_SSR__
+  if (activeRenders === 0) ssrBeforeFirstRender = globals.__VUEPRESS_SSR__
+
+  activeRenders += 1
 
   setSsr(ssr ?? true)
 
@@ -405,7 +413,9 @@ const renderClient = async (
 
     return await render(app)
   } finally {
-    globals.__VUEPRESS_SSR__ = previousSsr
+    activeRenders -= 1
+
+    if (activeRenders === 0) restoreSsr()
   }
 }
 
@@ -476,7 +486,6 @@ export const createTestClient = async (
   const context: TestClientContext = {
     clientConfigs,
     clientData,
-    enhanceResults: [],
     router,
     siteData,
     updateHead,

@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { VNode } from 'vue'
 import { defineComponent, h, inject, onMounted, ref } from 'vue'
 import { usePageData, useSiteLocaleData } from 'vuepress/client'
 
+import { createTestClient } from '../../src/client/createTestClient.js'
 import { mountVuePress } from '../../src/client/mountVuePress.js'
 
 const Counter = defineComponent({
@@ -152,5 +153,67 @@ describe(mountVuePress, () => {
 
     wrapper.unmount()
     container.remove()
+  })
+
+  it('should reject and clean up the mounted DOM when an enhance hook throws', async () => {
+    const container = document.createElement('div')
+
+    document.body.append(container)
+
+    const client = await createTestClient({
+      clientConfigs: [
+        {
+          enhance: (): Promise<void> =>
+            Promise.reject(new Error('enhance failed')),
+        },
+      ],
+      content: Counter,
+    })
+
+    await expect(client.mount({ attachTo: container })).rejects.toThrow(
+      'enhance failed',
+    )
+
+    // @vue/test-utils appends its app container to `attachTo` on mount, and
+    // only removes it when the wrapper is unmounted.
+    expect(container.childElementCount).toBe(0)
+
+    container.remove()
+  })
+
+  it('should not await the enhance hooks of a failed render', async () => {
+    const enhance = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('first enhance failed'))
+      .mockResolvedValue(undefined)
+
+    const client = await createTestClient({
+      clientConfigs: [{ enhance }],
+      content: Counter,
+    })
+
+    await expect(client.renderToString()).rejects.toThrow(
+      'first enhance failed',
+    )
+
+    const wrapper = await client.mount()
+
+    expect(wrapper.find('.counter').text()).toBe('0')
+  })
+
+  it('should mount again on the same client', async () => {
+    const enhance = vi.fn<() => void>()
+
+    const client = await createTestClient({
+      clientConfigs: [{ enhance }],
+      content: Counter,
+    })
+
+    const first = await client.mount()
+    const second = await client.mount()
+
+    expect(first.find('.counter').text()).toBe('0')
+    expect(second.find('.counter').text()).toBe('0')
+    expect(enhance).toHaveBeenCalledTimes(2)
   })
 })
