@@ -13,9 +13,14 @@
 export const isFocusingTextControl = (target: EventTarget): boolean => {
   if (!(target instanceof Element)) return false
 
+  const { activeElement } = document
+
+  if (!(activeElement instanceof HTMLElement)) return false
+
+  if (activeElement !== target && !activeElement.contains(target)) return false
+
   return (
-    document.activeElement === target &&
-    (['TEXTAREA', 'SELECT', 'INPUT'].includes(target.tagName) ||
-      target.hasAttribute('contenteditable'))
+    ['TEXTAREA', 'SELECT', 'INPUT'].includes(activeElement.tagName) ||
+    activeElement.isContentEditable
   )
 }
