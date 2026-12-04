@@ -91,6 +91,24 @@ describe(getTypeofLockFile, () => {
       getTypeofLockFile(path.resolve(fixtures, 'lock-file/bun-npm'), false),
     ).toBe('bun')
   })
+
+  it('should prefer bun over a yarn classic lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/bun-classic-yarn'),
+        false,
+      ),
+    ).toBe('bun')
+  })
+
+  it('should prefer yarn berry over a bun lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/yarn-berry-bun'),
+        false,
+      ),
+    ).toBe('yarn')
+  })
 })
 
 describe(isPackageManagerInstalled, () => {

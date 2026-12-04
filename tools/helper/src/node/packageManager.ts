@@ -253,15 +253,15 @@ const getLockFileTypeInDir = (dir: string): DetectedPackageManager | null => {
 /**
  * Get the type of lock file
  *
- * The lock files of the maintained package managers are checked in the order
- * pnpm, Yarn Berry, Bun and npm. The content of `yarn.lock` is checked to tell
- * Yarn Berry and Yarn Classic apart, and Yarn Classic is only reported when no
- * maintained package manager is detected.
+ * Within a directory, the lock files of the maintained package managers are
+ * checked in the order pnpm, Yarn Berry, Bun and npm. The content of
+ * `yarn.lock` is checked to tell Yarn Berry and Yarn Classic apart, and Yarn
+ * Classic is only reported when no maintained package manager is detected.
  *
  * 获取锁文件的类型
  *
- * 按 pnpm、Yarn Berry、Bun、npm 的顺序检查仍在维护的包管理器的锁文件。会检查 `yarn.lock` 的内容，以区分 Yarn
- * Berry 与 Yarn 经典版，并且只有在没有检测到仍在维护的包管理器时才会返回 Yarn 经典版。
+ * 在同一个目录中，按 pnpm、Yarn Berry、Bun、npm 的顺序检查仍在维护的包管理器的锁文件。会检查 `yarn.lock` 的内容，以区分
+ * Yarn Berry 与 Yarn 经典版，并且只有在没有检测到仍在维护的包管理器时才会返回 Yarn 经典版。
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索

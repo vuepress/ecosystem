@@ -215,6 +215,17 @@ describe(getTypeofLockFile, () => {
 
     expect(getTypeofLockFile(dir, false)).toBe('yarn1')
   })
+
+  it('should assume yarn berry when yarn.lock cannot be read', () => {
+    const dir = createTempDir()
+
+    // A directory named yarn.lock makes readFileSync throw, like an unreadable
+    // file does on every platform.
+    mkdirSync(path.join(dir, 'yarn.lock'))
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+
+    expect(getTypeofLockFile(dir, false)).toBe('yarn')
+  })
 })
 
 describe(getPackageManager, () => {

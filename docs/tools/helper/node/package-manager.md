@@ -31,7 +31,7 @@ Detect the package manager used by a project.
 
 The `packageManager` field of the closest `package.json` is checked first, then the closest lock file, and the globally installed package managers are used as the last resort.
 
-The `packageManager` field always wins over a lock file. When several lock files exist, maintained package managers are preferred in this order:
+The `packageManager` field always wins over a lock file. When several lock files exist in the same directory, maintained package managers are preferred in this order:
 
 ```plain
 pnpm > yarn (Berry) > bun > npm > yarn1
@@ -65,7 +65,7 @@ const getPackageManagerSetting: (
 
 Get the type of the closest lock file.
 
-The lock files are checked in the same priority order: pnpm, yarn (Berry), bun, npm, and finally yarn1.
+Within a directory, the lock files are checked in the same priority order: pnpm, yarn (Berry), bun, npm, and finally yarn1.
 
 ```ts
 const getTypeofLockFile: (
