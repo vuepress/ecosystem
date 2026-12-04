@@ -3,6 +3,7 @@ import { onMounted, onUpdated, type TemplateRef, watch } from 'vue'
 import { useRoute } from 'vuepress/client'
 
 import type { ThemeConfig, OutlineItem } from '../../shared/index.js'
+import { decodePath } from '../utils/index.js'
 
 // cached list of anchor elements from resolveHeaders
 const resolvedHeaders: { element: HTMLHeadElement; link: string }[] = []
@@ -70,12 +71,24 @@ export const useActiveAnchor = (
   let prevActiveLink: HTMLAnchorElement | null = null
 
   const activateLink = (hash: string | null): void => {
-    const activeLink =
-      hash != null
-        ? (container.value?.querySelector<HTMLAnchorElement>(
-            `a[href$="${decodeURIComponent(hash)}"]`,
-          ) ?? null)
-        : null
+    // the hash of the route is the decoded id of the heading, so decode it
+    // safely first (a literal `%` makes the decoder throw). Compare the
+    // attribute value instead of building a selector: the id may contain
+    // quotes or backslashes that break the selector, and the outline link must
+    // match the id exactly, otherwise a heading whose id ends with the hash of
+    // another heading is activated as well
+    let activeLink: HTMLAnchorElement | null = null
+
+    if (hash != null && container.value) {
+      const decodedHash = decodePath(hash)
+
+      activeLink =
+        [
+          ...container.value.querySelectorAll<HTMLAnchorElement>(
+            'a.outline-link',
+          ),
+        ].find((link) => link.getAttribute('href') === decodedHash) ?? null
+    }
 
     if (activeLink === prevActiveLink) return
 
