@@ -86,3 +86,10 @@ div[class*='language-'] {
   margin-right: var(--code-line-number-width);
   margin-left: 0;
 }
+
+/* An explicit LTR island inside an RTL page keeps its gutter on the left, so
+   the reservation has to resolve with the island direction again. */
+[dir='ltr'] div[class*='language-'].line-numbers-mode pre {
+  margin-right: 0;
+  margin-left: var(--code-line-number-width);
+}
