@@ -1,3 +1,5 @@
+const attrRegexCache = new Map<string, RegExp>()
+
 /**
  * Resolve attribute value from code block info string
  *
@@ -13,11 +15,18 @@
  * @returns The attribute value or null if not found / 属性值，如果未找到则返回 null
  */
 export const resolveAttr = (info: string, attr: string): string | null => {
-  // try to match specified attr mark
-  const pattern = `\\b${attr}\\s*=\\s*(?<quote>['"])(?<content>.+?)\\k<quote>(\\s|$)`
-  const regex = new RegExp(pattern, 'iu')
-  const match = info.match(regex)
+  let regex = attrRegexCache.get(attr)
+
+  if (!regex) {
+    // `attr` is a plain attribute name, so its regular expression characters
+    // must be escaped instead of acting as wildcards
+    const escapedAttr = attr.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
+    const pattern = `\\b${escapedAttr}\\s*=\\s*(?<quote>['"])(?<content>.+?)\\k<quote>(\\s|$)`
+
+    regex = new RegExp(pattern, 'iu')
+    attrRegexCache.set(attr, regex)
+  }
 
   // return content if matched, null if not specified
-  return match?.groups!.content ?? null
+  return info.match(regex)?.groups!.content ?? null
 }
