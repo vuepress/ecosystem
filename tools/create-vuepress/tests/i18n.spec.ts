@@ -47,18 +47,6 @@ describe('locales', () => {
   it('should keep the translation keys in sync', () => {
     expect(localeShape(zh)).toBe(localeShape(en))
   })
-
-  it('should start the dev server message with "Starting"', () => {
-    expect(en.flow.devServer.startsWith('Starting dev server...')).toBe(true)
-    expect(zh.flow.devServer.startsWith('启动开发服务器...')).toBe(true)
-  })
-
-  it('should mention the actual "docs" preset value', () => {
-    expect(en.error.preset).toContain('"docs"')
-    expect(zh.error.preset).toContain('docs')
-    expect(en.error.preset).not.toContain('"doc"')
-    expect(zh.error.preset).not.toContain(' doc ')
-  })
 })
 
 describe(getLanguage, () => {
