@@ -19,7 +19,8 @@ import {
 } from '@vuepress/theme-helper'
 import type { Theme } from 'vuepress/core'
 import { isPlainObject, isString } from 'vuepress/shared'
-import { fs, getDirname, path } from 'vuepress/utils'
+import type { TemplateRenderer } from 'vuepress/utils'
+import { fs, getDirname, path, templateRenderer } from 'vuepress/utils'
 
 import type { ClassicThemeLocaleOptions } from '../shared/index.js'
 import type { ClassicThemePluginsOptions } from './typings.js'
@@ -36,6 +37,36 @@ const [componentFiles, composableFiles, utilFiles] = await Promise.all([
   fs.readdir(path.resolve(__dirname, '../client/composables')),
   fs.readdir(path.resolve(__dirname, '../client/utils')),
 ])
+
+/**
+ * Create the build template renderer which injects the color mode options
+ *
+ * The values are baked into the HTML at build time, so the inline script of the
+ * template can apply them before the first paint instead of waiting for the
+ * client-side hydration.
+ *
+ * 创建注入色彩模式配置的构建模板渲染器
+ *
+ * 这些值在构建期写入 HTML，因此模板里的内联脚本可以在首屏渲染前应用它们，而不必等待客户端 hydration。
+ *
+ * @param options - Theme options / 主题配置项
+ * @returns The template renderer / 模板渲染器
+ */
+const createTemplateBuildRenderer =
+  (options: ClassicThemeOptions): TemplateRenderer =>
+  (template, context) =>
+    templateRenderer(
+      template
+        .replace(
+          'data-color-mode="auto"',
+          () => `data-color-mode="${options.colorMode ?? 'auto'}"`,
+        )
+        .replace(
+          'data-color-mode-switch="true"',
+          () => `data-color-mode-switch="${options.colorModeSwitch !== false}"`,
+        ),
+      context,
+    )
 
 export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
   /** Deployed hostname */
@@ -66,6 +97,8 @@ export const classicTheme = ({
     userStyle: '.vuepress/styles/index.scss',
 
     templateBuild: path.resolve(__dirname, '../../templates/build.html'),
+
+    templateBuildRenderer: createTemplateBuildRenderer(localeOptions),
 
     alias: {
       // use alias to make all components replaceable
