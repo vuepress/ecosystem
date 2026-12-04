@@ -20,7 +20,7 @@ div[class*='language-'] {
 
     &::before {
       position: absolute;
-      left: 10px;
+      inset-inline-start: 10px;
     }
 
     &.remove {
@@ -44,6 +44,6 @@ div[class*='language-'] {
   }
 
   &.line-numbers-mode .line.diff::before {
-    left: 4px;
+    inset-inline-start: 4px;
   }
 }

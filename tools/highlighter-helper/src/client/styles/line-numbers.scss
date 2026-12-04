@@ -15,32 +15,34 @@ div[class*='language-'] {
       content: '';
 
       position: absolute;
+      inset-inline-start: 0;
       top: 0;
-      left: 0;
 
       width: var(--code-line-number-width);
       height: 100%;
-      border-right: 1px solid var(--code-c-highlight-bg, var(--code-c-text));
-      border-radius: var(--code-border-radius) 0 0 var(--code-border-radius);
+      border-inline-end: 1px solid
+        var(--code-c-highlight-bg, var(--code-c-text));
+      border-start-start-radius: var(--code-border-radius);
+      border-end-start-radius: var(--code-border-radius);
 
       transition: border var(--vp-t-color);
     }
 
     pre {
       vertical-align: middle;
-      margin-left: var(--code-line-number-width);
+      margin-inline-start: var(--code-line-number-width);
     }
 
     code {
-      padding-left: 1rem;
+      padding-inline-start: 1rem;
     }
 
     .line-numbers {
       counter-reset: line-number;
 
       position: absolute;
+      inset-inline-start: 0;
       top: 0;
-      left: 0;
 
       width: var(--code-line-number-width);
       padding-top: var(--code-padding-y);
