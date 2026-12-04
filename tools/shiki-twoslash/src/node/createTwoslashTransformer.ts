@@ -16,6 +16,32 @@ import { rendererFloatingVue } from './rendererFloatingVue.js'
 import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
 
 /**
+ * Merge user compiler options with the paths resolved from `tsconfig.json`
+ *
+ * 合并用户编译器选项与从 `tsconfig.json` 解析的别名
+ *
+ * User-provided `paths` win over the ones from `tsconfig.json`, so that
+ * `twoslashOptions.compilerOptions.paths` can always override the project
+ * config.
+ *
+ * 用户提供的 `paths` 优先于 `tsconfig.json` 中的配置， 这样
+ * `twoslashOptions.compilerOptions.paths` 总能覆盖项目配置。
+ *
+ * @param compilerOptions - User compiler options / 用户编译器选项
+ * @returns Merged compiler options / 合并后的编译器选项
+ */
+export const resolveTwoslashCompilerOptions = async (
+  compilerOptions: NonNullable<TwoslashExecuteOptions['compilerOptions']> = {},
+): Promise<NonNullable<TwoslashExecuteOptions['compilerOptions']>> => ({
+  baseUrl: process.cwd(),
+  ...compilerOptions,
+  paths: {
+    ...(await resolveTypeScriptPaths()),
+    ...compilerOptions.paths,
+  },
+})
+
+/**
  * Create a Shiki transformer for VuePress to enable twoslash integration
  *
  * 为 VuePress 创建启用 twoslash 集成的 Shiki 转换器
@@ -46,15 +72,7 @@ export const createTwoslashTransformer = async (
   const twoslashOptions: ShikiTwoslashOptions['twoslashOptions'] = {
     ...defaultTwoslashOptions(),
     ..._twoslashOptions,
-    compilerOptions: {
-      // oxlint-disable-next-line typescript/no-deprecated
-      baseUrl: process.cwd(),
-      ...compilerOptions,
-      paths: {
-        ...compilerOptions.paths,
-        ...(await resolveTypeScriptPaths()),
-      },
-    },
+    compilerOptions: await resolveTwoslashCompilerOptions(compilerOptions),
   }
   const shouldThrow = Boolean(
     // respect user option
