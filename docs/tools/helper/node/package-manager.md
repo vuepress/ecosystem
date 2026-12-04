@@ -51,6 +51,8 @@ const getPackageManagerSetting: (
 ) => PackageManager | null
 ```
 
+`@vuepress/helper/packageManager` returns `DetectedPackageManager` here, so a Yarn Classic setting is reported as `yarn1`.
+
 ## getTypeofLockFile
 
 Get the type of the closest lock file.
@@ -61,6 +63,8 @@ const getTypeofLockFile: (
   deep?: boolean,
 ) => PackageManager | null
 ```
+
+`@vuepress/helper/packageManager` returns `DetectedPackageManager` here, so a Yarn Classic lock file is reported as `yarn1`.
 
 ## isPackageManagerInstalled
 

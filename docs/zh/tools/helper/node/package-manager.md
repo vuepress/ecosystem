@@ -51,6 +51,8 @@ const getPackageManagerSetting: (
 ) => PackageManager | null
 ```
 
+`@vuepress/helper/packageManager` 在这里返回 `DetectedPackageManager`，因此 Yarn 经典版的设置会以 `yarn1` 返回。
+
 ## getTypeofLockFile
 
 获取最近的锁文件的类型。
@@ -61,6 +63,8 @@ const getTypeofLockFile: (
   deep?: boolean,
 ) => PackageManager | null
 ```
+
+`@vuepress/helper/packageManager` 在这里返回 `DetectedPackageManager`，因此 Yarn 经典版的锁文件会以 `yarn1` 返回。
 
 ## isPackageManagerInstalled
 
