@@ -10,9 +10,14 @@ import { en } from '../../src/i18n/en.js'
 
 type ExecSync = typeof execSync
 
+interface InputConfig {
+  message: string
+  validate?: (value: string) => boolean | string | Promise<string | boolean>
+}
+
 const { execSyncMock, inputMock } = vi.hoisted(() => ({
   execSyncMock: vi.fn<(command: string) => string>(),
-  inputMock: vi.fn<(config: { message: string }) => Promise<string>>(),
+  inputMock: vi.fn<(config: InputConfig) => Promise<string>>(),
 }))
 
 vi.mock(import('node:child_process'), () => ({
@@ -26,6 +31,16 @@ const mockAnswers = (): void => {
   inputMock.mockResolvedValueOnce('A VuePress site')
   inputMock.mockResolvedValueOnce('0.0.1')
   inputMock.mockResolvedValueOnce('MIT')
+}
+
+const getVersionValidate = (): NonNullable<InputConfig['validate']> => {
+  const config = inputMock.mock.calls.find(
+    ([inputConfig]) => inputConfig.message === en.question.version,
+  )?.[0]
+
+  if (!config?.validate) throw new Error('version validator is missing')
+
+  return config.validate
 }
 
 const createTargetDir = (): string =>
@@ -219,6 +234,35 @@ describe(createPackageJson, () => {
       expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       warnSpy.mockRestore()
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should accept multi-digit prerelease versions', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDir,
+        theme: '@vuepress/theme-default',
+      })
+
+      const validate = getVersionValidate()
+
+      expect(validate('1.0.0')).toBe(true)
+      expect(validate('1.0.0-beta.1')).toBe(true)
+      expect(validate('1.0.0-beta.10')).toBe(true)
+      expect(validate('2.0.0-rc.142')).toBe(true)
+      expect(validate('1.0')).toBe(en.error.version)
+      expect(validate('1.0.0-beta')).toBe(en.error.version)
+    } finally {
       rmSync(targetDir, { force: true, recursive: true })
     }
   })
