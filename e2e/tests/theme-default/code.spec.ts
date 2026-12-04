@@ -125,5 +125,24 @@ test.describe('default theme code blocks', () => {
     expect(inlineRtlGutterBox.x).toBeGreaterThan(
       inlineRtlPreBox.x + inlineRtlPreBox.width,
     )
+
+    // An explicit LTR island inside an RTL page keeps its gutter on the left
+    // and reserves the column on that side again
+    await page.evaluate(() => {
+      document.documentElement.style.direction = ''
+      document.documentElement.setAttribute('dir', 'rtl')
+      document.querySelector('.vp-doc')?.setAttribute('dir', 'ltr')
+    })
+
+    const islandGutterBox = await gutter.boundingBox()
+    const islandPreBox = await pre.boundingBox()
+
+    if (!islandGutterBox || !islandPreBox)
+      throw new Error('code block is not rendered')
+
+    expect(islandGutterBox.x).toBeLessThan(islandPreBox.x)
+    expect(islandGutterBox.x + islandGutterBox.width).toBeLessThan(
+      islandPreBox.x,
+    )
   })
 })
