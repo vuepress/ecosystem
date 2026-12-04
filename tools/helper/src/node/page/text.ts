@@ -133,6 +133,12 @@ export interface PageTextOptions {
   removedTags?: string[]
 }
 
+const resolveText = (text: string, singleLine?: boolean): string =>
+  (singleLine
+    ? text.replaceAll('\n', ' ').replaceAll(/\s+/gu, ' ')
+    : text
+  ).trim()
+
 /**
  * Get plain text from html content
  *
@@ -160,12 +166,13 @@ export const getText = (
 
     if (text) {
       result += text
-      if (text.length >= length) break
+      // the resolved text is compared, as trimming and converting to single
+      // line shorten the text, and the resolved text should reach the length
+      if (resolveText(result, singleLine).length >= length) break
     }
   }
-  return (
-    singleLine ? result.replaceAll('\n', ' ').replaceAll(/\s+/gu, ' ') : result
-  ).trim()
+
+  return resolveText(result, singleLine)
 }
 
 /**

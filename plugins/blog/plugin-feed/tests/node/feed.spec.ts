@@ -3,11 +3,13 @@ import type { App } from 'vuepress/core'
 import type { ElementCompact } from 'xml-js'
 import { xml2js } from 'xml-js'
 
-import type { FeedItem } from '../../src/node/feed/item.js'
+import { FeedItem } from '../../src/node/feed/item.js'
 import { FeedStore } from '../../src/node/feed/store.js'
 import { getAtomFeed } from '../../src/node/generator/atom/index.js'
 import { getRssFeed } from '../../src/node/generator/rss/index.js'
+import type { ResolvedFeedOptions } from '../../src/node/getFeedOptions.js'
 import { getFeedOptions } from '../../src/node/getFeedOptions.js'
+import type { FeedPage } from '../../src/typings/index.js'
 
 const TITLE = `A & B < C > D " E ' F`
 const DESCRIPTION = `Text & <markup> "quoted" 'single'`
@@ -169,5 +171,31 @@ describe('feed XML round-trip', () => {
       expect(getParsedText(secondEntry.summary._cdata)).toBe(SUMMARY)
       expect(getParsedText(firstEntry.content._cdata)).toBe(CONTENT)
     })
+  })
+})
+
+describe(FeedItem, () => {
+  const createItemWithText = (contentRendered: string): FeedItem =>
+    new FeedItem(
+      {
+        options: { base: '/' },
+        siteData: { base: '/' },
+      } as unknown as App,
+      { getter: {} } as ResolvedFeedOptions,
+      { contentRendered, frontmatter: {} } as unknown as FeedPage,
+      'https://example.com',
+    )
+
+  it('keeps a complete text of the limit', () => {
+    expect(createItemWithText(`<p>${'a'.repeat(180)}</p>`).description).toBe(
+      'a'.repeat(180),
+    )
+  })
+
+  it('adds the ellipsis to a text longer than the limit', () => {
+    expect(
+      createItemWithText(`<p>${'a'.repeat(180)}</p><p>${'a'.repeat(100)}</p>`)
+        .description,
+    ).toBe(`${'a'.repeat(177)}...`)
   })
 })
