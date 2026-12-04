@@ -30,7 +30,7 @@ div[class*='language-'] {
 
     pre {
       vertical-align: middle;
-      margin-inline-start: var(--code-line-number-width);
+      margin-left: var(--code-line-number-width);
     }
 
     code {
@@ -66,4 +66,23 @@ div[class*='language-'] {
       }
     }
   }
+}
+
+/* The gutter follows the document direction (`inset-inline-start`), while the
+   code content is forced to LTR by `base.scss`. The reservation of the gutter
+   column must therefore be mirrored explicitly, otherwise it would stay on the
+   left and the gutter would overlap the code on rtl pages.
+
+   `:dir()` cannot be used here: the distributed CSS is built with lightningcss
+   (`@tsdown/css`), which downlevels `:dir(rtl)` to a `:is(:lang(...))` language
+   heuristic that never matches an `en-US` page. The `dir` attribute is the
+   repository convention for RTL layouts (it is the default `selectorOptions` of
+   `@vuepress/plugin-rtl`, and `theme-default` already keys its RTL styles on
+   it). `@vuepress/plugin-rtl` also always sets an inline `direction: rtl` on
+   `<html>`, which covers sites that configured a custom RTL selector instead of
+   the default one. */
+[dir='rtl'] div[class*='language-'].line-numbers-mode pre,
+:root[style*='direction: rtl'] div[class*='language-'].line-numbers-mode pre {
+  margin-right: var(--code-line-number-width);
+  margin-left: 0;
 }

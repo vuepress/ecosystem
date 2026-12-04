@@ -33,6 +33,10 @@ div[class*='language-'] {
     font-size: 0.75rem;
   }
 
+  /* Code content is LTR by design: identifiers, keywords and punctuation of
+     source code keep their written order and left alignment on RTL pages. Only
+     the code block chrome (language label, line numbers, title bar, copy
+     button, collapsed toggle, ...) follows the document direction. */
   pre {
     position: relative;
     z-index: 1;
@@ -45,6 +49,9 @@ div[class*='language-'] {
     font-size: var(--code-font-size);
     font-family: var(--code-font-family);
     line-height: var(--code-line-height);
+    text-align: left;
+    direction: ltr;
+    unicode-bidi: isolate;
 
     code {
       display: block;
@@ -57,6 +64,8 @@ div[class*='language-'] {
       background-color: transparent !important;
       color: var(--code-c-text);
 
+      text-align: left;
+      direction: ltr;
       overflow-wrap: unset;
 
       -webkit-font-smoothing: auto;
