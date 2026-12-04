@@ -56,7 +56,7 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
 
   margin: 0.2em 0;
   padding: 6px;
-  border-left: 3px solid var(--twoslash-error-color);
+  border-inline-start: 3px solid var(--twoslash-error-color);
 
   background-color: var(--twoslash-error-bg);
   color: var(--twoslash-error-color);
@@ -77,13 +77,14 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
 
   .twoslash-completion-list {
     position: absolute;
+    inset-inline-start: 0;
     top: 0;
-    left: 0;
     z-index: 8;
 
     display: inline-block;
 
-    margin: 3px 0 0 -1px;
+    margin-block: 3px 0;
+    margin-inline: -1px 0;
     border: 1px solid var(--twoslash-border-color);
 
     background: var(--twoslash-popup-bg);
@@ -117,8 +118,8 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
     content: ' ';
 
     position: absolute;
+    inset-inline-start: -1px;
     top: -1.6em;
-    left: -1px;
 
     width: 2px;
     height: 1.4em;
@@ -181,7 +182,7 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
 
   margin: 0.2em 0;
   padding: 6px 10px;
-  border-left: 3px solid var(--twoslash-tag-color);
+  border-inline-start: 3px solid var(--twoslash-tag-color);
 
   background-color: var(--twoslash-tag-bg);
   color: var(--twoslash-tag-color);
@@ -196,19 +197,19 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
   }
 
   &.twoslash-tag-error-line {
-    border-left: 3px solid var(--twoslash-error-color);
+    border-inline-start: 3px solid var(--twoslash-error-color);
     background-color: var(--twoslash-error-bg);
     color: var(--twoslash-error-color);
   }
 
   &.twoslash-tag-warn-line {
-    border-left: 3px solid var(--twoslash-tag-warn-color);
+    border-inline-start: 3px solid var(--twoslash-tag-warn-color);
     background-color: var(--twoslash-tag-warn-bg);
     color: var(--twoslash-tag-warn-color);
   }
 
   &.twoslash-tag-annotate-line {
-    border-left: 3px solid var(--twoslash-tag-annotate-color);
+    border-inline-start: 3px solid var(--twoslash-tag-annotate-color);
     background-color: var(--twoslash-tag-annotate-bg);
     color: var(--twoslash-tag-annotate-color);
   }
@@ -334,7 +335,7 @@ $popper: v-popper;
     padding: 8px 12px !important;
 
     .twoslash-popup-docs-tag-name {
-      margin-right: 0.5em;
+      margin-inline-end: 0.5em;
       color: var(--twoslash-unmatched-color);
       font-family: var(--twoslash-code-font);
     }
