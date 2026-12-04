@@ -305,11 +305,32 @@
 
 :root {
   --font-family:
-    -apple-system, blinkmacsystemfont, sans-serif, 'Apple Color Emoji',
+    'Inter', -apple-system, blinkmacsystemfont, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-family-mono:
     ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono',
     'Courier New', monospace;
+}
+
+[lang]:where(:lang(zh)) {
+  --font-family:
+    'Inter Core', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+[lang]:where(:lang(ja)) {
+  --font-family:
+    'Inter Core', 'Hiragino Sans', 'Meiryo', 'Yu Gothic', 'Noto Sans CJK JP',
+    blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+[lang]:where(:lang(ko)) {
+  --font-family:
+    'Inter Core', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR',
+    blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 [lang]:where(:lang(zh), :lang(ja), :lang(ko)) {
