@@ -121,3 +121,10 @@ describe('normalizePath with query and hash', () => {
     })
   })
 })
+
+describe('normalizePath without a pathname', () => {
+  it('should keep input without a pathname as-is', () => {
+    expect(normalizePath('')).toBe('')
+    expect(normalizePath('//')).toBe('//')
+  })
+})
