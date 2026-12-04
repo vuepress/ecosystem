@@ -31,7 +31,7 @@ export const en: CreateLocaleOptions = {
     corepack: (packageManager: PackageManager): string =>
       `Corepack could not be used, so the ${packageManager} version is pinned in the "packageManager" field.`,
     pnpmSetup: (version: string): string =>
-      `The generated deployment workflow requires pnpm 11 or newer, but this project is pinned to pnpm ${version}.`,
+      `The generated deployment workflow requires pnpm 11 or newer, but this project is pinned to pnpm ${version}. Upgrade pnpm to 11 or newer and regenerate the project.`,
     devServer: (packageManager: PackageManager): string =>
       `Hint: You should execute "${packageManager} run docs:dev" to start dev server.`,
   },

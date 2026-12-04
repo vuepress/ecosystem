@@ -14,7 +14,6 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
-// Steps that prepare the package manager and the runtime
 // Major version of the pinned pnpm, or 0 when it cannot be determined
 const getPinnedPnpmMajor = (targetDirPath: string): number => {
   try {
@@ -32,6 +31,7 @@ const getPinnedPnpmMajor = (targetDirPath: string): number => {
   }
 }
 
+// Steps that prepare the package manager and the runtime
 const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
   // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies at once
   if (packageManager === 'pnpm') {
