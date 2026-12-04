@@ -7,6 +7,20 @@ import type { PackageManager } from './packageManager.js'
 
 const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 
+// The registry only depends on the package manager and the working directory,
+// so probing it once per run is enough.
+const registryCache = new Map<string, string>()
+
+/**
+ * Get the cache key of a registry probe.
+ *
+ * @param packageManager Package manager
+ * @param cwd Current working directory
+ * @returns The cache key
+ */
+const getCacheKey = (packageManager: PackageManager, cwd: string): string =>
+  `${packageManager}:${cwd}`
+
 /**
  * Run a package manager command with a fixed executable and argument list.
  *
@@ -51,10 +65,14 @@ const readRegistry = (result: ReturnType<typeof spawnSync>): string => {
   return registry ? registry.replace(/\/?$/u, '/') : ''
 }
 
-export const getRegistry = (
-  packageManager: PackageManager,
-  cwd = process.cwd(),
-): string => {
+/**
+ * Probe the registry of a package manager.
+ *
+ * @param packageManager Package manager
+ * @param cwd Current working directory
+ * @returns The registry
+ */
+const probeRegistry = (packageManager: PackageManager, cwd: string): string => {
   // Yarn Classic is normalized to `yarn1` when it is detected, so `yarn` here
   // is always Yarn Berry, which reads the registry from `npmRegistryServer`.
   if (packageManager === 'yarn') {
@@ -88,6 +106,32 @@ export const getRegistry = (
   )
 }
 
+/**
+ * Get the registry of a package manager.
+ *
+ * The result is memoized for the run, so probing the registry for every
+ * dependency does not spawn a package manager command each time.
+ *
+ * @param packageManager Package manager
+ * @param cwd Current working directory
+ * @returns The registry
+ */
+export const getRegistry = (
+  packageManager: PackageManager,
+  cwd = process.cwd(),
+): string => {
+  const cacheKey = getCacheKey(packageManager, cwd)
+  const cachedRegistry = registryCache.get(cacheKey)
+
+  if (cachedRegistry != null) return cachedRegistry
+
+  const registry = probeRegistry(packageManager, cwd)
+
+  registryCache.set(cacheKey, registry)
+
+  return registry
+}
+
 export const checkTaobaoRegistry = (
   packageManager: PackageManager,
   cwd = process.cwd(),
@@ -118,5 +162,8 @@ export const checkTaobaoRegistry = (
         cwd,
       )
     }
+
+    // The probe is memoized, so the next call has to see the reset registry.
+    registryCache.delete(getCacheKey(packageManager, cwd))
   }
 }
