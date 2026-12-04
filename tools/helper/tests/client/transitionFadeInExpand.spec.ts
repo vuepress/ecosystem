@@ -92,6 +92,7 @@ describe(FadeInExpandTransition, () => {
     await nextTick()
 
     expect(maxWidths[0]).toBe('320px')
+    expect(maxWidths[1]).toBe('0')
   })
 
   it('should collapse along the height when width mode is disabled', async () => {
@@ -106,5 +107,6 @@ describe(FadeInExpandTransition, () => {
     await nextTick()
 
     expect(maxHeights[0]).toBe('48px')
+    expect(maxHeights[1]).toBe('0')
   })
 })
