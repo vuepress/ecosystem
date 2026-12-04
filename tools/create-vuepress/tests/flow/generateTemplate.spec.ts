@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -120,6 +126,65 @@ describe(generateTemplate, () => {
       expect(workflow).not.toContain('pnpm install --frozen-lockfile')
       expect(workflow).toContain('pnpm run docs:build')
     } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should warn when the pinned pnpm is older than 11', async () => {
+    confirmMock.mockResolvedValue(true)
+
+    const targetDirPath = createTargetDir()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      writeFileSync(
+        path.join(targetDirPath, 'package.json'),
+        JSON.stringify({ packageManager: 'pnpm@10.15.0' }),
+        'utf-8',
+      )
+
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDirPath,
+      })
+
+      // `pnpm/setup` would reject the pinned major version on CI
+      expect(warn).toHaveBeenCalledWith(en.hint.pnpmSetup('10'))
+    } finally {
+      warn.mockRestore()
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should not warn when the pinned pnpm is supported', async () => {
+    confirmMock.mockResolvedValue(true)
+
+    const targetDirPath = createTargetDir()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      writeFileSync(
+        path.join(targetDirPath, 'package.json'),
+        JSON.stringify({ packageManager: 'pnpm@12.25.1' }),
+        'utf-8',
+      )
+
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDirPath,
+      })
+
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
       rmSync(targetDirPath, { force: true, recursive: true })
     }
   })

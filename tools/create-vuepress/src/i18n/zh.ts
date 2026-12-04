@@ -30,6 +30,8 @@ export const zh: CreateLocaleOptions = {
     finish: '模板已成功生成!',
     corepack: (packageManager: PackageManager): string =>
       `无法使用 Corepack，已通过 package.json 的 "packageManager" 字段锁定 ${packageManager} 版本`,
+    pnpmSetup: (version: string): string =>
+      `生成的部署工作流需要 pnpm 11 及以上版本，但项目锁定的是 pnpm ${version}。`,
     devServer: (packageManager: PackageManager): string =>
       `提示: 请使用 "${packageManager} run docs:dev" 命令启动开发服务器`,
   },

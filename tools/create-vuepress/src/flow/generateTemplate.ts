@@ -15,6 +15,23 @@ const packageJsonPath = fileURLToPath(
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
 // Steps that prepare the package manager and the runtime
+// Major version of the pinned pnpm, or 0 when it cannot be determined
+const getPinnedPnpmMajor = (targetDirPath: string): number => {
+  try {
+    const content = readFileSync(
+      path.join(targetDirPath, 'package.json'),
+      'utf-8',
+    )
+    const { packageManager } = JSON.parse(content) as {
+      packageManager?: string
+    }
+
+    return Number(packageManager?.split('@')[1]?.split('.')[0]) || 0
+  } catch {
+    return 0
+  }
+}
+
 const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
   // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies at once
   if (packageManager === 'pnpm') {
@@ -168,5 +185,14 @@ export const generateTemplate = async ({
       getWorkflowContent(packageManager, lang),
       'utf-8',
     )
+
+    // `pnpm/setup` only installs pnpm 11+, so a project pinned to an older
+    // pnpm is told about the mismatch instead of failing on CI
+    if (packageManager === 'pnpm') {
+      const pnpmMajor = getPinnedPnpmMajor(targetDirPath)
+
+      if (pnpmMajor > 0 && pnpmMajor < 11)
+        console.warn(locale.hint.pnpmSetup(String(pnpmMajor)))
+    }
   }
 }
