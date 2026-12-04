@@ -24,8 +24,8 @@ div[class*='language-'] {
     content: attr(data-ext);
 
     position: absolute;
-    inset-inline-end: 1em;
     top: 0.8em;
+    right: 1em;
     z-index: 3;
 
     color: var(--code-c-text);
@@ -33,10 +33,12 @@ div[class*='language-'] {
     font-size: 0.75rem;
   }
 
-  /* Code content is LTR by design: identifiers, keywords and punctuation of
-     source code keep their written order and left alignment on RTL pages. Only
-     the code block chrome (language label, line numbers, title bar, copy
-     button, collapsed toggle, ...) follows the document direction. */
+  /* The code block is an LTR island: the code content (pre/code below) and the
+     chrome overlaid on it (language label, line number gutter, copy button,
+     collapsed toggle, notation/diff markers, twoslash decorations) are always
+     laid out left to right with physical `left`/`right` positions, even on RTL
+     pages. Only the UI outside the code frame (title bar text, navigation,
+     sidebar, search, page layout) follows the document direction. */
   pre {
     position: relative;
     z-index: 1;
