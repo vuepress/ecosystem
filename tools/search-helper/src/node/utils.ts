@@ -32,4 +32,4 @@ export const getLocaleLanguage = (app: App, localePath: string): string =>
  * @returns Name of the chunk 分块的名称
  */
 export const getLocaleChunkName = (locale: string): string =>
-  locale.replaceAll('/', '') || 'root'
+  `locale-${locale.replaceAll('/', '') || 'root'}`
