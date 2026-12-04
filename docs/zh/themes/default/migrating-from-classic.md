@@ -265,16 +265,16 @@ export default defineUserConfig({
 
 ## 自定义布局和组件 {#custom-layouts-and-components}
 
-经典主题的 `@theme/*` 别名在新主题中不存在，内部组件也不再导出。替代它们的两样东西是 `theme.Layout` 组件和布局的[插槽](./extending.md#layout-slots)：
+经典主题的 `@theme/*` 别名在新主题中不存在。布局通过 `layouts/*` 子路径或客户端入口的 `theme.Layout` 引入主题的布局组件，并通过布局的[插槽](./extending.md#layout-slots)填充页面的各个部分：
 
 ```diff
 - import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
-+ import theme from '@vuepress/theme-default/client'
-+
-+ const ParentLayout = theme.Layout
++ import ParentLayout from '@vuepress/theme-default/layouts/Layout.vue'
 ```
 
-经典主题的布局从 `@vuepress/theme-classic/components/*` 或通过 `@theme/*` 导入它的组件。新主题只导出公共组件，并保持它们的 `VP` 名称：`VPBadge`、`VPButton`、`VPImage`、`VPLink`、首页组件、团队组件和赞助商组件。当插槽存在时用插槽替换内部组件，否则用自己的标记替换。见[内置组件](./components.md)。
+也可以使用客户端入口的 `theme.Layout` 引入同一个组件。
+
+经典主题的布局从 `@vuepress/theme-classic/components/*` 或通过 `@theme/*` 导入它的组件。新主题通过 `components/*` 子路径导出组件，其客户端入口只导出公共组件，并保持它们的 `VP` 名称：`VPBadge`、`VPButton`、`VPImage`、`VPLink`、首页组件、团队组件和赞助商组件。当插槽存在时用插槽替换内部组件，否则用自己的标记替换。见[内置组件](./components.md)。
 
 ## 类型 {#types}
 
@@ -323,7 +323,7 @@ const navbar: NavItem[] = [{ text: 'Guide', link: '/guide/' }]
 - 导航栏的 `repo` 条目。仓库会映射为一个带品牌图标的 `socialLinks` 条目，这也是 v1 渲染社交链接的唯一位置。
 - 随机化的 404 引文列表。只使用经典列表中的第一条消息作为 `quote`。
 - 外链的 `openInNewWindow` 文本。新主题只有 `externalLinkIcon` 布尔值。
-- `@theme/*` 别名和可替换的内部组件。请改用插槽和布局。
+- `@theme/*` 别名。请改用 `layouts/*` 与 `components/*` 子路径导入，或使用客户端入口的 `theme.Layout`。
 - `pageNavbarLabel` 标签。
 - SASS 调色板。请使用 CSS 自定义属性。
 
@@ -335,6 +335,6 @@ const navbar: NavItem[] = [{ text: 'Guide', link: '/guide/' }]
 4. 将 `home: true` 转换为 `type: home`，并转换 `notFound` / `backToHome`；其他经典首页字段保持原来的名称。
 5. 把 Markdown 插件开关重命名为 `markdownPlugins`，如果站点必须保留 Prism 则关掉 Shiki。移除现在会输出弃用警告的配置项：`colorMode`、`colorModeSwitch`、`home`、`navbarLabel`、`logoDark`、`logoAlt`、`repo`、`repoLabel`、`selectLanguage*`、`sidebarDepth`、`editLink*`、`docsRepo`、`docsBranch`、`docsDir`、`lastUpdatedText`、`backToHome`、`openInNewWindow`、`toggleColorMode`、`toggleSidebar`、`prev`、`next`，以及经典主题的 `themePlugins.markdown*` / `themePlugins.hint` / `themePlugins.tab` / `themePlugins.prismjs` 键。
 6. 把 SASS 调色板迁移为 `.vuepress/styles/index.css` 中的 CSS 变量。
-7. 用 `theme.Layout` 和公共组件替换 `ParentLayout` 与 `@theme/*` 导入。
+7. 用 `theme.Layout`（或 `layouts/*` 子路径）和公共组件替换 `ParentLayout` 与 `@theme/*` 导入。
 8. 更新类型名称。
 9. 运行站点，检查导航栏、侧边栏、首页、404 页面和暗色模式。

@@ -43,6 +43,9 @@
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
     },
+    "./components/*": "./dist/client/components/*",
+    "./layouts/*": "./dist/client/layouts/*",
+    "./styles/*": "./dist/client/styles/*",
     "./templates/*": "./templates/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"

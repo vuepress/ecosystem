@@ -58,6 +58,15 @@ const isDarkMode = useDarkMode()
 
 The wrapper inherits the page type, the sidebar, the navbar and the dark mode of the theme, so `page-bottom` is filled on every page type that renders it.
 
+The layouts and the components of the theme are also exposed as subpaths, so a layout can import a single file without going through the client entry:
+
+```ts
+import VPPage from '@vuepress/theme-default/components/VPPage.vue'
+import Layout from '@vuepress/theme-default/layouts/Layout.vue'
+```
+
+The `styles/*` subpaths expose the stylesheets of the theme, which the client entry already imports, so a site does not need to import them again.
+
 ## Layout Slots
 
 The slots below are forwarded by the layout of the theme. A slot only renders on the page types that render its area: the home slots render on a `type: home` page, the document slots on a `type: doc` page, and the page slots on a `type: page` page.
