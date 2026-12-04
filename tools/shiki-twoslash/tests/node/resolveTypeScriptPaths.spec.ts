@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -28,7 +28,7 @@ describe(resolveTypeScriptPaths, () => {
     }
   })
 
-  it('keeps the raw paths when baseUrl is missing', async () => {
+  it('resolves the paths relative to the tsconfig directory when baseUrl is missing', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'twoslash-paths-'))
     const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir)
 
@@ -39,7 +39,64 @@ describe(resolveTypeScriptPaths, () => {
       )
 
       await expect(resolveTypeScriptPaths()).resolves.toStrictEqual({
-        '@/*': ['src/*'],
+        '@/*': [path.join(dir, 'src/*')],
+      })
+    } finally {
+      cwd.mockRestore()
+      rmSync(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('parses JSONC comments and trailing commas', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'twoslash-paths-'))
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir)
+
+    try {
+      writeFileSync(
+        path.join(dir, 'tsconfig.json'),
+        `{
+          // A line comment and a block comment are both allowed in tsconfig
+          /* https://example.com */
+          "compilerOptions": {
+            "baseUrl": ".",
+            "paths": {
+              "@/*": ["src/*"], // trailing comma below
+            },
+          },
+        }`,
+      )
+
+      await expect(resolveTypeScriptPaths()).resolves.toStrictEqual({
+        '@/*': [path.join(dir, 'src/*')],
+      })
+    } finally {
+      cwd.mockRestore()
+      rmSync(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('resolves the paths inherited from `extends`', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'twoslash-paths-'))
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir)
+
+    try {
+      mkdirSync(path.join(dir, 'configs'))
+      writeFileSync(
+        path.join(dir, 'tsconfig.json'),
+        JSON.stringify({ extends: './configs/tsconfig.base.json' }),
+      )
+      writeFileSync(
+        path.join(dir, 'configs', 'tsconfig.base.json'),
+        JSON.stringify({
+          compilerOptions: {
+            baseUrl: '../src',
+            paths: { '@/*': ['*'] },
+          },
+        }),
+      )
+
+      await expect(resolveTypeScriptPaths()).resolves.toStrictEqual({
+        '@/*': [path.join(dir, 'src', '*')],
       })
     } finally {
       cwd.mockRestore()

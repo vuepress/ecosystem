@@ -154,7 +154,7 @@ export default defineClientConfig({
 
 ### resolveTypeScriptPaths
 
-它读取工作目录中 `tsconfig.json` 的 `compilerOptions.paths`，并按 `baseUrl` 解析。文件不存在或无法解析时返回 `null`，否则返回 `TypeScriptPaths`，即 `Record<string, string[]>`。
+它读取工作目录中 `tsconfig.json` 的 `compilerOptions.paths`。文件由 [get-tsconfig](https://github.com/privatenumber/get-tsconfig) 解析，因此支持 JSONC 语法与 `extends` 继承。设置了 `baseUrl` 时按 `baseUrl` 解析路径，否则相对于 `tsconfig.json` 所在目录解析。文件不存在或无法解析时返回 `null`，否则返回 `TypeScriptPaths`，即 `Record<string, string[]>`。
 
 ## 客户端 API {#client-api}
 

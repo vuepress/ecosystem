@@ -3,6 +3,8 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { entries } from '@vuepress/helper'
+import { parseTsconfig } from 'get-tsconfig'
+import type { TsConfigJsonResolved } from 'get-tsconfig'
 
 /**
  * TypeScript paths mapping configuration
@@ -12,9 +14,16 @@ import { entries } from '@vuepress/helper'
 export type TypeScriptPaths = Record<string, string[]>
 
 /**
- * Resolve TypeScript paths from tsconfig.json
+ * Resolve TypeScript paths from the `tsconfig.json` of the working directory
  *
- * 从 tsconfig.json 解析 TypeScript 路径
+ * 从工作目录的 `tsconfig.json` 解析 TypeScript 路径
+ *
+ * The tsconfig file is parsed by `get-tsconfig`, which supports JSONC syntax
+ * and resolves `extends` chains. Paths are resolved against `baseUrl` when it
+ * is set, otherwise against the directory of the tsconfig file.
+ *
+ * 由 `get-tsconfig` 解析 tsconfig 文件，支持 JSONC 语法并解析 `extends` 继承链。 设置了 `baseUrl`
+ * 时相对于 `baseUrl` 解析路径，否则相对于 tsconfig 文件所在目录解析。
  *
  * @example
  *   const paths = await resolveTypeScriptPaths()
@@ -27,29 +36,24 @@ export const resolveTypeScriptPaths =
   async (): Promise<TypeScriptPaths | null> => {
     const tsconfigPath = path.join(process.cwd(), 'tsconfig.json')
 
+    let tsconfig: TsConfigJsonResolved
     try {
-      const tsconfig = JSON.parse(await fs.readFile(tsconfigPath, 'utf-8')) as {
-        compilerOptions?: {
-          paths?: Record<string, string[]>
-          baseUrl?: string
-        }
-      }
-
-      const baseUrl = tsconfig.compilerOptions?.baseUrl
-      const paths = tsconfig.compilerOptions?.paths ?? null
-
-      if (baseUrl && paths) {
-        const dirname = path.join(process.cwd(), baseUrl)
-
-        for (const [key, value] of entries(paths)) {
-          paths[key] = Array.isArray(value)
-            ? value.map((val) => path.resolve(dirname, val))
-            : [path.resolve(dirname, value)]
-        }
-      }
-
-      return paths
+      await fs.access(tsconfigPath)
+      tsconfig = parseTsconfig(tsconfigPath)
     } catch {
       return null
     }
+
+    const { baseUrl, paths } = tsconfig.compilerOptions ?? {}
+    if (!paths) return null
+
+    const resolveDir = baseUrl
+      ? path.resolve(path.dirname(tsconfigPath), baseUrl)
+      : path.dirname(tsconfigPath)
+
+    return entries(paths).reduce<TypeScriptPaths>((result, [key, value]) => {
+      result[key] = value.map((item) => path.resolve(resolveDir, item))
+
+      return result
+    }, {})
   }
