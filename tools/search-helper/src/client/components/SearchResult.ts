@@ -2,7 +2,7 @@
 import { isPlainObject, useLocale } from '@vuepress/helper/client'
 import { useEventListener } from '@vueuse/core'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, reactive, toRef, watch } from 'vue'
+import { computed, defineComponent, h, toRef, watch } from 'vue'
 import { RouteLink, useRouteLocale, useRouter } from 'vuepress/client'
 
 import type { MatchedContent, MatchedItem } from '../../shared/index.js'
@@ -11,6 +11,7 @@ import {
   useResultHistory,
   useResults,
 } from '../composables/index.js'
+import { useHistoryNavigation } from '../composables/useHistoryNavigation.js'
 import { useResultNavigation } from '../composables/useResultNavigation.js'
 import { getSearchClientConfig } from '../define.js'
 import { CLOSE_ICON } from '../icons/index.js'
@@ -95,43 +96,20 @@ export default defineComponent({
       resetResultNavigation,
     } = useResultNavigation(results)
 
-    const activatedHistoryStatus = reactive({ isQuery: true, index: 0 })
+    const {
+      activatedHistoryStatus,
+      hasHistory,
+      activePreviousHistory,
+      activeNextHistory,
+      syncActivatedHistory,
+    } = useHistoryNavigation({
+      enableQueryHistory,
+      enableResultHistory,
+      queryHistories,
+      resultHistories,
+    })
 
-    const hasHistory = computed(
-      () =>
-        enableHistory &&
-        (queryHistories.value.length > 0 || resultHistories.value.length > 0),
-    )
     const hasResults = computed(() => results.value.length > 0)
-
-    const activePreviousHistory = (): void => {
-      const { isQuery, index } = activatedHistoryStatus
-
-      if (index === 0) {
-        activatedHistoryStatus.isQuery = !isQuery
-        activatedHistoryStatus.index = isQuery
-          ? resultHistories.value.length - 1
-          : queryHistories.value.length - 1
-      } else {
-        activatedHistoryStatus.index = index - 1
-      }
-    }
-
-    const activeNextHistory = (): void => {
-      const { isQuery, index } = activatedHistoryStatus
-
-      if (
-        index ===
-        (isQuery
-          ? queryHistories.value.length - 1
-          : resultHistories.value.length - 1)
-      ) {
-        activatedHistoryStatus.isQuery = !isQuery
-        activatedHistoryStatus.index = 0
-      } else {
-        activatedHistoryStatus.index = index + 1
-      }
-    }
 
     const getDisplay = (matchedItem: MatchedItem): (VNode | string)[] => {
       if (matchedItem.type === 'customField') {
@@ -291,7 +269,38 @@ export default defineComponent({
     useEventListener('keydown', (event: KeyboardEvent) => {
       if (!props.isFocusing) return
 
-      if (hasResults.value) {
+      // The history replaces the results only when the query is empty, so the
+      // panel that is rendered is the only one the keyboard may navigate
+      if (props.queries.length === 0) {
+        if (!hasHistory.value) return
+
+        if (event.key === 'ArrowUp') {
+          activePreviousHistory()
+        } else if (event.key === 'ArrowDown') {
+          activeNextHistory()
+        } else if (event.key === 'Enter') {
+          // the lists may have changed before the watcher is flushed
+          syncActivatedHistory()
+
+          const { isQuery, index } = activatedHistoryStatus
+
+          if (isQuery) {
+            const query = queryHistories.value[index]
+
+            if (query !== undefined) {
+              event.preventDefault()
+              emit('updateQuery', query)
+            }
+          } else {
+            const item = resultHistories.value[index]
+
+            if (item) {
+              void router.push(item.link)
+              resetSearchResult()
+            }
+          }
+        }
+      } else if (!isSearching.value && hasResults.value) {
         if (event.key === 'ArrowUp') {
           activePreviousResultContent()
         } else if (event.key === 'ArrowDown') {
@@ -303,22 +312,6 @@ export default defineComponent({
             addQueryHistory(props.queries.join(' '))
             addResultHistory(item)
             void router.push(getResultPath(item))
-            resetSearchResult()
-          }
-        }
-      } else if (enableResultHistory) {
-        if (event.key === 'ArrowUp') {
-          activePreviousHistory()
-        } else if (event.key === 'ArrowDown') {
-          activeNextHistory()
-        } else if (event.key === 'Enter') {
-          const { index } = activatedHistoryStatus
-
-          if (activatedHistoryStatus.isQuery) {
-            event.preventDefault()
-            emit('updateQuery', queryHistories.value[index])
-          } else {
-            void router.push(resultHistories.value[index].link)
             resetSearchResult()
           }
         }
