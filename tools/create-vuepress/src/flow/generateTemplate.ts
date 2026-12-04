@@ -14,6 +14,28 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
+// Steps that must run before `actions/setup-node` resolves the cache folder
+const getPackageManagerSetup = (
+  packageManager: PackageManager,
+  lang: Lang,
+): string => {
+  if (packageManager === 'pnpm') {
+    return `
+      - name: ${lang === 'zh' ? '安装 pnpm' : 'Install pnpm'}
+        uses: pnpm/action-setup@v6
+`
+  }
+
+  if (packageManager === 'yarn') {
+    return `
+      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
+        run: corepack enable
+`
+  }
+
+  return ''
+}
+
 export const getWorkflowContent = (
   packageManager: PackageManager,
   lang: Lang,
@@ -48,29 +70,13 @@ jobs:
               : 'if your docs needs submodules, uncomment the following line'
           }
           # submodules: true
-
-${
-  packageManager === 'pnpm'
-    ? `\
-      - name: ${lang === 'zh' ? '安装 pnpm' : 'Install pnpm'}
-        uses: pnpm/action-setup@v6
-`
-    : ''
-}
-
+${getPackageManagerSetup(packageManager, lang)}
       - name: ${lang === 'zh' ? '设置 Node.js' : 'Setup Node.js'}
         uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: ${packageManager}
-${
-  packageManager === 'yarn'
-    ? `
-      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
-        run: corepack enable
-`
-    : ''
-}
+
       - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
         run: ${
           packageManager === 'npm'

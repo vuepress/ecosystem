@@ -22,6 +22,35 @@ interface CreatePackageJsonOptions {
   bundler: 'vite' | 'webpack'
 }
 
+// Pin the package manager version when Corepack is not available,
+// so workflows relying on the `packageManager` field keep working.
+const pinPackageManager = (
+  packageManager: PackageManager,
+  targetDir: string,
+  packageJsonPath: string,
+  packageContent: Record<string, unknown>,
+): boolean => {
+  try {
+    const content: Record<string, unknown> = {
+      ...packageContent,
+      packageManager: `${packageManager}@${execSync(
+        `${packageManager} --version`,
+        { cwd: targetDir, encoding: 'utf-8' },
+      ).trim()}`,
+    }
+
+    writeFileSync(
+      packageJsonPath,
+      `${JSON.stringify(content, null, 2)}\n`,
+      'utf-8',
+    )
+
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Generate package.json */
 export const createPackageJson = async ({
   targetDir,
@@ -103,7 +132,16 @@ export const createPackageJson = async ({
         stdio: 'ignore',
       })
     } catch {
-      // Corepack is no longer bundled with Node.js 25+, so the pin is best-effort
+      // Corepack is no longer bundled with Node.js 25+, so write the pin ourselves
+      if (
+        pinPackageManager(
+          packageManager,
+          targetDir,
+          packageJsonPath,
+          packageContent,
+        )
+      )
+        console.warn(locale.hint.corepack(packageManager))
     }
   }
 

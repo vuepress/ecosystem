@@ -28,6 +28,8 @@ export const en: CreateLocaleOptions = {
     install:
       'This may take a few minutes, please be patient.\nWe can not correctly output progress bar from child process, so the process may look stuck.',
     finish: 'Successful Generated!',
+    corepack: (packageManager: PackageManager): string =>
+      `Corepack is not available, so the ${packageManager} version is pinned from the local installation.`,
     devServer: (packageManager: PackageManager): string =>
       `Hint: You should execute "${packageManager} run docs:dev" to start dev server.`,
   },

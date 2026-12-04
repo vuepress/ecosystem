@@ -27,6 +27,7 @@ export interface CreateLocaleOptions {
   hint: {
     install: string
     finish: string
+    corepack: (packageManager: PackageManager) => string
     devServer: (packageManager: PackageManager) => string
   }
 

@@ -11,7 +11,7 @@ import { en } from '../../src/i18n/en.js'
 type ExecSync = typeof execSync
 
 const { execSyncMock, inputMock } = vi.hoisted(() => ({
-  execSyncMock: vi.fn<(command: string) => void>(),
+  execSyncMock: vi.fn<(command: string) => string>(),
   inputMock: vi.fn<(config: { message: string }) => Promise<string>>(),
 }))
 
@@ -127,6 +127,39 @@ describe(createPackageJson, () => {
 
       expect(existsSync(path.join(targetDir, 'package.json'))).toBe(true)
     } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should pin the detected version when Corepack is not available', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      mockAnswers()
+      execSyncMock
+        .mockImplementationOnce(() => {
+          throw new Error('corepack: not found')
+        })
+        .mockReturnValueOnce('12.25.1\n')
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'pnpm',
+        preset: 'docs',
+        targetDir,
+      })
+
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.packageManager).toBe('pnpm@12.25.1')
+      expect(warnSpy).toHaveBeenCalledWith(en.hint.corepack('pnpm'))
+    } finally {
+      warnSpy.mockRestore()
       rmSync(targetDir, { force: true, recursive: true })
     }
   })

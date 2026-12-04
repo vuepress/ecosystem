@@ -41,15 +41,22 @@ const runThemeCommand = (
   themeCommand: string,
   targetDir: string,
 ): void => {
-  const { status, error } = spawnSync(
-    packageManager,
-    ['create', themeCommand, targetDir],
-    {
-      stdio: 'inherit',
-      // `pnpm` and `yarn` are shell scripts on Windows
-      shell: process.platform === 'win32',
-    },
-  )
+  // `yarn create` is removed in Yarn 2+, so use `yarn dlx` for Yarn Berry
+  const subCommand =
+    packageManager === 'yarn' && !checkYarnClassic() ? 'dlx' : 'create'
+
+  // Windows needs `shell: true` to find the `pnpm`/`yarn` scripts,
+  // and the directory has to be quoted for the shell
+  const args = [
+    subCommand,
+    themeCommand,
+    process.platform === 'win32' ? `"${targetDir}"` : targetDir,
+  ]
+
+  const { status, error } = spawnSync(packageManager, args, {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
 
   if (error) throw error
 
@@ -96,6 +103,12 @@ export const mainAction = async function (
   // get language
   const { lang, locale } = await getLanguage()
 
+  // check bundler
+  if (bundler && !bundlers.includes(bundler)) this.error(locale.error.bundler)
+
+  // check presets
+  if (preset && !presets.includes(preset)) this.error(locale.error.preset)
+
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
@@ -110,12 +123,6 @@ export const mainAction = async function (
   }
 
   if (themePackageName !== DEFAULT_THEME) console.warn(locale.error.theme)
-
-  // check bundler
-  if (bundler && !bundlers.includes(bundler)) this.error(locale.error.bundler)
-
-  // check presets
-  if (preset && !presets.includes(preset)) this.error(locale.error.preset)
 
   // check if the user is a noob and warn him
   if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))

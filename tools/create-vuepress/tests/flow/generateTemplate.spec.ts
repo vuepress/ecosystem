@@ -146,18 +146,21 @@ describe(generateTemplate, () => {
 })
 
 describe(getWorkflowContent, () => {
-  it('should enable Corepack for yarn', () => {
+  it('should enable Corepack before setting up Node.js for yarn', () => {
     const workflow = getWorkflowContent('yarn', 'en')
 
-    expect(workflow).toContain('cache: yarn')
-    // Yarn projects pin their version, so CI has to enable Corepack first.
     expect(workflow).toContain(
-      'cache: yarn\n\n' +
-        '      - name: Enable Corepack\n' +
+      '      - name: Enable Corepack\n' +
         '        run: corepack enable\n\n' +
-        '      - name: Install Deps',
+        '      - name: Setup Node.js',
     )
+    expect(workflow).toContain('cache: yarn')
     expect(workflow).toContain('yarn install --frozen-lockfile')
+    // `setup-node` resolves the Yarn cache from the binary on PATH, so the
+    // pinned Yarn version has to be active before the cache is computed.
+    expect(workflow.indexOf('corepack enable')).toBeLessThan(
+      workflow.indexOf('cache: yarn'),
+    )
   })
 
   it('should not enable Corepack for npm and pnpm', () => {
