@@ -1,10 +1,10 @@
-/* The button is placed on the inline-end side of the code block so that it
-   follows the document direction and does not overlap the line number gutter
-   on rtl pages; on ltr pages it is still rendered at the top right corner */
+/* The button is a control overlaid on the LTR code content, so it is pinned to
+   the physical top right corner of the code block and never mirrors with the
+   document direction. */
 .vp-copy-code-button {
   position: absolute;
-  inset-inline-end: 0.5em;
   top: 0.5em;
+  right: 0.5em;
   z-index: 5;
 
   width: 2.5rem;
@@ -64,8 +64,8 @@
       content: attr(data-copied);
 
       position: absolute;
-      inset-inline-end: calc(100% + 0.25rem);
       top: 0;
+      right: calc(100% + 0.25rem);
 
       display: block;
 
