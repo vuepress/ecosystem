@@ -54,6 +54,10 @@
       "types": "./dist/client/noopModule.d.ts",
       "default": "./dist/client/noopModule.js"
     },
+    "./packageManager": {
+      "types": "./dist/node/packageManager.d.ts",
+      "default": "./dist/node/packageManager.js"
+    },
     "./colors.css": "./dist/client/styles/colors.css",
     "./message.css": "./dist/client/styles/message.css",
     "./normalize.css": "./dist/client/styles/normalize.css",
