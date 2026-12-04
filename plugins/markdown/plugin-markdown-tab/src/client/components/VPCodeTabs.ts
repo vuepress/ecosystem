@@ -4,6 +4,7 @@ import type { PropType, SlotsType, VNode } from 'vue'
 import {
   defineComponent,
   h,
+  nextTick,
   onMounted,
   ref,
   shallowRef,
@@ -16,6 +17,10 @@ import type { TabProps } from './VPTabs.js'
 import '../styles/code-tabs.scss'
 
 const CODE_TAB_STORE_NAME = 'VUEPRESS_CODE_TAB_STORE'
+
+// Event dispatched after a code tab is switched, which lets other plugins react
+// to the new panel, e.g. `@vuepress/shiki-twoslash` recomputes its poppers
+const CODE_TAB_ACTIVATE_EVENT = 'vuepress:codeTabActivate'
 
 const codeTabStore = useStorage<Record<string, string>>(CODE_TAB_STORE_NAME, {})
 
@@ -74,6 +79,20 @@ export const VPCodeTabs = defineComponent({
     // Refs of the tab buttons
     const tabRefs = shallowRef<HTMLUListElement[]>([])
 
+    // Switch the active tab and notify the listeners once the new panel is
+    // rendered, so they can measure the DOM instead of guessing the classes
+    const activate = (index: number): void => {
+      // Clicking the active tab, or syncing to the tab that is already active,
+      // does not move the panels
+      if (index === activeIndex.value) return
+
+      activeIndex.value = index
+
+      void nextTick(() => {
+        window.dispatchEvent(new CustomEvent(CODE_TAB_ACTIVATE_EVENT))
+      })
+    }
+
     // Update store
     const updateStore = (): void => {
       if (props.tabId)
@@ -82,13 +101,13 @@ export const VPCodeTabs = defineComponent({
 
     // Activate next tab
     const activateNext = (index = activeIndex.value): void => {
-      activeIndex.value = index < tabRefs.value.length - 1 ? index + 1 : 0
+      activate(index < tabRefs.value.length - 1 ? index + 1 : 0)
       tabRefs.value[activeIndex.value].focus()
     }
 
     // Activate previous tab
     const activatePrev = (index = activeIndex.value): void => {
-      activeIndex.value = index > 0 ? index - 1 : tabRefs.value.length - 1
+      activate(index > 0 ? index - 1 : tabRefs.value.length - 1)
       tabRefs.value[activeIndex.value].focus()
     }
 
@@ -96,7 +115,7 @@ export const VPCodeTabs = defineComponent({
     const keyboardHandler = (event: KeyboardEvent, index: number): void => {
       if (event.key === ' ' || event.key === 'Enter') {
         event.preventDefault()
-        activeIndex.value = index
+        activate(index)
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
         activateNext()
@@ -130,7 +149,7 @@ export const VPCodeTabs = defineComponent({
           if (props.tabId && newValue !== oldValue) {
             const index = props.data.findIndex(({ id }) => id === newValue)
 
-            if (index !== -1) activeIndex.value = index
+            if (index !== -1) activate(index)
           }
         },
       )
@@ -158,7 +177,7 @@ export const VPCodeTabs = defineComponent({
                     'aria-controls': getTabId(index),
                     'aria-selected': isActive,
                     'onClick': () => {
-                      activeIndex.value = index
+                      activate(index)
                       updateStore()
                     },
                     'onKeydown': (event: KeyboardEvent) => {

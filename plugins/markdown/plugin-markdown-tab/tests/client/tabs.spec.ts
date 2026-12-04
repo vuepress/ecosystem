@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { flushPromises } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
@@ -162,6 +163,43 @@ describe('regular tabs group', () => {
   })
 })
 
+// Event dispatched by `VPCodeTabs`, which `@vuepress/shiki-twoslash` listens to
+const CODE_TAB_ACTIVATE_EVENT = 'vuepress:codeTabActivate'
+
+const SingleCodeTabsHost = defineComponent({
+  name: 'SingleCodeTabsHost',
+  setup: (): (() => VNode) => () => h(VPCodeTabs, { data: tabData }, tabsSlots),
+})
+
+const StoredCodeTabsHost = defineComponent({
+  name: 'StoredCodeTabsHost',
+  setup: (): (() => VNode) => () =>
+    h('div', [
+      h(VPCodeTabs, { data: tabData, tabId: 'code-tabs-event' }, tabsSlots),
+      h(VPCodeTabs, { data: tabData, tabId: 'code-tabs-event' }, tabsSlots),
+    ]),
+})
+
+// Panels that are active when the activate event is dispatched
+const activatedPanelsAfter = async (
+  wrapper: VueWrapper,
+  switchTab: () => Promise<void>,
+): Promise<Element[]> => {
+  const activatedPanels: Element[] = []
+  const onActivate = (): void => {
+    const activePanel = wrapper.find('.vp-code-tab.active')
+
+    activatedPanels.push(activePanel.element)
+  }
+
+  window.addEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+  await switchTab()
+  await flushPromises()
+  window.removeEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+
+  return activatedPanels
+}
+
 const CodeTabsHost = defineComponent({
   name: 'CodeTabsHost',
   setup: (): (() => VNode) => () =>
@@ -172,6 +210,66 @@ const CodeTabsHost = defineComponent({
 })
 
 describe('code tabs', () => {
+  it('should dispatch the activate event once the new panel is rendered', async () => {
+    const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
+    const activatedPanels = await activatedPanelsAfter(wrapper, async () => {
+      await wrapper.findAll('.vp-code-tab-nav')[1].trigger('click')
+    })
+
+    // the listener already sees the new panel, and is notified only once
+    expect(activatedPanels).toStrictEqual([
+      wrapper.findAll('.vp-code-tab')[1].element,
+    ])
+  })
+
+  it('should dispatch the activate event when a tab is switched with the keyboard', async () => {
+    const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
+    const activatedPanels = await activatedPanelsAfter(wrapper, async () => {
+      await wrapper.findAll('.vp-code-tab-nav')[0].trigger('keydown', {
+        key: 'ArrowRight',
+      })
+    })
+
+    expect(activatedPanels).toStrictEqual([
+      wrapper.findAll('.vp-code-tab')[1].element,
+    ])
+  })
+
+  it('should dispatch the activate event once per group instance', async () => {
+    const wrapper = await mountVuePress({ rootComponent: StoredCodeTabsHost })
+    const activatedPanels = await activatedPanelsAfter(wrapper, async () => {
+      await wrapper.findAll('.vp-code-tab-nav')[1].trigger('click')
+    })
+
+    // the clicked group and the group that follows the stored tab are both
+    // notified, and neither of them notifies twice for the same switch
+    expect(activatedPanels).toHaveLength(2)
+  })
+
+  it('should not dispatch the activate event for the active tab', async () => {
+    const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
+    const activatedPanels = await activatedPanelsAfter(wrapper, async () => {
+      await wrapper.findAll('.vp-code-tab-nav')[0].trigger('click')
+    })
+
+    expect(activatedPanels).toHaveLength(0)
+  })
+
+  it('should not dispatch the activate event for regular tabs', async () => {
+    const wrapper = await mountVuePress({ rootComponent: TabsHost })
+    const events: Event[] = []
+    const onActivate = (event: Event): void => {
+      events.push(event)
+    }
+
+    window.addEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+    await wrapper.findAll('.vp-tab-nav')[1].trigger('click')
+    await flushPromises()
+    window.removeEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+
+    expect(events).toHaveLength(0)
+  })
+
   it('should sync the selected tab across the instances of the same group', async () => {
     const wrapper = await mountVuePress({ rootComponent: CodeTabsHost })
     const groups = wrapper.findAll('.vp-code-tabs')
