@@ -309,8 +309,10 @@
 
   background-color: var(--vp-code-bg);
 
-  /* keep the written order of identifiers and punctuation inside rtl prose */
-  unicode-bidi: plaintext;
+  /* code content is LTR by design: keep identifiers and punctuation in their
+     written order and left aligned inside rtl prose */
+  direction: ltr;
+  unicode-bidi: isolate;
 
   transition:
     color 0.25s,
@@ -332,9 +334,12 @@
   font-size: 0.9em;
 }
 
-/* code-block wrappers carry dir="ltr" (see preWrapper.ts), so code, its
-   gutter and its controls keep their physical layout on rtl pages; the
-   logical properties in this section resolve to left/right there */
+/* The code content (pre/code) is forced to LTR below, while the chrome of a
+   code block (language label, gutter, title bar, copy button, collapsed
+   toggle) follows the document direction, so the logical properties that
+   position that chrome intentionally resolve to left/right on rtl pages.
+   Properties inside the LTR code content (e.g. the diff/notation marker
+   offsets) always resolve to the left, because the content itself is LTR. */
 .vp-doc div[class*='language-'],
 .vp-block {
   position: relative;
@@ -388,7 +393,11 @@
 
   background: transparent;
 
-  text-align: start;
+  text-align: left;
+
+  /* code content is LTR by design: never inherit rtl ordering or alignment */
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .vp-doc [class*='language-'] code {
