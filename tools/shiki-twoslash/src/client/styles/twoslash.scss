@@ -313,14 +313,10 @@ $popper: v-popper;
 
   .twoslash-popup-error {
     color: var(--twoslash-error-color);
-
-    &.twoslash-error-level-warning {
-      color: var(--twoslash-warn-color);
-    }
   }
 
-  /* stylelint-disable-next-line selector-max-compound-selectors */
-  .twoslash-popup-docs pre .twoslash-floating .twoslash-popup-error pre {
+  .twoslash-popup-docs pre,
+  .twoslash-popup-error pre {
     overflow-x: auto;
 
     margin: 6px -2px;
