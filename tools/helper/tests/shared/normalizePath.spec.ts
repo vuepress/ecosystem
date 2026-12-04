@@ -69,3 +69,55 @@ describe(normalizePath, () => {
     })
   })
 })
+
+describe('normalizePath with query and hash', () => {
+  it('should keep query and hash of internal paths', () => {
+    const testCases = [
+      ['/foo?x=1', '/foo.html?x=1'],
+      ['/foo?x=1#h', '/foo.html?x=1#h'],
+      ['/foo/#h', '/foo/index.html#h'],
+      ['/foo/README.md?x=1#h', '/foo/index.html?x=1#h'],
+      ['/foo/bar/index.md?x=1', '/foo/bar/index.html?x=1'],
+      ['/a//b/', '/a//b/index.html'],
+    ]
+
+    testCases.forEach(([input, output]) => {
+      expect(normalizePath(input)).toBe(output)
+    })
+  })
+
+  it('should keep query and hash of absolute URLs', () => {
+    const testCases = [
+      ['https://example.com/a?x=1#h', 'https://example.com/a.html?x=1#h'],
+      [
+        'https://example.com/a/b/?x=1',
+        'https://example.com/a/b/index.html?x=1',
+      ],
+      ['https://example.com/foo.md#h', 'https://example.com/foo.html#h'],
+      [
+        '//cdn.example.com/foo/?x=1#h',
+        '//cdn.example.com/foo/index.html?x=1#h',
+      ],
+      ['https://example.com', 'https://example.com'],
+      ['https://example.com?x=1', 'https://example.com?x=1'],
+      ['//example.com', '//example.com'],
+    ]
+
+    testCases.forEach(([input, output]) => {
+      expect(normalizePath(input)).toBe(output)
+    })
+  })
+
+  it('should remove hash when requested', () => {
+    const testCases = [
+      ['/foo#h', true, '/foo.html'],
+      ['/foo?x=1#h', true, '/foo.html?x=1'],
+      ['/foo#h', false, '/foo.html#h'],
+      ['https://example.com/a#h', true, 'https://example.com/a.html'],
+    ] as const
+
+    testCases.forEach(([input, removeHash, output]) => {
+      expect(normalizePath(input, removeHash)).toBe(output)
+    })
+  })
+})
