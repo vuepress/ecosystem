@@ -1,5 +1,3 @@
-import { get } from 'node:https'
-
 import semver from 'semver'
 
 import type { PackageManager } from './packageManager.js'
@@ -85,6 +83,9 @@ const selectVersion = (
   return tag === 'latest' ? (latest ?? next) : getNewestVersion(next, latest)
 }
 
+/** Timeout of one registry request in milliseconds. 单次 registry 请求的超时时间（毫秒）。 */
+const REQUEST_TIMEOUT = 15_000
+
 export const getVersion = async (
   packageManager: PackageManager,
   packageName: string,
@@ -95,23 +96,19 @@ export const getVersion = async (
   const registry = getRegistry(packageManager, cwd)
   const infoUrl = `${registry}-/package/${packageName}/dist-tags`
 
-  const getVersionInfo = async (): Promise<DistTags> =>
-    new Promise((resolve, reject) => {
-      get(infoUrl, (res) => {
-        if (res.statusCode === 200) {
-          let body = ''
-
-          res.on('data', (data: string) => {
-            body += data
-          })
-          res.on('end', () => {
-            resolve(JSON.parse(body) as DistTags)
-          })
-        } else {
-          reject(new Error('Failed to get version info'))
-        }
-      }).on('error', reject)
+  const getVersionInfo = async (): Promise<DistTags> => {
+    const response = await fetch(infoUrl, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     })
+
+    if (response.status !== 200) {
+      throw new Error(
+        `Failed to get version info: HTTP ${response.status} ${response.statusText}`,
+      )
+    }
+
+    return (await response.json()) as DistTags
+  }
 
   let distTags: DistTags
 
