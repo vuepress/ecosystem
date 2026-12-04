@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test'
 
+interface Box {
+  height: number
+  width: number
+  x: number
+  y: number
+}
+
+interface CodeBlockChrome {
+  blockBox: Box
+  buttonBox: Box
+  buttonRight: string
+  buttonRightOffset: number
+  buttonTopOffset: number
+  gutterBox: Box
+  gutterLeft: string
+  gutterLeftOffset: number
+  gutterTopOffset: number
+  labelRight: string
+  preBox: Box
+  preLeftOffset: number
+}
+
 test.describe('default theme code blocks', () => {
   test('highlights the code with shiki', async ({ page }) => {
     await page.goto('guide/code.html')
@@ -49,33 +71,80 @@ test.describe('default theme code blocks', () => {
     ).not.toBe('rgba(0, 0, 0, 0)')
   })
 
-  test('keeps the code content LTR on rtl pages', async ({ page }) => {
+  test('keeps the code block chrome in the LTR layout on rtl pages', async ({
+    page,
+  }) => {
     await page.goto('guide/code.html')
 
     const block = page.locator('.vp-doc div.language-ts.line-numbers-mode')
     const pre = block.locator('pre')
+    const gutter = block.locator('.line-numbers')
+    const copyButton = block.locator('.vp-copy-code-button')
     const inlineCode = page
       .locator('.vp-doc p code')
       .filter({ hasText: 'const count = ref(0)' })
 
     await expect(block).toBeVisible()
 
-    const gutter = block.locator('.line-numbers')
-    const copyButton = block.locator('.vp-copy-code-button')
-
     // the chrome above is inserted after mount, so make sure it is rendered
     // before measuring it, otherwise `boundingBox()` can resolve to null
     await expect(gutter).toBeAttached()
     await expect(copyButton).toBeAttached()
 
-    const ltrGutterBox = await gutter.boundingBox()
-    const ltrButtonBox = await copyButton.boundingBox()
+    const measure = async (): Promise<CodeBlockChrome> => {
+      const [
+        blockBox,
+        preBox,
+        gutterBox,
+        buttonBox,
+        labelRight,
+        gutterLeft,
+        buttonRight,
+      ] = await Promise.all([
+        block.boundingBox(),
+        pre.boundingBox(),
+        gutter.boundingBox(),
+        copyButton.boundingBox(),
+        block.evaluate(
+          (element) => getComputedStyle(element, '::before').right,
+        ),
+        gutter.evaluate((element) => getComputedStyle(element).left),
+        copyButton.evaluate((element) => getComputedStyle(element).right),
+      ])
 
-    if (!ltrGutterBox || !ltrButtonBox)
-      throw new Error('code block chrome is not rendered')
+      if (!blockBox || !preBox || !gutterBox || !buttonBox)
+        throw new Error('the code block or its chrome is not rendered')
 
-    // In LTR the copy button sits on the inline-end (right) side of the block
-    expect(ltrButtonBox.x).toBeGreaterThan(ltrGutterBox.x + ltrGutterBox.width)
+      return {
+        blockBox,
+        buttonBox,
+        buttonRight,
+        buttonRightOffset:
+          blockBox.x + blockBox.width - (buttonBox.x + buttonBox.width),
+        buttonTopOffset: buttonBox.y - blockBox.y,
+        gutterBox,
+        gutterLeft,
+        gutterLeftOffset: gutterBox.x - blockBox.x,
+        gutterTopOffset: gutterBox.y - blockBox.y,
+        labelRight,
+        preBox,
+        preLeftOffset: preBox.x - blockBox.x,
+      }
+    }
+
+    const ltr = await measure()
+
+    // The code block is an LTR island: in LTR the gutter is pinned to the
+    // physical left edge of the block, the code column is reserved next to it,
+    // and the copy button sits in the physical top right corner
+    expect(ltr.gutterLeftOffset).toBeCloseTo(0, 0)
+    expect(ltr.gutterLeftOffset + ltr.gutterBox.width).toBeLessThanOrEqual(
+      ltr.preLeftOffset,
+    )
+    expect(ltr.buttonRightOffset).toBeGreaterThan(0)
+    expect(ltr.buttonBox.x).toBeGreaterThan(
+      ltr.gutterBox.x + ltr.gutterBox.width,
+    )
 
     // Render the page in RTL, as `@vuepress/plugin-rtl` does for RTL locales:
     // it pairs the `dir="rtl"` attribute with the locale language. The
@@ -87,71 +156,38 @@ test.describe('default theme code blocks', () => {
       document.documentElement.setAttribute('dir', 'rtl')
     })
 
-    // Code content is LTR by design: it must not be reordered or right aligned
-    // no matter which direction the surrounding page uses
+    // The code content is LTR by design: it must not be reordered or right
+    // aligned no matter which direction the surrounding page uses
     await expect(pre).toHaveCSS('direction', 'ltr')
     await expect(pre).toHaveCSS('text-align', 'left')
     await expect(block.locator('pre code')).toHaveCSS('direction', 'ltr')
     await expect(inlineCode).toHaveCSS('direction', 'ltr')
     await expect(inlineCode).toHaveCSS('unicode-bidi', 'isolate')
 
-    // The line number gutter follows the document direction (right side in
-    // RTL), while the code column keeps its reservation next to it instead of
-    // overlapping the gutter
-    const gutterBox = await gutter.boundingBox()
-    const preBox = await pre.boundingBox()
-    const buttonBox = await copyButton.boundingBox()
+    const rtl = await measure()
 
-    if (!gutterBox || !preBox) throw new Error('code block is not rendered')
+    // The chrome overlaid on the code content is pinned to the same physical
+    // positions, so its offsets inside the block must be identical to LTR
+    expect(rtl.gutterLeftOffset).toBeCloseTo(ltr.gutterLeftOffset, 0)
+    expect(rtl.gutterTopOffset).toBeCloseTo(ltr.gutterTopOffset, 0)
+    expect(rtl.preLeftOffset).toBeCloseTo(ltr.preLeftOffset, 0)
+    expect(rtl.buttonRightOffset).toBeCloseTo(ltr.buttonRightOffset, 0)
+    expect(rtl.buttonTopOffset).toBeCloseTo(ltr.buttonTopOffset, 0)
 
-    expect(gutterBox.x).toBeGreaterThan(preBox.x + preBox.width)
+    // physical properties are used instead of logical ones, so the computed
+    // offsets never change when the document direction flips
+    expect(rtl.gutterLeft).toBe(ltr.gutterLeft)
+    expect(rtl.buttonRight).toBe(ltr.buttonRight)
+    expect(rtl.labelRight).toBe(ltr.labelRight)
 
-    // The copy button follows the document direction as well, so it moves to
-    // the left side and no longer overlaps the gutter
-    if (!buttonBox) throw new Error('copy button is not rendered')
-
-    expect(buttonBox.x + buttonBox.width).toBeLessThan(gutterBox.x)
-
-    // `@vuepress/plugin-rtl` can be configured with a custom selector instead
-    // of the default `dir` attribute on <html>. It still sets an inline
-    // document direction in that case, which must mirror the gutter
-    // reservation as well
-    await page.evaluate(() => {
-      document.documentElement.removeAttribute('dir')
-      document.documentElement.style.direction = 'rtl'
-    })
-
-    const inlineRtlGutterBox = await gutter.boundingBox()
-    const inlineRtlPreBox = await pre.boundingBox()
-
-    if (!inlineRtlGutterBox || !inlineRtlPreBox)
-      throw new Error('code block is not rendered')
-
-    expect(inlineRtlGutterBox.x).toBeGreaterThan(
-      inlineRtlPreBox.x + inlineRtlPreBox.width,
+    // the gutter still sits on the physical left of the code column, and the
+    // copy button on the physical right of the block, without overlapping the
+    // gutter
+    expect(rtl.gutterBox.x + rtl.gutterBox.width).toBeLessThanOrEqual(
+      rtl.preBox.x,
     )
-
-    // An explicit LTR island (e.g. English content inside an RTL site) keeps
-    // its gutter on the left and reserves the column on that side again
-    await page.evaluate(() => {
-      document.documentElement.style.direction = ''
-      document.documentElement.setAttribute('dir', 'rtl')
-
-      const content = document.querySelector('.vp-doc')
-
-      content?.setAttribute('dir', 'ltr')
-      content?.setAttribute('lang', 'en')
-    })
-
-    const islandGutterBox = await gutter.boundingBox()
-    const islandPreBox = await pre.boundingBox()
-
-    if (!islandGutterBox || !islandPreBox)
-      throw new Error('code block is not rendered')
-
-    expect(islandGutterBox.x).toBeLessThan(islandPreBox.x)
-    expect(islandGutterBox.x + islandGutterBox.width).toBeLessThan(
-      islandPreBox.x,
+    expect(rtl.buttonBox.x).toBeGreaterThan(
+      rtl.gutterBox.x + rtl.gutterBox.width,
     )
   })
 })

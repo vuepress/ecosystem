@@ -10,8 +10,10 @@ test.describe('classic theme code content', () => {
 
     await expect(inlineCode).toBeVisible()
 
-    // Render the page in RTL, as `@vuepress/plugin-rtl` does for RTL locales
+    // Render the page in RTL, as `@vuepress/plugin-rtl` does for RTL locales:
+    // it pairs the `dir="rtl"` attribute with the locale language
     await page.evaluate(() => {
+      document.documentElement.lang = 'ar'
       document.documentElement.setAttribute('dir', 'rtl')
     })
 
