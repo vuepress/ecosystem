@@ -77,8 +77,13 @@ test.describe('default theme code blocks', () => {
     // In LTR the copy button sits on the inline-end (right) side of the block
     expect(ltrButtonBox.x).toBeGreaterThan(ltrGutterBox.x + ltrGutterBox.width)
 
-    // Render the page in RTL, as `@vuepress/plugin-rtl` does for RTL locales
+    // Render the page in RTL, as `@vuepress/plugin-rtl` does for RTL locales:
+    // it pairs the `dir="rtl"` attribute with the locale language. The
+    // language is part of the RTL state because production CSS minifiers
+    // (e.g. the one used by the rspack bundler) downlevel logical properties to
+    // `:lang(...)`-based rules.
     await page.evaluate(() => {
+      document.documentElement.lang = 'ar'
       document.documentElement.setAttribute('dir', 'rtl')
     })
 
@@ -126,12 +131,16 @@ test.describe('default theme code blocks', () => {
       inlineRtlPreBox.x + inlineRtlPreBox.width,
     )
 
-    // An explicit LTR island inside an RTL page keeps its gutter on the left
-    // and reserves the column on that side again
+    // An explicit LTR island (e.g. English content inside an RTL site) keeps
+    // its gutter on the left and reserves the column on that side again
     await page.evaluate(() => {
       document.documentElement.style.direction = ''
       document.documentElement.setAttribute('dir', 'rtl')
-      document.querySelector('.vp-doc')?.setAttribute('dir', 'ltr')
+
+      const content = document.querySelector('.vp-doc')
+
+      content?.setAttribute('dir', 'ltr')
+      content?.setAttribute('lang', 'en')
     })
 
     const islandGutterBox = await gutter.boundingBox()
