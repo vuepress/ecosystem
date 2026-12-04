@@ -23,7 +23,7 @@ const getPagesText = (
     .filter((page) => page.path !== '/404.html')
     .map((page) => ({
       pagePath: page.path,
-      text: getPageText(app, page, options),
+      text: getPageText(page, options),
     }))
 
 describe(getPageText, () => {
@@ -102,19 +102,15 @@ describe(getText, () => {
   it('stops when the accumulated text reaches the length', () => {
     // each paragraph is shorter than the length, the loop must stop
     // once the accumulated text reaches it
-    expect(getText(createParagraphs(10), '/', { length: 300 })).toBe(
-      'a'.repeat(300),
-    )
+    expect(getText(createParagraphs(10), { length: 300 })).toBe('a'.repeat(300))
   })
 
   it('keeps the whole text shorter than the length', () => {
-    expect(getText(createParagraphs(2), '/', { length: 300 })).toBe(
-      'a'.repeat(200),
-    )
+    expect(getText(createParagraphs(2), { length: 300 })).toBe('a'.repeat(200))
   })
 
   it('keeps a single element longer than the length', () => {
-    expect(getText(createParagraphs(1, 500), '/', { length: 300 })).toBe(
+    expect(getText(createParagraphs(1, 500), { length: 300 })).toBe(
       'a'.repeat(500),
     )
   })
@@ -126,7 +122,7 @@ describe(getText, () => {
 
     // the newlines collapse to one space, so six paragraphs are needed
     // before the single-line text reaches the length
-    expect(getText(html, '/', { length: 300, singleLine: true })).toBe(
+    expect(getText(html, { length: 300, singleLine: true })).toBe(
       Array.from({ length: 6 }, () => 'a'.repeat(50)).join(' '),
     )
   })
@@ -138,7 +134,7 @@ describe(getText, () => {
 
     // the trailing spaces are trimmed, so the second paragraph is the one
     // that makes the trimmed text reach the length
-    expect(getText(html, '/', { length: 300 })).toBe(
+    expect(getText(html, { length: 300 })).toBe(
       `${'a'.repeat(50)}${' '.repeat(250)}${'a'.repeat(50)}`,
     )
   })

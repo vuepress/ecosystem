@@ -92,7 +92,6 @@ export interface PageTextOptions {
 }
 
 export const getPageText: (
-  app: App,
   page: Page,
   options?: PageTextOptions,
 ) => string
