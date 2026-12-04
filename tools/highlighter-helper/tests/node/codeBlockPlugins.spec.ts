@@ -199,7 +199,25 @@ describe(collapsedLines, () => {
 
     expect(html).toContain('has-collapsed-lines collapsed')
     expect(html).toContain('--vp-collapsed-lines:2;')
-    expect(html).toContain('<div class="collapsed-lines"></div>')
+    expect(html).toContain(
+      '<div class="collapsed-lines" role="button" tabindex="0" aria-expanded="false" aria-label="Expand code block"></div>',
+    )
+  })
+
+  it('renders the collapsed lines toggle as a button', () => {
+    const md = createHighlighterMarkdown()
+
+    md.use(collapsedLines, { collapsedLines: 2 })
+
+    const html = md.render(
+      '```js\nconst a = 1\nconst b = 2\nconst c = 3\n```',
+      {},
+    )
+
+    expect(html).toContain('role="button"')
+    expect(html).toContain('tabindex="0"')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('aria-label="Expand code block"')
   })
 
   it('leaves a short code block untouched', () => {

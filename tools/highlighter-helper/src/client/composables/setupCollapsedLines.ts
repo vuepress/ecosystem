@@ -1,5 +1,28 @@
 import { useEventListener } from '@vueuse/core'
 
+const EXPAND_LABEL = 'Expand code block'
+const COLLAPSE_LABEL = 'Collapse code block'
+
+/**
+ * Toggle the collapsed state of the code block of a collapsed lines element
+ *
+ * 切换折叠行元素所属代码块的折叠状态
+ *
+ * @param toggle - The collapsed lines element / 折叠行元素
+ */
+const toggleCollapsed = (toggle: HTMLElement): void => {
+  const parent = toggle.parentElement
+
+  if (!parent) return
+
+  const collapsed = parent.classList.toggle('collapsed')
+
+  toggle.setAttribute('aria-expanded', String(!collapsed))
+  toggle.setAttribute('aria-label', collapsed ? EXPAND_LABEL : COLLAPSE_LABEL)
+
+  if (collapsed) parent.scrollIntoView({ block: 'center', behavior: 'instant' })
+}
+
 /**
  * Setup collapsed lines functionality for code blocks
  *
@@ -27,12 +50,21 @@ export const setupCollapsedLines = ({
     'click',
     (event) => {
       const target = event.target as HTMLElement
-      if (target.matches(selector)) {
-        const parent = target.parentElement
-        if (parent?.classList.toggle('collapsed'))
-          parent.scrollIntoView({ block: 'center', behavior: 'instant' })
-      }
+
+      if (target.matches(selector)) toggleCollapsed(target)
     },
     { passive: true },
   )
+
+  useEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+
+    const target = event.target as HTMLElement
+
+    if (!target.matches(selector)) return
+
+    // prevent the page from scrolling when the Space key is pressed
+    event.preventDefault()
+    toggleCollapsed(target)
+  })
 }

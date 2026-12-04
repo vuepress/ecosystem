@@ -52,6 +52,11 @@ div[class*='language-'].has-collapsed-lines {
 
     transition: --vp-collapsed-lines-bg var(--vp-t-color);
 
+    &:focus-visible {
+      outline: 2px solid var(--vp-c-accent, currentcolor);
+      outline-offset: 2px;
+    }
+
     &:hover {
       --vp-collapsed-lines-bg: var(--code-c-highlight-bg);
     }
