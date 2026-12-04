@@ -358,12 +358,14 @@ export interface ThemeOptions
   /**
    * Options of the plugins wired by the theme
    *
-   * The deprecated plugin options of the classic theme are accepted and moved
-   * to the matching `markdownPlugins` entry at build time.
+   * The deprecated plugin options of the classic theme are accepted and most of
+   * them are moved to the matching `markdownPlugins` entry at build time.
+   * `prismjs` is only warned about, since Prism is no longer bundled.
    *
    * 主题接入的插件配置项
    *
-   * 接受 classic 主题已废弃的插件配置项，它们会在构建期移动到对应的 `markdownPlugins` 配置项。
+   * 接受 classic 主题已废弃的插件配置项，其中大部分会在构建期移动到对应的 `markdownPlugins` 配置项；`prismjs`
+   * 只会给出警告，因为 Prism 不再内置。
    */
   themePlugins?: ThemePluginsOptionsInput
 }

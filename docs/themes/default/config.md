@@ -641,7 +641,7 @@ The title of the `note` container.
 ## Theme Plugins
 
 :::: fields
-@`themePlugins` type=`ThemePluginsOptions`
+@`themePlugins` type=`ThemePluginsOptions | ClassicThemePluginsOptions`
 
 The options of the plugins wired by the theme. Set a key to `false` to disable the plugin, or to an options object to configure it — the object is merged over the default options the theme passes.
 

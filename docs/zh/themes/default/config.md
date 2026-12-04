@@ -611,7 +611,7 @@ export default defineUserConfig({
 ## 主题插件 {#theme-plugins}
 
 :::: fields
-@`themePlugins` type=`ThemePluginsOptions`
+@`themePlugins` type=`ThemePluginsOptions | ClassicThemePluginsOptions`
 
 主题接入的插件的配置项。把某个键设为 `false` 可禁用该插件，或设为配置对象来配置它 —— 该对象会合并到主题传入的默认配置项之上。
 
