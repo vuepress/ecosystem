@@ -34,15 +34,21 @@ export const deepAssign = <
 
   if (assignObject) {
     entries(assignObject).forEach(([property, value]) => {
-      if (property === '__proto__' || property === 'constructor') return
+      if (
+        property === '__proto__' ||
+        property === 'constructor' ||
+        property === 'prototype'
+      )
+        return
       if (isPlainObject(originObject[property]) && isPlainObject(value)) {
         deepAssign(originObject[property], value)
       } else if (isArray(value)) {
         ;(originObject as IAnyObject)[property] = [...value]
       } else if (isPlainObject(value)) {
-        ;(originObject as IAnyObject)[property] = {
-          ...value,
-        }
+        // Clone the object, so that the result never shares nested references
+        // with the merged source (the sources are often shared locale tables).
+        const clonedObject = deepAssign<IAnyObject>({}, value as IAnyObject)
+        ;(originObject as IAnyObject)[property] = clonedObject
       } else {
         ;(originObject as IAnyObject)[property] = assignObject[
           property

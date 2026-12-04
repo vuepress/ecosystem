@@ -98,4 +98,41 @@ describe('deep merge', () => {
 
     expect(ans).toStrictEqual({ a: { a: 1, b: 0, c: 2 }, b: { a: 1 } })
   })
+
+  it('deep clone nested objects from source', () => {
+    const source = { a: { b: { c: 1 } } }
+
+    const result = deepAssign({}, source)
+
+    source.a.b.c = 2
+
+    expect(result).toStrictEqual({ a: { b: { c: 1 } } })
+    expect(result.a).not.toBe(source.a)
+    expect(result.a.b).not.toBe(source.a.b)
+  })
+
+  it('does not mutate the defaults through user data', () => {
+    const defaultData = { a: { b: { c: 1 } } }
+    const userData = { a: { b: { d: 2 } } }
+
+    const result = deepAssign<Record<string, unknown>>(
+      {},
+      defaultData,
+      userData,
+    )
+
+    expect(result).toStrictEqual({ a: { b: { c: 1, d: 2 } } })
+    expect(defaultData).toStrictEqual({ a: { b: { c: 1 } } })
+  })
+
+  it('ignores prototype key', () => {
+    const source: Record<string, unknown> = JSON.parse(
+      '{"prototype": {"polluted": true}}',
+    )
+
+    const result = deepAssign({}, source)
+
+    expect(Object.hasOwn(result, 'prototype')).toBe(false)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
 })
