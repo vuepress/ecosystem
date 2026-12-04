@@ -137,7 +137,9 @@ describe(defaultTheme, () => {
       '/ja/': { label: '日本語', lang: 'ja-JP', link: '/ja/' },
       '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh-CN/' },
     })
+  })
 
+  it('should key the hint locales by the route locale path, not by the link', () => {
     expect(
       resolveHintLocales({
         locales: {
