@@ -102,7 +102,8 @@ describe(getVersion, () => {
   })
 
   it('should retry and reject when the registry response is malformed', async () => {
-    fetchMock.mockResolvedValue(new Response('{', { status: 200 }))
+    // oxlint-disable-next-line typescript/require-await -- a fresh response is needed for every retry
+    fetchMock.mockImplementation(async () => new Response('{', { status: 200 }))
 
     await expect(
       getVersion('pnpm', 'vuepress', 'latest', TARGET_DIR),
@@ -117,6 +118,41 @@ describe(getVersion, () => {
     await expect(
       getVersion('pnpm', 'vuepress', 'latest', TARGET_DIR),
     ).rejects.toThrow('Can not get version info from')
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('should retry and reject when the registry request times out', async () => {
+    fetchMock.mockRejectedValue(
+      new DOMException(
+        'The operation was aborted due to timeout',
+        'TimeoutError',
+      ),
+    )
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'latest', TARGET_DIR),
+    ).rejects.toThrow('Can not get version info from')
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('should send credentials of the registry url as basic auth', async () => {
+    getRegistryMock.mockReturnValueOnce(
+      'https://user:secret@registry.example.com/',
+    )
+    mockRegistryResponse({ latest: '2.0.0' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'latest', TARGET_DIR),
+    ).resolves.toBe('2.0.0')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://registry.example.com/-/package/vuepress/dist-tags',
+      expect.objectContaining({
+        headers: { authorization: 'Basic dXNlcjpzZWNyZXQ=' },
+      }),
+    )
   })
 
   it('should support private registries served over http', async () => {

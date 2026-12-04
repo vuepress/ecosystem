@@ -97,7 +97,21 @@ export const getVersion = async (
   const infoUrl = `${registry}-/package/${packageName}/dist-tags`
 
   const getVersionInfo = async (): Promise<DistTags> => {
-    const response = await fetch(infoUrl, {
+    const url = new URL(infoUrl)
+    const headers: Record<string, string> = {}
+
+    // `fetch` rejects a URL carrying credentials, while the former `https.get`
+    // request sent them as basic auth.
+    if (url.username || url.password) {
+      headers.authorization = `Basic ${Buffer.from(
+        `${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`,
+      ).toString('base64')}`
+      url.username = ''
+      url.password = ''
+    }
+
+    const response = await fetch(url.href, {
+      headers,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     })
 
