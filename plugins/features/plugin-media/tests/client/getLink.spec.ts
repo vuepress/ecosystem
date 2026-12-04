@@ -13,6 +13,15 @@ describe(getLink, () => {
     expect(getLink('/images/a.png')).toBe('/images/a.png')
   })
 
+  it('should keep a URL with a protocol unchanged', () => {
+    expect(getLink('data:image/png;base64,AAAA')).toBe(
+      'data:image/png;base64,AAAA',
+    )
+    expect(getLink('blob:https://example.com/1a2b3c')).toBe(
+      'blob:https://example.com/1a2b3c',
+    )
+  })
+
   it('should resolve a relative path from the site root', () => {
     expect(getLink('images/a.png')).toBe('/images/a.png')
   })
