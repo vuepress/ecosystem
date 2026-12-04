@@ -80,10 +80,10 @@ The text direction of the language. It is applied to the alternate-language link
 
 @@`locales.<localePath>.link` type=string
 
-The link of the language. It defaults to the locale path. Set it when the language lives at a URL that is not derived from the key of the locale.
+The link of the language menu item. It defaults to the locale path. It is only used as the target of the language menu and as the fallback when a page has no translation: it does not decide the route locale of the language, which is always derived from the key.
 :::
 
-The key is the path prefix of the language. Both `/` and `/zh/` are normalized to the trailing-slash form, so `zh` and `/zh/` are the same locale.
+The key is the path prefix of the language and has to be the route locale path declared in the VuePress `locales`, for example `/zh-CN/` for a site whose Chinese locale is `zh-CN`. Both `/` and `/zh/` are normalized to the trailing-slash form, so `zh` and `/zh/` are the same locale. A locale that used `link` to set the route path has to use that path as the key instead.
 
 ::: tip
 A locale inherits every option of the root locale, which is the one configured on the theme itself, and overrides only the options it sets. Options whose value is an object or an array are replaced, not merged.
