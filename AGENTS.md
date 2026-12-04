@@ -124,6 +124,7 @@ Plugins that must inject client-side styles or register components **conditional
   - Icon variables inside class definitions must use `--icon`.
 - Reuse theme-default CSS variables instead of hardcoding colors. Commonly used: `--vp-c-bg-alt`, `--vp-c-bg-elv`, `--vp-c-text`, `--vp-c-text-mute`, `--vp-c-divider`, `--vp-c-border`, `--vp-c-accent`, `--vp-c-shadow`, `--vp-t-color`, `--vp-t-transform`.
 - Use logical properties (`inset-inline-start`, `padding-inline-start`, `margin-inline-start`) rather than `left`/`right` physical properties to support RTL.
+- **Exception: code content is LTR by design.** Styles that render code (the `pre`/`code`/`.vp-code*` content, highlighted and diff lines, terminal output) must use physical properties and explicitly set `direction: ltr; text-align: left;`, plus `unicode-bidi: isolate` on the containers of inline content that must not be reordered, because source code must never be reordered or right-aligned on RTL pages. Logical properties are only for UI text and layout chrome: navigation, sidebar, search, and code block decorations such as the title bar, gutter, copy button and collapsed toggle (including elements teleported outside the code block, such as popups, which need their own LTR rule).
 - SCSS files that use `@use 'pkg:@vuepress/helper'` require the package to declare `@vuepress/helper` as a runtime `dependency` or `peerDependency` in its `package.json` (not only as a `devDependency`), so downstream SCSS builds can resolve the import.
 
 ### TypeScript / JSDoc
