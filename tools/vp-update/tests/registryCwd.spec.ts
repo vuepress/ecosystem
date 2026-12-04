@@ -8,7 +8,7 @@ import { checkTaobaoRegistry, getRegistry } from '../src/utils/registry.js'
 type SpawnSync = typeof import('node:child_process').spawnSync
 
 const { spawnSyncMock } = vi.hoisted(() => ({
-  spawnSyncMock: vi.fn<() => { stdout: Buffer }>(),
+  spawnSyncMock: vi.fn<() => { stdout?: Buffer }>(),
 }))
 
 vi.mock(import('node:child_process'), () => ({
@@ -53,6 +53,13 @@ describe(getRegistry, () => {
       ['config', 'get', 'registry'],
       expect.objectContaining({ cwd: process.cwd() }),
     )
+  })
+
+  it('should tolerate a missing package manager binary', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({})
+
+    expect(getRegistry('pnpm', TARGET_DIR)).toBe('')
   })
 
   it('should use the yarn binary and the registry key for Yarn Classic', () => {

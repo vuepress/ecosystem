@@ -34,6 +34,16 @@ const runCommand = (
         )
       }
     })
+
+    // Without a shell, a missing binary emits `error` instead of exiting with
+    // code 127, so report the command and the reason instead of crashing.
+    child.on('error', (error) => {
+      reject(
+        new Error(
+          `Failed to run "${command} ${args.join(' ')}": ${error.message}`,
+        ),
+      )
+    })
   })
 
 /**

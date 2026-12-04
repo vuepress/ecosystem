@@ -33,6 +33,21 @@ const runPackageManager = (
     shell: process.platform === 'win32',
   })
 
+/**
+ * Read the registry from the standard output of a command.
+ *
+ * `stdout` is `undefined` when the binary does not exist or cannot be run, and
+ * an empty output is not a registry, so both return an empty string.
+ *
+ * @param result Result of the executed command
+ * @returns The normalized registry
+ */
+const readRegistry = (result: ReturnType<typeof spawnSync>): string => {
+  const registry = result.stdout?.toString().trim() ?? ''
+
+  return registry ? registry.replace(/\/?$/u, '/') : ''
+}
+
 export const getRegistry = (
   packageManager: PackageManager,
   cwd = process.cwd(),
@@ -40,14 +55,13 @@ export const getRegistry = (
   // Yarn Classic is normalized to `yarn1` when it is detected, so `yarn` here
   // is always Yarn Berry, which reads the registry from `npmRegistryServer`.
   if (packageManager === 'yarn') {
-    return runPackageManager(
-      packageManager,
-      ['config', 'get', 'npmRegistryServer'],
-      cwd,
+    return readRegistry(
+      runPackageManager(
+        packageManager,
+        ['config', 'get', 'npmRegistryServer'],
+        cwd,
+      ),
     )
-      .stdout.toString()
-      .trim()
-      .replace(/\/?$/u, '/')
   }
 
   if (
@@ -57,25 +71,18 @@ export const getRegistry = (
     console.warn(
       'bun does not support get registry at the time, using npm global registry instead',
     )
-    return runPackageManager(
-      'npm',
-      ['config', 'get', 'registry'],
-      cwd,
-      process.env,
+    return readRegistry(
+      runPackageManager('npm', ['config', 'get', 'registry'], cwd, process.env),
     )
-      .stdout.toString()
-      .trim()
-      .replace(/\/?$/u, '/')
   }
 
   // 优先从环境变量读取 registry
   const envRegistry = process.env.npm_config_registry
   if (envRegistry) return envRegistry.replace(/\/?$/u, '/')
 
-  return runPackageManager(packageManager, ['config', 'get', 'registry'], cwd)
-    .stdout.toString()
-    .trim()
-    .replace(/\/?$/u, '/')
+  return readRegistry(
+    runPackageManager(packageManager, ['config', 'get', 'registry'], cwd),
+  )
 }
 
 export const checkTaobaoRegistry = (

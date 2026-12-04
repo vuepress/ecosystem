@@ -18,7 +18,10 @@ interface SpawnOptions {
 }
 
 interface ChildProcessLike {
-  on: (event: 'close', callback: (code: number) => void) => void
+  on: (
+    event: 'close' | 'error',
+    callback: (value: Error | number) => void,
+  ) => void
 }
 
 type Spawn = typeof import('node:child_process').spawn
@@ -32,7 +35,7 @@ const { spawnMock } = vi.hoisted(() => ({
     ) => ChildProcessLike
   >((_command, _args, _options) => ({
     // oxlint-disable-next-line promise/prefer-await-to-callbacks -- the mocked child process only exposes the callback API
-    on: (event: 'close', callback: (code: number) => void): void => {
+    on: (event, callback): void => {
       if (event === 'close') return callback(0)
     },
   })),
@@ -164,6 +167,21 @@ describe(updateProject, () => {
     expect(getPackageManagerBinaryMock).toHaveBeenCalledWith('yarn1')
     expect(getUpdateArgsMock).toHaveBeenCalledWith('yarn1')
     expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('yarn1', dir)
+  })
+
+  it('should report a missing package manager binary', async () => {
+    spawnMock.mockReturnValueOnce({
+      on: (event, callback): void => {
+        // oxlint-disable-next-line vitest/no-conditional-in-test, node/callback-return -- replay the error event of a missing binary
+        if (event === 'error') callback(new Error('spawn pnpm ENOENT'))
+      },
+    })
+
+    const dir = createProject({ vuepress: '^2.0.0' })
+
+    await expect(updateProject(dir)).rejects.toThrow(
+      'Failed to run "pnpm install": spawn pnpm ENOENT',
+    )
   })
 
   it('should report the target dir when it does not exist', async () => {
