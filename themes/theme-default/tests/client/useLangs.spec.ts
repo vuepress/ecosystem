@@ -5,6 +5,8 @@ import type { VNode } from 'vue'
 
 const { resolveLocaleLink, useLangs } =
   await import('../../src/client/composables/useLangs.js')
+const { useThemeLocales } =
+  await import('../../src/client/composables/useThemeLocalePath.js')
 
 const locales = {
   '/': { label: 'English', lang: 'en-US' },
@@ -136,5 +138,43 @@ describe(useLangs, () => {
 
     expect(html).toContain('href="/zh/"')
     expect(html).not.toContain('/zh/guide/config.html')
+  })
+})
+
+const LocaleLangProbe = defineComponent({
+  setup() {
+    const themeLocales = useThemeLocales()
+
+    return (): VNode =>
+      h(
+        'div',
+        Object.entries(themeLocales.value).map(([path, locale]) =>
+          h('span', { 'data-path': path, 'lang': locale.lang }),
+        ),
+      )
+  },
+})
+
+describe(useThemeLocales, () => {
+  it('should fall back to the language of the target site locale', async () => {
+    const html = await renderVuePress({
+      page: { path: '/', title: 'Home' },
+      rootComponent: LocaleLangProbe,
+      site: {
+        locales: {
+          '/': { title: 'My Site', lang: 'en-US' },
+          '/zh/': { title: '我的站点', lang: 'zh-CN' },
+        },
+      },
+      themeData: {
+        locales: {
+          '/': { label: 'English' },
+          '/zh/': { label: '中文' },
+        },
+      },
+    })
+
+    expect(html).toContain('data-path="/" lang="en-US"')
+    expect(html).toContain('data-path="/zh/" lang="zh-CN"')
   })
 })

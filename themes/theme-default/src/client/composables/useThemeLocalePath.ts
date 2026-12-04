@@ -1,7 +1,7 @@
 import { useThemeData } from '@vuepress/plugin-theme-data/client'
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
-import { useRouteLocale, useSiteLocaleData } from 'vuepress/client'
+import { useRouteLocale, useSiteData, useSiteLocaleData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 
@@ -51,6 +51,7 @@ export const useThemeLocalePath = (): ComputedRef<string> => useRouteLocale()
  */
 export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
   const themeData = useThemeData<ThemeConfig>()
+  const siteData = useSiteData()
   const siteLocale = useSiteLocaleData()
 
   return computed(() => {
@@ -62,7 +63,10 @@ export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
         {
           label: locale.label ?? localePath,
           link: locale.link ?? localePath,
-          lang: locale.lang ?? siteLocale.value.lang,
+          lang:
+            locale.lang ??
+            siteData.value.locales?.[localePath]?.lang ??
+            siteLocale.value.lang,
           dir: locale.dir ?? 'ltr',
         },
       ]),
