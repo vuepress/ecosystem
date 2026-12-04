@@ -304,10 +304,10 @@
  * -------------------------------------------------------------------------- */
 
 :root {
-  --vp-font-family-base:
+  --font-family:
     -apple-system, blinkmacsystemfont, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --vp-font-family-mono:
+  --font-family-mono:
     ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono',
     'Courier New', monospace;
 }

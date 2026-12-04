@@ -76,6 +76,13 @@ icon: signpost
 - `--vp-c-control-hover`：用于交互控件悬停状态的背景颜色。
 - `--vp-c-control-disabled`：用于交互控件禁用状态的颜色。
 
+## 字体 {#typography}
+
+一个主题必须实现以下字体变量：
+
+- `--font-family`：文本的字体族。渲染自身文本的插件（例如代码块弹窗）会使用它。
+- `--font-family-mono`：代码的字体族。
+
 ## 过渡时间 {#transition-timing}
 
 - `--vp-t-color`：颜色过渡时间。

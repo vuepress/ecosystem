@@ -161,11 +161,11 @@ icon: paintbrush-vertical
 ### 字体 {#typography}
 
 ::: fields
-@`--vp-font-family-base` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
+@`--font-family` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
 
 文本的字体族。客户端入口会从 Google Fonts 加载 Inter 网络字体，并声明该字体的自托管子集。
 
-@`--vp-font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
+@`--font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
 
 代码的字体族。
 :::

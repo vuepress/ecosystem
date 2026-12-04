@@ -76,6 +76,13 @@ Accent color and brand colors which used for interactive components.
 - `--vp-c-control-hover`: Background color for hover state of interactive controls.
 - `--vp-c-control-disabled`: Color for disabled state of interactive controls.
 
+## Typography
+
+A theme must implement the following font variables:
+
+- `--font-family`: The font family of the text. Plugins that render text of their own, such as code block popups, use it.
+- `--font-family-mono`: The font family of the code.
+
 ## Transition timing
 
 - `--vp-t-color`: Color transition timing.

@@ -24,7 +24,7 @@
 
   html,
   :host {
-    font-family: var(--vp-font-family-base);
+    font-family: var(--font-family);
     font-feature-settings: normal;
     line-height: 1.5;
     tab-size: 4;
@@ -71,7 +71,7 @@
   samp,
   pre {
     font-size: 1em;
-    font-family: var(--vp-font-family-mono);
+    font-family: var(--font-family-mono);
     font-feature-settings: normal;
     font-variation-settings: normal;
   }
