@@ -11,13 +11,50 @@ import { cheerio } from '../utils/index.js'
 
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 
+/** Classes added to a code fence wrapper for line numbers and collapsing */
+const CODE_FENCE_EXTRA_CLASSES = new Set([
+  'line-numbers-mode',
+  'has-collapsed-lines',
+  'collapsed',
+])
+
 interface NodeOptions extends Required<
   Pick<PageExcerptOptions, 'isCustomElement' | 'keepFenceDom'>
 > {
   base: string
 }
 
-// oxlint-disable-next-line complexity
+/**
+ * Resolve the content of a heading from its header anchor.
+ *
+ * The heading content is wrapped in a single `<span>` by default, so the span
+ * is unwrapped to keep the original heading content. When the anchor does not
+ * wrap its content in a single `<span>`, the children of the anchor are kept as
+ * they are.
+ *
+ * @param heading - Heading element / 标题元素
+ * @returns Heading content, or `null` when the heading has no header anchor
+ */
+const resolveHeadingContent = (heading: Element): AnyNode[] | null => {
+  const [anchor] = heading.children
+
+  if (
+    heading.children.length !== 1 ||
+    anchor.type !== 'tag' ||
+    anchor.tagName !== 'a' ||
+    anchor.attribs.class !== 'header-anchor'
+  )
+    return null
+
+  const [content] = anchor.children
+
+  return anchor.children.length === 1 &&
+    content.type === 'tag' &&
+    content.tagName === 'span'
+    ? content.children
+    : anchor.children
+}
+
 const handleNode = (
   node: AnyNode,
   { base, isCustomElement, keepFenceDom }: NodeOptions,
@@ -52,13 +89,7 @@ const handleNode = (
         delete node.attribs.tabindex
 
         // extract heading tags and remove anchor
-        if (
-          node.children.length === 1 &&
-          node.children[0].type === 'tag' &&
-          node.children[0].tagName === 'a' &&
-          node.children[0].attribs.class === 'header-anchor'
-        )
-          node.children = (node.children[0].children[0] as Element).children
+        node.children = resolveHeadingContent(node) ?? node.children
       }
 
       if (
@@ -66,10 +97,8 @@ const handleNode = (
         startsWith(node.attribs.class, 'language-')
       ) {
         const pre = node.children.find(
-          (childNode) =>
-            childNode.type === 'tag' &&
-            childNode.tagName === 'pre' &&
-            startsWith(childNode.attribs.class, 'language-'),
+          (childNode): childNode is Element =>
+            childNode.type === 'tag' && childNode.tagName === 'pre',
         )
 
         if (
@@ -77,10 +106,10 @@ const handleNode = (
           pre &&
           !keepFenceDom
         ) {
-          node.attribs.class = node.attribs.class.replace(
-            ' line-numbers-mode',
-            '',
-          )
+          node.attribs.class = node.attribs.class
+            .split(/\s+/u)
+            .filter((className) => !CODE_FENCE_EXTRA_CLASSES.has(className))
+            .join(' ')
           node.children = [pre]
         }
       }

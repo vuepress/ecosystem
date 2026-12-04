@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bundler } from 'vuepress/core'
+import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -204,6 +204,108 @@ describe(getPageExcerpt, () => {
         .forEach(({ excerpt }) => {
           expect(excerpt).toContain('Content Example')
         })
+    })
+  })
+
+  describe('rendered content handling', () => {
+    const getRenderedExcerpt = (
+      contentRendered: string,
+      options: PageExcerptOptions = {},
+    ): string =>
+      getPageExcerpt(
+        app,
+        {
+          content: 'A page without an excerpt separator.',
+          contentRendered,
+          filePath: path.resolve(__dirname, '../__fixtures__/src/fake.md'),
+          filePathRelative: 'fake.md',
+          frontmatter: {},
+        } as Page,
+        { length: Infinity, ...options },
+      )
+
+    describe('heading anchor', () => {
+      it('unwraps a single span inside the header anchor', () => {
+        expect(
+          getRenderedExcerpt(
+            '<h2><a class="header-anchor" href="#title"><span>Title</span></a></h2>',
+          ),
+        ).toBe('<h2>Title</h2>')
+      })
+
+      it('keeps the heading text when the anchor is not wrapped in a span', () => {
+        expect(
+          getRenderedExcerpt(
+            '<h2><a class="header-anchor" href="#title">Title</a></h2>',
+          ),
+        ).toBe('<h2>Title</h2>')
+      })
+
+      it('keeps all inline content when the anchor is not wrapped in a span', () => {
+        expect(
+          getRenderedExcerpt(
+            '<h2><a class="header-anchor" href="#title">Hello <code>World</code></a></h2>',
+          ),
+        ).toBe('<h2>Hello <code>World</code></h2>')
+      })
+
+      it('keeps the original heading when it has more children than the anchor', () => {
+        expect(
+          getRenderedExcerpt(
+            '<h2><a class="header-anchor" href="#title"><span>Title</span></a> tail</h2>',
+          ),
+        ).toBe(
+          '<h2><a class="header-anchor" href="#title"><span>Title</span></a> tail</h2>',
+        )
+      })
+    })
+
+    describe('code fence', () => {
+      // The markup emitted by `@vuepress/plugin-shiki` with the default
+      // `preWrapper: true`, `lineNumbers: true` and `collapsedLines`.
+      const shikiCodeBlock = [
+        '<div class="language-js line-numbers-mode has-collapsed-lines collapsed" data-highlighter="shiki" data-ext="js" style="--vp-collapsed-lines:15;color:red">',
+        '<pre v-pre class="shiki vp-code"><code class="language-js"><span class="line"><span style="color:red">const a = 1</span></span>',
+        '</code></pre>',
+        '<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div></div>',
+        '<div class="collapsed-lines"></div>',
+        '</div>',
+      ].join('')
+
+      it('removes the line numbers and collapsed lines markers from Shiki code blocks', () => {
+        const excerpt = getRenderedExcerpt(shikiCodeBlock)
+
+        expect(excerpt).toContain(
+          '<div class="language-js" data-highlighter="shiki"',
+        )
+        expect(excerpt).not.toContain('line-numbers')
+        expect(excerpt).not.toContain('has-collapsed-lines')
+        expect(excerpt).not.toContain('class="collapsed-lines"')
+        expect(excerpt).toContain('<pre class="shiki vp-code">')
+        expect(excerpt).toContain('<code class="language-js">')
+      })
+
+      it('keeps the code fence DOM when keepFenceDom is enabled', () => {
+        const excerpt = getRenderedExcerpt(shikiCodeBlock, {
+          keepFenceDom: true,
+        })
+
+        expect(excerpt).toContain('line-numbers-mode')
+        expect(excerpt).toContain('collapsed-lines')
+        expect(excerpt).toContain('<pre class="shiki vp-code">')
+      })
+
+      it('removes the line numbers from classless `<pre>` of Prism.js code blocks', () => {
+        const excerpt = getRenderedExcerpt(
+          '<div class="language-js line-numbers-mode" data-highlighter="prismjs" data-ext="js"><pre><code class="language-js">const a = 1</code></pre><div class="line-numbers" aria-hidden="true"><div class="line-number"></div></div></div>',
+        )
+
+        expect(excerpt).toContain(
+          '<div class="language-js" data-highlighter="prismjs"',
+        )
+        expect(excerpt).not.toContain('line-numbers')
+        expect(excerpt).toContain('<pre><code class="language-js">')
+      })
     })
   })
 })
