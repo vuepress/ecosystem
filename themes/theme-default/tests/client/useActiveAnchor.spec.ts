@@ -77,6 +77,26 @@ const mountOutline = async (): Promise<MountedOutline> => {
   return { client, wrapper: await client.mount() }
 }
 
+// the stub must be restored even when the mount fails, so the spec runs each
+// case through this helper
+const withVisibleAside = async (
+  run: (mounted: MountedOutline) => Promise<void>,
+): Promise<void> => {
+  const restoreMatchMedia = stubAsideVisible()
+
+  try {
+    const mounted = await mountOutline()
+
+    try {
+      await run(mounted)
+    } finally {
+      mounted.wrapper.unmount()
+    }
+  } finally {
+    restoreMatchMedia()
+  }
+}
+
 // wait for the route watcher of the composable (flushed post) to run
 const activateHash = async (
   client: TestClient,
@@ -93,39 +113,25 @@ const activeLinks = (wrapper: VueWrapper): string[] =>
     .map((link) => link.attributes('href') ?? '')
 
 describe(useActiveAnchor, () => {
-  it('should activate exactly the link of the current hash', async () => {
-    const restoreMatchMedia = stubAsideVisible()
-    const { client, wrapper } = await mountOutline()
-
-    try {
+  it('should activate the link of the current hash', async () => {
+    // behavior guard: the hash of the page still activates exactly one link
+    await withVisibleAside(async ({ client, wrapper }) => {
       await activateHash(client, '#bar')
 
       expect(activeLinks(wrapper)).toStrictEqual(['#bar'])
-    } finally {
-      wrapper.unmount()
-      restoreMatchMedia()
-    }
+    })
   })
 
   it('should not crash on a hash with a literal `%`', async () => {
-    const restoreMatchMedia = stubAsideVisible()
-    const { client, wrapper } = await mountOutline()
-
-    try {
+    await withVisibleAside(async ({ client, wrapper }) => {
       await activateHash(client, '#100%')
 
       expect(activeLinks(wrapper)).toStrictEqual(['#100%'])
-    } finally {
-      wrapper.unmount()
-      restoreMatchMedia()
-    }
+    })
   })
 
-  it('should escape quotes and backslashes in the decoded hash', async () => {
-    const restoreMatchMedia = stubAsideVisible()
-    const { client, wrapper } = await mountOutline()
-
-    try {
+  it('should handle quotes and backslashes in the decoded hash', async () => {
+    await withVisibleAside(async ({ client, wrapper }) => {
       await activateHash(client, '#a%22b')
 
       expect(activeLinks(wrapper)).toStrictEqual(['#a"b'])
@@ -133,9 +139,6 @@ describe(useActiveAnchor, () => {
       await activateHash(client, '#a%5Cb')
 
       expect(activeLinks(wrapper)).toStrictEqual([String.raw`#a\b`])
-    } finally {
-      wrapper.unmount()
-      restoreMatchMedia()
-    }
+    })
   })
 })

@@ -71,12 +71,12 @@ export const useActiveAnchor = (
   let prevActiveLink: HTMLAnchorElement | null = null
 
   const activateLink = (hash: string | null): void => {
-    // the hash of the route is the decoded id of the heading, so decode it
-    // safely first (a literal `%` makes the decoder throw). Compare the
-    // attribute value instead of building a selector: the id may contain
-    // quotes or backslashes that break the selector, and the outline link must
-    // match the id exactly, otherwise a heading whose id ends with the hash of
-    // another heading is activated as well
+    // the hash of the route is the `#` followed by the id of the heading, so it
+    // may be percent-encoded and a literal `%` makes the decoder throw: decode
+    // it safely first. Compare the attribute value instead of building a
+    // selector, because the id may contain quotes or backslashes that would
+    // break the selector, and the comparison keeps the exact-match semantics of
+    // the previous lookup
     let activeLink: HTMLAnchorElement | null = null
 
     if (hash != null && container.value) {
