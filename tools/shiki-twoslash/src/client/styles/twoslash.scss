@@ -1,6 +1,7 @@
 @use 'pkg:@vuepress/helper';
 
 $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 6 3" height="3" width="6"><g fill="%23c94824"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/><polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>';
+$warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 6 3" height="3" width="6"><g fill="%23c37d0d"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/><polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>';
 
 /* ===== Basic ===== */
 :root {
@@ -11,10 +12,12 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
   --twoslash-unmatched-color: var(--vp-c-text-mute);
   --twoslash-error-color: var(--vp-c-red-text);
   --twoslash-error-bg: var(--vp-c-red-soft);
+  --twoslash-warn-color: var(--vp-c-yellow-text);
+  --twoslash-warn-bg: var(--vp-c-yellow-soft);
   --twoslash-tag-color: var(--vp-c-green-text);
   --twoslash-tag-bg: var(--vp-c-green-soft);
-  --twoslash-tag-warn-color: var(--vp-c-yellow-text);
-  --twoslash-tag-warn-bg: var(--vp-c-yellow-soft);
+  --twoslash-tag-warn-color: var(--twoslash-warn-color);
+  --twoslash-tag-warn-bg: var(--twoslash-warn-bg);
   --twoslash-tag-annotate-color: var(--vp-c-blue-text);
   --twoslash-tag-annotate-bg: var(--vp-c-blue-soft);
   --twoslash-highlighted-bg: var(--vp-c-gray-soft);
@@ -66,9 +69,19 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
     border-color var(--vp-t-color);
 }
 
+.twoslash .twoslash-error-line.twoslash-error-level-warning {
+  border-left: 3px solid var(--twoslash-warn-color);
+  background-color: var(--twoslash-warn-bg);
+  color: var(--twoslash-warn-color);
+}
+
 .twoslash .twoslash-error {
   padding-bottom: 2px;
   background: #{helper.encode-svg($error-icon)} repeat-x bottom left;
+}
+
+.twoslash .twoslash-error.twoslash-error-level-warning {
+  background: #{helper.encode-svg($warn-icon)} repeat-x bottom left;
 }
 
 /* ===== Completions ===== */
