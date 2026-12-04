@@ -168,7 +168,7 @@ $error-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-b
 .twoslash-completion-list .twoslash-completions-icon {
   flex: none;
   width: 1em;
-  color: var(--twoslash-unmatched-color);
+  color: var(--twoslash-unmatched-color) !important;
 }
 
 /* Custom Tags */
@@ -250,10 +250,6 @@ $popper: v-popper;
   .twoslash-query-persisted & {
     transform: translateY(1.8em);
   }
-}
-
-.twoslash-completion-list .twoslash-completions-icon {
-  color: var(--twoslash-unmatched-color) !important;
 }
 
 .twoslash-floating {
