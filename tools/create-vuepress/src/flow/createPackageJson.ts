@@ -5,6 +5,7 @@ import path from 'node:path'
 
 import { input } from '@inquirer/prompts'
 
+import type { OfficialTheme } from '../config/index.js'
 import type { CreateLocaleOptions } from '../i18n/index.js'
 import type { PackageManager } from '../utils/index.js'
 import { devDependencies } from '../utils/index.js'
@@ -20,7 +21,7 @@ interface CreatePackageJsonOptions {
   locale: CreateLocaleOptions
   preset: 'blog' | 'docs'
   bundler: 'vite' | 'webpack'
-  theme: string
+  theme: OfficialTheme
 }
 
 // Read the package manager version in use, so the generated project and its CI

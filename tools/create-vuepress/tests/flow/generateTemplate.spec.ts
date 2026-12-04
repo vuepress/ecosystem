@@ -254,6 +254,60 @@ describe(generateTemplate, () => {
       )
       expect(config).toContain('theme: classicTheme(')
       expect(config).not.toContain('@vuepress/theme-default')
+
+      // the classic theme needs the deprecated home key and resolves the user
+      // style and the documentation links differently
+      const readme = readFileSync(
+        path.join(targetDirPath, 'docs/README.md'),
+        'utf-8',
+      )
+
+      expect(readme).toContain('home: true')
+      expect(readme).toContain('/themes/classic/frontmatter.html#home-page')
+
+      const getStarted = readFileSync(
+        path.join(targetDirPath, 'docs/get-started.md'),
+        'utf-8',
+      )
+
+      expect(getStarted).toContain('`.vuepress/styles/index.scss`')
+      expect(getStarted).toContain('/themes/classic/config.html#navbar')
+      expect(getStarted).toContain('/themes/classic/styles.html#style-file')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should keep the classic theme for the blog preset', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'blog',
+        targetDirPath,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const config = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/config.js'),
+        'utf-8',
+      )
+
+      // the blog layouts extend the classic theme, so its config has to stay
+      expect(config).toContain(
+        "import { classicTheme } from '@vuepress/theme-classic'",
+      )
+      expect(config).toContain('theme: classicTheme(')
+      expect(config).not.toContain('defaultTheme')
+      expect(
+        existsSync(path.join(targetDirPath, 'docs/.vuepress/layouts')),
+      ).toBe(true)
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
     }

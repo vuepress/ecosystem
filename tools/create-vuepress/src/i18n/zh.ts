@@ -43,6 +43,8 @@ export const zh: CreateLocaleOptions = {
     preset: '预设 (--preset) 仅支持 doc 或 blog',
     theme: (themePackageName: string): string =>
       `当前主题不适用于该预设，将使用 ${themePackageName} 代替`,
+    unsupportedTheme: (themePackageName: string): string =>
+      `当前主题不受支持，将使用 ${themePackageName} 代替`,
     dirMissing: (packageManager: PackageManager): string =>
       `你应该指定一个项目文件夹名称，例如 "my-blog", "my-docs"。\n例如: "${packageManager} init vuepress my-docs"`,
     dirNotEmpty: (dir: string) =>

@@ -7,7 +7,12 @@ import path from 'node:path'
 import { confirm, select } from '@inquirer/prompts'
 import type { Command } from 'commander'
 
-import { KNOWN_THEME_COMMANDS } from './config/index.js'
+import {
+  CLASSIC_THEME,
+  DEFAULT_THEME,
+  KNOWN_THEME_COMMANDS,
+} from './config/index.js'
+import type { OfficialTheme } from './config/index.js'
 import { createPackageJson, generateTemplate } from './flow/index.js'
 import { getLanguage } from './i18n/index.js'
 import type { CreateLocaleOptions, Lang } from './i18n/index.js'
@@ -29,9 +34,6 @@ interface CreateOptions {
   preset?: Preset
   theme?: string
 }
-
-const DEFAULT_THEME = '@vuepress/theme-default'
-const CLASSIC_THEME = '@vuepress/theme-classic'
 
 const bundlers: Bundler[] = ['vite', 'webpack']
 const presets: Preset[] = ['blog', 'docs']
@@ -90,7 +92,7 @@ export const getThemeCommandArgs = (
 export const getThemePackageName = (
   theme: string | undefined,
   preset: Preset,
-): string => {
+): OfficialTheme => {
   if (preset === 'blog') return CLASSIC_THEME
   if (!theme) return DEFAULT_THEME
 
@@ -99,9 +101,56 @@ export const getThemePackageName = (
     : DEFAULT_THEME
 }
 
-// Official themes that the scaffold can generate for
-const isOfficialThemeName = (themePackageName: string): boolean =>
-  themePackageName === DEFAULT_THEME || themePackageName === CLASSIC_THEME
+/**
+ * Resolved theme of the generated project
+ *
+ * 生成项目的主题解析结果
+ */
+export interface ThemeSelection {
+  /** Theme package to generate for / 生成使用的主题包 */
+  packageName: OfficialTheme
+  /**
+   * Warning to print when the requested theme is replaced
+   *
+   * 用户指定的主题被替换时输出的告警
+   */
+  warning?: string
+}
+
+/**
+ * Resolve the theme to generate for, and warn when the request is replaced
+ *
+ * A theme that the scaffold cannot generate for falls back to the default
+ * theme, while a theme the preset cannot render falls back to the classic
+ * theme. The warning message tells which case happened.
+ *
+ * 解析生成使用的主题，并在主题被替换时给出告警
+ *
+ * 脚手架无法生成的主题会回退到默认主题，而预设无法渲染的主题会回退到经典主题。告警文案会说明是哪一种情况。
+ *
+ * @param theme - Theme requested by the user / 用户指定的主题
+ * @param preset - Preset of the generated project / 生成项目的预设
+ * @param locale - Locale options / 多语言文案
+ * @returns The resolved theme / 主题解析结果
+ */
+export const resolveTheme = (
+  theme: string | undefined,
+  preset: Preset,
+  locale: CreateLocaleOptions,
+): ThemeSelection => {
+  const packageName = getThemePackageName(theme, preset)
+  const requestedTheme = theme ? normalizeThemeName(theme) : undefined
+
+  if (!requestedTheme || requestedTheme === packageName) return { packageName }
+
+  return {
+    packageName,
+    warning:
+      preset === 'blog'
+        ? locale.error.theme(packageName)
+        : locale.error.unsupportedTheme(packageName),
+  }
+}
 
 // Delegate to the scaffold command shipped by the theme package
 const runThemeCommand = (
@@ -213,12 +262,13 @@ export const mainAction = async function (
   })
 
   // resolve the theme of the generated project
-  const themePackageName = getThemePackageName(theme, preset)
+  const { packageName: themePackageName, warning: themeWarning } = resolveTheme(
+    theme,
+    preset,
+    locale,
+  )
 
-  const requestedTheme = theme ? normalizeThemeName(theme) : undefined
-
-  if (requestedTheme && !isOfficialThemeName(requestedTheme))
-    console.warn(locale.error.theme(themePackageName))
+  if (themeWarning) console.warn(themeWarning)
 
   /*
    * Generate template

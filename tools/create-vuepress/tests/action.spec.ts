@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { getThemeCommandArgs, getThemePackageName } from '../src/action.js'
+import {
+  getThemeCommandArgs,
+  getThemePackageName,
+  resolveTheme,
+} from '../src/action.js'
+import { en } from '../src/i18n/en.js'
+import { zh } from '../src/i18n/zh.js'
 
 describe(getThemeCommandArgs, () => {
   it('should delegate through yarn dlx on Yarn Berry', () => {
@@ -67,6 +73,38 @@ describe(getThemePackageName, () => {
   it('should fall back to the default theme for an unsupported theme', () => {
     expect(getThemePackageName('vuepress-theme-foo', 'docs')).toBe(
       '@vuepress/theme-default',
+    )
+  })
+})
+
+describe(resolveTheme, () => {
+  it('should not warn for a theme the scaffold can generate', () => {
+    expect(resolveTheme(undefined, 'docs', en)).toStrictEqual({
+      packageName: '@vuepress/theme-default',
+    })
+    expect(resolveTheme('classic', 'docs', en)).toStrictEqual({
+      packageName: '@vuepress/theme-classic',
+    })
+  })
+
+  it('should warn when the preset cannot render the requested theme', () => {
+    // `--theme default` with the blog preset is silently replaced otherwise
+    expect(resolveTheme('default', 'blog', en)).toStrictEqual({
+      packageName: '@vuepress/theme-classic',
+      warning: en.error.theme('@vuepress/theme-classic'),
+    })
+  })
+
+  it('should warn when the scaffold does not support the requested theme', () => {
+    expect(resolveTheme('vuepress-theme-foo', 'docs', en)).toStrictEqual({
+      packageName: '@vuepress/theme-default',
+      warning: en.error.unsupportedTheme('@vuepress/theme-default'),
+    })
+  })
+
+  it('should use the message of the selected language', () => {
+    expect(resolveTheme('vuepress-theme-foo', 'docs', zh).warning).toBe(
+      zh.error.unsupportedTheme('@vuepress/theme-default'),
     )
   })
 })
