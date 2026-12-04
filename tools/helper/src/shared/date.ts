@@ -12,13 +12,16 @@
  * @returns Date object or null if input is invalid / 日期对象，如果输入无效则返回 null
  */
 export const getDate = (input: unknown): Date | null => {
-  if (input) {
-    if (typeof input === 'number') return new Date(input)
+  // A Date instance is returned as-is, so its milliseconds are kept
+  if (input instanceof Date) return Number.isNaN(input.getTime()) ? null : input
 
-    // oxlint-disable-next-line typescript/no-base-to-string
-    const date = Date.parse(input.toString())
+  if (typeof input === 'number')
+    return Number.isFinite(input) ? new Date(input) : null
 
-    if (!Number.isNaN(date)) return new Date(date)
+  if (typeof input === 'string') {
+    const date = new Date(input)
+
+    return Number.isNaN(date.getTime()) ? null : date
   }
 
   return null
@@ -41,8 +44,8 @@ export const dateSorter = (
   valueA: Date | number | string | undefined,
   valueB: Date | number | string | undefined,
 ): number => {
-  const dateA = getDate(typeof valueA === 'number' ? new Date(valueA) : valueA)
-  const dateB = getDate(typeof valueB === 'number' ? new Date(valueB) : valueB)
+  const dateA = getDate(valueA)
+  const dateB = getDate(valueB)
 
   if (!dateA) return dateB ? 1 : 0
   if (!dateB) return -1
