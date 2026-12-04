@@ -12,7 +12,8 @@ interface StructureItem {
   link?: string
   icon?: string
   items?: StructureItem[]
-  collapsed?: boolean
+  collapsible?: boolean
+  expanded?: boolean
 }
 
 // the structure data is generated at build time and read by the client of the
@@ -34,7 +35,8 @@ const { structureData } = vi.hoisted(
         },
         {
           text: 'Expanded Group',
-          collapsed: false,
+          collapsible: true,
+          expanded: true,
           items: [{ text: 'C', link: '/guide/c.html' }],
         },
       ],
