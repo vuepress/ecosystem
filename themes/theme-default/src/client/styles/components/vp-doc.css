@@ -334,12 +334,12 @@
   font-size: 0.9em;
 }
 
-/* The code content (pre/code) is forced to LTR below, while the chrome of a
-   code block (language label, gutter, title bar, copy button, collapsed
-   toggle) follows the document direction, so the logical properties that
-   position that chrome intentionally resolve to left/right on rtl pages.
-   Properties inside the LTR code content (e.g. the diff/notation marker
-   offsets) always resolve to the left, because the content itself is LTR. */
+/* The code block is an LTR island: the code content (pre/code) is forced to
+   LTR below, and the chrome overlaid on it (line number gutter, copy button,
+   collapsed toggle, diff/notation markers) is positioned with physical
+   left/right values, so it never mirrors with the document direction. Logical
+   properties are only used for the UI outside the code frame (title bar text,
+   navigation, page layout). */
 .vp-doc div[class*='language-'],
 .vp-block {
   position: relative;
@@ -447,7 +447,7 @@
 
 .vp-doc [class*='language-'] code .diff::before {
   position: absolute;
-  inset-inline-start: 0.625rem;
+  left: 0.625rem;
 }
 
 .vp-doc [class*='language-'] .has-focused-lines .line:not(.has-focus) {
@@ -491,7 +491,7 @@
 }
 
 .vp-doc div[class*='language-'].line-numbers-mode {
-  padding-inline-start: 2rem;
+  padding-left: 2rem;
 }
 
 /**
