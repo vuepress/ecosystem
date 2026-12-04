@@ -109,11 +109,11 @@ export const createTwoslashTransformer = async (
         extension?: string,
         opt?: TwoslashExecuteOptions,
       ): TwoslashShikiReturn => {
-        const cached = typesCache.read(code) // Restore cache
+        const cached = typesCache.read(code, extension, opt) // Restore cache
         if (cached) return cached
 
         const twoslashResult = defaultTwoslashInstance(code, extension, opt)
-        typesCache.write(code, twoslashResult)
+        typesCache.write(code, twoslashResult, extension, opt)
         return twoslashResult
       }) as typeof defaultTwoslashInstance
     twoslashInstance.getCacheMap = defaultTwoslashInstance.getCacheMap
