@@ -37,10 +37,15 @@ const mountSize = async (
           ratio: 16 / 9,
         })
 
+        // The raw values are also exposed as data attributes, because the DOM
+        // normalizes some values (such as `1e3px`) when they are assigned to
+        // the style
         return (): ReturnType<typeof h> =>
           h('div', {
-            ref: el,
-            style: { width: widthValue.value, height: heightValue.value },
+            'ref': el,
+            'data-height': heightValue.value,
+            'data-width': widthValue.value,
+            'style': { width: widthValue.value, height: heightValue.value },
           })
       },
     }),
@@ -62,6 +67,19 @@ describe(useSize, () => {
 
     expect(el.style.width).toBe('50%')
     expect(el.style.height).toBe('2ch')
+  })
+
+  it('should ignore the whitespace around a numeric string', async () => {
+    const el = await mountSize(' 640', ' 360')
+
+    expect(el.style.width).toBe('640px')
+    expect(el.style.height).toBe('360px')
+  })
+
+  it('should append px to a number in scientific notation', async () => {
+    const el = await mountSize('1e3')
+
+    expect(el.dataset.width).toBe('1e3px')
   })
 
   it('should append px to a numeric value', async () => {

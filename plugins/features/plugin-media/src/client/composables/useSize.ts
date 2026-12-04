@@ -9,18 +9,25 @@ import { computed, isRef, onMounted, ref, shallowRef, unref, watch } from 'vue'
  * 判断值是否只是普通数字，从而需要补上单位
  *
  * CSS values such as `calc()`, `fit-content` or `2ch` are valid sizes and must
- * be passed through unchanged, while `640` and `"640"` are pixel values.
+ * be passed through unchanged, while `640`, `"640"` and `1e3` are numbers that
+ * CSS accepts as a `<number>`, so they are pixel values.
  *
- * `calc()`、`fit-content`、`2ch` 等 CSS 值本身就是合法尺寸，必须原样透传； `640` 与 `"640"` 则是像素值。
+ * `calc()`、`fit-content`、`2ch` 等 CSS 值本身就是合法尺寸，必须原样透传； `640`、`"640"` 与 `1e3` 则是
+ * CSS 可接受的 `<number>`，属于像素值。
  *
- * @param value - Size value / 尺寸值
+ * @param value - Trimmed size value / 已去除首尾空白的尺寸值
  * @returns Whether a unit has to be appended / 是否需要补上单位
  */
 const isPlainNumber = (value: string): boolean =>
-  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(value)
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(value)
 
-const getValue = (value: number | string): string =>
-  isString(value) && !isPlainNumber(value) ? value : `${value}px`
+const getValue = (value: number | string): string => {
+  if (!isString(value)) return `${value}px`
+
+  const trimmed = value.trim()
+
+  return isPlainNumber(trimmed) ? `${trimmed}px` : value
+}
 
 export interface SizeOptions {
   width: number | string | undefined
