@@ -78,7 +78,9 @@ export class FeedItem {
 
     if (this.frontmatter.description) return this.frontmatter.description
 
-    const pageText = getPageText(this.app, this.page, { length: 180 })
+    // request one more character than the limit to know whether the text
+    // is longer than it, as the returned text reaches the requested length
+    const pageText = getPageText(this.app, this.page, { length: 181 })
 
     return pageText.length > 180 ? `${pageText.slice(0, 177)}...` : pageText
   }

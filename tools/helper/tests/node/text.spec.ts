@@ -4,7 +4,7 @@ import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
 import type { PageTextOptions } from '../../src/node/page/text.js'
-import { getPageText } from '../../src/node/page/text.js'
+import { getPageText, getText } from '../../src/node/page/text.js'
 import { emptyTheme } from '../__fixtures__/theme/empty.js'
 
 const app = createBuildApp({
@@ -54,7 +54,11 @@ describe(getPageText, () => {
   })
 
   it('removedTags', () => {
-    const textData = getPagesText({ removedTags: [] })
+    // the text of the whole page is checked, so no length limit is applied
+    const textData = getPagesText({
+      length: Number.POSITIVE_INFINITY,
+      removedTags: [],
+    })
 
     textData.forEach(({ text, pagePath }) => {
       expect(text.length).toBeGreaterThan(0)
@@ -71,6 +75,7 @@ describe(getPageText, () => {
       })
 
     const textDataWithRemovedTags = getPagesText({
+      length: Number.POSITIVE_INFINITY,
       removedTags: ['table', 'pre', 'ol', 'ul', 'dl'],
     })
 
@@ -87,5 +92,54 @@ describe(getPageText, () => {
         expect(text).not.toContain('console.log(foo(5))')
         expect(text).not.toContain('table text')
       })
+  })
+})
+
+describe(getText, () => {
+  const createParagraphs = (count: number, size = 100): string =>
+    `<p>${'a'.repeat(size)}</p>`.repeat(count)
+
+  it('stops when the accumulated text reaches the length', () => {
+    // each paragraph is shorter than the length, the loop must stop
+    // once the accumulated text reaches it
+    expect(getText(createParagraphs(10), '/', { length: 300 })).toBe(
+      'a'.repeat(300),
+    )
+  })
+
+  it('keeps the whole text shorter than the length', () => {
+    expect(getText(createParagraphs(2), '/', { length: 300 })).toBe(
+      'a'.repeat(200),
+    )
+  })
+
+  it('keeps a single element longer than the length', () => {
+    expect(getText(createParagraphs(1, 500), '/', { length: 300 })).toBe(
+      'a'.repeat(500),
+    )
+  })
+
+  it('stops at the length of the single-line text', () => {
+    // the newlines are collapsed before the length is checked, otherwise
+    // the loop stops while the single-line text is still too short
+    const html = `<p>${'a'.repeat(50)}${'\n'.repeat(60)}</p>`.repeat(20)
+
+    // the newlines collapse to one space, so six paragraphs are needed
+    // before the single-line text reaches the length
+    expect(getText(html, '/', { length: 300, singleLine: true })).toBe(
+      Array.from({ length: 6 }, () => 'a'.repeat(50)).join(' '),
+    )
+  })
+
+  it('stops at the length of the trimmed text', () => {
+    // the trailing spaces are trimmed before the length is checked,
+    // otherwise the loop stops while the trimmed text is still too short
+    const html = `<p>${'a'.repeat(50)}${' '.repeat(250)}</p>`.repeat(20)
+
+    // the trailing spaces are trimmed, so the second paragraph is the one
+    // that makes the trimmed text reach the length
+    expect(getText(html, '/', { length: 300 })).toBe(
+      `${'a'.repeat(50)}${' '.repeat(250)}${'a'.repeat(50)}`,
+    )
   })
 })

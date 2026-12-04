@@ -16,8 +16,10 @@ export const generateDescription = (
       ? (page.data.excerpt ?? page.contentRendered)
       : page.contentRendered
 
+    // request one more character than the limit to know whether the text
+    // is longer than it, as the returned text reaches the requested length
     const pageText = getText(content, app.siteData.base, {
-      length: 180,
+      length: 181,
       singleLine: true,
     })
 
