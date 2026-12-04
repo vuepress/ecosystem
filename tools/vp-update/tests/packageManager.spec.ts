@@ -9,6 +9,7 @@ import {
   getPackageManagerBinary,
   getPackageManagerSetting,
   getSpawnCommand,
+  getTypeofLockFile,
   getUpdateArgs,
 } from '../src/utils/packageManager.js'
 
@@ -151,6 +152,34 @@ describe(getPackageManagerSetting, () => {
     writePackageManager(child, 'npm; echo pwned@10.0.0')
 
     expect(getPackageManagerSetting(child)).toBe('pnpm')
+  })
+})
+
+describe(getTypeofLockFile, () => {
+  it('should detect the binary lock file of Bun', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'bun.lockb'), '')
+
+    expect(getTypeofLockFile(dir, false)).toBe('bun')
+  })
+
+  it('should detect the text lock file of Bun 1.2+', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'bun.lock'), '{}')
+
+    expect(getTypeofLockFile(dir, false)).toBe('bun')
+  })
+})
+
+describe(getPackageManager, () => {
+  it('should detect a Bun project from the text lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'bun.lock'), '{}')
+
+    expect(getPackageManager(dir)).toBe('bun')
   })
 })
 
