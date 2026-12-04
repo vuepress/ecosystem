@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 import {
@@ -10,8 +10,11 @@ import {
   withBase,
 } from 'vuepress/client'
 
-import { createTestClient } from '../../src/client/createTestClient.js'
+import { createTestClient, setSsr } from '../../src/client/createTestClient.js'
 import { renderVuePress } from '../../src/client/renderVuePress.js'
+
+const getSsrFlag = (): unknown =>
+  (globalThis as Record<string, unknown>).__VUEPRESS_SSR__
 
 const Probe = defineComponent({
   name: 'Probe',
@@ -144,6 +147,49 @@ describe(renderVuePress, () => {
     })
 
     expect(html).toContain('<span class="enhanced">Enhanced</span>')
+  })
+
+  it('should restore the SSR flag after rendering', async () => {
+    setSsr(false)
+
+    await renderVuePress({ content: '<p>Hello</p>' })
+
+    expect(getSsrFlag()).toBe(false)
+  })
+
+  it('should restore the previous SSR flag value', async () => {
+    setSsr(true)
+
+    try {
+      await renderVuePress({ content: '<p>Hello</p>' })
+
+      expect(getSsrFlag()).toBe(true)
+    } finally {
+      setSsr(false)
+    }
+  })
+
+  it('should restore the SSR flag when rendering throws', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    setSsr(false)
+
+    const Broken = defineComponent({
+      name: 'Broken',
+      setup() {
+        throw new Error('render failed')
+      },
+    })
+
+    try {
+      await expect(renderVuePress({ content: Broken })).rejects.toThrow(
+        'render failed',
+      )
+
+      expect(getSsrFlag()).toBe(false)
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('should provide a working RouteLink', async () => {

@@ -1,6 +1,14 @@
 import type { VueWrapper } from '@vue/test-utils'
-import type { App, Component, Ref } from 'vue'
-import { computed, createSSRApp, defineComponent, h, shallowRef } from 'vue'
+import type { App, Component, Ref, VNode } from 'vue'
+import {
+  computed,
+  createSSRApp,
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  shallowRef,
+} from 'vue'
 import type { Router } from 'vue-router'
 import type {
   ClientConfig,
@@ -168,23 +176,30 @@ const createContentComponent = (content: Component | string): Component =>
 
 const createAppRoot = (
   clientConfigs: ClientConfig[],
-  rootComponent?: Component,
-): Component =>
-  defineComponent({
-    name: 'VuepressTestRoot',
+  rootComponent: Component | undefined,
+  ready: Ref<boolean>,
+): Component => {
+  const content = defineComponent({
+    name: 'VuepressTestRootContent',
     setup() {
       for (const clientConfig of clientConfigs) clientConfig.setup?.()
 
-      if (rootComponent) return () => h(rootComponent)
+      if (rootComponent) return (): VNode => h(rootComponent)
 
       const pageLayout = usePageLayout()
       const components = clientConfigs.flatMap(({ rootComponents = [] }) =>
         rootComponents.map((component) => h(component)),
       )
 
-      return () => [h(pageLayout.value), components]
+      return (): VNode[] => [h(pageLayout.value), ...components]
     },
   })
+
+  return defineComponent({
+    name: 'VuepressTestRoot',
+    setup: () => () => (ready.value ? h(content) : null),
+  })
+}
 
 const createClientData = (
   router: Router,
@@ -286,14 +301,23 @@ const createClientData = (
   }
 }
 
-const setupClientConfigs = (context: TestClientContext, app: App): void => {
+const setupClientConfigs = async (
+  context: TestClientContext,
+  app: App,
+): Promise<void> => {
   const { clientConfigs, enhanceResults, router, siteData } = context
+
+  // Drop the enhance hooks of the previous render, so that they are not
+  // awaited again by this one.
+  enhanceResults.length = 0
 
   for (const clientConfig of clientConfigs) {
     const result = clientConfig.enhance?.({ app, router, siteData })
 
     if (result) enhanceResults.push(Promise.resolve(result))
   }
+
+  await Promise.all(enhanceResults)
 }
 
 const installApp = (context: TestClientContext, app: App): App => {
@@ -306,6 +330,83 @@ const installApp = (context: TestClientContext, app: App): App => {
   app.component('RouteLink', RouteLink)
 
   return app
+}
+
+const mountClient = async (
+  context: TestClientContext,
+  rootComponent: Component | undefined,
+  ssr: boolean | undefined,
+  mountOptions: TestMountOptions,
+): Promise<VueWrapper> => {
+  setSsr(ssr ?? false)
+
+  const { mount } = await import('@vue/test-utils')
+
+  // `@vue/test-utils` mounts the root component synchronously, so the page is
+  // rendered only once the async `enhance` hooks have finished.
+  const ready = ref(false)
+  let enhanceResult: Promise<void> = Promise.resolve()
+
+  const wrapper = mount(
+    createAppRoot(context.clientConfigs, rootComponent, ready),
+    {
+      ...(mountOptions.attachTo ? { attachTo: mountOptions.attachTo } : {}),
+      global: {
+        components: { ClientOnly, Content, RouteLink },
+        plugins: [
+          (app: App): void => {
+            enhanceResult = setupClientConfigs(context, app)
+          },
+          context.router,
+        ],
+        provide: {
+          [clientDataSymbol as symbol]: context.clientData,
+          [updateHeadSymbol as symbol]: context.updateHead,
+        },
+      },
+    },
+  )
+
+  try {
+    await enhanceResult
+  } catch (err) {
+    wrapper.unmount()
+    throw err
+  }
+
+  ready.value = true
+
+  await nextTick()
+
+  return wrapper
+}
+
+const renderClient = async (
+  context: TestClientContext,
+  rootComponent: Component | undefined,
+  ssr: boolean | undefined,
+): Promise<string> => {
+  const previousSsr = globals.__VUEPRESS_SSR__
+
+  setSsr(ssr ?? true)
+
+  try {
+    const { renderToString: render } = await import('vue/server-renderer')
+    const app = installApp(
+      context,
+      createSSRApp(
+        createAppRoot(context.clientConfigs, rootComponent, ref(true)),
+      ),
+    )
+
+    app.use(context.router)
+
+    await setupClientConfigs(context, app)
+
+    return await render(app)
+  } finally {
+    globals.__VUEPRESS_SSR__ = previousSsr
+  }
 }
 
 /**
@@ -381,52 +482,16 @@ export const createTestClient = async (
     updateHead,
   }
 
-  const root = createAppRoot(clientConfigs, rootComponent)
-
   return {
     clientConfigs,
     clientData,
     headUpdates,
 
-    mount: async (mountOptions: TestMountOptions = {}): Promise<VueWrapper> => {
-      setSsr(ssr ?? false)
+    mount: (mountOptions: TestMountOptions = {}): Promise<VueWrapper> =>
+      mountClient(context, rootComponent, ssr, mountOptions),
 
-      const { mount } = await import('@vue/test-utils')
-      const wrapper = mount(root, {
-        ...(mountOptions.attachTo ? { attachTo: mountOptions.attachTo } : {}),
-        global: {
-          components: { ClientOnly, Content, RouteLink },
-          plugins: [
-            (app: App): void => {
-              setupClientConfigs(context, app)
-            },
-            router,
-          ],
-          provide: {
-            [clientDataSymbol as symbol]: clientData,
-            [updateHeadSymbol as symbol]: updateHead,
-          },
-        },
-      })
-
-      await Promise.all(context.enhanceResults)
-
-      return wrapper
-    },
-
-    renderToString: async (): Promise<string> => {
-      setSsr(ssr ?? true)
-
-      const { renderToString: render } = await import('vue/server-renderer')
-      const app = installApp(context, createSSRApp(root))
-
-      setupClientConfigs(context, app)
-      app.use(router)
-
-      await Promise.all(context.enhanceResults)
-
-      return render(app)
-    },
+    renderToString: (): Promise<string> =>
+      renderClient(context, rootComponent, ssr),
 
     router,
     updateHead,
