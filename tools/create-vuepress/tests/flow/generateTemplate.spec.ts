@@ -228,6 +228,45 @@ describe(generateTemplate, () => {
     }
   })
 
+  it('should write the docs template against the default theme', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDirPath,
+        theme: '@vuepress/theme-default',
+      })
+
+      const readme = readFileSync(
+        path.join(targetDirPath, 'docs/README.md'),
+        'utf-8',
+      )
+
+      // the classic home key is deprecated in the default theme
+      expect(readme).toContain('type: home')
+      expect(readme).toContain('/themes/default/frontmatter.html#home-page')
+
+      const getStarted = readFileSync(
+        path.join(targetDirPath, 'docs/get-started.md'),
+        'utf-8',
+      )
+
+      // the default theme reads a plain CSS user style
+      expect(getStarted).toContain('`.vuepress/styles/index.css`')
+      expect(getStarted).toContain('/themes/default/config.html#navbar')
+      expect(getStarted).toContain('/themes/default/styles.html#custom-styles')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
   it('should switch the docs config to the classic theme', async () => {
     confirmMock.mockResolvedValue(false)
 
