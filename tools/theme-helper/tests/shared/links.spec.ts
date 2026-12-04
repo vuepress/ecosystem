@@ -95,6 +95,36 @@ describe(isLinkActive, () => {
     expect(isLinkActive('guide/installation', '', '/guide/install')).toBe(false)
   })
 
+  it('should accept unnormalized page paths on both sides', () => {
+    // the current path may keep the extension, the index file name, the query
+    // or the hash, or omit the leading slash and the extension
+    const currentPaths = [
+      'guide/install',
+      'guide/install.md',
+      '/guide/install.md',
+      'guide/install/index.html',
+      'guide/install/README.md',
+      '/guide/install/?tab=1#usage',
+    ]
+
+    for (const currentPath of currentPaths) {
+      expect(isLinkActive(currentPath, '', '/guide/install/')).toBe(true)
+      expect(isLinkActive(currentPath, '', '/guide/install')).toBe(true)
+    }
+
+    // the link accepts the same unnormalized forms, including a relative link
+    // without the leading slash
+    const links = [
+      '/guide/install/README.md',
+      'guide/install/index.html',
+      'guide/install.md',
+      '/guide/install.html?tab=1#usage',
+    ]
+
+    for (const link of links)
+      expect(isLinkActive('/guide/install/', '', link)).toBe(true)
+  })
+
   it('should never match an empty link', () => {
     expect(isLinkActive('guide/install.html', '', '')).toBe(false)
   })
