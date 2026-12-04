@@ -344,8 +344,8 @@ $popper: v-popper;
 
   /* The popup is teleported to `body` by floating-vue, so it is rendered
      outside the code block wrapper that forces LTR. Force LTR on its code
-     content again; the documentation text of the popup keeps following the
-     document direction. */
+     content again; the popup's documentation text (outside the code snippets)
+     keeps following the document direction. */
   .twoslash-popup-code,
   .twoslash-popup-docs pre,
   .twoslash-popup-error pre {
