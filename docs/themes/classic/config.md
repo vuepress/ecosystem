@@ -15,7 +15,7 @@ Hostname to be deployed, e.g.: `https://example.com`
 
 Specify locales for i18n support.
 
-All the options inside the [Locale Config](#locale-config) section can be used in locales, except the site-wide options: `sidebarSorter` and `themePlugins` are read from the root theme config only, a value in a locale config is ignored with a warning.
+All the options inside the [Locale Config](#locale-config) section can be used in locales, except the site-wide options, `sidebarSorter` and `themePlugins`, which are read from the root theme config only; a value in a locale config is ignored with a warning.
 
 This option will only take effect in classic theme, so don't confuse with `locales` in [Site Config](https://v2.vuepress.vuejs.org/reference/config.html#locales).
 
