@@ -40,7 +40,7 @@ export const zh: CreateLocaleOptions = {
     name: '应用名称应只包含小写字母、数字和连接线 (-)',
     version: "此版本无效，版本号应为 'x.x.x'",
     bundler: '打包器 (--bundler) 仅支持 vite 或 webpack',
-    preset: '预设 (--preset) 仅支持 doc 或 blog',
+    preset: '预设 (--preset) 仅支持 docs 或 blog',
     unsupportedTheme: (themePackageName: string): string =>
       `当前主题不受支持，将使用 ${themePackageName} 代替`,
     dirMissing: (packageManager: PackageManager): string =>

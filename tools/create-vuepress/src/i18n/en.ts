@@ -8,7 +8,7 @@ export const en: CreateLocaleOptions = {
     generateTemplate: 'Generating Template...',
     install: 'Installing Deps...',
     devServer:
-      "Staring dev server...\nAfter the dev server starts running, please visit the given server link ('localhost:8080' by default)",
+      "Starting dev server...\nAfter the dev server starts running, please visit the given server link ('localhost:8080' by default)",
   },
 
   question: {
@@ -40,7 +40,7 @@ export const en: CreateLocaleOptions = {
     name: 'package name should only contain lowercase characters, numbers and dash',
     version: "This version is not a valid one. Version should be like 'x.x.x'",
     bundler: 'bundler (--bundler) only support "vite" or "webpack"',
-    preset: 'preset (--preset) only support "doc" or "blog"',
+    preset: 'preset (--preset) only support "docs" or "blog"',
     unsupportedTheme: (themePackageName: string): string =>
       `Current theme is not supported by the scaffold, using ${themePackageName} instead.`,
     dirMissing: (packageManager: PackageManager): string =>

@@ -20,7 +20,7 @@ export const getLanguage = async (): Promise<LanguageResult> => {
   const language = await select<Lang>({
     message: 'Select a language to display / 选择显示语言',
     choices: [
-      { name: 'english (US)', value: 'en' },
+      { name: 'English (US)', value: 'en' },
       { name: '简体中文', value: 'zh' },
     ],
   })
