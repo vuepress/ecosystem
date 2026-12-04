@@ -476,6 +476,16 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 
 开发环境中它用 `createDevWorker` 创建 Worker，否则从站点 base 加载 `options.worker`。
 
+可选的 `onFailure` 回调会在 Worker 加载失败或崩溃时调用。此后该 Worker 不再响应，因此不可复用。
+
+### getSearchWorker 与 terminateSearchWorker
+
+搜索框与搜索结果共享同一个 Worker。`getSearchWorker()` 返回该 Worker，并在首次调用时创建它，从而在用户打开搜索前不会下载并解析索引。加载失败或崩溃的 Worker 会被下一次调用替换。
+
+返回的 Worker 是 `SharedSearchWorker`，不暴露 `terminate()`；如需停止请使用 `terminateSearchWorker()`。
+
+`terminateSearchWorker()` 停止共享的 Worker 并重置，下一次调用 `getSearchWorker()` 时会创建新的 Worker。
+
 ### defineSearchConfig、injectSearchConfig 与 useSearchOptions
 
 `defineSearchConfig()` 标记插件的选项，`injectSearchConfig()` 把选项提供给应用，`useSearchOptions()` 返回当前语言环境的选项，由搜索引擎默认值、根选项与语言环境选项合并而成。选项在 `WorkerSearchOptions` 基础上扩展了 `querySplitter`、`suggestionsFilter` 与 `resultsFilter`。

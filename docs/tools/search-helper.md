@@ -476,6 +476,16 @@ It creates the worker of the search and wraps the message protocol into a `Searc
 
 In dev it creates the worker with `createDevWorker`, otherwise it loads `options.worker` from the site base.
 
+The optional `onFailure` callback is called when the worker fails to load or crashes. Such a worker never answers again, so it must not be reused.
+
+### getSearchWorker and terminateSearchWorker
+
+The search box and the search results share one worker. `getSearchWorker()` returns it, and creates it on the first call, so that the index is not downloaded and parsed before the user opens the search. A worker that failed to load or crashed is replaced by the next call.
+
+The returned worker is a `SharedSearchWorker` and does not expose `terminate()`, use `terminateSearchWorker()` to stop it.
+
+`terminateSearchWorker()` stops the shared worker and resets it, so that the next `getSearchWorker()` call creates a new one.
+
 ### defineSearchConfig, injectSearchConfig and useSearchOptions
 
 `defineSearchConfig()` marks the options of the plugin, `injectSearchConfig()` provides them to the app, and `useSearchOptions()` returns the options of the current locale, merged from the engine defaults, the root options and the options of the locale. The options extend `WorkerSearchOptions` with `querySplitter`, `suggestionsFilter` and `resultsFilter`.
