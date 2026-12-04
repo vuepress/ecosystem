@@ -110,6 +110,27 @@ describe('art player', () => {
     wrapper.unmount()
   })
 
+  it('should resolve a relative poster from the plugin options', async () => {
+    const previousOptions: unknown = Reflect.get(
+      globalThis,
+      'ART_PLAYER_OPTIONS',
+    )
+
+    Reflect.set(globalThis, 'ART_PLAYER_OPTIONS', { poster: 'plugin.png' })
+
+    try {
+      const wrapper = await mountArtPlayer({ src: '/media/a.mp4' })
+
+      await vi.waitFor(() => expect(initOptionsList).toHaveLength(1))
+
+      expect(initOptionsList[0].poster).toBe('/plugin.png')
+
+      wrapper.unmount()
+    } finally {
+      Reflect.set(globalThis, 'ART_PLAYER_OPTIONS', previousOptions)
+    }
+  })
+
   it('should keep an http poster unchanged', async () => {
     const wrapper = await mountArtPlayer({
       src: '/media/a.mp4',
