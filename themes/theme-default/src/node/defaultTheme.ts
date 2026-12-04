@@ -26,6 +26,7 @@ import { isString } from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
+  ClassicThemeOptions,
   EditLink,
   LocaleConfig,
   MarkdownPluginsOptions,
@@ -36,6 +37,7 @@ import type {
   ThemeConfig,
   ThemeGlobalConfig,
   ThemePluginsOptions,
+  ThemePluginsOptionsInput,
 } from '../shared/index.js'
 import { resolveThemeI18ns } from './locales/index.js'
 import {
@@ -271,10 +273,19 @@ const createTemplateBuildRenderer =
  *
  * 默认主题的配置项
  */
-export interface ThemeOptions extends Omit<
-  ThemeConfig,
-  'editLink' | 'locales' | 'navbar' | 'notFound' | 'sidebar'
-> {
+export interface ThemeOptions
+  extends
+    Omit<
+      ThemeConfig,
+      | 'editLink'
+      | 'locales'
+      | 'navbar'
+      | 'notFound'
+      | 'sidebar'
+      | 'themePlugins'
+      | keyof ClassicThemeOptions
+    >,
+    ClassicThemeOptions {
   /**
    * Deployed hostname of the site
    *
@@ -343,6 +354,18 @@ export interface ThemeOptions extends Omit<
 
   /** Locale configs / 多语言配置 */
   locales?: LocaleConfig<ThemeLocaleOptions>
+
+  /**
+   * Options of the plugins wired by the theme
+   *
+   * The deprecated plugin options of the classic theme are accepted and moved
+   * to the matching `markdownPlugins` entry at build time.
+   *
+   * 主题接入的插件配置项
+   *
+   * 接受 classic 主题已废弃的插件配置项，它们会在构建期移动到对应的 `markdownPlugins` 配置项。
+   */
+  themePlugins?: ThemePluginsOptionsInput
 }
 
 /**

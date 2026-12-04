@@ -1,4 +1,5 @@
 export type * from './appearance.js'
+export type * from './classic.js'
 export type * from './config.js'
 export type * from './contributor.js'
 export type * from './editLink.js'

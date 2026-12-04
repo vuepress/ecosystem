@@ -10,6 +10,7 @@ import { isLinkHttp } from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
+  ClassicThemeOptions,
   DocFooter,
   EditLink,
   LastUpdatedOptions,
@@ -32,6 +33,7 @@ import type {
   SocialLink,
   ThemeConfig,
   ThemePluginsOptions,
+  ThemePluginsOptionsInput,
   ThemeableImage,
 } from '../shared/index.js'
 import { REPO_ICONS } from './repoIcons.js'
@@ -43,56 +45,6 @@ import {
 type SidebarItemInput = SidebarItemOptions | SidebarStructureItem | string
 
 type NavbarItemInput = NavbarItemOptions
-
-/**
- * The theme options of the classic theme
- *
- * 已废弃的 classic 主题配置项
- */
-interface ClassicThemeOptions {
-  colorMode?: 'auto' | 'dark' | 'light'
-  colorModeSwitch?: boolean
-  home?: string
-  navbarLabel?: string | null
-  pageNavbarLabel?: string | null
-  logoDark?: string | null
-  logoAlt?: string | null
-  repo?: string | null
-  repoLabel?: string
-  selectLanguageText?: string
-  selectLanguageAriaLabel?: string
-  selectLanguageName?: string
-  sidebarDepth?: number
-  editLinkText?: string
-  editLinkPattern?: string
-  docsRepo?: string
-  docsBranch?: string
-  docsDir?: string
-  lastUpdatedText?: string
-  backToHome?: string
-  openInNewWindow?: string
-  toggleColorMode?: string
-  toggleSidebar?: string
-  prev?: string | false
-  next?: string | false
-}
-
-/**
- * The plugin options of the classic theme
- *
- * 已废弃的 classic 主题插件配置项
- */
-interface ClassicThemePluginsOptions {
-  markdownExt?: MarkdownPluginsOptions['ext']
-  markdownHint?: MarkdownPluginsOptions['hint']
-  markdownRaw?: MarkdownPluginsOptions['raw']
-  markdownTab?: MarkdownPluginsOptions['tab']
-  linksCheck?: MarkdownPluginsOptions['linksCheck']
-  hint?: MarkdownPluginsOptions['hint']
-  tab?: MarkdownPluginsOptions['tab']
-  prismjs?: boolean
-  shiki?: MarkdownPluginsOptions['shiki']
-}
 
 /**
  * The theme config written in the classic theme syntax
@@ -119,7 +71,7 @@ type ThemeConfigInput = Omit<
     navbar?: NavbarOptions | false
     notFound?: NotFoundOptions | string[]
     sidebar?: SidebarOptions
-    themePlugins?: ThemePluginsOptions & ClassicThemePluginsOptions
+    themePlugins?: ThemePluginsOptionsInput
   }
 
 /**
