@@ -340,7 +340,9 @@ export const resolveEditLinkUrl = <PageData = EditLinkPageData>({
     ? resolvedPattern
         .replaceAll(
           ':repo',
-          isLinkHttp(docsRepo) ? docsRepo : `https://github.com/${docsRepo}`,
+          isLinkHttp(docsRepo)
+            ? removeEndingSlash(docsRepo)
+            : `https://github.com/${removeEndingSlash(docsRepo)}`,
         )
         .replaceAll(':branch', docsBranch)
     : resolvedPattern
@@ -376,7 +378,9 @@ export const getEditLinkPattern = ({
   branch = 'main',
   dir = '',
 }: GetEditLinkPatternOptions): string => {
-  const repoLink = isLinkHttp(repo) ? repo : `https://github.com/${repo}`
+  const repoLink = isLinkHttp(repo)
+    ? removeEndingSlash(repo)
+    : `https://github.com/${removeEndingSlash(repo)}`
   const repoType = resolveRepoType(repo)
   const pattern = repoType
     ? EDIT_LINK_PATTERNS[repoType]
