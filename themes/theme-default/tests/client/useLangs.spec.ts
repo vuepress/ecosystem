@@ -47,10 +47,9 @@ describe(resolveLocaleLink, () => {
   it('should link to the corresponding page of the target locale', () => {
     const link = resolveLocaleLink(
       { ...route, fullPath: '/guide/config.html' },
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
-        currentLocaleLink: '/',
+        currentLocalePath: '/',
         linkToCorrespondingPage: true,
       },
       new Set(['/guide/config.html', '/zh/guide/config.html']),
@@ -60,9 +59,9 @@ describe(resolveLocaleLink, () => {
   })
 
   it('should keep the query and the hash of the current page', () => {
-    const link = resolveLocaleLink(route, 'guide/config.md', {
+    const link = resolveLocaleLink(route, {
       targetLocaleLink: '/zh/',
-      currentLocaleLink: '/',
+      currentLocalePath: '/',
       linkToCorrespondingPage: true,
     })
 
@@ -72,10 +71,9 @@ describe(resolveLocaleLink, () => {
   it('should fall back to the home page of the target locale', () => {
     const link = resolveLocaleLink(
       route,
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
-        currentLocaleLink: '/',
+        currentLocalePath: '/',
         linkToCorrespondingPage: true,
       },
       new Set(['/guide/config.html', '/zh/']),
@@ -87,16 +85,31 @@ describe(resolveLocaleLink, () => {
   it('should not append the page path when it is disabled', () => {
     const link = resolveLocaleLink(
       route,
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
-        currentLocaleLink: '/',
+        currentLocalePath: '/',
         linkToCorrespondingPage: false,
       },
       new Set(['/guide/config.html', '/zh/']),
     )
 
     expect(link).toBe('/zh/#options')
+  })
+})
+
+describe(resolveLocaleLink, () => {
+  it('should derive the page path from the route path', () => {
+    const link = resolveLocaleLink(
+      route,
+      {
+        targetLocaleLink: '/zh/',
+        currentLocalePath: '/',
+        linkToCorrespondingPage: true,
+      },
+      new Set(['/guide/config.html', '/zh/guide/config.html']),
+    )
+
+    expect(link).toBe('/zh/guide/config.html#options')
   })
 })
 
@@ -126,6 +139,23 @@ describe(useLangs, () => {
     })
 
     expect(html).toContain('href="/zh/指南/config.html"')
+  })
+
+  it('should derive the corresponding page from the route for a page without a file', async () => {
+    const html = await renderVuePress({
+      page: {
+        path: '/guide/config.html',
+        title: 'Config',
+      },
+      rootComponent: LangProbe,
+      routes: {
+        '/guide/config.html': {},
+        '/zh/guide/config.html': {},
+      },
+      themeData: { locales },
+    })
+
+    expect(html).toContain('href="/zh/guide/config.html"')
   })
 
   it('should link to the home page of the locale when the page is missing', async () => {
