@@ -25,6 +25,14 @@ describe(resolveAttr, () => {
   it('returns null when the attribute is not closed', () => {
     expect(resolveAttr('js title="a.js', 'title')).toBeNull()
   })
+
+  it('does not treat regular expression characters of the attribute name as wildcards', () => {
+    expect(resolveAttr('js dataxfile="a.js"', 'data.file')).toBeNull()
+  })
+
+  it('reads an attribute name that contains regular expression characters', () => {
+    expect(resolveAttr('js data.file="a.js"', 'data.file')).toBe('a.js')
+  })
 })
 
 describe(resolveLineNumbers, () => {
