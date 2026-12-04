@@ -265,16 +265,16 @@ The variable names of the classic theme are kept as aliases (`--vp-c-accent`, `-
 
 ## Custom Layouts and Components
 
-The `@theme/*` alias of the classic theme does not exist in the new theme, and the internal components are not exported. The two things that replace them are the `theme.Layout` component and the [slots](./extending.md#layout-slots) of the layout:
+The `@theme/*` alias of the classic theme does not exist in the new theme. A layout imports the layout component of the theme either through the `layouts/*` subpath or through `theme.Layout` of the client entry, and it fills the parts of the page through the [slots](./extending.md#layout-slots) of the layout:
 
 ```diff
 - import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
-+ import theme from '@vuepress/theme-default/client'
-+
-+ const ParentLayout = theme.Layout
++ import ParentLayout from '@vuepress/theme-default/layouts/Layout.vue'
 ```
 
-A layout of the classic theme imports its components from `@vuepress/theme-classic/components/*` or through `@theme/*`. The new theme only exports the public components, under their `VP` names: `VPBadge`, `VPButton`, `VPImage`, `VPLink`, the home components, the team components and the sponsor components. Replace an internal component with a slot when the slot exists, and with your own markup otherwise. See [Built-in Components](./components.md).
+Alternatively, `theme.Layout` of the client entry is the same component.
+
+A layout of the classic theme imports its components from `@vuepress/theme-classic/components/*` or through `@theme/*`. The new theme exposes its components through the `components/*` subpath, and its client entry exports the public ones under their `VP` names: `VPBadge`, `VPButton`, `VPImage`, `VPLink`, the home components, the team components and the sponsor components. Replace an internal component with a slot when the slot exists, and with your own markup otherwise. See [Built-in Components](./components.md).
 
 ## Types
 
@@ -323,7 +323,7 @@ A few classic features were dropped rather than renamed:
 - The `repo` item of the navbar. The repository is mapped to a `socialLinks` entry with its brand icon, which is the only place v1 renders social links.
 - The randomized 404 quote list. Only the first message of the classic list is used as the `quote`.
 - The `openInNewWindow` text of external links. The new theme only has the `externalLinkIcon` boolean.
-- The `@theme/*` aliases and the replaceable internal components. Use slots and layouts instead.
+- The `@theme/*` aliases. Import from the `layouts/*` and `components/*` subpaths instead, or through `theme.Layout` of the client entry.
 - The `pageNavbarLabel` label.
 - The SASS palette. Use CSS custom properties.
 
@@ -335,6 +335,6 @@ A few classic features were dropped rather than renamed:
 4. Convert `home: true` to `type: home`, and `notFound` / `backToHome`; the other classic home keys keep their names.
 5. Rename the Markdown plugin switches to `markdownPlugins`, and opt out of Shiki if the site must keep Prism. Remove the options that now log a deprecation warning: `colorMode`, `colorModeSwitch`, `home`, `navbarLabel`, `logoDark`, `logoAlt`, `repo`, `repoLabel`, `selectLanguage*`, `sidebarDepth`, `editLink*`, `docsRepo`, `docsBranch`, `docsDir`, `lastUpdatedText`, `backToHome`, `openInNewWindow`, `toggleColorMode`, `toggleSidebar`, `prev`, `next` and the classic `themePlugins.markdown*` / `themePlugins.hint` / `themePlugins.tab` / `themePlugins.prismjs` keys.
 6. Move the SASS palette to CSS variables in `.vuepress/styles/index.css`.
-7. Replace `ParentLayout` and the `@theme/*` imports with `theme.Layout` and the public components.
+7. Replace `ParentLayout` and the `@theme/*` imports with `theme.Layout` (or the `layouts/*` subpath) and the public components.
 8. Update the type names.
 9. Run the site and check the navbar, the sidebar, the home page, the 404 page and the dark mode.

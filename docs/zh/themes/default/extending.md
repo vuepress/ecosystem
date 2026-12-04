@@ -58,6 +58,15 @@ const isDarkMode = useDarkMode()
 
 包装组件会继承主题的页面类型、侧边栏、导航栏和暗色模式，因此 `page-bottom` 会在每个渲染它的页面类型中被填充。
 
+主题的布局与组件也以子路径导出，因此布局可以只引入需要的文件，而不必经过客户端入口：
+
+```ts
+import VPPage from '@vuepress/theme-default/components/VPPage.vue'
+import Layout from '@vuepress/theme-default/layouts/Layout.vue'
+```
+
+`styles/*` 子路径导出主题的样式表，客户端入口已经引入它们，因此站点无需再次引入。
+
 ## 布局插槽 {#layout-slots}
 
 下面的插槽由主题的布局转发。插槽只会在渲染其所属区域的页面类型上渲染：首页插槽在 `type: home` 页面上渲染，文档插槽在 `type: doc` 页面上渲染，页面插槽在 `type: page` 页面上渲染。
