@@ -72,4 +72,52 @@ describe(getVersion, () => {
     await expect(getVersion('pnpm', 'vue', 'latest')).resolves.toBe('1.9.0')
     expect(getRegistryMock).toHaveBeenCalledWith('pnpm', process.cwd())
   })
+
+  it('should fall back to latest when the next tag is missing', async () => {
+    mockRegistryResponse({ latest: '2.0.0' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'next', TARGET_DIR),
+    ).resolves.toBe('2.0.0')
+  })
+
+  it('should fall back to next when the latest tag is missing', async () => {
+    mockRegistryResponse({ next: '2.0.0-rc.1' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'latest', TARGET_DIR),
+    ).resolves.toBe('2.0.0-rc.1')
+  })
+
+  it('should prefer latest when it is newer than next', async () => {
+    mockRegistryResponse({ latest: '2.0.0', next: '2.0.0-rc.1' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'next', TARGET_DIR),
+    ).resolves.toBe('2.0.0')
+  })
+
+  it('should keep next when it is newer than latest', async () => {
+    mockRegistryResponse({ latest: '1.9.0', next: '2.0.0-rc.1' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'next', TARGET_DIR),
+    ).resolves.toBe('2.0.0-rc.1')
+  })
+
+  it('should pick the newer tag in auto mode', async () => {
+    mockRegistryResponse({ latest: '1.9.0', next: '2.0.0-rc.1' })
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'auto', TARGET_DIR),
+    ).resolves.toBe('2.0.0-rc.1')
+  })
+
+  it('should reject instead of returning undefined when no tag is published', async () => {
+    mockRegistryResponse({})
+
+    await expect(
+      getVersion('pnpm', 'vuepress', 'next', TARGET_DIR),
+    ).rejects.toThrow('No "next" version is published')
+  })
 })
