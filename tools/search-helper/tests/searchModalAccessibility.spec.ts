@@ -33,6 +33,8 @@ vi.mock(import('../src/client/utils/index.js'), async (importOriginal) => {
   return { ...actual, createSearchWorker }
 })
 
+// the result list is mocked through the public composables entry; keep this
+// path in sync if the composables module is reorganized
 vi.mock(
   import('../src/client/composables/index.js'),
   async (importOriginal) => {
