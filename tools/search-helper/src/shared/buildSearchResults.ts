@@ -184,16 +184,21 @@ export const buildSearchResults = ({
     // CustomFieldIndexItem
     if (isCustomField) {
       const fields = document.customFields ?? []
+      const display = fields.flatMap((field) =>
+        getMatchedContents(field, terms),
+      )
 
-      contents.push([
-        {
-          type: 'customField',
-          id: pageId,
-          index: info,
-          display: fields.flatMap((field) => getMatchedContents(field, terms)),
-        },
-        score,
-      ])
+      if (display.length > 0) {
+        contents.push([
+          {
+            type: 'customField',
+            id: pageId,
+            index: info,
+            display,
+          },
+          score,
+        ])
+      }
     } else {
       const headerContent = getMatchedContents(document.heading ?? '', terms)
 

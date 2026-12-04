@@ -287,4 +287,23 @@ describe(buildSearchResults, () => {
 
     expect(results).toHaveLength(0)
   })
+
+  it('should not add a custom field item when the query does not match it', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 1,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: Alice'],
+          },
+        },
+      ],
+      displayTerms: ['missing'],
+      getPageTitle,
+    })
+
+    expect(results).toHaveLength(0)
+  })
 })
