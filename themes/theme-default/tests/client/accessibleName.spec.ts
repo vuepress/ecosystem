@@ -65,7 +65,12 @@ describe('accessible names of icon-only controls', () => {
   it('should name a flyout trigger that has no visible text', async () => {
     const html = await render(VPFlyout, {})
 
-    expect(html).toContain('aria-label="')
-    expect(html).not.toMatch(/<button[^>]*aria-label=""/u)
+    expect(html).toContain('aria-label="More options"')
+  })
+
+  it('should leave the name of a flyout trigger with visible text', async () => {
+    const html = await render(VPFlyout, { button: 'More' })
+
+    expect(html).not.toMatch(/<button[^>]*aria-label=/u)
   })
 })

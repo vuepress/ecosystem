@@ -258,7 +258,7 @@ The URL of the link.
 
 @`socialLinks[*].ariaLabel` type=string
 
-The `aria-label` of the link.
+The `aria-label` of the link. When it is omitted, the icon name is used, and for inline SVG icons the host of the link, so the link always has an accessible name.
 
 @`socialLinks[*].target` type=string
 
