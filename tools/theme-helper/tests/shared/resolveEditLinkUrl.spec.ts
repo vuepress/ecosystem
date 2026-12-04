@@ -82,6 +82,23 @@ describe(resolveEditLinkUrl, () => {
     )
   })
 
+  it('should normalize the trailing slash of the documentation repository', () => {
+    expect(
+      resolveEditLinkUrl({
+        pageData: {},
+        filePathRelative: 'guide/index.md',
+        docsRepo: 'https://github.com/vuepress/ecosystem/',
+      }),
+    ).toBe('https://github.com/vuepress/ecosystem/edit/main/guide/index.md')
+    expect(
+      resolveEditLinkUrl({
+        pageData: {},
+        filePathRelative: 'guide/index.md',
+        docsRepo: 'vuepress/ecosystem/',
+      }),
+    ).toBe('https://github.com/vuepress/ecosystem/edit/main/guide/index.md')
+  })
+
   it('should fall back to the repository default for an empty pattern', () => {
     expect(
       resolveEditLinkUrl({
