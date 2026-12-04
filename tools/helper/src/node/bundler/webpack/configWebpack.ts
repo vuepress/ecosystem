@@ -42,8 +42,9 @@ export const configWebpack = (
       isBuild,
     ): WebpackConfiguration | void => {
       const result = originalConfigWebpack?.(config, isServer, isBuild)
+      const updatedConfig = result ?? config
 
-      configureWebpack(config, isServer, isBuild)
+      configureWebpack(updatedConfig, isServer, isBuild)
 
       return result
     }

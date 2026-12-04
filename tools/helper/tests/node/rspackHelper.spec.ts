@@ -88,7 +88,8 @@ describe(configRspack, () => {
 
     expect(result).toBe(newConfig)
     expect(originalConfigure).toHaveBeenCalledWith(config, false, true)
-    expect(configure).toHaveBeenCalledWith(config, false, true)
+    expect(configure.mock.calls[0]?.[0]).toBe(newConfig)
+    expect(configure.mock.calls[0]?.slice(1)).toStrictEqual([false, true])
   })
 
   it('should do nothing for other bundlers', () => {
