@@ -46,6 +46,9 @@ const getVersionValidate = (): NonNullable<InputConfig['validate']> => {
 const createTargetDir = (): string =>
   mkdtempSync(path.join(tmpdir(), 'create-vuepress-'))
 
+const PROTOCOL_REG = /^(?:catalog|workspace):/u
+const SEMVER_RANGE_REG = /^(?:[~^])?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u
+
 describe(createPackageJson, () => {
   it('should write package.json', async () => {
     vi.clearAllMocks()
@@ -109,6 +112,51 @@ describe(createPackageJson, () => {
       expect(packageJson.devDependencies).not.toHaveProperty(
         '@vuepress/theme-default',
       )
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  // The CLI templates the versions of these dependencies from its own
+  // manifest, which uses the pnpm-only `workspace:` and `catalog:` protocols
+  // inside the monorepo. Writing them as-is makes the generated project
+  // impossible to install with npm or yarn.
+  it('should write installable dependency versions', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+
+      await createPackageJson({
+        bundler: 'webpack',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'blog',
+        targetDir,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const { devDependencies } = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as { devDependencies: Record<string, string> }
+
+      expect(Object.keys(devDependencies).length).toBeGreaterThan(0)
+
+      for (const [name, specifier] of Object.entries(devDependencies)) {
+        expect(
+          specifier,
+          `\`${name}\` still uses a pnpm-only protocol: \`${specifier}\`.`,
+        ).not.toMatch(PROTOCOL_REG)
+        expect(
+          specifier,
+          `\`${name}\` is not a semver range: \`${specifier}\`.`,
+        ).toMatch(SEMVER_RANGE_REG)
+      }
+
+      expect(devDependencies).toHaveProperty('@vuepress/theme-classic')
+      expect(devDependencies).toHaveProperty('@vuepress/plugin-blog')
+      expect(devDependencies).toHaveProperty('sass-loader')
     } finally {
       rmSync(targetDir, { force: true, recursive: true })
     }
