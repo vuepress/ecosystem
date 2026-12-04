@@ -77,6 +77,13 @@ describe(isLinkActive, () => {
     expect(isLinkActive('guide/install.html', '', '/')).toBe(false)
   })
 
+  it('should match the link only on a path segment boundary', () => {
+    // the sub pages of `/guide` are active, but `/guidebook` is not
+    expect(isLinkActive('guide/install.html', '', '/guide')).toBe(true)
+    expect(isLinkActive('guidebook/install.html', '', '/guide')).toBe(false)
+    expect(isLinkActive('guide/foobar.html', '', '/guide/foo.html')).toBe(false)
+  })
+
   it('should never match an empty link', () => {
     expect(isLinkActive('guide/install.html', '', '')).toBe(false)
   })

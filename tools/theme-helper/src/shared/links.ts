@@ -166,7 +166,15 @@ export const isLinkActive = (
 
   const normalizedLink = normalize(link)
 
-  return normalizedLink !== '/' && normalizedPath.startsWith(normalizedLink)
+  // the link must end at a path segment boundary, otherwise `/guide` would be
+  // active on `/guidebook/` as well
+  return (
+    normalizedLink !== '/' &&
+    (normalizedLink === normalizedPath ||
+      normalizedPath.startsWith(
+        normalizedLink.endsWith('/') ? normalizedLink : `${normalizedLink}/`,
+      ))
+  )
 }
 
 /**
