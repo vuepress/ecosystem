@@ -9,9 +9,10 @@ import type { ThemeObject } from 'vuepress/core'
 import clientConfig from '../../src/client/config.js'
 import { getSidebar } from '../../src/client/utils/sidebar.js'
 import {
+  defaultTheme,
+  resolveHintLocales,
   resolveTemplateAppearance,
   resolveThemeData,
-  defaultTheme,
 } from '../../src/node/defaultTheme.js'
 
 const createTheme = (
@@ -117,6 +118,34 @@ describe(defaultTheme, () => {
     ).toStrictEqual({
       '/': { label: 'English', lang: 'en-US' },
       '/zh/': { label: '简体中文', lang: 'zh-CN' },
+    })
+  })
+
+  it('should derive the route locale path from the locale key, not its link', () => {
+    const themeData = resolveThemeData({
+      locales: {
+        root: { label: 'English', lang: 'en-US', link: '/' },
+        ja: { label: '日本語', lang: 'ja-JP', link: '/ja/' },
+        zh: { label: '简体中文', lang: 'zh-CN', link: '/zh-CN/' },
+      },
+    })
+
+    // the link of a locale is the target of the language menu only, it must
+    // not decide which routes the locale owns
+    expect(themeData.locales).toStrictEqual({
+      '/': { label: 'English', lang: 'en-US', link: '/' },
+      '/ja/': { label: '日本語', lang: 'ja-JP', link: '/ja/' },
+      '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh-CN/' },
+    })
+
+    expect(
+      resolveHintLocales({
+        locales: {
+          zh: { link: '/zh-CN/', tip: '提示' },
+        },
+      }),
+    ).toStrictEqual({
+      '/zh/': { tip: '提示' },
     })
   })
 

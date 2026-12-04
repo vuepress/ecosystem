@@ -62,21 +62,23 @@ const __dirname = import.meta.dirname
 /**
  * Resolve the route-locale path of a VitePress locale key
  *
+ * The route path of a locale is always derived from its key: the `link` of the
+ * locale is only the target of the language menu, it must not change the route
+ * scope of the locale.
+ *
  * 解析 VitePress 多语言配置键对应的路由多语言路径
  *
+ * 语言的路由路径始终由它的键推导：语言的 `link` 只是语言菜单的跳转目标，不能改变语言的路由范围。
+ *
  * @param key - VitePress locale key / VitePress 语言配置键
- * @param link - Locale link / 语言链接
  * @returns VuePress route locale path / VuePress 路由多语言路径
  */
-const resolveLocalePath = (key: string, link?: string): string => {
+const resolveLocalePath = (key: string): string => {
   const normalizedKey = key.replaceAll(/^\/+|\/+$/gu, '')
-  const localePath =
-    link ??
-    (normalizedKey === '' || normalizedKey === 'root'
-      ? '/'
-      : `/${normalizedKey}/`)
 
-  return localePath.endsWith('/') ? localePath : `${localePath}/`
+  return normalizedKey === '' || normalizedKey === 'root'
+    ? '/'
+    : `/${normalizedKey}/`
 }
 
 /**
@@ -122,10 +124,7 @@ export const resolveThemeData = (
     ...rest,
     locales: Object.fromEntries(
       Object.entries(locales).map(([key, value]) => {
-        const localePath = resolveLocalePath(
-          key,
-          (value as { link?: string } | undefined)?.link,
-        )
+        const localePath = resolveLocalePath(key)
 
         return [localePath, normalizeThemeConfig(value, localePath)]
       }),
@@ -203,8 +202,7 @@ export const resolveHintLocales = (
   for (const [key, value] of Object.entries(options.locales ?? {})) {
     const labels = resolveHintLabels({ ...options, ...value })
 
-    if (Object.keys(labels).length > 0)
-      locales[resolveLocalePath(key, value.link)] = labels
+    if (Object.keys(labels).length > 0) locales[resolveLocalePath(key)] = labels
   }
 
   return Object.keys(locales).length > 0 ? locales : undefined
