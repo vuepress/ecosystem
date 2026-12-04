@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-reading-time:** count Japanese kana and Korean Hangul ([#1266](https://github.com/vuepress/ecosystem/issues/1266)) ([a258829](https://github.com/vuepress/ecosystem/commit/a258829d11c50d9b05bda4b17d5a6b7d92f3a5f7))
+- **plugin-reading-time:** improve multilingual word counting ([#1275](https://github.com/vuepress/ecosystem/issues/1275)) ([c2d985e](https://github.com/vuepress/ecosystem/commit/c2d985ef5d1ca770687404a3974f5b2274ceaf5a))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-reading-time

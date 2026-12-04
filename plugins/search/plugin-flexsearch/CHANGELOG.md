@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-flexsearch:** keep the path of a page edited in place ([#1246](https://github.com/vuepress/ecosystem/issues/1246)) ([5939a6a](https://github.com/vuepress/ecosystem/commit/5939a6ab5a197fa497ca2a6dead5167301d363b2))
+
+### Styles
+
+- fix linter warnings on main ([#1254](https://github.com/vuepress/ecosystem/issues/1254)) ([e933a58](https://github.com/vuepress/ecosystem/commit/e933a580d3f0c694231d349401bba0a731ac2c7f))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-flexsearch

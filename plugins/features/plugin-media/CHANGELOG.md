@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-media:** handle padded and exponential size values ([#1305](https://github.com/vuepress/ecosystem/issues/1305)) ([13b7be0](https://github.com/vuepress/ecosystem/commit/13b7be0ebace4bfc69acbf809e9905711ba2f1da))
+- **plugin-media:** ignore URL query and hash in the ArtPlayer type ([#1287](https://github.com/vuepress/ecosystem/issues/1287)) ([af74517](https://github.com/vuepress/ecosystem/commit/af74517a3212f2137366eab115e25134240d8fe7))
+- **plugin-media:** keep CSS size values in useSize ([#1285](https://github.com/vuepress/ecosystem/issues/1285)) ([4166b72](https://github.com/vuepress/ecosystem/commit/4166b72870a50f12557b14f39c2a30bc7a15be58))
+- **plugin-media:** keep URLs with a protocol unchanged ([#1306](https://github.com/vuepress/ecosystem/issues/1306)) ([c9c1e9c](https://github.com/vuepress/ecosystem/commit/c9c1e9c8db509f993b3633bbfa44d9d79b584e14))
+- **plugin-media:** resolve every ArtPlayer poster against the base ([#1294](https://github.com/vuepress/ecosystem/issues/1294)) ([18acd59](https://github.com/vuepress/ecosystem/commit/18acd598387dfe770f29f3666b91ff0eb5d4cf11))
+- **plugin-media:** resolve the ArtPlayer poster from the site base ([#1286](https://github.com/vuepress/ecosystem/issues/1286)) ([cc484fc](https://github.com/vuepress/ecosystem/commit/cc484fc537f16f310cbf825d1c3f2578f5dfef1c))
+
+### Tests
+
+- **plugin-media:** cover the plugin-level poster ([#1308](https://github.com/vuepress/ecosystem/issues/1308)) ([38d61ba](https://github.com/vuepress/ecosystem/commit/38d61ba3d9667083ff54c5a2d9ba0413d1d36577))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-media

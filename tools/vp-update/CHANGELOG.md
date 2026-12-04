@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **helper:** search parent directories for the package manager ([#1194](https://github.com/vuepress/ecosystem/issues/1194)) ([20d6846](https://github.com/vuepress/ecosystem/commit/20d68467996e9958f1bedf2d5502a90684c0f55d))
+- **vp-update:** avoid the Windows shell warning and versionless yarn ([#1310](https://github.com/vuepress/ecosystem/issues/1310)) ([a33c4b1](https://github.com/vuepress/ecosystem/commit/a33c4b1dfee4c6a3a986aa7a7da061ffa93612fe))
+- **vp-update:** run the commands in the target dir ([#1208](https://github.com/vuepress/ecosystem/issues/1208)) ([701e64b](https://github.com/vuepress/ecosystem/commit/701e64b153946e06b73f0695dea9b2cec99d98da))
+- **vp-update:** validate the package manager setting and support Yarn Classic ([#1295](https://github.com/vuepress/ecosystem/issues/1295)) ([2dbb160](https://github.com/vuepress/ecosystem/commit/2dbb160622474f5b0fe3709e016d3c1e8a8a0a37))
+
 ## [2.0.0-rc.138](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.137...v2.0.0-rc.138) (2026-11-13)
 
 ### ✨ Features

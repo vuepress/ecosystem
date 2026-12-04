@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- add noopener and noreferrer to opened links ([#1230](https://github.com/vuepress/ecosystem/issues/1230)) ([ea884d4](https://github.com/vuepress/ecosystem/commit/ea884d4f8080e2594f317e586519e45e7d0ce2d9))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-share

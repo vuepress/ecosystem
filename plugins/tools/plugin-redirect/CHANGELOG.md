@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-redirect:** refuse to clear the source or working directory ([#1172](https://github.com/vuepress/ecosystem/issues/1172)) ([5f931d5](https://github.com/vuepress/ecosystem/commit/5f931d5e2f926f7afcdda49ec382410ea5cccc0e))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-redirect

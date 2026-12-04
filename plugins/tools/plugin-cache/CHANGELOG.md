@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-cache:** key the cache by the config ([#1210](https://github.com/vuepress/ecosystem/issues/1210)) ([f4a7a12](https://github.com/vuepress/ecosystem/commit/f4a7a127286662f7ffd010446d00e55ce51f82a8))
+- **plugin-cache:** write cache atomically and clean stale entries ([#1269](https://github.com/vuepress/ecosystem/issues/1269)) ([cf95da0](https://github.com/vuepress/ecosystem/commit/cf95da0b77c75cb65d9ceb8dec90e55d4fbd909a))
+
+### Styles
+
+- fix linter ([013f492](https://github.com/vuepress/ecosystem/commit/013f4927b8d8603f367d09457b6ce2b6315926a8))
+
+### Tests
+
+- **plugin-cache:** flush cache before cleanup ([#1277](https://github.com/vuepress/ecosystem/issues/1277)) ([201debf](https://github.com/vuepress/ecosystem/commit/201debffcdd54826bb238449a7a93beaf9e10dba))
+
+### Build System
+
+- bump deps ([#1189](https://github.com/vuepress/ecosystem/issues/1189)) ([1f6809c](https://github.com/vuepress/ecosystem/commit/1f6809c1db3c664fbc4089a0aa1a521ba03d82dd))
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-cache

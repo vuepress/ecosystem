@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-chart:** drop the removed ref from the render guard ([#1253](https://github.com/vuepress/ecosystem/issues/1253)) ([1d89a8c](https://github.com/vuepress/ecosystem/commit/1d89a8cb46872f897420fb1961f73856c1fad6af))
+- **plugin-markdown-chart:** skip the render after unmount ([#1222](https://github.com/vuepress/ecosystem/issues/1222)) ([cb1a771](https://github.com/vuepress/ecosystem/commit/cb1a771d6ec5f72c425ad9d1ccbc406364c77993))
+- point package homepages at existing docs pages ([#1197](https://github.com/vuepress/ecosystem/issues/1197)) ([cb15afc](https://github.com/vuepress/ecosystem/commit/cb15afc8968df5e48e0b8e385d25fe85b41d6c26))
+
+### Miscellaneous Chores
+
+- **plugin-markdown-chart:** remove the unused chart element ref ([#1220](https://github.com/vuepress/ecosystem/issues/1220)) ([67bffac](https://github.com/vuepress/ecosystem/commit/67bffac04bf29bd54462faf566120523b620a85a))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-chart

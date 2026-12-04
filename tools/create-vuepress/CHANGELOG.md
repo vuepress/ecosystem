@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### ✨ Features
+
+- **create-vuepress:** default the scaffold to @vuepress/theme-default ([#1299](https://github.com/vuepress/ecosystem/issues/1299)) ([ffd630a](https://github.com/vuepress/ecosystem/commit/ffd630a0844f9b3126ca3e69a1288d456cd56568))
+- **create-vuepress:** offer the blog preset on both themes ([#1301](https://github.com/vuepress/ecosystem/issues/1301)) ([637175a](https://github.com/vuepress/ecosystem/commit/637175af3556de91421f2d932d4de59f93937e92))
+
+### 🐛 Bug Fixes
+
+- **create-vuepress:** keep the template versions in the published manifest ([#1170](https://github.com/vuepress/ecosystem/issues/1170)) ([1ad6ad0](https://github.com/vuepress/ecosystem/commit/1ad6ad0d5fb03ea1fd552c423858e6185cc3e4e3))
+- **create-vuepress:** repair the broken CLI flows ([#1296](https://github.com/vuepress/ecosystem/issues/1296)) ([f8a946b](https://github.com/vuepress/ecosystem/commit/f8a946b4de0b18284e37934dbf0aa657c20b9acf))
+
+### Build System
+
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### 🐛 Bug Fixes

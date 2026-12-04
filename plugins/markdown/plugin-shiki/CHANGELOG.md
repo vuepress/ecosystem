@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-shiki:** escape fence info in attributes ([#1190](https://github.com/vuepress/ecosystem/issues/1190)) ([29d682f](https://github.com/vuepress/ecosystem/commit/29d682f454ee2d08c98a94798cfa33647d73a4dc))
+- **plugin-shiki:** keep pre attributes with v-pre ([#1186](https://github.com/vuepress/ecosystem/issues/1186)) ([a30c99e](https://github.com/vuepress/ecosystem/commit/a30c99e0af2d0792dbffd21acd8a5e569b58828d))
+
+### Build System
+
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-shiki

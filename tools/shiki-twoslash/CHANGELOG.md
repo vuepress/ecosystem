@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### ✨ Features
+
+- **shiki-twoslash:** style warning-level diagnostics ([#1313](https://github.com/vuepress/ecosystem/issues/1313)) ([b26c134](https://github.com/vuepress/ecosystem/commit/b26c134689fa87e94d3e225c58606797b41950ef))
+
+### 🐛 Bug Fixes
+
+- point package homepages at existing docs pages ([#1197](https://github.com/vuepress/ecosystem/issues/1197)) ([cb15afc](https://github.com/vuepress/ecosystem/commit/cb15afc8968df5e48e0b8e385d25fe85b41d6c26))
+- **shiki-twoslash:** recompute poppers when switching code tabs ([#1303](https://github.com/vuepress/ecosystem/issues/1303)) ([fe892cc](https://github.com/vuepress/ecosystem/commit/fe892cc8c429991366a66edff2ae8c42b06194cf))
+- **shiki-twoslash:** restore popup code block styles ([#1304](https://github.com/vuepress/ecosystem/issues/1304)) ([799fc35](https://github.com/vuepress/ecosystem/commit/799fc356f30aa12177fd9eb5ac76520df681dfb7))
+- **shiki-twoslash:** use logical properties for RTL support ([#1314](https://github.com/vuepress/ecosystem/issues/1314)) ([cda623b](https://github.com/vuepress/ecosystem/commit/cda623b7461c19f4f7fceb49091bea5d3cdb1287))
+
+### Documentation
+
+- add pages for the helper tool packages ([#1198](https://github.com/vuepress/ecosystem/issues/1198)) ([cc34be7](https://github.com/vuepress/ecosystem/commit/cc34be7d7ced01bcbd255b36b0db580e94ae4c18))
+
+### Miscellaneous Chores
+
+- clean up dead config and package metadata ([#1257](https://github.com/vuepress/ecosystem/issues/1257)) ([db17008](https://github.com/vuepress/ecosystem/commit/db170088bd81297a44f762a049e37e17b819bd79))
+- **shiki-twoslash:** drop unused --twoslash-jsdoc-color ([#1311](https://github.com/vuepress/ecosystem/issues/1311)) ([b71a1e0](https://github.com/vuepress/ecosystem/commit/b71a1e07468c274c3d1a6d809c2adaf3b331a354))
+
+### Code Refactoring
+
+- **plugin-markdown-tab:** notify code tab switches with an event ([#1316](https://github.com/vuepress/ecosystem/issues/1316)) ([1f6a314](https://github.com/vuepress/ecosystem/commit/1f6a3149972d5954ca841489024b9794736d7300))
+- **shiki-twoslash:** dedupe completion icon color rule ([#1312](https://github.com/vuepress/ecosystem/issues/1312)) ([df7e0cc](https://github.com/vuepress/ecosystem/commit/df7e0cc1b65b0afd67ebfeb3c81d1d7de35c3ac3))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### Miscellaneous Chores

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-append-date:** correct the plugin name ([#1225](https://github.com/vuepress/ecosystem/issues/1225)) ([8654532](https://github.com/vuepress/ecosystem/commit/8654532310dc31cf2d5b4d0640f1e764801788ff))
+- **plugin-append-date:** handle BOM/CRLF frontmatter ([#1184](https://github.com/vuepress/ecosystem/issues/1184)) ([4a911bd](https://github.com/vuepress/ecosystem/commit/4a911bd6f5a1c1cec6892bf2b79dd4a218319021))
+- **plugin-append-date:** keep page date valid in time format ([#1278](https://github.com/vuepress/ecosystem/issues/1278)) ([9949ca1](https://github.com/vuepress/ecosystem/commit/9949ca120bc2da07de3b64cdb56885995672f9ec))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-append-date

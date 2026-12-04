@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-catalog:** exclude exact string paths ([#1282](https://github.com/vuepress/ecosystem/issues/1282)) ([de981ac](https://github.com/vuepress/ecosystem/commit/de981ac8f5c68bfdca08b02d2a9829059957b6a7))
+- **plugin-catalog:** unique anchor ids for items ([#1283](https://github.com/vuepress/ecosystem/issues/1283)) ([4cfdcb4](https://github.com/vuepress/ecosystem/commit/4cfdcb4d46d203663925132f81618cefd8d2eafd))
+- prefix plugin CSS classes with vp- ([#1232](https://github.com/vuepress/ecosystem/issues/1232)) ([64ee290](https://github.com/vuepress/ecosystem/commit/64ee290ec435d8d2583f9abd93771e5672a9013d))
+
+### Code Refactoring
+
+- **helper:** share the filename and throttle helpers ([#1291](https://github.com/vuepress/ecosystem/issues/1291)) ([60add81](https://github.com/vuepress/ecosystem/commit/60add81edfb307cdc02824d8814e27a91415377b))
+
+### Build System
+
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-catalog

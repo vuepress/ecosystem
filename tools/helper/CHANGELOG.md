@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **helper:** add SVG namespace before percent-encoding ([#1263](https://github.com/vuepress/ecosystem/issues/1263)) ([9388d4e](https://github.com/vuepress/ecosystem/commit/9388d4e5a60289391c00ecbb48d73e88a4f19608))
+- **helper:** preserve readonly arrays in DeepRequired ([#1267](https://github.com/vuepress/ecosystem/issues/1267)) ([985ffdd](https://github.com/vuepress/ecosystem/commit/985ffdd8eb101fbe432267d7c4f72facd5d5f9e3))
+- **helper:** prevent message id collisions and unsafe close ([#1264](https://github.com/vuepress/ecosystem/issues/1264)) ([787c6b4](https://github.com/vuepress/ecosystem/commit/787c6b4f977f0666efedbe81179adf753166226c))
+- **helper:** search parent directories for the package manager ([#1194](https://github.com/vuepress/ecosystem/issues/1194)) ([20d6846](https://github.com/vuepress/ecosystem/commit/20d68467996e9958f1bedf2d5502a90684c0f55d))
+- **helper:** stop page text at the resolved length ([#1298](https://github.com/vuepress/ecosystem/issues/1298)) ([b60d446](https://github.com/vuepress/ecosystem/commit/b60d4468abe8310943d870fadf671589b6500240))
+- **vp-update:** avoid the Windows shell warning and versionless yarn ([#1310](https://github.com/vuepress/ecosystem/issues/1310)) ([a33c4b1](https://github.com/vuepress/ecosystem/commit/a33c4b1dfee4c6a3a986aa7a7da061ffa93612fe))
+- **vp-update:** validate the package manager setting and support Yarn Classic ([#1295](https://github.com/vuepress/ecosystem/issues/1295)) ([2dbb160](https://github.com/vuepress/ecosystem/commit/2dbb160622474f5b0fe3709e016d3c1e8a8a0a37))
+
+### Code Refactoring
+
+- **helper:** share the filename and throttle helpers ([#1291](https://github.com/vuepress/ecosystem/issues/1291)) ([60add81](https://github.com/vuepress/ecosystem/commit/60add81edfb307cdc02824d8814e27a91415377b))
+
+### Tests
+
+- **helper:** guard the POSIX module paths ([#1195](https://github.com/vuepress/ecosystem/issues/1195)) ([62f174c](https://github.com/vuepress/ecosystem/commit/62f174ca60f908e65d581a04abf69b01241e8fd0))
+
+### Build System
+
+- bump deps ([#1189](https://github.com/vuepress/ecosystem/issues/1189)) ([1f6809c](https://github.com/vuepress/ecosystem/commit/1f6809c1db3c664fbc4089a0aa1a521ba03d82dd))
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### Miscellaneous Chores

@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-sitemap:** exclude excluded translations from hreflang links ([#1245](https://github.com/vuepress/ecosystem/issues/1245)) ([9c9bb0a](https://github.com/vuepress/ecosystem/commit/9c9bb0ace8d7c5af06e250c37a236c6c1cfb85b5))
+
+### Miscellaneous Chores
+
+- add missing .js extensions to relative imports ([#1226](https://github.com/vuepress/ecosystem/issues/1226)) ([2aa388e](https://github.com/vuepress/ecosystem/commit/2aa388e4ef31d292dd7d7666dce209039ad20a68))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-sitemap

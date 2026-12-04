@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **helper:** stop page text at the resolved length ([#1298](https://github.com/vuepress/ecosystem/issues/1298)) ([b60d446](https://github.com/vuepress/ecosystem/commit/b60d4468abe8310943d870fadf671589b6500240))
+- **plugin-seo:** avoid duplicate robots.txt content ([#1247](https://github.com/vuepress/ecosystem/issues/1247)) ([05b2d1c](https://github.com/vuepress/ecosystem/commit/05b2d1c82f093e874c6991d1fb85eb39ab52ec4e))
+- **plugin-seo:** escape JSON-LD in inline script ([#1206](https://github.com/vuepress/ecosystem/issues/1206)) ([59f06af](https://github.com/vuepress/ecosystem/commit/59f06af0f150d3048249682c61a680cf96e12d3f))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-seo

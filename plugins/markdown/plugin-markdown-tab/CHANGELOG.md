@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-tab:** correct tab notches in RTL ([#1237](https://github.com/vuepress/ecosystem/issues/1237)) ([c20510a](https://github.com/vuepress/ecosystem/commit/c20510a6d2c02a8eee5c297d6faf3d070b89089c))
+- **plugin-markdown-tab:** derive the tab ids from a single useId call ([#1231](https://github.com/vuepress/ecosystem/issues/1231)) ([51bf43f](https://github.com/vuepress/ecosystem/commit/51bf43f9c7b9c5682f1a3bfcc14dcfc11647c12d))
+- **plugin-markdown-tab:** escape quoted tab ids ([#1185](https://github.com/vuepress/ecosystem/issues/1185)) ([1cba8ce](https://github.com/vuepress/ecosystem/commit/1cba8ce3183b4444f995f508872f121c9d09c30a))
+
+### Miscellaneous Chores
+
+- declare CSS sideEffects for markdown plugins ([#1229](https://github.com/vuepress/ecosystem/issues/1229)) ([9354763](https://github.com/vuepress/ecosystem/commit/9354763763e6c8e061b58debed5f6a7c4265fe91))
+
+### Code Refactoring
+
+- **plugin-markdown-tab:** notify code tab switches with an event ([#1316](https://github.com/vuepress/ecosystem/issues/1316)) ([1f6a314](https://github.com/vuepress/ecosystem/commit/1f6a3149972d5954ca841489024b9794736d7300))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-tab

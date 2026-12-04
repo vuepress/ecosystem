@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### Miscellaneous Chores
+
+- **plugin-markdown-ext:** correct prepareClientConfigFile filename ([#1223](https://github.com/vuepress/ecosystem/issues/1223)) ([da6c2bd](https://github.com/vuepress/ecosystem/commit/da6c2bddba2e0c6aabb9c934aa0056121d0a3c33))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### Build System

@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### ✨ Features
+
+- **plugin-markdown-file-tree:** add configurable ignore list for code trees ([#1279](https://github.com/vuepress/ecosystem/issues/1279)) ([f20068a](https://github.com/vuepress/ecosystem/commit/f20068a4d2624553246125dc399cb30380943a86))
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-file-tree:** mark the entry code block during rendering ([#1280](https://github.com/vuepress/ecosystem/issues/1280)) ([ddd7802](https://github.com/vuepress/ecosystem/commit/ddd7802e1e2e91009dad29e3ae7f1b3cd442ef80))
+- **plugin-markdown-file-tree:** nest items by nesting depth ([#1276](https://github.com/vuepress/ecosystem/issues/1276)) ([b6ffdd2](https://github.com/vuepress/ecosystem/commit/b6ffdd2e6410e7c969f2375787bd1a54e9f925bc))
+
+### Build System
+
+- bump deps ([#1189](https://github.com/vuepress/ecosystem/issues/1189)) ([1f6809c](https://github.com/vuepress/ecosystem/commit/1f6809c1db3c664fbc4089a0aa1a521ba03d82dd))
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### Build System

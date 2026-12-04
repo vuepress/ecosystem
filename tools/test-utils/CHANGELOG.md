@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **test-utils:** harden SSR flag and enhance state ([#1315](https://github.com/vuepress/ecosystem/issues/1315)) ([d405bd3](https://github.com/vuepress/ecosystem/commit/d405bd3fa119036cd6e0942ce3707921a6850739))
+- **test-utils:** honor async enhance hooks and restore SSR flag ([#1302](https://github.com/vuepress/ecosystem/issues/1302)) ([c34500b](https://github.com/vuepress/ecosystem/commit/c34500b3c6f75634fcad6c080868510c6550832c))
+
+### Documentation
+
+- add pages for the helper tool packages ([#1198](https://github.com/vuepress/ecosystem/issues/1198)) ([cc34be7](https://github.com/vuepress/ecosystem/commit/cc34be7d7ced01bcbd255b36b0db580e94ae4c18))
+- **test-utils:** assert rendered content in examples ([#1262](https://github.com/vuepress/ecosystem/issues/1262)) ([59cd4de](https://github.com/vuepress/ecosystem/commit/59cd4dee28de745f9b3953c061a200da75c99e34))
+
+### Tests
+
+- **plugin-cache:** flush cache before cleanup ([#1277](https://github.com/vuepress/ecosystem/issues/1277)) ([201debf](https://github.com/vuepress/ecosystem/commit/201debffcdd54826bb238449a7a93beaf9e10dba))
+
+### Build System
+
+- bump deps ([#1189](https://github.com/vuepress/ecosystem/issues/1189)) ([1f6809c](https://github.com/vuepress/ecosystem/commit/1f6809c1db3c664fbc4089a0aa1a521ba03d82dd))
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### ✨ Features

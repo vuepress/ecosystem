@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **plugin-search:** include base in search suggestion links ([#1268](https://github.com/vuepress/ecosystem/issues/1268)) ([63c77dd](https://github.com/vuepress/ecosystem/commit/63c77dd92e8487e89c30cc41f799c1cfdd669d08))
+- **plugin-search:** stop escaping hyphens in search queries ([#1187](https://github.com/vuepress/ecosystem/issues/1187)) ([85760a3](https://github.com/vuepress/ecosystem/commit/85760a3714c6d44148eebf51df8831e99adf4cb0))
+
+### Build System
+
+- bump deps ([#1228](https://github.com/vuepress/ecosystem/issues/1228)) ([3489761](https://github.com/vuepress/ecosystem/commit/3489761ec096e13be505d06bae2a6ab0de737fcd))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-search
