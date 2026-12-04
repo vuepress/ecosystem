@@ -163,11 +163,11 @@ The solid colors are `--vp-c-white` (`#fff`), `--vp-c-black` (`#000`), `--vp-c-n
 ### Typography
 
 ::: fields
-@`--vp-font-family-base` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
+@`--font-family` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
 
 The font family of the text. The client entry loads the Inter webfont from Google Fonts and declares the self-hosted subsets of the font.
 
-@`--vp-font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
+@`--font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
 
 The font family of the code.
 :::

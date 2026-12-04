@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
 :root {
-  --vp-font-family-base:
+  --font-family:
     'Inter', -apple-system, blinkmacsystemfont, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
@@ -456,27 +456,27 @@
 }
 
 :root {
-  --vp-font-family-base:
+  --font-family:
     'Inter', -apple-system, blinkmacsystemfont, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 [lang]:where(:lang(zh)) {
-  --vp-font-family-base:
+  --font-family:
     'Inter Core', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
     blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 [lang]:where(:lang(ja)) {
-  --vp-font-family-base:
+  --font-family:
     'Inter Core', 'Hiragino Sans', 'Meiryo', 'Yu Gothic', 'Noto Sans CJK JP',
     blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 [lang]:where(:lang(ko)) {
-  --vp-font-family-base:
+  --font-family:
     'Inter Core', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR',
     blinkmacsystemfont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';

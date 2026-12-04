@@ -92,6 +92,7 @@ The theme borrows the layout and the styles of the VitePress default theme, but 
 
 - **Approach**: The theme bundles the Inter webfont and keeps the Google Fonts `@import` of the upstream stylesheet.
 - **Trade-off**: The external `@import` makes a network request; projects that must build fully offline should remove it.
+- **Interface note**: The font variables are the `--font-family` and `--font-family-mono` ones required by the [theme guidelines](../guidelines.md#typography), not the VitePress `--vp-font-family-base` and `--vp-font-family-mono`; override them to change the text font of the theme and of the plugins that render their own text, or the code font of the theme.
 
 ## Theme options: an independent `ThemeConfig`
 

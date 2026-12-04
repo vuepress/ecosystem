@@ -92,6 +92,7 @@ icon: git-compare
 
 - **做法**：主题打包 Inter 网络字体，并保留上游样式表中的 Google Fonts `@import`。
 - **取舍**：外部 `@import` 会产生网络请求；必须完全离线构建的项目应当移除它。
+- **接口说明**：字体使用[主题规范](../guidelines.md#typography)要求的 `--font-family` 与 `--font-family-mono` 变量，而不是 VitePress 的 `--vp-font-family-base` 与 `--vp-font-family-mono`；覆盖它们即可改变主题与渲染自身文本的插件所使用的正文字体，以及主题的代码字体。
 
 ## 主题配置项：独立的 `ThemeConfig` {#theme-options-an-independent-themeconfig}
 
