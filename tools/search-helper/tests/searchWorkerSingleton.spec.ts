@@ -1,0 +1,279 @@
+// @vitest-environment happy-dom
+import { flushPromises } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
+import { mountVuePress } from '@vuepress/test-utils/client'
+import { describe, expect, it, vi } from 'vitest'
+import { h, nextTick } from 'vue'
+import { defineClientConfig } from 'vuepress/client'
+
+import SearchModal from '../src/client/components/SearchModal.js'
+import { useActiveState } from '../src/client/composables/index.js'
+import type { SearchClientConfig } from '../src/client/define.js'
+import { setSearchClientConfig } from '../src/client/define.js'
+import { injectSearchConfig } from '../src/client/helpers/index.js'
+import {
+  getSearchWorker,
+  terminateSearchWorker,
+} from '../src/client/utils/index.js'
+
+interface WorkerMessage {
+  type: 'all' | 'search' | 'suggest'
+  id: number
+  query: string
+}
+
+class MockWorker {
+  static instances: MockWorker[] = []
+
+  readonly listeners = new Map<string, Set<(event: unknown) => void>>()
+  readonly messages: WorkerMessage[] = []
+  terminated = false
+
+  constructor() {
+    MockWorker.instances.push(this)
+  }
+
+  addEventListener(type: string, listener: (event: unknown) => void): void {
+    const listeners = this.listeners.get(type) ?? new Set()
+
+    listeners.add(listener)
+    this.listeners.set(type, listeners)
+  }
+
+  postMessage(message: WorkerMessage): void {
+    this.messages.push(message)
+  }
+
+  terminate(): void {
+    this.terminated = true
+  }
+
+  dispatch(type: string, event: unknown): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event)
+  }
+}
+
+const createConfig = (): SearchClientConfig => ({
+  options: {
+    searchDelay: 150,
+    suggestDelay: 0,
+    queryHistoryCount: 5,
+    resultHistoryCount: 5,
+    hotKeys: [],
+    worker: 'search.worker.js',
+  },
+  locales: {
+    '/': {
+      autocomplete: 'Autocomplete',
+      cancel: 'Cancel',
+      clear: 'Clear',
+      defaultTitle: 'Untitled',
+      emptyHistory: 'No history',
+      emptyResult: 'No result',
+      loading: 'Loading',
+      navigate: 'Navigate',
+      placeholder: 'Search',
+      queryHistory: 'Query history',
+      remove: 'Remove',
+      resultHistory: 'Result history',
+      search: 'Search',
+      searching: 'Searching',
+      select: 'Select',
+    },
+  } as unknown as SearchClientConfig['locales'],
+  store: {},
+})
+
+let container: HTMLDivElement | undefined
+
+const mountSearchModal = async (): Promise<VueWrapper> => {
+  container = document.createElement('div')
+
+  document.body.append(container)
+
+  return mountVuePress({
+    attachTo: container,
+    // the search options are injected by the client config in production
+    clientConfigs: [
+      defineClientConfig({
+        enhance: ({ app }) => {
+          injectSearchConfig(app)
+        },
+      }),
+    ],
+    page: { path: '/' },
+    rootComponent: () => h(SearchModal),
+    site: { locales: { '/': { lang: 'en-US' } } },
+  })
+}
+
+const setModalActive = async (value: boolean): Promise<void> => {
+  const [, toggleActive] = useActiveState()
+
+  toggleActive(value)
+
+  // the modal reacts to the state in a `post` watcher
+  await nextTick()
+  await nextTick()
+}
+
+// the search index is downloaded and parsed by the worker, so opening the
+// search must not create more than one
+const countWorkers = (): number => MockWorker.instances.length
+
+const firstWorker = (): MockWorker => {
+  const [worker] = MockWorker.instances
+
+  if (!worker) throw new Error('The worker has not been created yet.')
+
+  return worker
+}
+
+// tests run without hooks on purpose: every one of them starts from a clean
+// state, so that a failing test cannot affect the following one
+const prepare = (): void => {
+  terminateSearchWorker()
+  MockWorker.instances = []
+  vi.stubGlobal('Worker', MockWorker)
+  setSearchClientConfig(createConfig())
+  useActiveState()[1](false)
+
+  container?.remove()
+  container = undefined
+  document.body.style.overflow = ''
+}
+
+const cleanup = async (wrapper?: VueWrapper): Promise<void> => {
+  wrapper?.unmount()
+  terminateSearchWorker()
+  // the composables report the requests failed by the termination
+  await flushPromises()
+
+  container?.remove()
+  container = undefined
+  document.body.style.overflow = ''
+}
+
+describe('shared search worker', () => {
+  it('should not create a worker when the modal is mounted but closed', async () => {
+    prepare()
+
+    const wrapper = await mountSearchModal()
+
+    await flushPromises()
+
+    expect(countWorkers()).toBe(0)
+
+    await cleanup(wrapper)
+  })
+
+  it('should create one worker when the modal opens', async () => {
+    prepare()
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    // the result list is loaded lazily, so wait until every composable of the
+    // modal is mounted
+    await vi.waitFor(() => {
+      expect(wrapper.find('#vp-search-results').exists()).toBe(true)
+    })
+
+    expect(countWorkers()).toBe(1)
+
+    await cleanup(wrapper)
+  })
+
+  it('should reuse the same worker across open and close cycles', async () => {
+    prepare()
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await vi.waitFor(() => {
+      expect(wrapper.find('#vp-search-results').exists()).toBe(true)
+    })
+
+    const worker = firstWorker()
+
+    await setModalActive(false)
+    await setModalActive(true)
+    await vi.waitFor(() => {
+      expect(wrapper.find('#vp-search-results').exists()).toBe(true)
+    })
+
+    expect(countWorkers()).toBe(1)
+    expect(firstWorker()).toBe(worker)
+    // closing the modal only hides it, the shared worker must stay usable
+    expect(worker.terminated).toBe(false)
+
+    await cleanup(wrapper)
+  })
+
+  it('should answer suggestions and results with the same worker', async () => {
+    prepare()
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    const worker = firstWorker()
+    const input = wrapper.find<HTMLInputElement>('#vp-search-input')
+
+    input.element.value = 'vue'
+    input.element.dispatchEvent(new Event('input'))
+
+    await vi.waitFor(() => {
+      expect(worker.messages.some(({ type }) => type === 'suggest')).toBe(true)
+    })
+    // the results are debounced longer than the suggestions
+    await vi.waitFor(() => {
+      expect(worker.messages.some(({ type }) => type === 'search')).toBe(true)
+    })
+
+    expect(countWorkers()).toBe(1)
+
+    // answer the requests, so that the cleanup does not cancel them
+    for (const message of worker.messages)
+      worker.dispatch('message', { data: [message.type, message.id, []] })
+
+    await flushPromises()
+    await cleanup(wrapper)
+  })
+
+  it('should return the same instance until it is terminated', () => {
+    prepare()
+
+    const worker = getSearchWorker()
+
+    expect(getSearchWorker()).toBe(worker)
+    expect(countWorkers()).toBe(1)
+    expect(firstWorker().terminated).toBe(false)
+
+    terminateSearchWorker()
+
+    expect(firstWorker().terminated).toBe(true)
+
+    const nextWorker = getSearchWorker()
+
+    expect(nextWorker).not.toBe(worker)
+    expect(countWorkers()).toBe(2)
+  })
+
+  it('should replace the worker after it crashes', async () => {
+    prepare()
+
+    const worker = getSearchWorker()
+    const search = worker.search('vue')
+
+    firstWorker().dispatch('error', new Error('failed to load'))
+
+    await expect(search).rejects.toThrow('Search Worker failed to load')
+
+    const nextWorker = getSearchWorker()
+
+    expect(nextWorker).not.toBe(worker)
+    expect(countWorkers()).toBe(2)
+  })
+})

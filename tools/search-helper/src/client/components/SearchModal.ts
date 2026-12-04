@@ -28,7 +28,7 @@ import {
 import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
 import { CLOSE_ICON } from '../icons/index.js'
-import { defaultQuerySplitter } from '../utils/index.js'
+import { defaultQuerySplitter, getSearchWorker } from '../utils/index.js'
 import { SearchIcon } from './icons.js'
 import SearchKeyHints from './SearchKeyHints.js'
 import { SearchLoading } from './SearchLoading.js'
@@ -141,7 +141,12 @@ export default defineComponent({
           // the page behind the modal must not scroll while it is open
           isLocked.value = value
 
-          if (value) inputElement.value?.focus()
+          if (value) {
+            // Create the shared worker as soon as the modal opens, so that the
+            // first query does not wait for the search index to be loaded
+            getSearchWorker()
+            inputElement.value?.focus()
+          }
         },
         { flush: 'post', immediate: true },
       )
