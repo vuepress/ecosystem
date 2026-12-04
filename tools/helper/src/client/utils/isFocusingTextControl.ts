@@ -12,9 +12,11 @@
 const isContentEditableElement = (element: HTMLElement): boolean => {
   if (element.isContentEditable) return true
 
-  const attribute = element.getAttribute('contenteditable')
+  const attribute = element.getAttribute('contenteditable')?.toLowerCase()
 
-  return attribute != null && attribute.toLowerCase() !== 'false'
+  return (
+    attribute === '' || attribute === 'true' || attribute === 'plaintext-only'
+  )
 }
 
 /**

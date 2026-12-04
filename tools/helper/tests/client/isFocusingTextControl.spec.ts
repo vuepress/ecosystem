@@ -39,6 +39,38 @@ describe(isFocusingTextControl, () => {
     expect(isFocusingTextControl(editor)).toBe(true)
   })
 
+  it('should detect an empty contenteditable attribute', () => {
+    const editor = createElement('div')
+
+    editor.setAttribute('contenteditable', '')
+    editor.focus()
+
+    expect(isFocusingTextControl(editor)).toBe(true)
+  })
+
+  it('should detect the plaintext-only contenteditable state', () => {
+    const editor = createElement('div')
+
+    editor.setAttribute('contenteditable', 'plaintext-only')
+    editor.focus()
+
+    expect(isFocusingTextControl(editor)).toBe(true)
+  })
+
+  it('should ignore invalid contenteditable values', () => {
+    const editor = createElement('div')
+
+    editor.setAttribute('contenteditable', 'inherit')
+    editor.focus()
+
+    expect(isFocusingTextControl(editor)).toBe(false)
+
+    editor.setAttribute('contenteditable', 'FALSE')
+    editor.focus()
+
+    expect(isFocusingTextControl(editor)).toBe(false)
+  })
+
   it('should ignore contenteditable="false"', () => {
     const editor = createElement('div')
 
