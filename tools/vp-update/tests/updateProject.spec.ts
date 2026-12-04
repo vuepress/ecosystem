@@ -45,24 +45,14 @@ vi.mock(import('node:child_process'), () => ({
   spawn: spawnMock as unknown as Spawn,
 }))
 
-const {
-  checkTaobaoRegistryMock,
-  getPackageManagerBinaryMock,
-  getPackageManagerMock,
-  getUpdateArgsMock,
-} = vi.hoisted(() => ({
+const { checkTaobaoRegistryMock, getPackageManagerMock } = vi.hoisted(() => ({
   checkTaobaoRegistryMock: vi.fn<() => void>(),
-  getPackageManagerBinaryMock: vi.fn<
-    (packageManager: PackageManager) => string
-  >((packageManager) => (packageManager === 'yarn1' ? 'yarn' : packageManager)),
   getPackageManagerMock: vi.fn<() => PackageManager>(() => 'pnpm'),
-  getUpdateArgsMock: vi.fn<() => string[]>(() => ['update']),
 }))
 
-vi.mock(import('../src/utils/packageManager.js'), () => ({
+vi.mock(import('../src/utils/packageManager.js'), async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/utils/packageManager.js')>()),
   getPackageManager: getPackageManagerMock,
-  getPackageManagerBinary: getPackageManagerBinaryMock,
-  getUpdateArgs: getUpdateArgsMock,
 }))
 
 vi.mock(import('../src/utils/registry.js'), () => ({
@@ -128,8 +118,6 @@ describe(updateProject, () => {
     ])
 
     expect(getPackageManagerMock).toHaveBeenCalledWith(dir)
-    expect(getPackageManagerBinaryMock).toHaveBeenCalledWith('pnpm')
-    expect(getUpdateArgsMock).toHaveBeenCalledWith('pnpm')
     expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('pnpm', dir)
     expect(updatePackagesMock).toHaveBeenCalledWith(
       'pnpm',
@@ -145,7 +133,6 @@ describe(updateProject, () => {
 
   it('should run Yarn Classic with the yarn binary', async () => {
     getPackageManagerMock.mockReturnValueOnce('yarn1')
-    getUpdateArgsMock.mockReturnValueOnce(['upgrade'])
 
     const dir = createProject({ vuepress: '^2.0.0' })
 
@@ -164,8 +151,6 @@ describe(updateProject, () => {
       expect.objectContaining({ cwd: dir }),
     )
 
-    expect(getPackageManagerBinaryMock).toHaveBeenCalledWith('yarn1')
-    expect(getUpdateArgsMock).toHaveBeenCalledWith('yarn1')
     expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('yarn1', dir)
   })
 
