@@ -7,7 +7,12 @@ import path from 'node:path'
 import { confirm, select } from '@inquirer/prompts'
 import type { Command } from 'commander'
 
-import { KNOWN_THEME_COMMANDS } from './config/index.js'
+import {
+  CLASSIC_THEME,
+  DEFAULT_THEME,
+  KNOWN_THEME_COMMANDS,
+} from './config/index.js'
+import type { OfficialTheme } from './config/index.js'
 import { createPackageJson, generateTemplate } from './flow/index.js'
 import { getLanguage } from './i18n/index.js'
 import type { CreateLocaleOptions, Lang } from './i18n/index.js'
@@ -29,8 +34,6 @@ interface CreateOptions {
   preset?: Preset
   theme?: string
 }
-
-const DEFAULT_THEME = '@vuepress/theme-classic'
 
 const bundlers: Bundler[] = ['vite', 'webpack']
 const presets: Preset[] = ['blog', 'docs']
@@ -69,6 +72,85 @@ export const getThemeCommandArgs = (
   // and the directory has to be quoted for the shell
   platform === 'win32' ? `"${targetDir}"` : targetDir,
 ]
+
+/**
+ * Resolve the theme package used by the generated project
+ *
+ * The blog template renders its own layouts on top of the classic theme, so the
+ * blog preset always uses the classic theme. The docs preset defaults to the
+ * default theme and accepts the classic theme through `--theme classic`.
+ *
+ * 解析生成项目使用的主题包
+ *
+ * Blog 模板在 classic 主题之上渲染自定义布局，因此 blog 预设始终使用 classic 主题。docs 预设默认使用默认主题，并可通过
+ * `--theme classic` 使用 classic 主题。
+ *
+ * @param theme - Theme requested by the user / 用户指定的主题
+ * @param preset - Preset of the generated project / 生成项目的预设
+ * @returns Name of the theme package / 主题包名称
+ */
+export const getThemePackageName = (
+  theme: string | undefined,
+  preset: Preset,
+): OfficialTheme => {
+  if (preset === 'blog') return CLASSIC_THEME
+  if (!theme) return DEFAULT_THEME
+
+  return normalizeThemeName(theme) === CLASSIC_THEME
+    ? CLASSIC_THEME
+    : DEFAULT_THEME
+}
+
+/**
+ * Resolved theme of the generated project
+ *
+ * 生成项目的主题解析结果
+ */
+export interface ThemeSelection {
+  /** Theme package to generate for / 生成使用的主题包 */
+  packageName: OfficialTheme
+  /**
+   * Warning to print when the requested theme is replaced
+   *
+   * 用户指定的主题被替换时输出的告警
+   */
+  warning?: string
+}
+
+/**
+ * Resolve the theme to generate for, and warn when the request is replaced
+ *
+ * A theme that the scaffold cannot generate for falls back to the default
+ * theme, while a theme the preset cannot render falls back to the classic
+ * theme. The warning message tells which case happened.
+ *
+ * 解析生成使用的主题，并在主题被替换时给出告警
+ *
+ * 脚手架无法生成的主题会回退到默认主题，而预设无法渲染的主题会回退到经典主题。告警文案会说明是哪一种情况。
+ *
+ * @param theme - Theme requested by the user / 用户指定的主题
+ * @param preset - Preset of the generated project / 生成项目的预设
+ * @param locale - Locale options / 多语言文案
+ * @returns The resolved theme / 主题解析结果
+ */
+export const resolveTheme = (
+  theme: string | undefined,
+  preset: Preset,
+  locale: CreateLocaleOptions,
+): ThemeSelection => {
+  const packageName = getThemePackageName(theme, preset)
+  const requestedTheme = theme ? normalizeThemeName(theme) : undefined
+
+  if (!requestedTheme || requestedTheme === packageName) return { packageName }
+
+  return {
+    packageName,
+    warning:
+      preset === 'blog'
+        ? locale.error.theme(packageName)
+        : locale.error.unsupportedTheme(packageName),
+  }
+}
 
 // Delegate to the scaffold command shipped by the theme package
 const runThemeCommand = (
@@ -122,7 +204,7 @@ const installDependencies = async (
 export const mainAction = async function (
   this: Command,
   targetDir: string,
-  { bundler, preset, theme = DEFAULT_THEME }: CreateOptions,
+  { bundler, preset, theme }: CreateOptions,
 ): Promise<void> {
   // get language
   const { lang, locale } = await getLanguage()
@@ -136,17 +218,16 @@ export const mainAction = async function (
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
-  // handle theme
-  const themePackageName = normalizeThemeName(theme)
-  const themeCommand = KNOWN_THEME_COMMANDS[themePackageName]
+  // delegate to the scaffold command shipped by the requested theme
+  const themeCommand = theme
+    ? KNOWN_THEME_COMMANDS[normalizeThemeName(theme)]
+    : undefined
 
   if (themeCommand) {
     runThemeCommand(packageManager, themeCommand, targetDir)
 
     return
   }
-
-  if (themePackageName !== DEFAULT_THEME) console.warn(locale.error.theme)
 
   // check if the user is a noob and warn him
   if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
@@ -180,6 +261,15 @@ export const mainAction = async function (
     })),
   })
 
+  // resolve the theme of the generated project
+  const { packageName: themePackageName, warning: themeWarning } = resolveTheme(
+    theme,
+    preset,
+    locale,
+  )
+
+  if (themeWarning) console.warn(themeWarning)
+
   /*
    * Generate template
    */
@@ -190,6 +280,7 @@ export const mainAction = async function (
     locale,
     preset,
     bundler,
+    theme: themePackageName,
   })
   await generateTemplate({
     targetDirPath,
@@ -198,6 +289,7 @@ export const mainAction = async function (
     locale,
     preset,
     bundler,
+    theme: themePackageName,
   })
 
   /*

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 import { confirm } from '@inquirer/prompts'
 
+import { CLASSIC_THEME } from '../config/index.js'
+import type { OfficialTheme } from '../config/index.js'
 import type { CreateLocaleOptions, Lang } from '../i18n/index.js'
 import type { PackageManager } from '../utils/index.js'
 import { copy, ensureDirExistSync } from '../utils/index.js'
@@ -133,6 +135,35 @@ ${getSteps(packageManager, lang)}
           folder: docs/.vuepress/dist
 `
 
+// Restore the classic-theme wording of the docs template, which ships the
+// default theme: the home frontmatter key, the user style extension and the
+// documentation links
+const patchDocsTemplate = (targetDirPath: string): void => {
+  const docsDir = path.join(targetDirPath, 'docs')
+
+  const readmePath = path.join(docsDir, 'README.md')
+
+  writeFileSync(
+    readmePath,
+    readFileSync(readmePath, 'utf-8')
+      .replace(/^type: home$/mu, 'home: true')
+      .replaceAll('/themes/default/', '/themes/classic/'),
+    'utf-8',
+  )
+
+  const getStartedPath = path.join(docsDir, 'get-started.md')
+
+  writeFileSync(
+    getStartedPath,
+    readFileSync(getStartedPath, 'utf-8')
+      .replaceAll('@vuepress/theme-default', '@vuepress/theme-classic')
+      .replaceAll('/themes/default/', '/themes/classic/')
+      .replace('styles/index.css', 'styles/index.scss')
+      .replace('styles.html#custom-styles', 'styles.html#style-file'),
+    'utf-8',
+  )
+}
+
 interface GenerateTemplateOptions {
   targetDirPath: string
   lang: Lang
@@ -140,6 +171,7 @@ interface GenerateTemplateOptions {
   locale: CreateLocaleOptions
   preset: 'blog' | 'docs'
   bundler: 'vite' | 'webpack'
+  theme: OfficialTheme
 }
 
 export const generateTemplate = async ({
@@ -149,6 +181,7 @@ export const generateTemplate = async ({
   locale,
   preset,
   bundler,
+  theme,
 }: GenerateTemplateOptions): Promise<void> => {
   const enableWorkflow = await confirm({
     message: locale.question.workflow,
@@ -164,9 +197,18 @@ export const generateTemplate = async ({
 
   const content = readFileSync(configFilePath, 'utf-8')
 
+  // the templates ship the default theme, and the classic theme shares the
+  // same config shape (`logo` and `navbar`)
+  const themeName = theme === CLASSIC_THEME ? 'classicTheme' : 'defaultTheme'
+
   writeFileSync(
     configFilePath,
     content
+      .replace(
+        /^import \{ \w+Theme \} from '@vuepress\/theme-(?:default|classic)'$/mu,
+        `import { ${themeName} } from '${theme}'`,
+      )
+      .replace(/theme: \w+Theme\(/u, `theme: ${themeName}(`)
       .replace(
         /\n\nexport default defineUserConfig\(\{/u,
         `\nimport { ${bundler}Bundler } from '@vuepress/bundler-${bundler}'\n\nexport default defineUserConfig({`,
@@ -174,6 +216,10 @@ export const generateTemplate = async ({
       .replace(/\}\)\n$/u, `\n  bundler: ${bundler}Bundler(),\n})\n`),
     'utf-8',
   )
+
+  // the docs template ships the default theme
+  if (preset === 'docs' && theme === CLASSIC_THEME)
+    patchDocsTemplate(targetDirPath)
 
   if (enableWorkflow) {
     const workflowDir = path.join(targetDirPath, '.github/workflows')

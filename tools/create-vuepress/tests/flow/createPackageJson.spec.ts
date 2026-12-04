@@ -45,6 +45,7 @@ describe(createPackageJson, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDir,
+        theme: '@vuepress/theme-default',
       })
 
       const packageJson = JSON.parse(
@@ -53,6 +54,12 @@ describe(createPackageJson, () => {
 
       expect(packageJson.name).toBe('my-vuepress-site')
       expect(packageJson.version).toBe('0.0.1')
+      expect(packageJson.devDependencies).toHaveProperty(
+        '@vuepress/theme-default',
+      )
+      expect(packageJson.devDependencies).not.toHaveProperty(
+        '@vuepress/theme-classic',
+      )
     } finally {
       rmSync(targetDir, { force: true, recursive: true })
     }
@@ -71,6 +78,7 @@ describe(createPackageJson, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDir,
+        theme: '@vuepress/theme-default',
       })
 
       expect(execSyncMock).not.toHaveBeenCalled()
@@ -93,6 +101,7 @@ describe(createPackageJson, () => {
         packageManager: 'yarn',
         preset: 'docs',
         targetDir,
+        theme: '@vuepress/theme-default',
       })
 
       expect(execSyncMock).toHaveBeenNthCalledWith(
@@ -131,6 +140,7 @@ describe(createPackageJson, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDir,
+        theme: '@vuepress/theme-default',
       })
 
       const packageJson = JSON.parse(
@@ -163,6 +173,7 @@ describe(createPackageJson, () => {
           packageManager: 'pnpm',
           preset: 'docs',
           targetDir,
+          theme: '@vuepress/theme-default',
         }),
       ).resolves.toBeUndefined()
 

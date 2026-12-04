@@ -21,6 +21,7 @@ interface LernaConfig {
 const templateDependencies = [
   '@vuepress/plugin-blog',
   '@vuepress/theme-classic',
+  '@vuepress/theme-default',
   'sass-embedded',
   'sass-loader',
   'vue',

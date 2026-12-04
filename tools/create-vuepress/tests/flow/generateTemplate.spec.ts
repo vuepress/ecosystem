@@ -39,6 +39,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const config = readFileSync(
@@ -49,6 +50,11 @@ describe(generateTemplate, () => {
       expect(config).toContain(
         "import { viteBundler } from '@vuepress/bundler-vite'",
       )
+      // the docs template ships the default theme
+      expect(config).toContain(
+        "import { defaultTheme } from '@vuepress/theme-default'",
+      )
+      expect(config).toContain('theme: defaultTheme(')
       expect(config).toContain('bundler: viteBundler(),')
 
       expect(existsSync(path.join(targetDirPath, 'docs/README.md'))).toBe(true)
@@ -80,6 +86,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const config = readFileSync(
@@ -109,6 +116,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const workflow = readFileSync(
@@ -150,6 +158,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       // `pnpm/setup` would reject the pinned major version on CI
@@ -180,6 +189,7 @@ describe(generateTemplate, () => {
         packageManager: 'pnpm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       expect(warn).not.toHaveBeenCalled()
@@ -202,6 +212,7 @@ describe(generateTemplate, () => {
         packageManager: 'npm',
         preset: 'docs',
         targetDirPath,
+        theme: '@vuepress/theme-default',
       })
 
       const workflow = readFileSync(
@@ -212,6 +223,130 @@ describe(generateTemplate, () => {
       expect(workflow).not.toContain('pnpm/setup@v3')
       expect(workflow).toContain('cache: npm')
       expect(workflow).toContain('npm ci')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should write the docs template against the default theme', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDirPath,
+        theme: '@vuepress/theme-default',
+      })
+
+      const readme = readFileSync(
+        path.join(targetDirPath, 'docs/README.md'),
+        'utf-8',
+      )
+
+      // the classic home key is deprecated in the default theme
+      expect(readme).toContain('type: home')
+      expect(readme).toContain('/themes/default/frontmatter.html#home-page')
+
+      const getStarted = readFileSync(
+        path.join(targetDirPath, 'docs/get-started.md'),
+        'utf-8',
+      )
+
+      // the default theme reads a plain CSS user style
+      expect(getStarted).toContain('`.vuepress/styles/index.css`')
+      expect(getStarted).toContain('/themes/default/config.html#navbar')
+      expect(getStarted).toContain('/themes/default/styles.html#custom-styles')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should switch the docs config to the classic theme', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'docs',
+        targetDirPath,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const config = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/config.js'),
+        'utf-8',
+      )
+
+      expect(config).toContain(
+        "import { classicTheme } from '@vuepress/theme-classic'",
+      )
+      expect(config).toContain('theme: classicTheme(')
+      expect(config).not.toContain('@vuepress/theme-default')
+
+      // the classic theme needs the deprecated home key and resolves the user
+      // style and the documentation links differently
+      const readme = readFileSync(
+        path.join(targetDirPath, 'docs/README.md'),
+        'utf-8',
+      )
+
+      expect(readme).toContain('home: true')
+      expect(readme).toContain('/themes/classic/frontmatter.html#home-page')
+
+      const getStarted = readFileSync(
+        path.join(targetDirPath, 'docs/get-started.md'),
+        'utf-8',
+      )
+
+      expect(getStarted).toContain('`.vuepress/styles/index.scss`')
+      expect(getStarted).toContain('/themes/classic/config.html#navbar')
+      expect(getStarted).toContain('/themes/classic/styles.html#style-file')
+    } finally {
+      rmSync(targetDirPath, { force: true, recursive: true })
+    }
+  })
+
+  it('should keep the classic theme for the blog preset', async () => {
+    confirmMock.mockResolvedValue(false)
+
+    const targetDirPath = createTargetDir()
+
+    try {
+      await generateTemplate({
+        bundler: 'vite',
+        lang: 'en',
+        locale: en,
+        packageManager: 'npm',
+        preset: 'blog',
+        targetDirPath,
+        theme: '@vuepress/theme-classic',
+      })
+
+      const config = readFileSync(
+        path.join(targetDirPath, 'docs/.vuepress/config.js'),
+        'utf-8',
+      )
+
+      // the blog layouts extend the classic theme, so its config has to stay
+      expect(config).toContain(
+        "import { classicTheme } from '@vuepress/theme-classic'",
+      )
+      expect(config).toContain('theme: classicTheme(')
+      expect(config).not.toContain('defaultTheme')
+      expect(
+        existsSync(path.join(targetDirPath, 'docs/.vuepress/layouts')),
+      ).toBe(true)
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
     }

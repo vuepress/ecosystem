@@ -4,7 +4,7 @@ import { normalizeThemeName } from '../../src/utils/normalizeThemeName.js'
 
 describe(normalizeThemeName, () => {
   it('should add the theme prefix to a plain name', () => {
-    expect(normalizeThemeName('default')).toBe('vuepress-theme-default')
+    expect(normalizeThemeName('foo')).toBe('vuepress-theme-foo')
   })
 
   it('should keep a name that already has the theme prefix', () => {
@@ -31,5 +31,6 @@ describe(normalizeThemeName, () => {
 
   it('should expand the short name of an official theme', () => {
     expect(normalizeThemeName('classic')).toBe('@vuepress/theme-classic')
+    expect(normalizeThemeName('default')).toBe('@vuepress/theme-default')
   })
 })
