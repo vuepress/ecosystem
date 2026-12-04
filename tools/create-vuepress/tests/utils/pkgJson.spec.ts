@@ -5,22 +5,17 @@ import { describe, expect, it } from 'vitest'
 
 import { devDependencies, version } from '../../src/utils/pkgJson.js'
 
-const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..')
-const CLI_ROOT = path.resolve(REPO_ROOT, 'tools/create-vuepress')
+const CLI_ROOT = path.resolve(import.meta.dirname, '../..')
 
 const PROTOCOL_REG = /^(?:catalog|workspace):/u
 const SEMVER_RANGE_REG = /^(?:[~^])?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u
 
-interface LernaConfig {
-  command: { publish: { stripPackageKeys: string[] } }
-}
-
 /**
  * The entries of `devDependencies` that the package template reuses
  *
- * `generateTemplate` copies the version of these dependencies from the manifest
- * of the CLI itself, so the CLI can only work when the manifest it reads at
- * runtime still contains them.
+ * `createPackageJson` copies the version of these dependencies from the
+ * generated table, so the CLI can only generate a working project when they are
+ * all declared there.
  */
 const templateDependencies = [
   '@vuepress/plugin-blog',
@@ -32,10 +27,6 @@ const templateDependencies = [
   'vuepress',
 ]
 
-const lernaConfig = JSON.parse(
-  readFileSync(path.join(REPO_ROOT, 'lerna.json'), 'utf-8'),
-) as LernaConfig
-
 describe('pkgJson', () => {
   it('exports the version of the CLI', () => {
     expect(version).toMatch(/^\d+\.\d+\.\d+(?:-[\w.]+)?$/u)
@@ -45,28 +36,16 @@ describe('pkgJson', () => {
     for (const name of templateDependencies) {
       expect(
         devDependencies[name],
-        `\`${name}\` is read from the manifest at runtime, so it must be one of its devDependencies.`,
+        `\`${name}\` is written into the generated package.json, so it must be declared.`,
       ).toMatch(/\S/u)
     }
   })
 
-  it('keeps devDependencies in the published manifest', () => {
-    // `lerna publish` strips the listed fields from `package.json` before it
-    // packs the package. Stripping `devDependencies` empties the table read
-    // above and makes the published CLI generate broken projects.
-    expect(lernaConfig.command.publish.stripPackageKeys).not.toContain(
-      'devDependencies',
-    )
-  })
-
   // The manifest of the CLI itself uses the pnpm-only `workspace:` and
-  // `catalog:` protocols inside the monorepo. Those are resolved by pnpm and
-  // lerna when the package is published, but a CLI running from the workspace
-  // reads the manifest as-is, so the protocols have to be resolved here.
+  // `catalog:` protocols inside the monorepo. The generated table is committed
+  // with the resolved versions, so the protocols must never reach the template.
   it('resolves pnpm protocols to installable versions', () => {
-    for (const name of templateDependencies) {
-      const specifier = devDependencies[name]
-
+    for (const [name, specifier] of Object.entries(devDependencies)) {
       expect(specifier, `\`${name}\` has no version.`).toMatch(/\S/u)
       expect(
         specifier,
