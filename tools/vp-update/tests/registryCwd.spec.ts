@@ -15,8 +15,6 @@ vi.mock(import('node:child_process'), () => ({
   spawnSync: spawnSyncMock as unknown as SpawnSync,
 }))
 
-const TARGET_DIR = '/tmp/vp-update-site'
-
 const REGISTRY_OUTPUT = 'https://registry.npmjs.org/\n'
 const TAOBAO_REGISTRY_OUTPUT = 'https://registry.npm.taobao.org/\n'
 const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
@@ -33,11 +31,13 @@ describe(getRegistry, () => {
       stdout: Buffer.from(REGISTRY_OUTPUT),
     })
 
-    expect(getRegistry('pnpm', TARGET_DIR)).toBe('https://registry.npmjs.org/')
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/probe')).toBe(
+      'https://registry.npmjs.org/',
+    )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'pnpm',
       ['config', 'get', 'registry'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/probe' }),
     )
   })
 
@@ -59,7 +59,7 @@ describe(getRegistry, () => {
     vi.stubEnv('npm_config_registry', '')
     spawnSyncMock.mockReturnValue({})
 
-    expect(getRegistry('pnpm', TARGET_DIR)).toBe('')
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/missing-bin')).toBe('')
   })
 
   it('should use the yarn binary and the registry key for Yarn Classic', () => {
@@ -68,11 +68,13 @@ describe(getRegistry, () => {
       stdout: Buffer.from(REGISTRY_OUTPUT),
     })
 
-    expect(getRegistry('yarn1', TARGET_DIR)).toBe('https://registry.npmjs.org/')
+    expect(getRegistry('yarn1', '/tmp/vp-update-site/yarn-classic')).toBe(
+      'https://registry.npmjs.org/',
+    )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'get', 'registry'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/yarn-classic' }),
     )
   })
 
@@ -82,14 +84,44 @@ describe(getRegistry, () => {
       stdout: Buffer.from('https://registry.yarnpkg.com\n'),
     })
 
-    expect(getRegistry('yarn', TARGET_DIR)).toBe(
+    expect(getRegistry('yarn', '/tmp/vp-update-site/yarn-berry')).toBe(
       'https://registry.yarnpkg.com/',
     )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'get', 'npmRegistryServer'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/yarn-berry' }),
     )
+  })
+
+  it('should probe the registry once per package manager and dir', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(REGISTRY_OUTPUT),
+    })
+
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/memo')).toBe(
+      'https://registry.npmjs.org/',
+    )
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/memo')).toBe(
+      'https://registry.npmjs.org/',
+    )
+    expect(spawnSyncMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('should probe the registry for each package manager', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(REGISTRY_OUTPUT),
+    })
+
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/memo-per-pm')).toBe(
+      'https://registry.npmjs.org/',
+    )
+    expect(getRegistry('npm', '/tmp/vp-update-site/memo-per-pm')).toBe(
+      'https://registry.npmjs.org/',
+    )
+    expect(spawnSyncMock).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -104,17 +136,17 @@ describe(checkTaobaoRegistry, () => {
       stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
     })
 
-    checkTaobaoRegistry('pnpm', TARGET_DIR)
+    checkTaobaoRegistry('pnpm', '/tmp/vp-update-site/taobao/pnpm')
 
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'pnpm',
       ['config', 'get', 'registry'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/pnpm' }),
     )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'pnpm',
       ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/pnpm' }),
     )
   })
 
@@ -123,17 +155,21 @@ describe(checkTaobaoRegistry, () => {
       stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
     })
 
-    checkTaobaoRegistry('yarn1', TARGET_DIR)
+    checkTaobaoRegistry('yarn1', '/tmp/vp-update-site/taobao/yarn-classic')
 
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'get', 'registry'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({
+        cwd: '/tmp/vp-update-site/taobao/yarn-classic',
+      }),
     )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({
+        cwd: '/tmp/vp-update-site/taobao/yarn-classic',
+      }),
     )
   })
 
@@ -142,17 +178,35 @@ describe(checkTaobaoRegistry, () => {
       stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
     })
 
-    checkTaobaoRegistry('yarn', TARGET_DIR)
+    checkTaobaoRegistry('yarn', '/tmp/vp-update-site/taobao/yarn-berry')
 
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'get', 'npmRegistryServer'],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/yarn-berry' }),
     )
     expect(spawnSyncMock).toHaveBeenCalledWith(
       'yarn',
       ['config', 'set', 'npmRegistryServer', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({ cwd: TARGET_DIR }),
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/yarn-berry' }),
     )
+  })
+
+  it('should re-probe the registry after resetting the taobao registry', () => {
+    spawnSyncMock
+      .mockReturnValueOnce({
+        stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
+      })
+      .mockReturnValueOnce({})
+      .mockReturnValueOnce({
+        stdout: Buffer.from(REGISTRY_OUTPUT),
+      })
+
+    checkTaobaoRegistry('pnpm', '/tmp/vp-update-site/taobao-reset')
+
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/taobao-reset')).toBe(
+      'https://registry.npmjs.org/',
+    )
+    expect(spawnSyncMock).toHaveBeenCalledTimes(3)
   })
 })
