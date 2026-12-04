@@ -14,27 +14,51 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
-// Steps that must run before `actions/setup-node` resolves the cache folder
-const getPackageManagerSetup = (
+// Steps that prepare the package manager and the runtime
+const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
+  // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies at once
+  if (packageManager === 'pnpm') {
+    return `      - name: ${lang === 'zh' ? '设置 pnpm' : 'Setup pnpm'}
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          require-lockfile: true`
+  }
+
+  const nodeSetup = `      - name: ${lang === 'zh' ? '设置 Node.js' : 'Setup Node.js'}
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: ${packageManager}`
+
+  if (packageManager === 'npm') return nodeSetup
+
+  // `setup-node` resolves the Yarn cache from the binary on PATH,
+  // so the pinned Yarn version has to be active before the cache is computed
+  return `      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
+        run: corepack enable
+
+${nodeSetup}`
+}
+
+const getInstallStep = (
   packageManager: PackageManager,
   lang: Lang,
-): string => {
-  if (packageManager === 'pnpm') {
-    return `
-      - name: ${lang === 'zh' ? '安装 pnpm' : 'Install pnpm'}
-        uses: pnpm/action-setup@v6
-`
-  }
+): string => `      - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
+        run: ${
+          packageManager === 'npm'
+            ? 'npm ci'
+            : `${packageManager} install --frozen-lockfile`
+        }`
 
-  if (packageManager === 'yarn') {
-    return `
-      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
-        run: corepack enable
-`
-  }
+// Steps between the checkout and the docs build
+const getSteps = (packageManager: PackageManager, lang: Lang): string =>
+  packageManager === 'pnpm'
+    ? // `pnpm/setup` has already installed the dependencies
+      getSetupSteps(packageManager, lang)
+    : `${getSetupSteps(packageManager, lang)}
 
-  return ''
-}
+${getInstallStep(packageManager, lang)}`
 
 export const getWorkflowContent = (
   packageManager: PackageManager,
@@ -70,19 +94,8 @@ jobs:
               : 'if your docs needs submodules, uncomment the following line'
           }
           # submodules: true
-${getPackageManagerSetup(packageManager, lang)}
-      - name: ${lang === 'zh' ? '设置 Node.js' : 'Setup Node.js'}
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: ${packageManager}
 
-      - name: ${lang === 'zh' ? '安装依赖' : 'Install Deps'}
-        run: ${
-          packageManager === 'npm'
-            ? 'npm ci'
-            : `${packageManager} install --frozen-lockfile`
-        }
+${getSteps(packageManager, lang)}
 
       - name: ${lang === 'zh' ? '构建文档' : 'Build Docs'}
         env:

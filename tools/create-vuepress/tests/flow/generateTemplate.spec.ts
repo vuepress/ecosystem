@@ -110,7 +110,14 @@ describe(generateTemplate, () => {
         'utf-8',
       )
 
-      expect(workflow).toContain('pnpm/action-setup@v6')
+      // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies
+      // in a single step, like the workflow of this repository
+      expect(workflow).toContain('pnpm/setup@v3')
+      expect(workflow).toContain('runtime: node@24')
+      expect(workflow).toContain('require-lockfile: true')
+      expect(workflow).not.toContain('pnpm/action-setup')
+      expect(workflow).not.toContain('actions/setup-node')
+      expect(workflow).not.toContain('pnpm install --frozen-lockfile')
       expect(workflow).toContain('pnpm run docs:build')
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
@@ -137,7 +144,8 @@ describe(generateTemplate, () => {
         'utf-8',
       )
 
-      expect(workflow).not.toContain('pnpm/action-setup@v6')
+      expect(workflow).not.toContain('pnpm/setup@v3')
+      expect(workflow).toContain('cache: npm')
       expect(workflow).toContain('npm ci')
     } finally {
       rmSync(targetDirPath, { force: true, recursive: true })
@@ -164,11 +172,13 @@ describe(getWorkflowContent, () => {
   })
 
   it('should not enable Corepack for npm and pnpm', () => {
-    for (const packageManager of ['npm', 'pnpm'] as const) {
-      const workflow = getWorkflowContent(packageManager, 'en')
+    const npmWorkflow = getWorkflowContent('npm', 'en')
 
-      expect(workflow).toContain(`cache: ${packageManager}`)
-      expect(workflow).not.toContain('corepack enable')
-    }
+    expect(npmWorkflow).toContain('cache: npm')
+    expect(npmWorkflow).not.toContain('corepack enable')
+
+    // `pnpm/setup` installs the runtime itself, so there is no `setup-node`
+    // step to cache for
+    expect(getWorkflowContent('pnpm', 'en')).not.toContain('corepack enable')
   })
 })
