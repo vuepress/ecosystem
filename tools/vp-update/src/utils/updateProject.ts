@@ -3,17 +3,36 @@ import { spawn } from 'node:child_process'
 import { access, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { getPackageManager, getUpdateCommand } from './packageManager.js'
+import {
+  getPackageManager,
+  getPackageManagerBinary,
+  getUpdateArgs,
+} from './packageManager.js'
 import { checkTaobaoRegistry } from './registry.js'
 import { updatePackages } from './updatePackage.js'
 
-const runCommand = (command: string, cwd: string): Promise<void> =>
+const runCommand = (
+  command: string,
+  args: string[],
+  cwd: string,
+): Promise<void> =>
   new Promise<void>((resolve, reject) => {
-    const child = spawn(command, { shell: true, stdio: 'inherit', cwd })
+    const child = spawn(command, args, {
+      // A shell is only needed on Windows to run the `.cmd` shims of the
+      // package managers.
+      shell: process.platform === 'win32',
+      stdio: 'inherit',
+      cwd,
+    })
 
     child.on('close', (code) => {
-      if (code === 0) resolve()
-      else reject(new Error(`"${command}" exited with code ${code}`))
+      if (code === 0) {
+        resolve()
+      } else {
+        reject(
+          new Error(`"${command} ${args.join(' ')}" exited with code ${code}`),
+        )
+      }
     })
   })
 
@@ -58,6 +77,7 @@ export const updateProject = async (targetDir = ''): Promise<void> => {
   }
 
   const packageManager = getPackageManager(dir)
+  const binary = getPackageManagerBinary(packageManager)
 
   checkTaobaoRegistry(packageManager, dir)
 
@@ -84,9 +104,9 @@ export const updateProject = async (targetDir = ''): Promise<void> => {
 
   console.info('Installing deps...')
 
-  await runCommand(`${packageManager} install`, dir)
+  await runCommand(binary, ['install'], dir)
 
   console.info('Upgrading deps...')
 
-  await runCommand(getUpdateCommand(packageManager), dir)
+  await runCommand(binary, getUpdateArgs(packageManager), dir)
 }

@@ -2,27 +2,49 @@
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
+import { getPackageManagerBinary } from './packageManager.js'
 import type { PackageManager } from './packageManager.js'
 
 const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
+
+/**
+ * Run a package manager command with a fixed executable and argument list.
+ *
+ * A shell is only enabled on Windows, where the package managers are `.cmd`
+ * shims. Untrusted values never reach the command line, as the executable is
+ * resolved from the allowlisted package manager and the arguments are always
+ * passed as an array.
+ *
+ * @param packageManager Package manager
+ * @param args Arguments of the command
+ * @param cwd Current working directory
+ * @param env Environment variables
+ * @returns The result of the executed command
+ */
+const runPackageManager = (
+  packageManager: PackageManager,
+  args: string[],
+  cwd: string,
+  env?: NodeJS.ProcessEnv,
+): ReturnType<typeof spawnSync> =>
+  spawnSync(getPackageManagerBinary(packageManager), args, {
+    cwd,
+    env,
+    shell: process.platform === 'win32',
+  })
 
 export const getRegistry = (
   packageManager: PackageManager,
   cwd = process.cwd(),
 ): string => {
-  if (
-    packageManager === 'yarn' &&
-    !spawnSync(`${packageManager} --version`, {
-      shell: true,
+  // Yarn Classic is normalized to `yarn1` when it is detected, so `yarn` here
+  // is always Yarn Berry, which reads the registry from `npmRegistryServer`.
+  if (packageManager === 'yarn') {
+    return runPackageManager(
+      packageManager,
+      ['config', 'get', 'npmRegistryServer'],
       cwd,
-    })
-      .stdout.toString()
-      .startsWith('1')
-  ) {
-    return spawnSync(`${packageManager} config get npmRegistryServer`, {
-      shell: true,
-      cwd,
-    })
+    )
       .stdout.toString()
       .trim()
       .replace(/\/?$/u, '/')
@@ -30,18 +52,16 @@ export const getRegistry = (
 
   if (
     packageManager === 'bun' &&
-    !spawnSync(`${packageManager} --version`, {
-      shell: true,
-      cwd,
-    }).status
+    !runPackageManager(packageManager, ['--version'], cwd).status
   ) {
     console.warn(
       'bun does not support get registry at the time, using npm global registry instead',
     )
-    return spawnSync(
-      // TODO: wait for bun to support get registry config
-      `npm config get registry`,
-      { shell: true, env: process.env, cwd },
+    return runPackageManager(
+      'npm',
+      ['config', 'get', 'registry'],
+      cwd,
+      process.env,
     )
       .stdout.toString()
       .trim()
@@ -52,10 +72,7 @@ export const getRegistry = (
   const envRegistry = process.env.npm_config_registry
   if (envRegistry) return envRegistry.replace(/\/?$/u, '/')
 
-  return spawnSync(`${packageManager} config get registry`, {
-    shell: true,
-    cwd,
-  })
+  return runPackageManager(packageManager, ['config', 'get', 'registry'], cwd)
     .stdout.toString()
     .trim()
     .replace(/\/?$/u, '/')
@@ -73,19 +90,22 @@ export const checkTaobaoRegistry = (
     )
 
     if (packageManager === 'yarn') {
-      spawnSync(
-        `${packageManager} config set npmRegistryServer  ${NPM_MIRROR_REGISTRY}`,
-        { shell: true, cwd },
+      runPackageManager(
+        packageManager,
+        ['config', 'set', 'npmRegistryServer', NPM_MIRROR_REGISTRY],
+        cwd,
       )
     } else if (packageManager === 'bun') {
-      spawnSync(`npm config set registry ${NPM_MIRROR_REGISTRY}`, {
-        shell: true,
+      runPackageManager(
+        'npm',
+        ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
         cwd,
-      })
+      )
     } else {
-      spawnSync(
-        `${packageManager} config set registry ${NPM_MIRROR_REGISTRY}`,
-        { shell: true, cwd },
+      runPackageManager(
+        packageManager,
+        ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
+        cwd,
       )
     }
   }

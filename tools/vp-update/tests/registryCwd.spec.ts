@@ -17,6 +17,10 @@ vi.mock(import('node:child_process'), () => ({
 
 const TARGET_DIR = '/tmp/vp-update-site'
 
+const REGISTRY_OUTPUT = 'https://registry.npmjs.org/\n'
+const TAOBAO_REGISTRY_OUTPUT = 'https://registry.npm.taobao.org/\n'
+const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
+
 describe(getRegistry, () => {
   afterEach(() => {
     vi.unstubAllEnvs()
@@ -26,12 +30,13 @@ describe(getRegistry, () => {
   it('should probe the registry in the given dir', () => {
     vi.stubEnv('npm_config_registry', '')
     spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from('https://registry.npmjs.org/\n'),
+      stdout: Buffer.from(REGISTRY_OUTPUT),
     })
 
     expect(getRegistry('pnpm', TARGET_DIR)).toBe('https://registry.npmjs.org/')
     expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm config get registry',
+      'pnpm',
+      ['config', 'get', 'registry'],
       expect.objectContaining({ cwd: TARGET_DIR }),
     )
   })
@@ -39,35 +44,107 @@ describe(getRegistry, () => {
   it('should keep probing in cwd by default', () => {
     vi.stubEnv('npm_config_registry', '')
     spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from('https://registry.npmjs.org/\n'),
+      stdout: Buffer.from(REGISTRY_OUTPUT),
     })
 
     expect(getRegistry('pnpm')).toBe('https://registry.npmjs.org/')
     expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm config get registry',
+      'pnpm',
+      ['config', 'get', 'registry'],
       expect.objectContaining({ cwd: process.cwd() }),
+    )
+  })
+
+  it('should use the yarn binary and the registry key for Yarn Classic', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(REGISTRY_OUTPUT),
+    })
+
+    expect(getRegistry('yarn1', TARGET_DIR)).toBe('https://registry.npmjs.org/')
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'get', 'registry'],
+      expect.objectContaining({ cwd: TARGET_DIR }),
+    )
+  })
+
+  it('should use npmRegistryServer for Yarn Berry', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from('https://registry.yarnpkg.com\n'),
+    })
+
+    expect(getRegistry('yarn', TARGET_DIR)).toBe(
+      'https://registry.yarnpkg.com/',
+    )
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'get', 'npmRegistryServer'],
+      expect.objectContaining({ cwd: TARGET_DIR }),
     )
   })
 })
 
 describe(checkTaobaoRegistry, () => {
   afterEach(() => {
+    vi.unstubAllEnvs()
     vi.clearAllMocks()
   })
 
   it('should reset the taobao registry in the given dir', () => {
     spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from('https://registry.npm.taobao.org/\n'),
+      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
     })
 
     checkTaobaoRegistry('pnpm', TARGET_DIR)
 
     expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm config get registry',
+      'pnpm',
+      ['config', 'get', 'registry'],
       expect.objectContaining({ cwd: TARGET_DIR }),
     )
     expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm config set registry https://registry.npmmirror.com/',
+      'pnpm',
+      ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
+      expect.objectContaining({ cwd: TARGET_DIR }),
+    )
+  })
+
+  it('should reset the taobao registry with the yarn binary for Yarn Classic', () => {
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
+    })
+
+    checkTaobaoRegistry('yarn1', TARGET_DIR)
+
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'get', 'registry'],
+      expect.objectContaining({ cwd: TARGET_DIR }),
+    )
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
+      expect.objectContaining({ cwd: TARGET_DIR }),
+    )
+  })
+
+  it('should reset npmRegistryServer for Yarn Berry', () => {
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
+    })
+
+    checkTaobaoRegistry('yarn', TARGET_DIR)
+
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'get', 'npmRegistryServer'],
+      expect.objectContaining({ cwd: TARGET_DIR }),
+    )
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'yarn',
+      ['config', 'set', 'npmRegistryServer', NPM_MIRROR_REGISTRY],
       expect.objectContaining({ cwd: TARGET_DIR }),
     )
   })

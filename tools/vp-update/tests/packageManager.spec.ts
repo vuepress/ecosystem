@@ -4,7 +4,11 @@ import path from 'node:path'
 
 import { describe, expect, it, onTestFinished } from 'vitest'
 
-import { getPackageManagerSetting } from '../src/utils/packageManager.js'
+import {
+  getPackageManagerBinary,
+  getPackageManagerSetting,
+  getUpdateArgs,
+} from '../src/utils/packageManager.js'
 
 // Create a temporary directory that is removed after the current test
 const createTempDir = (): string => {
@@ -13,6 +17,13 @@ const createTempDir = (): string => {
   onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
 
   return dir
+}
+
+const writePackageManager = (dir: string, packageManager: unknown): void => {
+  writeFileSync(
+    path.join(dir, 'package.json'),
+    JSON.stringify({ packageManager }),
+  )
 }
 
 /**
@@ -69,5 +80,83 @@ describe(getPackageManagerSetting, () => {
     writeFileSync(path.join(child, 'package.json'), '{}')
 
     expect(getPackageManagerSetting(child)).toBe('yarn')
+  })
+
+  it('should normalize Yarn Classic to yarn1', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'yarn@1.22.22')
+
+    expect(getPackageManagerSetting(dir, false)).toBe('yarn1')
+  })
+
+  it('should keep Yarn Berry as yarn', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'yarn@4.0.0')
+
+    expect(getPackageManagerSetting(dir, false)).toBe('yarn')
+  })
+
+  it('should ignore a crafted package manager value', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'npm; touch /tmp/vp-update-pwned@10.0.0')
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
+
+  it('should ignore an unknown package manager', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, 'deno@2.0.0')
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
+
+  it('should ignore a non-string package manager value', () => {
+    const dir = createTempDir()
+
+    writePackageManager(dir, ['pnpm', '12.0.0'])
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
+
+  it('should keep searching the parents when the setting is invalid', () => {
+    const root = createTempDir()
+    const child = path.join(root, 'child')
+
+    mkdirSync(child)
+
+    writePackageManager(root, 'pnpm@12.0.0')
+    writePackageManager(child, 'npm; echo pwned@10.0.0')
+
+    expect(getPackageManagerSetting(child)).toBe('pnpm')
+  })
+})
+
+describe(getPackageManagerBinary, () => {
+  it('should run Yarn Classic with the yarn binary', () => {
+    expect(getPackageManagerBinary('yarn1')).toBe('yarn')
+  })
+
+  it('should keep the package manager name as the binary', () => {
+    expect(getPackageManagerBinary('yarn')).toBe('yarn')
+    expect(getPackageManagerBinary('pnpm')).toBe('pnpm')
+    expect(getPackageManagerBinary('npm')).toBe('npm')
+    expect(getPackageManagerBinary('bun')).toBe('bun')
+  })
+})
+
+describe(getUpdateArgs, () => {
+  it('should use the upgrade command for Yarn Classic', () => {
+    expect(getUpdateArgs('yarn1')).toStrictEqual(['upgrade'])
+  })
+
+  it('should use the update command of the other package managers', () => {
+    expect(getUpdateArgs('pnpm')).toStrictEqual(['update'])
+    expect(getUpdateArgs('yarn')).toStrictEqual(['up'])
+    expect(getUpdateArgs('bun')).toStrictEqual(['update'])
+    expect(getUpdateArgs('npm')).toStrictEqual(['update'])
   })
 })
