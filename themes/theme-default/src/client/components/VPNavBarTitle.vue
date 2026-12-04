@@ -4,14 +4,16 @@ import { computed } from 'vue'
 import { RouteLink, useSiteLocaleData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
-import { useLangs, useLayout } from '../composables/index.js'
+import { useLayout, useThemeLocalePath } from '../composables/index.js'
 import { normalizeLink } from '../utils/index.js'
 import VPImage from './VPImage.vue'
 
 const theme = useThemeLocaleData<ThemeConfig>()
 const site = useSiteLocaleData()
 const { hasSidebar } = useLayout()
-const { currentLang } = useLangs()
+// the fallback is the home page of the current route locale: the link of the
+// locale is only the target of the language menu and may point elsewhere
+const localePath = useThemeLocalePath()
 const link = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? theme.value.logoLink
@@ -64,7 +66,7 @@ const textTitle = computed(() => {
     <RouteLink
       v-if="isInternalRoute"
       class="title"
-      :to="link ?? currentLang.link"
+      :to="link ?? localePath"
       :title="textTitle"
     >
       <slot name="nav-bar-title-before" />
@@ -76,7 +78,7 @@ const textTitle = computed(() => {
     <a
       v-else
       class="title"
-      :href="normalizeLink(link ?? currentLang.link)"
+      :href="normalizeLink(link ?? localePath)"
       :rel
       :target
       :title="textTitle"

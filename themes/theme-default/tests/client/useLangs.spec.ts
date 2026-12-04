@@ -1,7 +1,11 @@
 import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
-import type { VNode } from 'vue'
+import type { Component, VNode } from 'vue'
+
+import VPNavBarTitle from '../../src/client/components/VPNavBarTitle.vue'
+import NotFound from '../../src/client/layouts/NotFound.vue'
+import { createClientConfigs } from './utils.js'
 
 const { resolveLocaleLink, useLangs } =
   await import('../../src/client/composables/useLangs.js')
@@ -167,5 +171,48 @@ describe(useLangs, () => {
 
     expect(html).toContain('href="/zh/"')
     expect(html).not.toContain('/zh/guide/config.html')
+  })
+})
+
+describe('locale fallbacks', () => {
+  const renderWithCustomLocaleLink = async (
+    rootComponent: Component,
+  ): Promise<string> =>
+    renderVuePress({
+      page: {
+        path: '/zh/guide/config.html',
+        title: 'Config',
+        data: { filePathRelative: 'zh/guide/config.md' },
+      },
+      rootComponent,
+      clientConfigs: await createClientConfigs(),
+      site: {
+        locales: {
+          '/': { lang: 'en-US' },
+          '/zh/': { lang: 'zh-CN' },
+        },
+      },
+      themeData: {
+        locales: {
+          '/': { label: 'English', lang: 'en-US' },
+          // the link is the target of the language menu only, it is not the
+          // home page of the locale
+          '/zh/': { label: '中文', lang: 'zh-CN', link: '/zh-CN/' },
+        },
+      },
+    })
+
+  it('should fall back to the route locale path for the navbar title', async () => {
+    const html = await renderWithCustomLocaleLink(VPNavBarTitle)
+
+    expect(html).toContain('href="/zh/"')
+    expect(html).not.toContain('/zh-CN/')
+  })
+
+  it('should fall back to the route locale path for the 404 link', async () => {
+    const html = await renderWithCustomLocaleLink(NotFound)
+
+    expect(html).toContain('href="/zh/"')
+    expect(html).not.toContain('/zh-CN/')
   })
 })
