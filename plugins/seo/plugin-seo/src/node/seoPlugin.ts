@@ -28,7 +28,7 @@ export const seoPlugin =
 
       extendsPage: (page: ExtendPage) => {
         if (page.frontmatter.seo ?? true)
-          generateDescription(app, page, autoDescription)
+          generateDescription(page, autoDescription)
       },
 
       onInitialized: () => {

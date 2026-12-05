@@ -123,13 +123,25 @@ export const isActive = (
  * for its sub paths unless `exact` is enabled, and `activeMatch` tests the
  * current route with a regular expression.
  *
+ * Both the current path and the link accept unnormalized page paths: the
+ * `index` / `README` file name, the `.md` / `.html` extension, the query and
+ * the hash are normalized internally, and the leading slash is optional for
+ * both of them. The trailing slash is kept, so `/guide/install` and
+ * `/guide/install/` are different routes.
+ *
  * 判断链接在当前路由下是否激活
  *
  * 行为与客户端 `AutoLink` 解析器一致：未启用 `exact` 时子路径同样算激活，`activeMatch` 则用正则匹配当前路由。
  *
- * @param currentPath - The route path of the current page / 当前页面的路由路径
+ * 当前路径与链接都接受未规范化的页面路径：`index` / `README` 文件名、`.md` / `.html` 扩展名、查询参数与 hash
+ * 都会在内部归一化，两者都可以省略前导斜杠。末尾斜杠会被保留，因此 `/guide/install` 与 `/guide/install/`
+ * 是不同的路由。
+ *
+ * @param currentPath - The route path of the current page, unnormalized page
+ *   paths are accepted / 当前页面的路由路径，接受未规范化的页面路径
  * @param currentHash - The hash of the current route / 当前路由的 hash
- * @param link - The link to test / 需要判断的链接
+ * @param link - The link to test, unnormalized page paths are accepted /
+ *   需要判断的链接，接受未规范化的页面路径
  * @param options - The active options / 激活选项
  * @param options.activeMatch - Pattern to match the current route / 匹配当前路由的模式
  * @param options.exact - Whether the link must match the current route exactly
@@ -156,17 +168,30 @@ export const isLinkActive = (
 
   const normalizedPath = normalize(ensureLeadingSlash(currentPath))
 
+  // the current path and the link are normalized in the same way, so a relative
+  // link without the leading slash is treated like an absolute one
+  const linkPath = ensureLeadingSlash(link)
+
   if (activeMatch) return testMatch(activeMatch, normalizedPath)
 
-  if (isActive(currentPath, currentHash, link, false, skipHashCheck))
+  if (isActive(currentPath, currentHash, linkPath, false, skipHashCheck))
     return true
 
-  // the root link is an exact match, otherwise every page would be active
   if (exact) return false
 
-  const normalizedLink = normalize(link)
+  const normalizedLink = normalize(linkPath)
 
-  return normalizedLink !== '/' && normalizedPath.startsWith(normalizedLink)
+  // the root link is an exact match, otherwise every page would be active
+  if (normalizedLink === '/') return false
+
+  // the link must end at a path segment boundary, otherwise `/guide` would be
+  // active on `/guidebook/` as well
+  return (
+    normalizedLink === normalizedPath ||
+    normalizedPath.startsWith(
+      normalizedLink.endsWith('/') ? normalizedLink : `${normalizedLink}/`,
+    )
+  )
 }
 
 /**

@@ -63,3 +63,7 @@ const line3 = 'This is line 3'
 Code import:
 
 @[code{24-30}](./.vuepress/config.ts)
+
+## Inline code
+
+Inline code: `const count = ref(0)`.

@@ -171,6 +171,61 @@ describe(getTypeofLockFile, () => {
 
     expect(getTypeofLockFile(dir, false)).toBe('bun')
   })
+
+  it('should prefer pnpm over a yarn classic lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n")
+    writeFileSync(path.join(dir, 'yarn.lock'), '# yarn lockfile v1\n')
+
+    expect(getTypeofLockFile(dir, false)).toBe('pnpm')
+  })
+
+  it('should prefer npm over a yarn classic lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+    writeFileSync(path.join(dir, 'yarn.lock'), '# yarn lockfile v1\n')
+
+    expect(getTypeofLockFile(dir, false)).toBe('npm')
+  })
+
+  it('should prefer yarn berry over an npm lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'yarn.lock'), '__metadata:\n  version: 8\n')
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+
+    expect(getTypeofLockFile(dir, false)).toBe('yarn')
+  })
+
+  it('should prefer bun over an npm lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'bun.lock'), '{}')
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+
+    expect(getTypeofLockFile(dir, false)).toBe('bun')
+  })
+
+  it('should report a standalone yarn classic lock file as yarn1', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'yarn.lock'), '# yarn lockfile v1\n')
+
+    expect(getTypeofLockFile(dir, false)).toBe('yarn1')
+  })
+
+  it('should assume yarn berry when yarn.lock cannot be read', () => {
+    const dir = createTempDir()
+
+    // A directory named yarn.lock makes readFileSync throw, like an unreadable
+    // file does on every platform.
+    mkdirSync(path.join(dir, 'yarn.lock'))
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+
+    expect(getTypeofLockFile(dir, false)).toBe('yarn')
+  })
 })
 
 describe(getPackageManager, () => {
@@ -180,6 +235,15 @@ describe(getPackageManager, () => {
     writeFileSync(path.join(dir, 'bun.lock'), '{}')
 
     expect(getPackageManager(dir)).toBe('bun')
+  })
+
+  it('should prefer npm over a yarn classic lock file', () => {
+    const dir = createTempDir()
+
+    writeFileSync(path.join(dir, 'package-lock.json'), '{}')
+    writeFileSync(path.join(dir, 'yarn.lock'), '# yarn lockfile v1\n')
+
+    expect(getPackageManager(dir)).toBe('npm')
   })
 })
 

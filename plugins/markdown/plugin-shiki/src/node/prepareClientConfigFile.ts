@@ -146,12 +146,6 @@ export const prepareClientConfigFile = (
     )
   }
 
-  if (notationHighlight) {
-    imports.push(
-      `import "${resolve('@vuepress/highlighter-helper/styles/notation-highlight.css')}"`,
-    )
-  }
-
   if (notationWordHighlight) {
     imports.push(
       `import "${resolve('@vuepress/highlighter-helper/styles/notation-word-highlight.css')}"`,

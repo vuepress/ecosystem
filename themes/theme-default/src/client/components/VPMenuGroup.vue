@@ -45,13 +45,14 @@ const hasSubGroups = computed(() =>
     <ul :class="{ 'sub-groups': hasSubGroups }">
       <template v-for="item in items" :key="JSON.stringify(item)">
         <VPMenuLink v-if="'link' in item" :item />
-        <component
-          v-else-if="'component' in item"
-          :is="item.component"
-          v-bind="item.props"
-          :screen-menu="screen || undefined"
-          :menu="!screen || undefined"
-        />
+        <li v-else-if="'component' in item" class="item">
+          <component
+            :is="item.component"
+            v-bind="item.props"
+            :screen-menu="screen || undefined"
+            :menu="!screen || undefined"
+          />
+        </li>
         <VPMenuGroup
           v-else
           :text="item.text"

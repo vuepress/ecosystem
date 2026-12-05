@@ -1,4 +1,3 @@
-import { startsWith } from '@vuepress/helper'
 import type { Page } from 'vuepress/core'
 
 import type {
@@ -93,21 +92,6 @@ const normalizeDate = (value?: Date | string): Date | undefined => {
   return Number.isNaN(date.getTime()) ? undefined : date
 }
 
-// building the map once per pages array keeps the page lookup linear instead of
-// scanning all pages for every sidebar item
-const pageMapCache = new WeakMap<SidebarPage[], Map<string, SidebarPage>>()
-
-const getPageMap = (pages: SidebarPage[]): Map<string, SidebarPage> => {
-  let pageMap = pageMapCache.get(pages)
-
-  if (!pageMap) {
-    pageMap = new Map(pages.map((page) => [page.filePathRelative ?? '', page]))
-    pageMapCache.set(pages, pageMap)
-  }
-
-  return pageMap
-}
-
 const sortItems = (
   items: SidebarInfo[],
   sorters: SidebarSorterFunction[],
@@ -122,15 +106,25 @@ const sortItems = (
     return 0
   })
 
+// the page map is built once per `getSidebarInfo` call instead of once per
+// directory, and it is not shared between calls: the dev server mutates the
+// pages array in place when a page is added, changed or removed, so a map
+// cached across calls would serve stale pages
+interface SidebarInfoContext {
+  pageMap: Map<string, SidebarPage>
+  scope: string
+  sorters: SidebarSorterFunction[]
+}
+
 const getSidebarChildrenInfo = (
-  { pages, scope, sorters }: SidebarInfoOptions,
+  { pageMap, scope, sorters }: SidebarInfoContext,
   children: ReturnType<typeof getStructureInfo>,
 ): SidebarInfo[] =>
   sortItems(
     children
       .map((item) =>
         // oxlint-disable-next-line no-use-before-define
-        getSidebarInfoFromStructure({ pages, scope, sorters }, item),
+        getSidebarInfoFromStructure({ pageMap, scope, sorters }, item),
       )
       .filter((item): item is SidebarInfo => item != null),
     sorters,
@@ -138,15 +132,9 @@ const getSidebarChildrenInfo = (
 
 // oxlint-disable-next-line complexity
 const getSidebarInfoFromStructure = (
-  { scope, pages, sorters }: SidebarInfoOptions,
+  { pageMap, scope, sorters }: SidebarInfoContext,
   info: ReturnType<typeof getStructureInfo>[number],
 ): SidebarInfo | null => {
-  // the frontmatter of the page is typed as `Record<string, unknown>`, so the
-  // pages are narrowed to the frontmatter shape of the sidebar
-  const sidebarPages = pages as unknown as SidebarPage[]
-
-  const pageMap = getPageMap(sidebarPages)
-
   // handle file
   if (info.type === 'file') {
     const page = pageMap.get(`${scope}${info.path}`)
@@ -176,9 +164,6 @@ const getSidebarInfoFromStructure = (
 
   // handle dir
 
-  const relatedPages = sidebarPages.filter(({ filePathRelative }) =>
-    startsWith(filePathRelative, `${scope}${info.path}/`),
-  )
   const indexFile = findIndexFile(info.children)
 
   if (indexFile) {
@@ -201,7 +186,7 @@ const getSidebarInfoFromStructure = (
         type: 'dir',
         dirname: info.dirname,
         children: getSidebarChildrenInfo(
-          { pages: relatedPages, scope, sorters },
+          { pageMap, scope, sorters },
           dirOptions?.link
             ? info.children.filter(
                 // the index page becomes the link of the group, whichever
@@ -231,7 +216,7 @@ const getSidebarInfoFromStructure = (
     type: 'dir',
     dirname: info.dirname,
     children: getSidebarChildrenInfo(
-      { pages: relatedPages, scope, sorters },
+      { pageMap, scope, sorters },
       info.children,
     ),
 
@@ -267,12 +252,21 @@ export const getSidebarInfo = ({
   pages,
   sorters,
   scope,
-}: SidebarInfoOptions): SidebarInfo[] =>
-  sortItems(
+}: SidebarInfoOptions): SidebarInfo[] => {
+  // the frontmatter of the page is typed as `Record<string, unknown>`, so the
+  // pages are narrowed to the frontmatter shape of the sidebar
+  const sidebarPages = pages as unknown as SidebarPage[]
+
+  const pageMap = new Map(
+    sidebarPages.map((page) => [page.filePathRelative ?? '', page]),
+  )
+
+  return sortItems(
     getStructureInfo(pages, scope)
       .map((info) =>
-        getSidebarInfoFromStructure({ scope, pages, sorters }, info),
+        getSidebarInfoFromStructure({ pageMap, scope, sorters }, info),
       )
       .filter((item): item is SidebarInfo => item != null),
     sorters,
   )
+}

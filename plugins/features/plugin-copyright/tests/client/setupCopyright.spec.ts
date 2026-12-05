@@ -226,6 +226,50 @@ describe('copyright client config', () => {
     }
   })
 
+  it('should use the canonical link in the copyright data of the page', async () => {
+    const context = await mountCopyright(
+      { canonical: 'https://example.com', global: true, triggerLength: 1 },
+      { data: { copyright: 'Custom :link' } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Custom https://example.com/'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should escape the copyright text in the copied HTML', async () => {
+    const context = await mountCopyright(
+      { global: true, triggerLength: 1 },
+      { data: { copyright: 'Copyright <Alice & Bob>' } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Copyright &lt;Alice &amp; Bob&gt;'),
+      )
+      expect(setData).toHaveBeenCalledWith(
+        'text/plain',
+        expect.stringContaining('Copyright <Alice & Bob>'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
   it('should disable the text selection of the app element', async () => {
     const context = await mountCopyright({
       disableSelection: true,

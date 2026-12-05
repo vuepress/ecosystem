@@ -89,14 +89,9 @@ const onItemClick = () => {
       </button>
     </div>
 
-    <ul v-if="item.items && item.items.length" class="items">
-      <li v-if="depth < 5">
-        <VPSidebarItem
-          v-for="subItem in item.items"
-          :key="subItem.link ?? subItem.text"
-          :item="subItem"
-          :depth="depth + 1"
-        />
+    <ul v-if="item.items && item.items.length && depth < 5" class="items">
+      <li v-for="subItem in item.items" :key="subItem.link ?? subItem.text">
+        <VPSidebarItem :item="subItem" :depth="depth + 1" />
       </li>
     </ul>
   </component>

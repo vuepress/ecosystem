@@ -30,8 +30,9 @@ div[class*='language-'].has-collapsed-lines {
     --vp-collapsed-lines-rotate: 0deg;
 
     position: absolute;
-    inset-inline: 0;
+    right: 0;
     bottom: 0;
+    left: 0;
     z-index: 4;
 
     display: flex;

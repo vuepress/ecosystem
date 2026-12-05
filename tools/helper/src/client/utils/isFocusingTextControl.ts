@@ -1,4 +1,25 @@
 /**
+ * Check whether an element is a contenteditable region
+ *
+ * The native `isContentEditable` check is authoritative, but some DOM
+ * implementations (happy-dom among them) do not treat an empty
+ * `contenteditable` attribute as editable, so fall back to the attribute
+ * value.
+ *
+ * @param element - The element to check / 要检查的元素
+ * @returns Whether the element is editable / 元素是否可编辑
+ */
+const isContentEditableElement = (element: HTMLElement): boolean => {
+  if (element.isContentEditable) return true
+
+  const attribute = element.getAttribute('contenteditable')?.toLowerCase()
+
+  return (
+    attribute === '' || attribute === 'true' || attribute === 'plaintext-only'
+  )
+}
+
+/**
  * Determines whether the user is currently focusing a text control. In this
  * case, the search plugin shouldn't hijack any hotkeys because the user might
  * be typing into a text field, using type-ahead search in a `select` element,
@@ -13,9 +34,14 @@
 export const isFocusingTextControl = (target: EventTarget): boolean => {
   if (!(target instanceof Element)) return false
 
+  const { activeElement } = document
+
+  if (!(activeElement instanceof HTMLElement)) return false
+
+  if (activeElement !== target && !activeElement.contains(target)) return false
+
   return (
-    document.activeElement === target &&
-    (['TEXTAREA', 'SELECT', 'INPUT'].includes(target.tagName) ||
-      target.hasAttribute('contenteditable'))
+    ['TEXTAREA', 'SELECT', 'INPUT'].includes(activeElement.tagName) ||
+    isContentEditableElement(activeElement)
   )
 }

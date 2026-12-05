@@ -1,6 +1,7 @@
 // the classic theme palette and the shared color variables it aliases
 import '@vuepress/helper/colors.css'
 import './styles/index.css'
+import { hasGlobalComponent } from '@vuepress/helper/client'
 import type { App } from 'vue'
 
 import { VPBadge } from './components/index.js'
@@ -32,7 +33,8 @@ export { useContributors, useLayout } from './composables/index.js'
 const theme = {
   Layout,
   enhanceApp: ({ app }: { app: App }) => {
-    app.component('Badge', VPBadge)
+    // a badge registered by the user or another theme wins over the theme one
+    if (!hasGlobalComponent('Badge', app)) app.component('Badge', VPBadge)
   },
 }
 
