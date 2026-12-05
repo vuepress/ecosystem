@@ -1,5 +1,16 @@
+<script lang="ts" setup>
+defineProps<{
+  /**
+   * Accessible name of the button, the icon alone cannot name it
+   *
+   * 按钮的无障碍名称，图标本身无法提供名称
+   */
+  ariaLabel: string
+}>()
+</script>
+
 <template>
-  <button type="button" class="vp-navbar-ask-ai-button">
+  <button type="button" class="vp-navbar-ask-ai-button" :aria-label="ariaLabel">
     <span class="vpi-sparkles" aria-hidden="true"></span>
   </button>
 </template>

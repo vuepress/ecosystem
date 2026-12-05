@@ -1,19 +1,25 @@
 <script lang="ts" setup generic="T extends NavItem">
 import { onKeyStroke, useEventListener } from '@vueuse/core'
-import { ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vuepress/client'
 
 import type { NavItem } from '../../shared/index.js'
-import { useFlyout } from '../composables/index.js'
+import { useFlyout, useThemeI18n } from '../composables/index.js'
 import VPMenu from './VPMenu.vue'
 import VPThemeIcon from './VPThemeIcon.vue'
 
-defineProps<{
+const props = defineProps<{
   icon?: string
   button?: string
   label?: string
   items?: T[]
 }>()
+const i18n = useThemeI18n()
+// a trigger without visible text cannot take its name from its content, so
+// fall back to the "More" text of the theme when no label is given
+const accessibleLabel = computed(
+  () => props.label ?? (props.button ? undefined : i18n.value.extraMenuLabel),
+)
 const open = ref(false)
 const el = useTemplateRef('el')
 const buttonEl = useTemplateRef('buttonEl')
@@ -89,7 +95,7 @@ useEventListener('pointerdown', (e) => {
       class="button"
       :aria-expanded="open"
       :aria-controls="menuId"
-      :aria-label="label"
+      :aria-label="accessibleLabel"
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave"
       @click="toggle"

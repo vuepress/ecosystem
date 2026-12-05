@@ -370,7 +370,7 @@ A badge <Badge text="New" type="tip" /> in a sentence.
 ::: fields
 @`links` type=`SocialLink[]` required
 
-要渲染的社交链接，每个为 `{ icon: string | { svg: string }; link: string; ariaLabel?: string; target?: string }`。
+要渲染的社交链接，每个为 `{ icon: string | { svg: string }; link: string; ariaLabel?: string; target?: string }`。`aria-label` 默认为图标名，内联 SVG 图标则默认为链接的主机名。
 
 @`me` type=boolean default=`true`
 
