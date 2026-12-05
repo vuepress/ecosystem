@@ -365,34 +365,34 @@ lastUpdated: 1700000000000
 
 ## Frontmatter 参考 {#frontmatter-reference}
 
-| 字段             | 类型                                             | 页面类型 | 参考                                  |
-| ---------------- | ------------------------------------------------ | -------- | ------------------------------------- |
-| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`         | 全部     | [页面类型](#page-type)                |
-| `layout`         | `string`                                         | 全部     | [继承](./extending.md#custom-layouts) |
-| `navbar`         | `boolean`                                        | 全部     | [所有页面](#all-pages)                |
-| `pageClass`      | `string`                                         | 全部     | [所有页面](#all-pages)                |
-| `markdownStyles` | `boolean`                                        | 首页     | [所有页面](#all-pages)                |
-| `hero`           | `ThemeHero`                                      | 首页     | [Hero](#hero)                         |
-| `home`           | `boolean`                                        | 首页     | [首页](#home-page)                    |
-| `heroText`       | `string \| null`                                 | 首页     | [首页](#home-page)                    |
-| `tagline`        | `string \| null`                                 | 首页     | [首页](#home-page)                    |
-| `heroImage`      | `string`                                         | 首页     | [首页](#home-page)                    |
-| `heroImageDark`  | `string`                                         | 首页     | [首页](#home-page)                    |
-| `heroAlt`        | `string`                                         | 首页     | [首页](#home-page)                    |
-| `actions`        | `ThemeHeroAction[]`                              | 首页     | [首页](#home-page)                    |
-| `features`       | `ThemeFeature[]`                                 | 首页     | [特性](#features)                     |
-| `footer`         | `boolean \| string`                              | 全部     | [首页页脚](#home-footer)              |
-| `footerHtml`     | `boolean`                                        | 全部     | [首页页脚](#home-footer)              |
+| 字段             | 类型                                            | 页面类型 | 参考                                  |
+| ---------------- | ----------------------------------------------- | -------- | ------------------------------------- |
+| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`        | 全部     | [页面类型](#page-type)                |
+| `layout`         | `string`                                        | 全部     | [继承](./extending.md#custom-layouts) |
+| `navbar`         | `boolean`                                       | 全部     | [所有页面](#all-pages)                |
+| `pageClass`      | `string`                                        | 全部     | [所有页面](#all-pages)                |
+| `markdownStyles` | `boolean`                                       | 首页     | [所有页面](#all-pages)                |
+| `hero`           | `ThemeHero`                                     | 首页     | [Hero](#hero)                         |
+| `home`           | `boolean`                                       | 首页     | [首页](#home-page)                    |
+| `heroText`       | `string \| null`                                | 首页     | [首页](#home-page)                    |
+| `tagline`        | `string \| null`                                | 首页     | [首页](#home-page)                    |
+| `heroImage`      | `string`                                        | 首页     | [首页](#home-page)                    |
+| `heroImageDark`  | `string`                                        | 首页     | [首页](#home-page)                    |
+| `heroAlt`        | `string`                                        | 首页     | [首页](#home-page)                    |
+| `actions`        | `ThemeHeroAction[]`                             | 首页     | [首页](#home-page)                    |
+| `features`       | `ThemeFeature[]`                                | 首页     | [特性](#features)                     |
+| `footer`         | `boolean \| string`                             | 全部     | [首页页脚](#home-footer)              |
+| `footerHtml`     | `boolean`                                       | 全部     | [首页页脚](#home-footer)              |
 | `outline`        | `number \| [number, number] \| 'deep' \| false` | 文档     | [文档页面](#document-page)            |
-| `aside`          | `boolean \| 'left'`                              | 文档     | [文档页面](#document-page)            |
-| `editLink`       | `boolean`                                        | 文档     | [文档页面](#document-page)            |
-| `lastUpdated`    | `boolean \| number`                              | 文档     | [文档页面](#document-page)            |
-| `contributors`   | `boolean`                                        | 文档     | [文档页面](#document-page)            |
-| `prev`           | `string \| ThemePageLink \| false`               | 文档     | [文档页面](#document-page)            |
-| `next`           | `string \| ThemePageLink \| false`               | 文档     | [文档页面](#document-page)            |
-| `sidebar`        | `SidebarOptions \| false`                        | 文档     | [文档页面](#document-page)            |
-| `index`          | `boolean`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `order`          | `number`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `shortTitle`     | `string`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `icon`           | `string`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `dir`            | `SidebarDirOptions`                              | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `aside`          | `boolean \| 'left'`                             | 文档     | [文档页面](#document-page)            |
+| `editLink`       | `boolean`                                       | 文档     | [文档页面](#document-page)            |
+| `lastUpdated`    | `boolean \| number`                             | 文档     | [文档页面](#document-page)            |
+| `contributors`   | `boolean`                                       | 文档     | [文档页面](#document-page)            |
+| `prev`           | `string \| ThemePageLink \| false`              | 文档     | [文档页面](#document-page)            |
+| `next`           | `string \| ThemePageLink \| false`              | 文档     | [文档页面](#document-page)            |
+| `sidebar`        | `SidebarOptions \| false`                       | 文档     | [文档页面](#document-page)            |
+| `index`          | `boolean`                                       | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `order`          | `number`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `shortTitle`     | `string`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `icon`           | `string`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `dir`            | `SidebarDirOptions`                             | 文档     | [侧边栏结构](#sidebar-structure)      |
