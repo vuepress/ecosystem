@@ -8,12 +8,56 @@ import {
 } from '@vuepress/test-utils'
 import type { TestApp, TestClientOptions } from '@vuepress/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import watermarkClientConfig from '../../src/client/config.js'
 import { defineWatermarkConfig } from '../../src/client/index.js'
 import { watermarkPlugin } from '../../src/node/index.js'
 import type { WatermarkPluginOptions } from '../../src/node/index.js'
+
+const { withBaseSpy } = vi.hoisted(() => ({
+  withBaseSpy: vi.fn<(url: string) => string>(),
+}))
+
+// Spy on `withBase` without changing its behavior, so that the test can assert
+// whether a url is routed through it.
+vi.mock(import('vuepress/client'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  withBaseSpy.mockImplementation(actual.withBase)
+
+  return {
+    ...actual,
+    withBase: (url: string): string => withBaseSpy(url),
+  }
+})
+
+// A record of the urls passed to `new Image()`, used to assert how the
+// configured watermark image url is resolved.
+const imageSources: string[] = []
+
+class MockImage {
+  width = 100
+  height = 100
+  onload: (() => void) | null = null
+  onerror: (() => void) | null = null
+  // the library calls `image.setAttribute('crossOrigin', 'anonymous')`
+  // oxlint-disable-next-line eslint/class-methods-use-this
+  setAttribute = (): void => {}
+  private source = ''
+
+  set src(value: string) {
+    this.source = value
+    imageSources.push(value)
+    queueMicrotask(() => {
+      this.onload?.()
+    })
+  }
+
+  get src(): string {
+    return this.source
+  }
+}
 
 // A minimal 2D canvas context, enough for `watermark-js-plus` to draw.
 //
@@ -213,6 +257,54 @@ describe('watermark client config', () => {
       ).toBe('4321')
     } finally {
       cleanupWatermark(context)
+    }
+  })
+
+  it('should remove the watermark layer when the component unmounts', async () => {
+    const context = await mountWatermark({
+      watermarkOptions: { content: 'Watermark Text' },
+    })
+
+    try {
+      expect(getWatermarkLayer(context.parent)).not.toBeNull()
+
+      context.wrapper.unmount()
+      await flushPromises()
+
+      expect(getWatermarkLayer(context.parent)).toBeNull()
+    } finally {
+      cleanupWatermark(context)
+    }
+  })
+
+  it('should not prefix a protocol-relative image url with the site base', async () => {
+    const images = new Set(imageSources)
+    vi.stubGlobal('Image', MockImage)
+
+    try {
+      const context = await mountWatermark({
+        watermarkOptions: {
+          contentType: 'image',
+          content: '',
+          image: '//cdn.example.com/watermark.png',
+        },
+      })
+
+      try {
+        await vi.waitFor(() => {
+          expect(
+            imageSources.filter((source) => !images.has(source)),
+          ).toStrictEqual(['//cdn.example.com/watermark.png'])
+        })
+
+        expect(withBaseSpy).not.toHaveBeenCalledWith(
+          '//cdn.example.com/watermark.png',
+        )
+      } finally {
+        cleanupWatermark(context)
+      }
+    } finally {
+      vi.unstubAllGlobals()
     }
   })
 
