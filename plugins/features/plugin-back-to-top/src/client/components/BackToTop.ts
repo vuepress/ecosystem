@@ -47,7 +47,7 @@ export const BackToTop = defineComponent({
       // guard against an unmeasurable body, which would produce `NaN` progress,
       // and clamp the value, since overscroll (e.g. elastic scrolling) and
       // stale measurements can push it outside of the 0-100 range
-      return total > 0 ? Math.min((y.value / total) * 100, 100) : 0
+      return total > 0 ? Math.max(0, Math.min((y.value / total) * 100, 100)) : 0
     })
 
     onMounted(() => {
