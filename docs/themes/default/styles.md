@@ -10,7 +10,7 @@ The theme is styled with plain CSS — no SASS or SCSS is involved, and no style
 
 The client entry imports the styles of the theme in this order:
 
-1. The Inter webfont and the `--vp-font-family-*` variables.
+1. The self-hosted Inter webfont (`@font-face` rules).
 2. The shared color variables of `@vuepress/helper`.
 3. `vars.css` — the variables of the theme.
 4. `base.css` — the reset and the shared rules.
@@ -165,7 +165,7 @@ The solid colors are `--vp-c-white` (`#fff`), `--vp-c-black` (`#000`), `--vp-c-n
 ::: fields
 @`--font-family` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
 
-The font family of the text. The client entry loads the Inter webfont from Google Fonts and declares the self-hosted subsets of the font.
+The font family of the text. The client entry declares the self-hosted Inter webfont with local `@font-face` rules, so no font is loaded from a third-party CDN.
 
 @`--font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
 
