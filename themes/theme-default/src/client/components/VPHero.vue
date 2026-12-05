@@ -173,7 +173,6 @@ const { heroImageSlotExists } = inject(layoutInfoInjectionKey, {
 .clip {
   background: var(--vp-home-hero-name-background);
   background-clip: text;
-  background-clip: text;
   -webkit-text-fill-color: var(--vp-home-hero-name-color);
 }
 

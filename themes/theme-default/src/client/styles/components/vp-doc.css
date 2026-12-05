@@ -231,7 +231,6 @@
 
 .vp-doc sup.footnote-ref {
   user-select: none;
-  user-select: none;
 }
 
 .vp-doc .footnote-ref a,
@@ -378,8 +377,6 @@
 .vp-doc [class*='language-'] pre,
 .vp-doc [class*='language-'] code {
   tab-size: 4;
-  tab-size: 4;
-  tab-size: 4;
 }
 
 .vp-doc [class*='language-'] pre {
@@ -518,12 +515,8 @@
   color: currentcolor;
 
   mask-image: var(--icon);
-  mask-image: var(--icon);
-  mask-position: center;
   mask-position: center;
   mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
