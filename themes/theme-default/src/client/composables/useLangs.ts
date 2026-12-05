@@ -4,10 +4,7 @@ import { useRoute, useRoutes } from 'vuepress/client'
 
 import { tryDecodePath } from '../utils/index.js'
 import { CLEAN_URLS } from './useRuntimeBase.js'
-import {
-  useThemeLocalePath,
-  useThemeLocales,
-} from './useThemeLocalePath.js'
+import { useThemeLocalePath, useThemeLocales } from './useThemeLocalePath.js'
 
 export interface UseLangsOptions {
   linkToCorrespondingPage?: boolean

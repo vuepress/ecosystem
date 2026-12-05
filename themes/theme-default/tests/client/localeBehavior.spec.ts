@@ -3,7 +3,6 @@ import { renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { VNode } from 'vue'
-
 import { useRouteLocale, useSiteLocaleData } from 'vuepress/client'
 
 import VPNavTranslations from '../../src/client/components/VPNavTranslations.vue'
@@ -52,19 +51,20 @@ const LocaleSourceProbe = defineComponent({
 })
 
 const renderMenu = async (options: {
-  base?: string
   pagePath: string
   routes?: Record<string, unknown>
-  siteLocales?: typeof siteLocales
-  themeLocales?: typeof themeLocales
+  siteLocales?: Record<string, unknown>
+  themeLocales?: Record<string, unknown>
 }): Promise<string> =>
   renderVuePress({
-    base: options.base,
     clientConfigs: await createClientConfigs(),
     page: { path: options.pagePath, title: 'Page' },
     rootComponent: NavTranslations,
     routes: (options.routes ?? MENU_ROUTES) as never,
-    site: { title: 'My Site', locales: options.siteLocales ?? siteLocales },
+    site: {
+      title: 'My Site',
+      locales: (options.siteLocales ?? siteLocales) as never,
+    },
     themeData: { locales: options.themeLocales ?? themeLocales },
   })
 
@@ -143,7 +143,7 @@ describe('locale behavior', () => {
       clientConfigs: await createClientConfigs(),
       page: { path: '/zh/guide/', title: 'Page' },
       rootComponent: LocaleSourceProbe,
-      routes: MENU_ROUTES as never,
+      routes: MENU_ROUTES,
       site: { title: '我的站点', locales: siteLocales },
       themeData: { locales: themeLocales },
     })

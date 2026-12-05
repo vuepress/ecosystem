@@ -35,21 +35,21 @@ icon: arrow-right-left
 
 ### 通用 {#general}
 
-| 经典主题           | 新主题                    | 说明                                                                                                                  |
-| ------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `hostname`         | `hostname`                | 相同。它会启用 SEO 插件和 sitemap 插件。                                                                              |
+| 经典主题           | 新主题                    | 说明                                                                                                                                    |
+| ------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `hostname`         | `hostname`                | 相同。它会启用 SEO 插件和 sitemap 插件。                                                                                                |
 | `locales`          | `locales`                 | 为每个语言添加 `label`，语言菜单依赖它。请把该语言的路由语言路径用作键：语言及其路由由站点 `locales` 声明。语言配置中的 `link` 已废弃。 |
-| `colorMode`        | `appearance`              | 在构建时映射，见[颜色模式](#color-mode)。会输出弃用警告。                                                             |
-| `logo`             | `logo`                    | 一个字符串，或一个 `ThemeableImage` 对象。                                                                            |
-| `logoDark`         | `logo: { light, dark }`   | logo 的暗色变体。                                                                                                     |
-| `logoAlt`          | `logo: { alt }`           | logo 的替代文本。                                                                                                     |
-| `home`             | `logoLink`                | 导航栏中 logo 的链接，以及站点的首页。404 按钮使用 `notFound.link`。                                                  |
-| `repo`             | `socialLinks`             | 在构建时接受并映射。GitHub、GitLab、Gitee 和 Bitbucket 会自动添加品牌图标，因此只有其他托管平台才需要 `socialLinks`。 |
-| `repoLabel`        | `socialLinks[].ariaLabel` | 仓库链接的标签。默认使用仓库类型，例如 `GitHub`。                                                                     |
-| `navbar`           | `navbar`                  | 相同的键与相同的条目写法。见[导航栏](#navbar)。                                                                       |
-| `sidebar`          | `sidebar`                 | 相同的键与相同的条目写法。默认值现在是 `false`。见[侧边栏](#sidebar)。                                                |
-| `externalLinkIcon` | `externalLinkIcon`        | 相同，默认值为 `false`。                                                                                              |
-| `themePlugins`     | `themePlugins`            | 见[主题插件](#theme-plugins)。                                                                                        |
+| `colorMode`        | `appearance`              | 在构建时映射，见[颜色模式](#color-mode)。会输出弃用警告。                                                                               |
+| `logo`             | `logo`                    | 一个字符串，或一个 `ThemeableImage` 对象。                                                                                              |
+| `logoDark`         | `logo: { light, dark }`   | logo 的暗色变体。                                                                                                                       |
+| `logoAlt`          | `logo: { alt }`           | logo 的替代文本。                                                                                                                       |
+| `home`             | `logoLink`                | 导航栏中 logo 的链接，以及站点的首页。404 按钮使用 `notFound.link`。                                                                    |
+| `repo`             | `socialLinks`             | 在构建时接受并映射。GitHub、GitLab、Gitee 和 Bitbucket 会自动添加品牌图标，因此只有其他托管平台才需要 `socialLinks`。                   |
+| `repoLabel`        | `socialLinks[].ariaLabel` | 仓库链接的标签。默认使用仓库类型，例如 `GitHub`。                                                                                       |
+| `navbar`           | `navbar`                  | 相同的键与相同的条目写法。见[导航栏](#navbar)。                                                                                         |
+| `sidebar`          | `sidebar`                 | 相同的键与相同的条目写法。默认值现在是 `false`。见[侧边栏](#sidebar)。                                                                  |
+| `externalLinkIcon` | `externalLinkIcon`        | 相同，默认值为 `false`。                                                                                                                |
+| `themePlugins`     | `themePlugins`            | 见[主题插件](#theme-plugins)。                                                                                                          |
 
 ### 导航栏 {#navbar}
 

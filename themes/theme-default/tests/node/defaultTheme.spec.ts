@@ -13,8 +13,8 @@ import {
   resolveHintLocales,
   resolveTemplateAppearance,
   resolveThemeData,
-  type ThemeOptions,
 } from '../../src/node/defaultTheme.js'
+import type { ThemeOptions } from '../../src/node/defaultTheme.js'
 
 const createTheme = (
   options?: Parameters<typeof defaultTheme>[0],
@@ -124,11 +124,12 @@ describe(defaultTheme, () => {
 
   it('should derive the route locale path from the locale key', () => {
     const themeData = resolveThemeData({
+      // the deprecated lang is still accepted from a JavaScript config
       locales: {
         root: { label: 'English', lang: 'en-US' },
         ja: { label: '日本語', lang: 'ja-JP' },
         zh: { label: '简体中文', lang: 'zh-CN' },
-      },
+      } as unknown as ThemeOptions['locales'],
     })
 
     // the key of a locale decides which routes the locale owns
@@ -140,7 +141,7 @@ describe(defaultTheme, () => {
   })
 
   it('should drop the deprecated link of a locale', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
     const themeData = resolveThemeData({
       // the deprecated link is still accepted from a JavaScript config, but it
       // must not be kept in the theme data
@@ -156,6 +157,7 @@ describe(defaultTheme, () => {
       expect.stringContaining("locales['/zh/'].link"),
     )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
     warn.mockRestore()
   })
 

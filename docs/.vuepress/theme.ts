@@ -82,7 +82,6 @@ export default defaultTheme({
   locales: {
     '/': {
       label: 'English',
-      link: '/',
       navbar: navbarConfigEn,
       sidebar: sidebarConfigEn,
       editLink: editLinkEn,
@@ -93,7 +92,6 @@ export default defaultTheme({
     },
     '/zh/': {
       label: '简体中文',
-      link: '/zh/',
       navbar: navbarConfigZh,
       sidebar: sidebarConfigZh,
       editLink: {
