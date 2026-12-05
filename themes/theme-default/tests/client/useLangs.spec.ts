@@ -9,8 +9,18 @@ const { useThemeLocales } =
   await import('../../src/client/composables/useThemeLocalePath.js')
 
 const locales = {
-  '/': { label: 'English', lang: 'en-US' },
-  '/zh/': { label: '中文', lang: 'zh-CN' },
+  '/': { label: 'English' },
+  '/zh/': { label: '中文' },
+}
+
+const siteLocales = {
+  '/': { title: 'My Site', lang: 'en-US' },
+  '/zh/': { title: '我的站点', lang: 'zh-CN' },
+}
+
+const themeLocalesWithoutLang = {
+  '/': { label: 'English' },
+  '/zh/': { label: '中文' },
 }
 
 const LangProbe = defineComponent({
@@ -20,7 +30,9 @@ const LangProbe = defineComponent({
     return (): VNode =>
       h(
         'div',
-        localeLinks.value.map(({ text, link }) => h('a', { href: link }, text)),
+        localeLinks.value.map(({ text, link, lang }) =>
+          h('a', { href: link, lang, hreflang: lang }, text),
+        ),
       )
   },
 })
@@ -130,6 +142,19 @@ describe(useLangs, () => {
     expect(html).toContain('href="/zh/指南/config.html"')
   })
 
+  it('should read the language of the locale links from the site locales', async () => {
+    const html = await renderVuePress({
+      page: { path: '/', title: 'Home' },
+      rootComponent: LangProbe,
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocalesWithoutLang },
+    })
+
+    expect(html).toContain('href="/zh/"')
+    expect(html).toContain('lang="zh-CN"')
+    expect(html).toContain('hreflang="zh-CN"')
+  })
+
   it('should link to the home page of the locale when the page is missing', async () => {
     const html = await renderLocaleLinks({
       '/guide/config.html': {},
@@ -156,22 +181,31 @@ const LocaleLangProbe = defineComponent({
 })
 
 describe(useThemeLocales, () => {
-  it('should fall back to the language of the target site locale', async () => {
+  it('should read the language of the locale from the site locales', async () => {
     const html = await renderVuePress({
       page: { path: '/', title: 'Home' },
       rootComponent: LocaleLangProbe,
-      site: {
-        locales: {
-          '/': { title: 'My Site', lang: 'en-US' },
-          '/zh/': { title: '我的站点', lang: 'zh-CN' },
-        },
-      },
-      themeData: {
-        locales: {
-          '/': { label: 'English' },
-          '/zh/': { label: '中文' },
-        },
-      },
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocalesWithoutLang },
+    })
+
+    expect(html).toContain('data-path="/" lang="en-US"')
+    expect(html).toContain('data-path="/zh/" lang="zh-CN"')
+  })
+
+  it('should ignore the language declared in a theme locale', async () => {
+    // the type of the theme locales no longer accepts `lang`, but JavaScript
+    // users can still pass it, and it must not affect the language menu
+    const legacyLocales: Record<string, { label: string; lang: string }> = {
+      '/': { label: 'English', lang: 'fr-FR' },
+      '/zh/': { label: '中文', lang: 'ja-JP' },
+    }
+
+    const html = await renderVuePress({
+      page: { path: '/', title: 'Home' },
+      rootComponent: LocaleLangProbe,
+      site: { locales: siteLocales },
+      themeData: { locales: legacyLocales },
     })
 
     expect(html).toContain('data-path="/" lang="en-US"')

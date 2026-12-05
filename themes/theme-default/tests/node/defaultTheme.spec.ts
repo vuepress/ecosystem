@@ -90,9 +90,9 @@ describe(defaultTheme, () => {
   it('should convert VitePress locale keys to route locale paths', () => {
     const themeData = resolveThemeData({
       locales: {
-        root: { label: 'English', lang: 'en-US' },
-        ja: { label: '日本語', lang: 'ja-JP' },
-        zh: { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        root: { label: 'English' },
+        ja: { label: '日本語' },
+        zh: { label: '简体中文', link: '/zh/' },
       },
       navbar: [{ text: 'Guide', link: '/guide/' }],
     })
@@ -100,9 +100,9 @@ describe(defaultTheme, () => {
     expect(themeData).toStrictEqual({
       navbar: [{ text: 'Guide', link: '/guide/' }],
       locales: {
-        '/': { label: 'English', lang: 'en-US' },
-        '/ja/': { label: '日本語', lang: 'ja-JP' },
-        '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        '/': { label: 'English' },
+        '/ja/': { label: '日本語' },
+        '/zh/': { label: '简体中文', link: '/zh/' },
       },
     })
 
@@ -110,13 +110,13 @@ describe(defaultTheme, () => {
     expect(
       resolveThemeData({
         locales: {
-          '/': { label: 'English', lang: 'en-US' },
-          '/zh/': { label: '简体中文', lang: 'zh-CN' },
+          '/': { label: 'English' },
+          '/zh/': { label: '简体中文' },
         },
       }).locales,
     ).toStrictEqual({
-      '/': { label: 'English', lang: 'en-US' },
-      '/zh/': { label: '简体中文', lang: 'zh-CN' },
+      '/': { label: 'English' },
+      '/zh/': { label: '简体中文' },
     })
   })
 
@@ -256,8 +256,8 @@ describe(defaultTheme, () => {
         tip: 'Custom Tip',
         warning: 'Be careful',
         locales: {
-          root: { label: 'English', lang: 'en-US' },
-          zh: { label: '简体中文', lang: 'zh-CN', tip: '提示' },
+          root: { label: 'English' },
+          zh: { label: '简体中文', tip: '提示' },
         },
       }),
     })

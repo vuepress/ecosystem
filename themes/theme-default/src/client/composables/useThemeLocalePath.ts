@@ -1,7 +1,7 @@
 import { useThemeData } from '@vuepress/plugin-theme-data/client'
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
-import { useRouteLocale, useSiteData, useSiteLocaleData } from 'vuepress/client'
+import { useRouteLocale, useSiteData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 
@@ -13,7 +13,11 @@ import type { ThemeConfig } from '../../shared/index.js'
 export interface ThemeLocale {
   /** Text direction of the locale / 语言的文本方向 */
   dir: 'ltr' | 'rtl' | 'auto'
-  /** Language of the locale / 语言代码 */
+  /**
+   * Language of the target locale, read from the site locales
+   *
+   * 目标语言的语言代码，取自站点 locales
+   */
   lang: string
   /** Label of the locale / 语言名称 */
   label: string
@@ -52,7 +56,6 @@ export const useThemeLocalePath = (): ComputedRef<string> => useRouteLocale()
 export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
   const themeData = useThemeData<ThemeConfig>()
   const siteData = useSiteData()
-  const siteLocale = useSiteLocaleData()
 
   return computed(() => {
     const locales = themeData.value.locales ?? {}
@@ -63,10 +66,12 @@ export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
         {
           label: locale.label ?? localePath,
           link: locale.link ?? localePath,
+          // the language is declared by the site `locales`, and the locale path
+          // of the theme is the route locale path, so the tag of the target
+          // language comes from the site data; the default locale falls back to
+          // the language of the site itself
           lang:
-            locale.lang ??
-            siteData.value.locales?.[localePath]?.lang ??
-            siteLocale.value.lang,
+            siteData.value.locales?.[localePath]?.lang ?? siteData.value.lang,
           dir: locale.dir ?? 'ltr',
         },
       ]),

@@ -4,9 +4,7 @@ icon: globe
 
 # Locale
 
-A site can be translated with the `locales` option of the theme. Each locale carries its own theme options, so the navbar, the sidebar, the labels and the texts of a language are configured together.
-
-VuePress itself also has a [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) option, which declares the languages of the site and decides the locale of a route. The theme locales only carry the theme options of a language, so declare the same locale paths in both places.
+VuePress has two levels of locales: the [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) declare the language of each route, while the `locales` option of the theme only provides the theme options and the texts of each language. Use the same locale paths in both places. The `lang` and `hreflang` of the language menu are read from the `lang` of the target language in the site `locales`.
 
 <NpmBadge package="@vuepress/theme-default" />
 
@@ -16,11 +14,14 @@ import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
   lang: 'en-US',
+  locales: {
+    '/': { lang: 'en-US' },
+    '/zh/': { lang: 'zh-CN' },
+  },
   theme: defaultTheme({
     locales: {
       '/': {
         label: 'English',
-        lang: 'en-US',
         navbar: [{ text: 'Guide', link: '/guide/' }],
         sidebar: ['/guide/'],
         editLink: {
@@ -29,7 +30,6 @@ export default defineUserConfig({
       },
       '/zh/': {
         label: '简体中文',
-        lang: 'zh-CN',
         navbar: [{ text: '指南', link: '/zh/guide/' }],
         sidebar: ['/zh/guide/'],
         editLink: {
@@ -55,7 +55,7 @@ export default defineUserConfig({
 })
 ```
 
-The `lang` of a locale is used by the document, while `label` is what the language menu shows.
+The language of a page is declared by the site `locales`, while `label` is what the language menu shows.
 
 ## Locale Config
 
@@ -69,10 +69,6 @@ The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownP
 @@`locales.<localePath>.label` type=string
 
 The name of the language shown in the language menu, in its own language. It falls back to the locale path.
-
-@@`locales.<localePath>.lang` type=string
-
-The BCP 47 tag of the language, such as `'en-US'` or `'zh-CN'`. It falls back to the language of the site.
 
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
@@ -229,4 +225,4 @@ The language menu is derived from [`locales`](#locale-config): it lists every lo
 
 When the translated page does not exist yet, the menu links to the home page of the target language instead of a missing route, so a partially translated site never leads to a 404 from the menu.
 
-The `label`, `lang` and `dir` of a locale are used by that menu. The rest of the locale data is used by the pages of the language.
+The `label` and `dir` of a locale, and the `lang` declared by the site `locales`, are used by that menu. The rest of the locale data is used by the pages of the language.

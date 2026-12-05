@@ -26,8 +26,16 @@ export type LocaleConfig<T = any> = Record<
     /** The link of the locale menu item / 语言菜单中该语言的链接 */
     link?: string
 
-    /** The `lang` attribute of the locale / 该语言的 `lang` 属性 */
-    lang?: string
+    /**
+     * Use the `locales` option of the site instead: the language of a locale is
+     * declared by `locales.<path>.lang` in the VuePress config.
+     *
+     * 请改用站点配置的 `locales`：语言由站点 `locales.<path>.lang` 声明。
+     *
+     * @deprecated Use the `locales` option of the site instead / 请改用站点配置的
+     *   `locales`。
+     */
+    lang?: never
 
     /** The text direction of the locale / 该语言的文本方向 */
     dir?: 'ltr' | 'rtl' | 'auto'
