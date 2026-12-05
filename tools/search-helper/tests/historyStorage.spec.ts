@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { MockInstance } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { effectScope, nextTick } from 'vue'
 
 import type { QueryHistory } from '../src/client/composables/useQueryHistory.js'
 import type { ResultHistory } from '../src/client/composables/useResultHistory.js'
@@ -87,6 +87,12 @@ describe('search history storage', () => {
     expect(historyStorageReads(getItemSpy)).toStrictEqual([])
     expect(queryHistory.queryHistories.value).toStrictEqual([])
     expect(resultHistory.resultHistories.value).toStrictEqual([])
+
+    // the disabled history still exposes a stable ref
+    expect(useQueryHistory().queryHistories).toBe(queryHistory.queryHistories)
+    expect(useResultHistory().resultHistories).toBe(
+      resultHistory.resultHistories,
+    )
   })
 
   it('creates each storage once when the histories are enabled', async () => {
@@ -110,6 +116,62 @@ describe('search history storage', () => {
     expect(historyStorageReads(getItemSpy).sort()).toStrictEqual(
       [...HISTORY_STORAGE_KEYS].sort(),
     )
+  })
+
+  it('keeps persisting the query history after its creating scope stops', async () => {
+    resetHistoryStorage()
+
+    const { setSearchClientConfig, useQueryHistory } = await importComposables()
+
+    setSearchClientConfig(createConfig(1, 0))
+
+    // the first consumer is a component, so the composable is called in an
+    // effect scope that is disposed when the component unmounts
+    const scope = effectScope()
+    const history = scope.run(() => useQueryHistory())!
+
+    scope.stop()
+    history.addQueryHistory('alpha')
+    await nextTick()
+
+    await vi.waitFor(() => {
+      expect(
+        JSON.parse(
+          String(localStorage.getItem('VUEPRESS_SEARCH_QUERY_HISTORY')),
+        ),
+      ).toStrictEqual(['alpha'])
+    })
+  })
+
+  it('keeps persisting the result history after its creating scope stops', async () => {
+    resetHistoryStorage()
+
+    const { setSearchClientConfig, useResultHistory } =
+      await importComposables()
+    const config = createConfig(0, 1)
+
+    config.store = { 1: '/page.html' }
+    setSearchClientConfig(config)
+
+    const scope = effectScope()
+    const history = scope.run(() => useResultHistory())!
+
+    scope.stop()
+    history.addResultHistory({
+      type: 'heading',
+      id: 1,
+      anchor: 'foo',
+      display: [],
+    })
+    await nextTick()
+
+    await vi.waitFor(() => {
+      expect(
+        JSON.parse(
+          String(localStorage.getItem('VUEPRESS_SEARCH_RESULT_HISTORY')),
+        ),
+      ).toStrictEqual([{ link: '/page.html#foo', display: [] }])
+    })
   })
 
   it('stores the added query history', async () => {

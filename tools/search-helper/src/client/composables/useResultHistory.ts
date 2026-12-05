@@ -1,6 +1,6 @@
 import { useLocalStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
-import { ref } from 'vue'
+import { effectScope, ref } from 'vue'
 
 import type { MatchedContent, MatchedItem } from '../../shared/index.js'
 import { getSearchClientConfig } from '../define.js'
@@ -24,23 +24,40 @@ export interface ResultHistory {
 // The storage is created lazily: a site that disables the result history
 // must not register storage listeners or reactive effects at all, and
 // importing the module must not touch the storage.
+//
+// It is created in a detached scope on purpose: `useLocalStorage` registers
+// its persistence watcher and its `storage` event listener in the scope that
+// is active when it is created, and the first caller is `SearchResult`, which
+// is unmounted when the search modal closes. A storage created in that scope
+// would stop persisting as soon as the modal is closed for the first time.
+const resultHistoryStorageScope = effectScope(true)
+
+const createResultHistoryStorage = (): Ref<ResultHistoryItem[]> =>
+  resultHistoryStorageScope.run(() =>
+    useLocalStorage<ResultHistoryItem[]>(RESULT_HISTORY_STORAGE, []),
+  )!
+
 let searchProResultStorage: Ref<ResultHistoryItem[]> | undefined
 
 const getSearchProResultStorage = (): Ref<ResultHistoryItem[]> => {
-  searchProResultStorage ??= useLocalStorage<ResultHistoryItem[]>(
-    RESULT_HISTORY_STORAGE,
-    [],
-  )
+  searchProResultStorage ??= createResultHistoryStorage()
 
   return searchProResultStorage
 }
+
+// The disabled history shares one empty ref, so that repeated calls still
+// return a stable ref without creating any storage or effect.
+let emptyResultHistories: Ref<ResultHistoryItem[]> | undefined
+
+const getEmptyResultHistories = (): Ref<ResultHistoryItem[]> =>
+  (emptyResultHistories ??= ref<ResultHistoryItem[]>([]))
 
 export const useResultHistory = (): ResultHistory => {
   const { resultHistoryCount } = getSearchClientConfig().options
   const enabled = resultHistoryCount > 0
   const resultHistories = enabled
     ? getSearchProResultStorage()
-    : ref<ResultHistoryItem[]>([])
+    : getEmptyResultHistories()
 
   const addResultHistory = (item: MatchedItem): void => {
     if (enabled) {
