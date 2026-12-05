@@ -25,9 +25,10 @@ Usage:
 Without uv, install the dependencies (`python -m pip install fonttools==4.63.0
 brotli`) and run `python3 scripts/subsetFonts.py` instead.
 
-fonttools is pinned on purpose: the committed subsets were produced with 4.63.0,
-and 4.69 changed the default `name` table ID set from IDs 0-6 to every ID, which
-makes later versions write larger subsets that are no longer byte-identical.
+fonttools is pinned for reproducible output: the committed subsets were produced
+with 4.63.0. 4.69 changed the default `name` table ID set from IDs 0-6 to every
+ID, so the name IDs used below are listed explicitly instead of extending the
+default; with that list the committed files are reproduced byte-for-byte.
 """
 
 import io
