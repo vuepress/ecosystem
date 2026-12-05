@@ -11,38 +11,40 @@ div[class*='language-'] {
   }
 
   &.line-numbers-mode {
+    /* The gutter belongs to the LTR code content, so it stays pinned to the
+       physical left edge of the block and never mirrors with the document
+       direction. */
     &::after {
       content: '';
 
       position: absolute;
-      inset-inline-start: 0;
       top: 0;
+      left: 0;
 
       width: var(--code-line-number-width);
       height: 100%;
-      border-inline-end: 1px solid
-        var(--code-c-highlight-bg, var(--code-c-text));
-      border-start-start-radius: var(--code-border-radius);
-      border-end-start-radius: var(--code-border-radius);
+      border-right: 1px solid var(--code-c-highlight-bg, var(--code-c-text));
+      border-top-left-radius: var(--code-border-radius);
+      border-bottom-left-radius: var(--code-border-radius);
 
       transition: border var(--vp-t-color);
     }
 
     pre {
       vertical-align: middle;
-      margin-inline-start: var(--code-line-number-width);
+      margin-left: var(--code-line-number-width);
     }
 
     code {
-      padding-inline-start: 1rem;
+      padding-left: 1rem;
     }
 
     .line-numbers {
       counter-reset: line-number;
 
       position: absolute;
-      inset-inline-start: 0;
       top: 0;
+      left: 0;
 
       width: var(--code-line-number-width);
       padding-top: var(--code-padding-y);
