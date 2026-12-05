@@ -42,6 +42,7 @@ const createConfig = (
     resultHistoryCount,
     hotKeys: [],
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
   },
   locales: {
     '/': {

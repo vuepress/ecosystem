@@ -66,6 +66,7 @@ const createConfig = (): SearchClientConfig => ({
     resultHistoryCount: 0,
     hotKeys: [],
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
   },
   locales: {
     '/': {

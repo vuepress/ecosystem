@@ -16,6 +16,7 @@ const config: SearchClientConfig = {
     resultHistoryCount: 5,
     hotKeys: [],
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
   },
   locales: {},
   store: { 0: '/page.html', 3: '/other.html' },
