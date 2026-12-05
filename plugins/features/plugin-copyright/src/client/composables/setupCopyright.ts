@@ -93,9 +93,8 @@ export const setupCopyright = (
   }
 
   const getCopyright = (): string => {
-    if (isString(page.value.copyright)) 
+    if (isString(page.value.copyright))
       return page.value.copyright.replace(':link', getLink(options.canonical))
-    
 
     const { author, license } = page.value.copyright ?? {}
 
