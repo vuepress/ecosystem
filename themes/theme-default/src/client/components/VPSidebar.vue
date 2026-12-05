@@ -71,7 +71,7 @@ watch(
   padding: 2rem 2rem 6rem;
 
   background-color: var(--vp-sidebar-bg-color);
-  box-shadow: var(--vp-c-shadow-3);
+  box-shadow: var(--vp-shadow-3);
 
   opacity: 0;
   visibility: hidden;
