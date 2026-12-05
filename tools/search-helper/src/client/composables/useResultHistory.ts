@@ -1,5 +1,6 @@
 import { useLocalStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
+import { ref } from 'vue'
 
 import type { MatchedContent, MatchedItem } from '../../shared/index.js'
 import { getSearchClientConfig } from '../define.js'
@@ -20,14 +21,26 @@ export interface ResultHistory {
   removeResultHistory: (index: number) => void
 }
 
-const searchProResultStorage = useLocalStorage<ResultHistoryItem[]>(
-  RESULT_HISTORY_STORAGE,
-  [],
-)
+// The storage is created lazily: a site that disables the result history
+// must not register storage listeners or reactive effects at all, and
+// importing the module must not touch the storage.
+let searchProResultStorage: Ref<ResultHistoryItem[]> | undefined
+
+const getSearchProResultStorage = (): Ref<ResultHistoryItem[]> => {
+  searchProResultStorage ??= useLocalStorage<ResultHistoryItem[]>(
+    RESULT_HISTORY_STORAGE,
+    [],
+  )
+
+  return searchProResultStorage
+}
 
 export const useResultHistory = (): ResultHistory => {
   const { resultHistoryCount } = getSearchClientConfig().options
   const enabled = resultHistoryCount > 0
+  const resultHistories = enabled
+    ? getSearchProResultStorage()
+    : ref<ResultHistoryItem[]>([])
 
   const addResultHistory = (item: MatchedItem): void => {
     if (enabled) {
@@ -38,23 +51,23 @@ export const useResultHistory = (): ResultHistory => {
 
       if ('header' in item) resultHistory.header = item.header
 
-      searchProResultStorage.value = [
+      resultHistories.value = [
         resultHistory,
-        ...searchProResultStorage.value.slice(0, resultHistoryCount - 1),
+        ...resultHistories.value.slice(0, resultHistoryCount - 1),
       ]
     }
   }
 
   const removeResultHistory = (index: number): void => {
-    searchProResultStorage.value = [
-      ...searchProResultStorage.value.slice(0, index),
-      ...searchProResultStorage.value.slice(index + 1),
+    resultHistories.value = [
+      ...resultHistories.value.slice(0, index),
+      ...resultHistories.value.slice(index + 1),
     ]
   }
 
   return {
     enabled,
-    resultHistories: searchProResultStorage,
+    resultHistories,
     addResultHistory,
     removeResultHistory,
   }
