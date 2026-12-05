@@ -383,7 +383,7 @@ Whether to wrap the home page content in the document styles. It only applies to
 | `features`       | `ThemeFeature[]`                                 | home      | [Features](#features)                      |
 | `footer`         | `boolean \| string`                              | all       | [Home Footer](#home-footer)                |
 | `footerHtml`     | `boolean`                                        | all       | [Home Footer](#home-footer)                |
-| `outline`        | `Outline \| number \| [number, number] \| false` | doc       | [Document Page](#document-page)            |
+| `outline`        | `number \| [number, number] \| 'deep' \| false` | doc       | [Document Page](#document-page)            |
 | `aside`          | `boolean \| 'left'`                              | doc       | [Document Page](#document-page)            |
 | `editLink`       | `boolean`                                        | doc       | [Document Page](#document-page)            |
 | `lastUpdated`    | `boolean \| number`                              | doc       | [Document Page](#document-page)            |

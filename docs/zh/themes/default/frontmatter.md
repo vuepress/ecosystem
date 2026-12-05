@@ -383,7 +383,7 @@ lastUpdated: 1700000000000
 | `features`       | `ThemeFeature[]`                                 | 首页     | [特性](#features)                     |
 | `footer`         | `boolean \| string`                              | 全部     | [首页页脚](#home-footer)              |
 | `footerHtml`     | `boolean`                                        | 全部     | [首页页脚](#home-footer)              |
-| `outline`        | `Outline \| number \| [number, number] \| false` | 文档     | [文档页面](#document-page)            |
+| `outline`        | `number \| [number, number] \| 'deep' \| false` | 文档     | [文档页面](#document-page)            |
 | `aside`          | `boolean \| 'left'`                              | 文档     | [文档页面](#document-page)            |
 | `editLink`       | `boolean`                                        | 文档     | [文档页面](#document-page)            |
 | `lastUpdated`    | `boolean \| number`                              | 文档     | [文档页面](#document-page)            |
