@@ -83,7 +83,7 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@vue/shared": "^3.5.46",
+    "@vue/shared": "^3.5.47",
     "@vueuse/core": "catalog:",
     "cheerio": "^1.2.0",
     "fflate": "^0.8.3",
