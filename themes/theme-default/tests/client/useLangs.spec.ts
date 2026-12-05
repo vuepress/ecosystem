@@ -51,7 +51,6 @@ describe(resolveLocaleLink, () => {
   it('should link to the corresponding page of the target locale', () => {
     const link = resolveLocaleLink(
       { ...route, fullPath: '/guide/config.html' },
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
         currentLocalePath: '/',
@@ -64,7 +63,7 @@ describe(resolveLocaleLink, () => {
   })
 
   it('should keep the query and the hash of the current page', () => {
-    const link = resolveLocaleLink(route, 'guide/config.md', {
+    const link = resolveLocaleLink(route, {
       targetLocaleLink: '/zh/',
       currentLocalePath: '/',
       linkToCorrespondingPage: true,
@@ -76,7 +75,6 @@ describe(resolveLocaleLink, () => {
   it('should fall back to the home page of the target locale', () => {
     const link = resolveLocaleLink(
       route,
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
         currentLocalePath: '/',
@@ -91,7 +89,6 @@ describe(resolveLocaleLink, () => {
   it('should not append the page path when it is disabled', () => {
     const link = resolveLocaleLink(
       route,
-      'guide/config.md',
       {
         targetLocaleLink: '/zh/',
         currentLocalePath: '/',
@@ -101,6 +98,22 @@ describe(resolveLocaleLink, () => {
     )
 
     expect(link).toBe('/zh/#options')
+  })
+})
+
+describe(resolveLocaleLink, () => {
+  it('should derive the page path from the route path', () => {
+    const link = resolveLocaleLink(
+      route,
+      {
+        targetLocaleLink: '/zh/',
+        currentLocalePath: '/',
+        linkToCorrespondingPage: true,
+      },
+      new Set(['/guide/config.html', '/zh/guide/config.html']),
+    )
+
+    expect(link).toBe('/zh/guide/config.html#options')
   })
 })
 
@@ -130,6 +143,23 @@ describe(useLangs, () => {
     })
 
     expect(html).toContain('href="/zh/指南/config.html"')
+  })
+
+  it('should derive the corresponding page from the route for a page without a file', async () => {
+    const html = await renderVuePress({
+      page: {
+        path: '/guide/config.html',
+        title: 'Config',
+      },
+      rootComponent: LangProbe,
+      routes: {
+        '/guide/config.html': {},
+        '/zh/guide/config.html': {},
+      },
+      themeData: { locales },
+    })
+
+    expect(html).toContain('href="/zh/guide/config.html"')
   })
 
   it('should use the route locale path as the page prefix, not the link of the locale', async () => {

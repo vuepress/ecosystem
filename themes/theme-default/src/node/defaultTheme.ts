@@ -43,6 +43,7 @@ import {
   normalizeThemeConfig,
 } from './normalizeThemeOptions.js'
 import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
+import { warnPageLink } from './warnPageLink.js'
 
 /**
  * The sidebar item of the theme generated from the file structure
@@ -588,6 +589,9 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
 
     extendsPage: (page) => {
       extendsPageData(page)
+      // a path-like string of the frontmatter prev/next is a link written in
+      // the text position, warn about the page that must be fixed
+      warnPageLink(page)
       // normalize the frontmatter sidebar written in the classic theme syntax,
       // so that the client only deals with the normalized items
       if (page.frontmatter.sidebar) {

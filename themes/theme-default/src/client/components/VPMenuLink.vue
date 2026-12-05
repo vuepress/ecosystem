@@ -65,7 +65,7 @@ defineOptions({ inheritAttrs: false })
   margin-inline-end: 0.375rem;
 }
 
-.vp-menu-group + .vp-menu-link {
+.vp-menu-group .vp-menu-group + .vp-menu-link {
   margin: 0;
   padding: 0.5rem 0 0;
   border-top: 0;

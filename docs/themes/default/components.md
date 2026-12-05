@@ -370,7 +370,7 @@ The `rel` attribute of the link.
 ::: fields
 @`links` type=`SocialLink[]` required
 
-The social links to render, each being `{ icon: string | { svg: string }; link: string; ariaLabel?: string; target?: string }`.
+The social links to render, each being `{ icon: string | { svg: string }; link: string; ariaLabel?: string; target?: string }`. The `aria-label` defaults to the icon name, or to the host of the link for inline SVG icons.
 
 @`me` type=boolean default=`true`
 

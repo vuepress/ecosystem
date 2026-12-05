@@ -9,7 +9,6 @@ import {
   useThemeLocales,
   type ThemeLocale,
 } from './useThemeLocalePath.js'
-import { useThemePageData } from './useThemePageData.js'
 
 export interface UseLangsOptions {
   linkToCorrespondingPage?: boolean
@@ -32,7 +31,6 @@ export const useLangs = (
   const localePath = useThemeLocalePath()
   const route = useRoute()
   const routes = useRoutes()
-  const page = useThemePageData()
   // the paths of the pages that exist in the site, so that the language
   // switch never links to a missing translation
   const routePaths = computed(
@@ -51,7 +49,6 @@ export const useLangs = (
               text: value.label,
               link: resolveLocaleLink(
                 route,
-                page.value.filePathRelative ?? '',
                 {
                   targetLocaleLink: value.link,
                   // the route locale path is the path prefix of the pages of
@@ -95,18 +92,15 @@ export interface ResolveLocaleLinkOptions {
  *
  * 解析指向某个语言的链接
  *
- * 当目标语言中没有对应页面时，链接会回落到该语言的首页，而不是一个不存在的路由。
+ * 当目标语言中没有对应页面时，链接会回落到该语言的首页，而不是一个不存在的路由。 页面路径会去掉当前语言的路由路径，而不是该语言的菜单链接。
  *
  * @param route - The current route / 当前路由
- * @param relativePath - Path of the current page relative to the source dir /
- *   当前页面相对于源目录的路径
  * @param options - Options of the link / 链接选项
  * @param routePaths - The paths that exist in the site / 站点中存在的路径
  * @returns The resolved locale link / 解析后的语言链接
  */
 export const resolveLocaleLink = (
   route: ReturnType<typeof useRoute>,
-  relativePath: string,
   options: ResolveLocaleLinkOptions,
   routePaths?: ReadonlySet<string>,
 ): string => {
@@ -116,11 +110,17 @@ export const resolveLocaleLink = (
   const suffix = route.fullPath.startsWith(route.path)
     ? route.fullPath.slice(route.path.length)
     : route.hash
+  // the page path without the prefix of the current locale, derived from the
+  // route instead of the page file so that it also works for the pages that
+  // have no file, such as the generated dynamic pages
+  const pagePath = route.path.startsWith(currentLocalePath)
+    ? route.path.slice(currentLocalePath.length)
+    : ''
 
   const pageLink = normalizeLink(
     targetLocaleLink,
     linkToCorrespondingPage,
-    relativePath.slice(currentLocalePath.length - 1),
+    pagePath,
     !CLEAN_URLS,
   )
 
