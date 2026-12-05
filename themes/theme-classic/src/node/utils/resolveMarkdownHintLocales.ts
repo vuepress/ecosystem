@@ -31,12 +31,14 @@ const resolveHintLabels = (
 /**
  * Resolve options for `@vuepress/plugin-markdown-hint`
  *
- * The labels of the root theme options are the defaults of every locale, and a
- * locale can override them.
+ * The labels are localized text rather than structural config, so the labels of
+ * the root theme options are only applied to the root locale. A locale only
+ * uses the labels that it declares itself, and falls back to the built-in
+ * labels of the plugin otherwise.
  *
  * 解析 `@vuepress/plugin-markdown-hint` 的配置项
  *
- * 根级主题配置中的标题文案是所有语言的默认值，语言配置可以覆盖它们。
+ * 标题文案是面向用户的本地化文案，而不是结构配置，因此根级主题配置中的文案只用于根语言。语言配置只使用它自己声明的文案，其余情况使用插件内置的本地化文案。
  *
  * @param localeOptions - Locales config from theme options / 主题配置中的语言配置
  * @returns Locales config for `@vuepress/plugin-markdown-hint` /
@@ -48,10 +50,12 @@ export const resolveMarkdownHintLocales = (
   const rootLabels = resolveHintLabels(localeOptions)
   const locales: LocaleConfig<MarkdownHintPluginLocaleData> = {}
 
+  // The root labels apply to the root locale only. They must not be inherited
+  // by the other locales, which use the built-in labels of the plugin instead.
   if (Object.keys(rootLabels).length > 0) locales['/'] = rootLabels
 
   for (const [key, value] of Object.entries(localeOptions.locales ?? {})) {
-    const labels = resolveHintLabels({ ...localeOptions, ...value })
+    const labels = resolveHintLabels(value)
 
     if (Object.keys(labels).length > 0) locales[key] = labels
   }

@@ -24,24 +24,30 @@ describe(resolveMarkdownHintLocales, () => {
     })
   })
 
-  it('should let a locale override the labels of the root options', () => {
+  it('should not let a locale inherit the labels of the root options', () => {
     expect(
       resolveMarkdownHintLocales({
         locales: {
-          '/zh/': { tip: '提示' },
+          '/zh/': { warning: '注意' },
         },
         tip: 'Tip',
-        warning: 'Warning',
       }),
     ).toStrictEqual({
-      '/': {
-        tip: 'Tip',
-        warning: 'Warning',
-      },
-      '/zh/': {
-        tip: '提示',
-        warning: 'Warning',
-      },
+      '/': { tip: 'Tip' },
+      '/zh/': { warning: '注意' },
+    })
+  })
+
+  it('should prefer the labels of the "/" locale over the root options', () => {
+    expect(
+      resolveMarkdownHintLocales({
+        locales: {
+          '/': { tip: 'Locale Tip' },
+        },
+        tip: 'Root Tip',
+      }),
+    ).toStrictEqual({
+      '/': { tip: 'Locale Tip' },
     })
   })
 
