@@ -308,6 +308,36 @@ describe('watermark client config', () => {
     }
   })
 
+  it('should prefix a root-relative image url with the site base', async () => {
+    withBaseSpy.mockClear()
+    const images = new Set(imageSources)
+    vi.stubGlobal('Image', MockImage)
+
+    try {
+      const context = await mountWatermark({
+        watermarkOptions: {
+          contentType: 'image',
+          content: '',
+          image: '/images/watermark.png',
+        },
+      })
+
+      try {
+        await vi.waitFor(() => {
+          expect(
+            imageSources.filter((source) => !images.has(source)),
+          ).toStrictEqual(['/images/watermark.png'])
+        })
+
+        expect(withBaseSpy).toHaveBeenCalledWith('/images/watermark.png')
+      } finally {
+        cleanupWatermark(context)
+      }
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('should not create a watermark layer during SSR', async () => {
     const parent = createParent()
     const app = await createTestApp({
