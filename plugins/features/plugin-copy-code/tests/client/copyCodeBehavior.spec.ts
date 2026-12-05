@@ -135,6 +135,45 @@ describe('copy code behavior', () => {
     }
   })
 
+  it('copies inline code without a hint when the duration is 0', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { duration: 0, inline: 'code.inline-code' },
+      '<p>Use <code class="inline-code">pnpm install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('code.inline-code').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+      // the hint is disabled, so no message container is created at all
+      expect(document.querySelector('#message-container')).toBeNull()
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('shows the copied hint for inline code by default', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { inline: 'code.inline-code' },
+      '<p>Use <code class="inline-code">pnpm install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('code.inline-code').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+      expect(document.querySelector('#message-container')).not.toBeNull()
+    } finally {
+      cleanup()
+    }
+  })
+
   it('disables the copied hint when the duration is 0', async () => {
     copiedTexts.length = 0
 
