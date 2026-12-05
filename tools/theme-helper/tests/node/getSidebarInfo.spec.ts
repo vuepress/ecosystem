@@ -1,5 +1,5 @@
 import { createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getSidebarInfo } from '../../src/node/getSidebarInfo.js'
 import { getSidebarSorter } from '../../src/node/getSidebarSorter.js'
@@ -261,6 +261,68 @@ describe(getSidebarInfo, () => {
       })
       expect(items[0].date).toBeInstanceOf(Date)
       expect(items[1].date).toBeUndefined()
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should build the page map only once per call', async () => {
+    const app = await createTestApp({
+      files: {
+        'README.md': '---\ntitle: Home\n---\n',
+        'guide/README.md': '---\ntitle: Guide\ndir:\n  link: true\n---\n',
+        'guide/a.md': '---\ntitle: A\n---\n',
+        'config/README.md': '---\ntitle: Config\ndir:\n  link: true\n---\n',
+        'config/b.md': '---\ntitle: B\n---\n',
+      },
+    })
+
+    try {
+      const setPage = vi.spyOn(Map.prototype, 'set')
+      const pages = new Set<unknown>(app.pages)
+
+      // every page of the site enters the page map exactly once, even though
+      // the sidebar has nested directories
+      getSidebarInfo({ pages: app.pages, sorters, scope: '' })
+
+      expect(
+        setPage.mock.calls.filter(([, value]) => pages.has(value)),
+      ).toHaveLength(app.pages.length)
+    } finally {
+      vi.restoreAllMocks()
+      app.cleanup()
+    }
+  })
+
+  it('should reflect the pages added to the pages array after a previous call', async () => {
+    const app = await createTestApp({
+      files: {
+        'guide/README.md': '---\ntitle: Guide\ndir:\n  link: true\n---\n',
+        'guide/a.md': '---\ntitle: A\n---\n',
+      },
+    })
+
+    try {
+      const options = { pages: app.pages, sorters, scope: 'guide/' }
+
+      // warm up the sidebar information of the first call
+      getSidebarInfo(options)
+
+      // the dev server appends the page to the pages array in place, so the
+      // next call must not reuse the page map of the first one
+      app.pages.push({
+        path: '/guide/b.html',
+        filePathRelative: 'guide/b.md',
+        title: 'B',
+        frontmatter: { title: 'B' },
+        data: {},
+      } as unknown as (typeof app.pages)[number])
+
+      expect(getSidebarInfo(options)).toMatchObject([
+        { type: 'file', filename: 'a.md' },
+        { type: 'file', filename: 'b.md' },
+        { type: 'file', filename: 'README.md' },
+      ])
     } finally {
       app.cleanup()
     }

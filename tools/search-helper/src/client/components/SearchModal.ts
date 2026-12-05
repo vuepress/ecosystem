@@ -28,7 +28,12 @@ import {
 import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
 import { CLOSE_ICON } from '../icons/index.js'
-import { defaultQuerySplitter } from '../utils/index.js'
+import {
+  cancelWorkerIdleTermination,
+  defaultQuerySplitter,
+  getSearchWorker,
+  scheduleWorkerIdleTermination,
+} from '../utils/index.js'
 import { SearchIcon } from './icons.js'
 import SearchKeyHints from './SearchKeyHints.js'
 import { SearchLoading } from './SearchLoading.js'
@@ -141,7 +146,27 @@ export default defineComponent({
           // the page behind the modal must not scroll while it is open
           isLocked.value = value
 
-          if (value) inputElement.value?.focus()
+          if (value) {
+            // Interacting with the modal cancels a pending termination
+            cancelWorkerIdleTermination()
+
+            // Create the shared worker as soon as the modal opens, so that the
+            // first query does not wait for the search index to be loaded
+            try {
+              getSearchWorker()
+            } finally {
+              inputElement.value?.focus()
+            }
+          } else {
+            // Reset the query so that a debounced request can not recreate the
+            // worker after it has been destroyed
+            input.value = ''
+            queries.value = []
+
+            // The search index is only needed while the modal is open, so the
+            // worker is destroyed after the configured idle timeout
+            scheduleWorkerIdleTermination(options.workerIdleTimeout)
+          }
         },
         { flush: 'post', immediate: true },
       )
@@ -149,6 +174,8 @@ export default defineComponent({
 
     onUnmounted(() => {
       isLocked.value = false
+      // No search can reuse the worker after the modal is unmounted
+      scheduleWorkerIdleTermination(options.workerIdleTimeout)
     })
 
     return (): VNode | null =>

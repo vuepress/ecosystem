@@ -2,6 +2,7 @@ import { tsdownConfig } from '../../scripts/tsdown.ts'
 
 export default tsdownConfig([
   'node/index',
+  'node/packageManager',
   'client/noopComponent',
   'client/noopModule',
   'client/index',

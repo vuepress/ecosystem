@@ -21,6 +21,8 @@ export interface SidebarHeaderItem {
 
 export interface SidebarGroupItem extends SidebarGroupOptions {
   prefix?: string
+  /** Whether the group is expanded by default / 分组是否默认展开 */
+  expanded?: boolean
   children: (SidebarHeaderItem | SidebarItem)[]
 }
 

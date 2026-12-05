@@ -17,15 +17,18 @@ import {
   createSidebarStructureHelper,
   extendsPageData,
 } from '@vuepress/theme-helper'
+import type { SidebarSorter } from '@vuepress/theme-helper'
 import type { Theme } from 'vuepress/core'
 import { isPlainObject, isString } from 'vuepress/shared'
-import { fs, getDirname, path } from 'vuepress/utils'
+import type { TemplateRenderer } from 'vuepress/utils'
+import { fs, getDirname, path, templateRenderer } from 'vuepress/utils'
 
 import type { ClassicThemeLocaleOptions } from '../shared/index.js'
 import type { ClassicThemePluginsOptions } from './typings.js'
 import {
   assignDefaultLocaleOptions,
   resolveMarkdownHintLocales,
+  stripSiteWideLocaleOptions,
 } from './utils/index.js'
 
 const __dirname = import.meta.dirname || getDirname(import.meta.url)
@@ -37,9 +40,52 @@ const [componentFiles, composableFiles, utilFiles] = await Promise.all([
   fs.readdir(path.resolve(__dirname, '../client/utils')),
 ])
 
+/**
+ * Create the build template renderer which injects the color mode options
+ *
+ * The values are baked into the HTML at build time, so the inline script of the
+ * template can apply them before the first paint instead of waiting for the
+ * client-side hydration.
+ *
+ * 创建注入色彩模式配置的构建模板渲染器
+ *
+ * 这些值在构建期写入 HTML，因此模板里的内联脚本可以在首屏渲染前应用它们，而不必等待客户端 hydration。
+ *
+ * @param options - Theme options / 主题配置项
+ * @returns The template renderer / 模板渲染器
+ */
+const createTemplateBuildRenderer =
+  (options: ClassicThemeOptions): TemplateRenderer =>
+  (template, context) =>
+    templateRenderer(
+      template
+        .replace(
+          'data-color-mode="auto"',
+          () => `data-color-mode="${options.colorMode ?? 'auto'}"`,
+        )
+        .replace(
+          'data-color-mode-switch="true"',
+          () => `data-color-mode-switch="${options.colorModeSwitch !== false}"`,
+        ),
+      context,
+    )
+
 export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
   /** Deployed hostname */
   hostname?: string
+
+  /**
+   * Sorters of the sidebar generated from the file structure
+   *
+   * It is a site-wide option, a value in a locale config is ignored.
+   *
+   * 由文件结构生成的侧边栏的排序器
+   *
+   * 该配置项为站点级配置，写在语言配置中会被忽略。
+   *
+   * @default ['readme', 'order', 'title', 'filename']
+   */
+  sidebarSorter?: SidebarSorter
 
   /** To avoid confusion with the root `plugins` option, we use `themePlugins` */
   themePlugins?: ClassicThemePluginsOptions
@@ -53,8 +99,10 @@ export const classicTheme = ({
 }: ClassicThemeOptions = {}): Theme => {
   assignDefaultLocaleOptions(localeOptions)
 
+  const themeData = stripSiteWideLocaleOptions(localeOptions)
+
   const sidebarHelper = createSidebarStructureHelper({
-    themeData: localeOptions,
+    themeData,
     childrenKey: 'children',
     prefixKey: 'prefix',
     sorter: sidebarSorter,
@@ -66,6 +114,8 @@ export const classicTheme = ({
     userStyle: '.vuepress/styles/index.scss',
 
     templateBuild: path.resolve(__dirname, '../../templates/build.html'),
+
+    templateBuildRenderer: createTemplateBuildRenderer(localeOptions),
 
     alias: {
       // use alias to make all components replaceable
@@ -208,7 +258,7 @@ export const classicTheme = ({
         : [],
 
       // @vuepress/plugin-theme-data
-      themeDataPlugin({ themeData: localeOptions }),
+      themeDataPlugin({ themeData }),
     ],
 
     // the client reads the sidebar generated from the file structure from a

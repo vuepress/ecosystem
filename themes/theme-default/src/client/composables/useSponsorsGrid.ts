@@ -124,8 +124,11 @@ const neutralizeSlots = (el: HTMLElement, count: number) => {
 
 const addSlots = (el: HTMLElement, count: number) => {
   for (let i = 0; i < count; i++) {
-    const slot = document.createElement('div')
+    // the slots live inside a `<ul>`, so they have to be list items as well
+    // and must not be announced by screen readers
+    const slot = document.createElement('li')
 
+    slot.setAttribute('aria-hidden', 'true')
     slot.classList.add('vp-sponsor-grid-item', 'empty')
 
     el.append(slot)

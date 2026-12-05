@@ -8,6 +8,8 @@
 // notation diff line
 // - class="diff add": `// [\!code ++]` or `// [\!code ++:3]`
 // - class="diff remove":  `// [\!code --]` or `// [\!code --:3]`
+// The markers are part of the LTR code content, so they are pinned to the
+// physical left edge and never mirror with the document direction.
 div[class*='language-'] {
   .line.diff {
     display: inline-block;
@@ -20,7 +22,7 @@ div[class*='language-'] {
 
     &::before {
       position: absolute;
-      inset-inline-start: 10px;
+      left: 10px;
     }
 
     &.remove {
@@ -44,6 +46,6 @@ div[class*='language-'] {
   }
 
   &.line-numbers-mode .line.diff::before {
-    inset-inline-start: 4px;
+    left: 4px;
   }
 }

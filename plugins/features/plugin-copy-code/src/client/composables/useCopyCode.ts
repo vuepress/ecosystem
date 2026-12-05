@@ -189,10 +189,14 @@ export const useCopyCode = ({
         selection.removeAllRanges()
 
       void copy(el.textContent || '')
-      ;(message ??= new Message()).pop(
-        `${CHECK_ICON}<span>${locale.value.copied} </span>`,
-        duration,
-      )
+
+      // `duration: 0` disables the hint, which applies to inline code too
+      if (duration > 0) {
+        ;(message ??= new Message()).pop(
+          `${CHECK_ICON}<span>${locale.value.copied} </span>`,
+          duration,
+        )
+      }
     },
     { passive: true },
   )

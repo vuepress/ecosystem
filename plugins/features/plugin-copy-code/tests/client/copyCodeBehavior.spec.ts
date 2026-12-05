@@ -57,6 +57,8 @@ const mountCopyCode = async (
     cleanup: (): void => {
       // unmount to dispose the window event listeners of the composable
       wrapper.unmount()
+      // remove the copied hint so that the tests do not affect each other
+      document.querySelector('#message-container')?.remove()
       restore()
       app.cleanup()
     },
@@ -130,6 +132,45 @@ describe('copy code behavior', () => {
       await flushPromises()
 
       expect(button.classes()).toContain('copied')
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('copies inline code without a hint when the duration is 0', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { duration: 0, inline: 'code.inline-code' },
+      '<p>Use <code class="inline-code">pnpm install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('code.inline-code').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+      // the hint is disabled, so no message container is created at all
+      expect(document.querySelector('#message-container')).toBeNull()
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('shows the copied hint for inline code by default', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { inline: 'code.inline-code' },
+      '<p>Use <code class="inline-code">pnpm install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('code.inline-code').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+      expect(document.querySelector('#message-container')).not.toBeNull()
     } finally {
       cleanup()
     }

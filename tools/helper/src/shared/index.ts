@@ -1,6 +1,7 @@
 export * from './data.js'
 export * from './deepAssign.js'
 export * from './date.js'
+export * from './decode.js'
 export * from './getTitleFromFilename.js'
 export type * from './header.js'
 export * from './helper.js'

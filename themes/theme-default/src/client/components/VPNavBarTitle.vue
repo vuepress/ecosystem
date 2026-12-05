@@ -5,7 +5,7 @@ import { RouteLink, useSiteLocaleData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 import { useLangs, useLayout } from '../composables/index.js'
-import { normalizeLink } from '../utils/index.js'
+import { isLinkExternal, normalizeLink } from '../utils/index.js'
 import VPImage from './VPImage.vue'
 
 const theme = useThemeLocaleData<ThemeConfig>()
@@ -18,15 +18,6 @@ const link = computed(() =>
     : theme.value.logoLink?.link,
 )
 
-/**
- * Whether the title links to another page of the current site, so that the
- * client router handles it instead of reloading the page
- *
- * 标题是否链接到站内页面，此时由客户端路由处理而不是刷新页面
- */
-const isInternalRoute = computed(
-  () => !link.value || !/^[a-z][a-z+.-]*:/iu.test(link.value),
-)
 const rel = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? undefined
@@ -36,6 +27,16 @@ const target = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? undefined
     : theme.value.logoLink?.target,
+)
+
+/**
+ * Whether the title links to another page of the current site, so that the
+ * client router handles it instead of reloading the page
+ *
+ * 标题是否链接到站内页面，此时由客户端路由处理而不是刷新页面
+ */
+const isInternalRoute = computed(
+  () => !link.value || !isLinkExternal(link.value, target.value),
 )
 // strip tags until the string stops changing: a single pass over a string
 // like `"<scr<script>ipt>"` can leave a tag behind
@@ -65,6 +66,8 @@ const textTitle = computed(() => {
       v-if="isInternalRoute"
       class="title"
       :to="link ?? currentLang.link"
+      :rel="rel"
+      :target="target"
       :title="textTitle"
     >
       <slot name="nav-bar-title-before" />

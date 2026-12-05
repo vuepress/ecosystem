@@ -11,6 +11,6 @@ export const devDependencies: Record<string, string> = {
   '@vuepress/theme-default': '2.0.0-rc.143',
   'sass-embedded': '^1.108.2',
   'sass-loader': '^17.1.1',
-  'vue': '^3.5.46',
+  'vue': '^3.5.47',
   'vuepress': '2.0.0-rc.33',
 }

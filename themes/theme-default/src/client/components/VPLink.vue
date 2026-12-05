@@ -45,6 +45,8 @@ const classes = computed(() => ({
     class="vp-link"
     :class="classes"
     :to="href!"
+    :rel="rel"
+    :target="target"
   >
     <slot />
   </RouteLink>

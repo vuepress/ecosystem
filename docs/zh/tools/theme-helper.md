@@ -54,7 +54,7 @@ const sidebarHelper = createSidebarStructureHelper<MyThemeItem>({
   // 自定义目录的条目
   dirInfoGetter: (info, _page, defaults) => ({
     ...defaults,
-    // 默认主题用 `collapsed` 而不是 `collapsible` / `expanded` 表示分组状态
+    // 把 `collapsible` / `expanded` 映射为主题自己的字段
     ...(info.collapsible ? { collapsed: !info.expanded } : {}),
   }),
 })
@@ -91,7 +91,7 @@ const guideItems = getSidebarStructure<MyThemeItem>('/guide/')
 - 页面会成为 `SidebarFileInfo`，包含 `text`、`link`、`icon`、`date`（规范化为 `Date`）、`order` 与 `pageData`；
 - 目录会成为 `SidebarDirInfo`，包含相同的字段，外加 `collapsible`、`expanded`、`children`，以及其索引页的 `pageData`（没有索引页时为 `null`）。
 
-工具生成的默认条目由这些字段构建：它始终包含 `text`，页面或目录有链接与图标时会包含 `link` 与 `icon`，目录条目还包含 `collapsible` 与 `expanded`。主题在 getter 中把规范化字段映射为自己的字段，例如默认主题把 `collapsible` 与 `expanded` 转换为自己的 `collapsed`。
+工具生成的默认条目由这些字段构建：它始终包含 `text`，页面或目录有链接与图标时会包含 `link` 与 `icon`，目录条目还包含 `collapsible` 与 `expanded`。当主题的字段与规范化字段不同时，主题在 getter 中映射。默认主题直接使用 `collapsible` 与 `expanded`，因此不需要为它们写 getter。
 
 ### 默认的 frontmatter 映射 {#default-frontmatter-mapping}
 
@@ -474,13 +474,14 @@ const active = hasActiveLink('guide/install.html', '', sidebarItems)
 
 遍历侧边栏条目，返回其中是否有激活的链接。子项字段同时支持 `items` 与 `children`，条目的链接默认按完全匹配处理。第四个参数传 `true` 可跳过 hash 比较，例如只关心路径的页面。
 
-### decodePath
+### tryDecodePath
 
 ```ts
-decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/100%') // '/100%'
 ```
 
-解码百分号编码的路由路径，遇到非法的转义时返回原始路径，因此坏链接不会抛错。
+解码百分号编码的路由路径。`%2F`、`%23`、`%3F` 等保留字符会保持编码状态，这是整条路径的正确形式；遇到非法的转义时返回原始路径，因此坏链接不会抛错。`normalize()` 依赖它。
 
 以上辅助函数从 `@vuepress/theme-helper/shared` 导出，主题在客户端与服务端都可以使用。
 

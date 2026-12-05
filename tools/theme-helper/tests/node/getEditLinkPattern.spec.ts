@@ -55,6 +55,15 @@ describe(getEditLinkPattern, () => {
     ).toBe('https://github.com/vuepress/ecosystem/edit/main/docs/:path')
   })
 
+  it('should normalize the trailing slash of the repository', () => {
+    expect(
+      getEditLinkPattern({ repo: 'https://github.com/vuepress/ecosystem/' }),
+    ).toBe('https://github.com/vuepress/ecosystem/edit/main/:path')
+    expect(getEditLinkPattern({ repo: 'vuepress/ecosystem/' })).toBe(
+      'https://github.com/vuepress/ecosystem/edit/main/:path',
+    )
+  })
+
   it('should fall back to the generic pattern for an unknown host', () => {
     expect(
       getEditLinkPattern({ repo: 'https://example.com/vuepress/ecosystem' }),

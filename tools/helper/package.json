@@ -54,6 +54,10 @@
       "types": "./dist/client/noopModule.d.ts",
       "default": "./dist/client/noopModule.js"
     },
+    "./packageManager": {
+      "types": "./dist/node/packageManager.d.ts",
+      "default": "./dist/node/packageManager.js"
+    },
     "./colors.css": "./dist/client/styles/colors.css",
     "./message.css": "./dist/client/styles/message.css",
     "./normalize.css": "./dist/client/styles/normalize.css",
@@ -79,7 +83,7 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@vue/shared": "^3.5.46",
+    "@vue/shared": "^3.5.47",
     "@vueuse/core": "catalog:",
     "cheerio": "^1.2.0",
     "fflate": "^0.8.3",

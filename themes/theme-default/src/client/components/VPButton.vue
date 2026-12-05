@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouteLink } from 'vuepress/client'
 
-import { EXTERNAL_URL_RE, normalizeLink } from '../utils/index.js'
+import { isLinkExternal, normalizeLink } from '../utils/index.js'
 
 interface Props {
   tag?: string
@@ -17,9 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'medium',
   theme: 'brand',
 })
-const isExternal = computed(
-  () => !!props.href && EXTERNAL_URL_RE.test(props.href),
-)
+const isExternal = computed(() => isLinkExternal(props.href, props.target))
 const component = computed(() => {
   return props.tag || (props.href ? 'a' : 'button')
 })
@@ -41,6 +39,8 @@ const isInternalRoute = computed(
     class="vp-button no-icon"
     :class="[size, theme]"
     :to="href!"
+    :rel="rel"
+    :target="target"
   >
     <slot>{{ text }}</slot>
   </RouteLink>

@@ -220,6 +220,10 @@ The strategy used to sort search results. When multiple results match, `max` pla
 
 The filename for the output Worker script.
 
+@`workerIdleTimeout` type=number default=`60000`
+
+The idle timeout in milliseconds of the shared search worker. `0` destroys the worker as soon as the search modal is closed, a positive value destroys it once the search modal has been closed for that long, and `Infinity` keeps it alive for the lifetime of the page.
+
 @`hotReload` type=boolean default="Same as the --debug flag status"
 
 Whether to enable hot reloading of the search index in the development server.
