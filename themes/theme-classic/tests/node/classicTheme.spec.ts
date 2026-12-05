@@ -1,10 +1,17 @@
 import path from 'node:path'
 
+import { markdownHintPlugin } from '@vuepress/plugin-markdown-hint'
 import { createTestApp, createTestPage } from '@vuepress/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { ThemeObject } from 'vuepress/core'
 
 import { classicTheme } from '../../src/node/classicTheme.js'
+
+vi.mock(import('@vuepress/plugin-markdown-hint'), () => ({
+  markdownHintPlugin: vi.fn<() => { name: string }>(() => ({
+    name: '@vuepress/plugin-markdown-hint',
+  })),
+}))
 
 const createTheme = (): ThemeObject => classicTheme()
 
@@ -42,6 +49,16 @@ describe(classicTheme, () => {
     )
 
     warn.mockRestore()
+  })
+
+  it('should pass the root hint labels to the markdown hint plugin', () => {
+    classicTheme({ tip: 'Tip', danger: 'Danger' })
+
+    expect(markdownHintPlugin).toHaveBeenCalledWith({
+      locales: {
+        '/': { tip: 'Tip', caution: 'Danger' },
+      },
+    })
   })
 
   it('should only save a string icon into the route meta', async () => {
