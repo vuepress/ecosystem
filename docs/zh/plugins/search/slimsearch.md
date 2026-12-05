@@ -222,6 +222,10 @@ export default defineUserConfig({
 
 输出 Worker 的文件名。
 
+@`workerIdleTimeout` type=number default=`60000`
+
+共享搜索工作线程的空闲超时（毫秒）。`0` 表示搜索弹窗关闭后立即销毁工作线程，正数表示工作线程空闲指定毫秒数后销毁，`Infinity` 表示页面存活期间永不销毁。
+
 @`hotReload` type=boolean default="同 --debug 标志的状态"
 
 是否在开发服务器中启用热重载。

@@ -19,6 +19,7 @@ const createConfig = (
     resultHistoryCount: 5,
     hotKeys,
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
   },
   // only the text used by the search box is needed by this test
   locales: {

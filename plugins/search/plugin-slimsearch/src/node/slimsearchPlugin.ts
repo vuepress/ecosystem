@@ -4,7 +4,11 @@ import {
   fromEntries,
   getFullLocaleConfig,
 } from '@vuepress/helper'
-import { searchLocaleInfo, PathStore } from '@vuepress/search-helper'
+import {
+  PathStore,
+  resolveWorkerIdleTimeout,
+  searchLocaleInfo,
+} from '@vuepress/search-helper'
 import type { SearchIndexStore } from '@vuepress/search-helper'
 import type { Page, PluginFunction } from 'vuepress/core'
 
@@ -58,6 +62,9 @@ export const slimsearchPlugin =
             { key: '/', ctrl: true },
           ],
           worker: options.worker ?? 'slimsearch.worker.js',
+          workerIdleTimeout: resolveWorkerIdleTimeout(
+            options.workerIdleTimeout,
+          ),
         },
       },
 

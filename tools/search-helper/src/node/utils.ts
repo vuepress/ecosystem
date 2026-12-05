@@ -33,3 +33,30 @@ export const getLocaleLanguage = (app: App, localePath: string): string =>
  */
 export const getLocaleChunkName = (locale: string): string =>
   locale.replaceAll('/', '') || 'root'
+
+/**
+ * Resolve the idle timeout of the shared search worker.
+ *
+ * The value is injected to the client through `define`, which JSON serializes
+ * every value, so `Infinity` is encoded as a finite number that the client
+ * keeps the worker alive for, and negative or non-finite values are normalized
+ * to `0`, which destroys the worker as soon as the search modal is closed.
+ *
+ * 解析共享搜索工作线程的空闲超时。
+ *
+ * 该值通过 `define` 注入客户端，而 `define` 会对每个值做 JSON 序列化，因此 `Infinity`
+ * 会被编码为客户端用于「永不终止」的有限数字，负数与非有限值则归一化为 `0`，即搜索弹窗关闭后立即销毁工作线程。
+ *
+ * @default 60000
+ * @param timeout - Idle timeout in milliseconds / 空闲超时（毫秒）
+ * @returns Resolved idle timeout in milliseconds / 解析后的空闲超时（毫秒）
+ */
+export const resolveWorkerIdleTimeout = (timeout?: number): number => {
+  if (timeout === undefined) return 60_000
+  // `Infinity` can not survive `JSON.stringify`; the client treats any value
+  // above the maximum timer delay as "never terminate"
+  if (timeout === Number.POSITIVE_INFINITY) return Number.MAX_SAFE_INTEGER
+  if (!Number.isFinite(timeout)) return 0
+
+  return Math.max(0, timeout)
+}

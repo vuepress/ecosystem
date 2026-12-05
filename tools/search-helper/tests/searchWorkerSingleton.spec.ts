@@ -1,18 +1,24 @@
 // @vitest-environment happy-dom
+// oxlint-disable vitest/no-hooks -- the fake timers and the shared worker are reset after each test
 import { flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress } from '@vuepress/test-utils/client'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { defineClientConfig } from 'vuepress/client'
 
 import SearchModal from '../src/client/components/SearchModal.js'
 import { useActiveState } from '../src/client/composables/index.js'
-import type { SearchClientConfig } from '../src/client/define.js'
+import type {
+  SearchClientConfig,
+  SearchClientOptions,
+} from '../src/client/define.js'
 import { setSearchClientConfig } from '../src/client/define.js'
 import { injectSearchConfig } from '../src/client/helpers/index.js'
 import {
+  cancelWorkerIdleTermination,
   getSearchWorker,
+  scheduleWorkerIdleTermination,
   terminateSearchWorker,
 } from '../src/client/utils/index.js'
 
@@ -53,7 +59,9 @@ class MockWorker {
   }
 }
 
-const createConfig = (): SearchClientConfig => ({
+const createConfig = (
+  options: Partial<SearchClientOptions> = {},
+): SearchClientConfig => ({
   options: {
     searchDelay: 150,
     suggestDelay: 0,
@@ -61,6 +69,8 @@ const createConfig = (): SearchClientConfig => ({
     resultHistoryCount: 5,
     hotKeys: [],
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
+    ...options,
   },
   locales: {
     '/': {
@@ -131,11 +141,12 @@ const firstWorker = (): MockWorker => {
 
 // tests run without hooks on purpose: every one of them starts from a clean
 // state, so that a failing test cannot affect the following one
-const prepare = (): void => {
+const prepare = (config: SearchClientConfig = createConfig()): void => {
   terminateSearchWorker()
+  cancelWorkerIdleTermination()
   MockWorker.instances = []
   vi.stubGlobal('Worker', MockWorker)
-  setSearchClientConfig(createConfig())
+  setSearchClientConfig(config)
   useActiveState()[1](false)
 
   container?.remove()
@@ -275,5 +286,174 @@ describe('shared search worker', () => {
 
     expect(nextWorker).not.toBe(worker)
     expect(countWorkers()).toBe(2)
+  })
+})
+
+describe('shared search worker idle timeout', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    terminateSearchWorker()
+    cancelWorkerIdleTermination()
+    vi.useRealTimers()
+    MockWorker.instances = []
+    container?.remove()
+    container = undefined
+    document.body.style.overflow = ''
+  })
+
+  it('should terminate the worker immediately when the idle timeout is 0', () => {
+    prepare()
+
+    const worker = getSearchWorker()
+
+    scheduleWorkerIdleTermination(0)
+
+    expect(firstWorker().terminated).toBe(true)
+
+    // the next search creates a fresh worker
+    expect(getSearchWorker()).not.toBe(worker)
+    expect(countWorkers()).toBe(2)
+  })
+
+  it('should terminate the worker after the idle timeout', () => {
+    prepare()
+
+    getSearchWorker()
+
+    scheduleWorkerIdleTermination(1000)
+
+    vi.advanceTimersByTime(999)
+
+    expect(firstWorker().terminated).toBe(false)
+
+    vi.advanceTimersByTime(1)
+
+    expect(firstWorker().terminated).toBe(true)
+  })
+
+  it('should cancel a pending idle termination', () => {
+    prepare()
+
+    const worker = getSearchWorker()
+
+    scheduleWorkerIdleTermination(1000)
+    cancelWorkerIdleTermination()
+    vi.advanceTimersByTime(5000)
+
+    expect(firstWorker().terminated).toBe(false)
+    expect(getSearchWorker()).toBe(worker)
+  })
+
+  it('should never terminate the worker when the idle timeout is Infinity', () => {
+    prepare()
+
+    const worker = getSearchWorker()
+
+    scheduleWorkerIdleTermination(Number.POSITIVE_INFINITY)
+    vi.advanceTimersByTime(10 ** 9)
+
+    expect(firstWorker().terminated).toBe(false)
+    expect(getSearchWorker()).toBe(worker)
+  })
+
+  it('should terminate the worker after the configured idle timeout when the modal closes', async () => {
+    prepare(createConfig({ workerIdleTimeout: 1000 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    expect(countWorkers()).toBe(1)
+
+    await setModalActive(false)
+
+    vi.advanceTimersByTime(1000)
+
+    expect(firstWorker().terminated).toBe(true)
+
+    await cleanup(wrapper)
+  })
+
+  it('should destroy the worker as soon as the modal closes when the idle timeout is 0', async () => {
+    prepare(createConfig({ workerIdleTimeout: 0 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    await setModalActive(false)
+
+    expect(firstWorker().terminated).toBe(true)
+
+    await cleanup(wrapper)
+  })
+
+  it('should cancel the idle termination when the modal is reopened', async () => {
+    prepare(createConfig({ workerIdleTimeout: 1000 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    const worker = firstWorker()
+
+    await setModalActive(false)
+    vi.advanceTimersByTime(500)
+    await setModalActive(true)
+
+    vi.advanceTimersByTime(5000)
+
+    expect(countWorkers()).toBe(1)
+    expect(firstWorker()).toBe(worker)
+    expect(firstWorker().terminated).toBe(false)
+
+    await cleanup(wrapper)
+  })
+
+  it('should rebuild the worker on the next interaction after the idle termination', async () => {
+    prepare(createConfig({ workerIdleTimeout: 1000 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    await setModalActive(false)
+    vi.advanceTimersByTime(1000)
+
+    expect(firstWorker().terminated).toBe(true)
+
+    await setModalActive(true)
+    await flushPromises()
+
+    const [terminatedWorker, nextWorker] = MockWorker.instances
+
+    expect(terminatedWorker?.terminated).toBe(true)
+    expect(nextWorker?.terminated).toBe(false)
+
+    await cleanup(wrapper)
+  })
+
+  it('should terminate the worker after the idle timeout when the modal is unmounted', async () => {
+    prepare(createConfig({ workerIdleTimeout: 1000 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    wrapper.unmount()
+
+    vi.advanceTimersByTime(1000)
+
+    expect(firstWorker().terminated).toBe(true)
+
+    await cleanup()
   })
 })

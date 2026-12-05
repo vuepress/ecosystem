@@ -4,7 +4,11 @@ import {
   fromEntries,
   getFullLocaleConfig,
 } from '@vuepress/helper'
-import { PathStore, searchLocaleInfo } from '@vuepress/search-helper'
+import {
+  PathStore,
+  resolveWorkerIdleTimeout,
+  searchLocaleInfo,
+} from '@vuepress/search-helper'
 import type { Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndexStore } from '../shared/index.js'
@@ -57,6 +61,9 @@ export const oramaPlugin =
             { key: '/', ctrl: true },
           ],
           worker: options.worker ?? 'orama.worker.js',
+          workerIdleTimeout: resolveWorkerIdleTimeout(
+            options.workerIdleTimeout,
+          ),
         },
       },
 

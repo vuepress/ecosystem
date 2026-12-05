@@ -1,3 +1,4 @@
+import { getSearchClientConfig } from '../define.js'
 import type { SearchWorker } from './createSearchWorker.js'
 import { createSearchWorker } from './createSearchWorker.js'
 
@@ -14,6 +15,80 @@ import { createSearchWorker } from './createSearchWorker.js'
 export type SharedSearchWorker = Omit<SearchWorker, 'terminate'>
 
 let sharedWorker: SearchWorker | null = null
+let idleTimer: ReturnType<typeof setTimeout> | null = null
+
+// Browsers fire a timer immediately when its delay exceeds this value, so a
+// longer idle timeout must be treated as "never terminate" instead of being
+// scheduled. `Infinity` is injected to the client as `Number.MAX_SAFE_INTEGER`,
+// because `define` values are JSON serialized.
+const MAX_TIMER_DELAY = 2_147_483_647
+
+/**
+ * Cancel a pending termination of the shared search worker
+ *
+ * 取消共享搜索工作线程待执行的终止
+ */
+export const cancelWorkerIdleTermination = (): void => {
+  if (idleTimer == null) return
+
+  clearTimeout(idleTimer)
+  idleTimer = null
+}
+
+/**
+ * Terminate the shared search worker and reset it
+ *
+ * 终止共享的搜索工作线程并重置
+ *
+ * The next `getSearchWorker` call creates a new worker, and a pending idle
+ * termination is canceled.
+ *
+ * 下一次调用 `getSearchWorker` 时会创建新的工作线程，待执行的空闲终止会被取消。
+ */
+export const terminateSearchWorker = (): void => {
+  cancelWorkerIdleTermination()
+
+  const worker = sharedWorker
+
+  sharedWorker = null
+  worker?.terminate()
+}
+
+/**
+ * Terminate the shared search worker after it has been idle for a while
+ *
+ * A pending timer is replaced. `0` terminates the worker immediately, a
+ * positive value waits for that many milliseconds, and a value above the
+ * maximum timer delay (which is how `Infinity` is injected on the client entry)
+ * keeps the worker alive forever.
+ *
+ * 共享搜索工作线程空闲一段时间后终止
+ *
+ * 待执行的计时器会被替换。`0` 表示立即终止工作线程，正数表示等待相应毫秒数，超过计时器最大延时的值（`Infinity`
+ * 在客户端入口中以此形式注入）表示工作线程永不终止。
+ *
+ * @param timeout - Idle timeout in milliseconds 空闲超时（毫秒）
+ */
+export const scheduleWorkerIdleTermination = (
+  timeout: number = getSearchClientConfig().options.workerIdleTimeout,
+): void => {
+  cancelWorkerIdleTermination()
+
+  // Nothing to terminate: the worker is created when it is really needed
+  if (!sharedWorker) return
+
+  if (!Number.isFinite(timeout) || timeout > MAX_TIMER_DELAY) return
+
+  if (timeout <= 0) {
+    terminateSearchWorker()
+    return
+  }
+
+  idleTimer = setTimeout(() => {
+    idleTimer = null
+    terminateSearchWorker()
+  }, timeout)
+}
 
 /**
  * Get the shared search worker, creating it on first use
@@ -45,20 +120,4 @@ export const getSearchWorker = (): SharedSearchWorker => {
   }
 
   return sharedWorker
-}
-
-/**
- * Terminate the shared search worker and reset it
- *
- * 终止共享的搜索工作线程并重置
- *
- * The next `getSearchWorker` call creates a new worker.
- *
- * 下一次调用 `getSearchWorker` 时会创建新的工作线程。
- */
-export const terminateSearchWorker = (): void => {
-  const worker = sharedWorker
-
-  sharedWorker = null
-  worker?.terminate()
 }

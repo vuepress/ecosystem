@@ -120,6 +120,21 @@ export interface OramaPluginOptions extends SearchPluginOptions {
   worker?: string
 
   /**
+   * Idle timeout of the shared search worker in milliseconds
+   *
+   * `0` destroys the worker as soon as the search modal is closed, a positive
+   * value destroys it after that many milliseconds of inactivity, and
+   * `Infinity` keeps it alive for the lifetime of the page.
+   *
+   * 共享搜索工作线程的空闲超时（毫秒）
+   *
+   * `0` 表示搜索弹窗关闭后立即销毁工作线程，正数表示工作线程空闲指定毫秒数后销毁，`Infinity` 表示页面存活期间永不销毁。
+   *
+   * @default 60000
+   */
+  workerIdleTimeout?: number
+
+  /**
    * Whether enable hmr
    *
    * 是否启用 hmr
