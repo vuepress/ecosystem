@@ -590,7 +590,7 @@ The text of the "skip to content" link, which is the first focusable element of 
 :::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-The theme config of each language. The key is the locale path and the value contains any theme option plus the language information `label`, `lang`, `dir` and `link`.
+The theme config of each language. The key is the route locale path and the value contains any theme option plus the language information `label` and `dir`. The language and the routes of a locale are declared by the site `locales`.
 
 The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`) cannot be set per locale, they are read from the root theme config.
 

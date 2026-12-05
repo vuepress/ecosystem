@@ -10,8 +10,8 @@ const siteLocales = {
 }
 
 const themeLocales = {
-  '/': { label: 'English', lang: 'en-US' },
-  '/zh/': { label: '中文', lang: 'zh-CN', link: '/zh/' },
+  '/': { label: 'English' },
+  '/zh/': { label: '中文' },
 }
 
 const guideRoutes: Record<string, TestRouteOptions> = {

@@ -23,11 +23,27 @@ export type LocaleConfig<T = any> = Record<
     /** The label of the locale in the locale menu / 语言菜单中该语言的标签 */
     label?: string
 
-    /** The link of the locale menu item / 语言菜单中该语言的链接 */
-    link?: string
+    /**
+     * Use the locale key instead: the language menu links to the route locale
+     * path of the language, which is the key of the locale. If a language lives
+     * at another URL, use that path as the key.
+     *
+     * 请改用语言键：语言菜单会跳转到该语言的路由语言路径，即语言的键。 如果某种语言挂在其他 URL 下，请把该路径用作键。
+     *
+     * @deprecated Use the locale key instead / 请改用语言键
+     */
+    link?: never
 
-    /** The `lang` attribute of the locale / 该语言的 `lang` 属性 */
-    lang?: string
+    /**
+     * Use the `locales` option of the site instead: the language of a locale is
+     * declared by `locales.<path>.lang` in the VuePress config.
+     *
+     * 请改用站点配置的 `locales`：语言由站点 `locales.<path>.lang` 声明。
+     *
+     * @deprecated Use the `locales` option of the site instead / 请改用站点配置的
+     *   `locales`。
+     */
+    lang?: never
 
     /** The text direction of the locale / 该语言的文本方向 */
     dir?: 'ltr' | 'rtl' | 'auto'
