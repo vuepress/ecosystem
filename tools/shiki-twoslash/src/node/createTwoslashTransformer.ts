@@ -146,7 +146,7 @@ export const createTwoslashTransformer = async (
 
       if (transformers) {
         const cleanupIndex = transformers.findIndex(
-          ({ name }) => name === 'vuepress:clean-up',
+          ({ name }) => name === 'vuepress:cleanup',
         )
 
         if (cleanupIndex !== -1) transformers.splice(cleanupIndex, 1)
