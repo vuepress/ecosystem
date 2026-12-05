@@ -4,6 +4,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import type { ShikiTwoslashOptions } from '@vuepress/shiki-twoslash'
+import type { ShikiTransformer } from 'shiki'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -22,6 +23,28 @@ const runPostprocess = (
       html: string,
     ) => string
   ).call({ meta }, html)
+
+const runPreprocess = (
+  transformer: Awaited<ReturnType<typeof createTwoslashTransformer>>,
+  transformers: ShikiTransformer[],
+  rawMeta: string,
+): string | void =>
+  (
+    transformer.preprocess as unknown as (
+      this: { options: { lang: string; meta: Record<string, unknown> } },
+      code: string,
+      preprocessOptions: {
+        transformers: ShikiTransformer[]
+        meta: Record<string, unknown>
+      },
+    ) => string | void
+  ).call(
+    // Use a language that is not supported by twoslash, so that the twoslash
+    // preprocess step is skipped and only the transformer list is touched.
+    { options: { lang: 'python', meta: { __raw: rawMeta } } },
+    'print("hello")',
+    { transformers, meta: { __raw: rawMeta } },
+  )
 
 describe(createTwoslashTransformer, () => {
   it('returns a transformer named vuepress:twoslash', async () => {
@@ -52,6 +75,44 @@ describe(createTwoslashTransformer, () => {
     expect(
       runPostprocess(transformer, { twoslash: true }, '<pre>{ a: 1 }</pre>'),
     ).toBe('<pre>&#123; a: 1 }</pre>')
+  })
+
+  it('drops the cleanup transformer only for triggered blocks', async () => {
+    const transformer = await createTwoslashTransformer()
+    const cleanupTransformer: ShikiTransformer = {
+      name: 'vuepress:cleanup',
+      pre(node) {
+        delete node.properties.tabindex
+      },
+    }
+
+    const triggered = [cleanupTransformer]
+    runPreprocess(transformer, triggered, 'twoslash')
+
+    expect(triggered).not.toContain(cleanupTransformer)
+
+    const untriggered = [cleanupTransformer]
+    runPreprocess(transformer, untriggered, '')
+
+    expect(untriggered).toContain(cleanupTransformer)
+  })
+
+  it('drops the v-pre transformer only for triggered blocks', async () => {
+    const transformer = await createTwoslashTransformer()
+    const vPreTransformer: ShikiTransformer = {
+      name: 'vuepress:v-pre',
+      pre() {},
+    }
+
+    const triggered = [vPreTransformer]
+    runPreprocess(transformer, triggered, 'twoslash')
+
+    expect(triggered).not.toContain(vPreTransformer)
+
+    const untriggered = [vPreTransformer]
+    runPreprocess(transformer, untriggered, '')
+
+    expect(untriggered).toContain(vPreTransformer)
   })
 
   it('leaves braces untouched when the block was not processed by twoslash', async () => {

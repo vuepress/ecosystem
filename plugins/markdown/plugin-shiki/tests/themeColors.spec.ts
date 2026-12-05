@@ -186,6 +186,15 @@ describe(prepareClientConfigFile, () => {
     expect(content).not.toContain('nord.light.css')
   })
 
+  it('should import the notation highlight style only once', async () => {
+    const content = await prepareClientConfigFile(createApp(), {
+      highlightLines: true,
+      notationHighlight: true,
+    })
+
+    expect(content.match(/notation-highlight\.css/gu)).toHaveLength(1)
+  })
+
   it('should use the default theme when none is given', async () => {
     const content = await prepareClientConfigFile(createApp(), {})
 
