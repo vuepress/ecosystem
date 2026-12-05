@@ -4,15 +4,10 @@ import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
 import type { OutlineItem } from '../../shared/index.js'
-import {
-  useBodyScrollLock,
-  useOutlineLabel,
-  useThemeI18n,
-} from '../composables/index.js'
+import { useBodyScrollLock, useThemeI18n } from '../composables/index.js'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
 const i18n = useThemeI18n()
-const outlineLabel = useOutlineLabel()
 const props = defineProps<{
   headers: OutlineItem[]
   navHeight: number
@@ -86,7 +81,7 @@ const scrollToTop = () => {
       :class="{ open }"
       @click="toggle"
     >
-      <span class="menu-text">{{ outlineLabel }}</span>
+      <span class="menu-text">{{ i18n.outlineLabel }}</span>
       <span class="vpi-chevron-right icon" aria-hidden="true" />
     </button>
     <button v-else type="button" @click="scrollToTop">

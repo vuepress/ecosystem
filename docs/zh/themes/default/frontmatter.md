@@ -260,9 +260,9 @@ const members = [
 以下字段可以针对单个页面覆盖主题配置项：
 
 ::: fields
-@`outline` type=`Outline | Outline['level'] | false`
+@`outline` type=`Outline['level'] | false`
 
-大纲的标题级别与标题。页面级 `outline.label` 会覆盖主题的标题。见 [outline](./config.md#page)。
+大纲的标题级别。见 [outline](./config.md#page)。
 
 @`aside` type=`boolean | 'left'`
 

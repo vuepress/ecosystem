@@ -1,10 +1,9 @@
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
-import { computed, type ComputedRef } from 'vue'
+import { computed } from 'vue'
 import { useSiteLocaleData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 import type { ThemeI18n } from '../../shared/locales.js'
-import { useThemePageFrontmatter } from './useThemePageData.js'
 
 /**
  * I18n of the theme injected by the theme at build time
@@ -45,23 +44,6 @@ const resolveInjectedI18n = (lang: string): ThemeI18n => {
     // keeps a build that misses the define from crashing.
     ({} as ThemeI18n)
   )
-}
-
-/**
- * Resolve the label of an outline config
- *
- * 解析大纲配置的标签
- *
- * @param outline - Outline config / 大纲配置
- * @returns The outline label / 大纲标签
- */
-const resolveOutlineLabel = (
-  outline: ThemeConfig['outline'],
-): string | undefined => {
-  if (!outline || typeof outline !== 'object' || Array.isArray(outline))
-    return undefined
-
-  return outline.label
 }
 
 /**
@@ -108,7 +90,10 @@ export const useThemeI18n = () => {
         typeof docFooter?.prev === 'string' ? docFooter.prev : undefined,
       docFooterNext:
         typeof docFooter?.next === 'string' ? docFooter.next : undefined,
-      outlineLabel: resolveOutlineLabel(outline),
+      outlineLabel:
+        typeof outline === 'object' && !Array.isArray(outline)
+          ? outline.label
+          : undefined,
       notFoundTitle: notFound?.title,
       notFoundQuote: notFound?.quote,
       notFoundLinkText: notFound?.linkText,
@@ -122,26 +107,4 @@ export const useThemeI18n = () => {
       ),
     }
   })
-}
-
-/**
- * Resolve the outline label of the current page
- *
- * 解析当前页面的大纲标签
- *
- * The label set by the page frontmatter takes precedence over the theme options
- * and the built-in translation.
- *
- * 页面 frontmatter 设置的标签优先于主题选项与内置翻译。
- *
- * @returns The outline label / 大纲标签
- */
-export const useOutlineLabel = (): ComputedRef<string> => {
-  const frontmatter = useThemePageFrontmatter()
-  const i18n = useThemeI18n()
-
-  return computed(
-    () =>
-      resolveOutlineLabel(frontmatter.value.outline) ?? i18n.value.outlineLabel,
-  )
 }
