@@ -52,6 +52,18 @@ describe(copyrightPlugin, () => {
     ).resolves.toBeUndefined()
   })
 
+  it('should fall back to the global author and license when a getter returns undefined', async () => {
+    await expect(
+      getPageCopyrightData({
+        author: 'Global Author',
+        // a getter written in JavaScript may return `undefined` by accident
+        // @ts-expect-error -- out of the declared `string | null` type
+        authorGetter: () => undefined,
+        license: 'MIT',
+      }),
+    ).resolves.toBeUndefined()
+  })
+
   it('should save the copyright text of the page', async () => {
     await expect(
       getPageCopyrightData({

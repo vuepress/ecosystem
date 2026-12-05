@@ -39,9 +39,11 @@ export default {
 
 你可以通过插件的 `author` 和 `license` 选项设置全局作者和协议信息。
 
-如果文档的不同部分拥有不同的作者和协议，你可以通过 `authorGetter` 和 `licenseGetter` 传入一个使用当前页面对象作为参数的函数 `(page: Page) => string | null` 并通过它返回相应信息，或返回 `null` 以在该页面省略作者/协议信息。
+如果文档的不同部分拥有不同的作者和协议，你可以通过 `authorGetter` 和 `licenseGetter` 传入一个使用当前页面对象作为参数的函数 `(page: Page) => string | null` 并通过它返回相应信息，或返回 `null` 或空字符串以在该页面省略作者/协议信息。
 
 插件会默认通过模板从作者、协议和页面链接生成版权信息，并在复制时追加。如果你认为这不够灵活，你可以设置 `copyrightGetter` 返回一个完全由你自定义的版权信息，或返回 null 以使用默认模板。
+
+版权信息会以纯文本形式复制：写入 HTML 剪贴板的内容会进行转义，其中的 HTML 会作为普通字符保留。
 
 ### 禁用复制和选择 {#disabling-copy-and-selection}
 
@@ -63,11 +65,11 @@ export default {
 
 @`authorGetter` type=`(page: Page) => string | null`
 
-作者信息获取器。它以当前页面对象作为参数，返回作者信息。返回 `null` 或空字符串会清除该页面的全局 `author`。
+作者信息获取器。它以当前页面对象作为参数，返回作者信息。返回 `null` 或空字符串时，该页面不会使用全局设置的 `author`。
 
 @`licenseGetter` type=`(page: Page) => string | null`
 
-协议信息获取器。它以当前页面对象作为参数，返回协议信息。返回 `null` 或空字符串会清除该页面的全局 `license`。
+协议信息获取器。它以当前页面对象作为参数，返回协议信息。返回 `null` 或空字符串时，该页面不会使用全局设置的 `license`。
 
 @`copyrightGetter` type=`(page: Page) => string | null`
 
