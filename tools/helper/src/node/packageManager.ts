@@ -218,19 +218,25 @@ export const getPackageManagerSetting = (
 }
 
 const getLockFileTypeInDir = (dir: string): DetectedPackageManager | null => {
+  // Maintained package managers come first. Yarn Classic reached its end of
+  // life and has known security vulnerabilities, so it is only reported when
+  // no maintained package manager can be detected.
   if (existsSync(path.resolve(dir, PNPM_LOCK))) return 'pnpm'
 
   const yarnLock = path.resolve(dir, YARN_LOCK)
+  let isYarnClassic = false
 
   if (existsSync(yarnLock)) {
     try {
-      return readFileSync(yarnLock, 'utf-8').includes(YARN_CLASSIC_LOCKFILE)
-        ? 'yarn1'
-        : 'yarn'
+      isYarnClassic = readFileSync(yarnLock, 'utf-8').includes(
+        YARN_CLASSIC_LOCKFILE,
+      )
     } catch {
       // An unreadable lock file cannot be told apart, so assume Yarn Berry
-      return 'yarn'
+      isYarnClassic = false
     }
+
+    if (!isYarnClassic) return 'yarn'
   }
 
   if (
@@ -241,18 +247,21 @@ const getLockFileTypeInDir = (dir: string): DetectedPackageManager | null => {
 
   if (existsSync(path.resolve(dir, NPM_LOCK))) return 'npm'
 
-  return null
+  return isYarnClassic ? 'yarn1' : null
 }
 
 /**
  * Get the type of lock file
  *
- * The content of `yarn.lock` is checked to tell Yarn Classic and Yarn Berry
- * apart.
+ * Within a directory, the lock files of the maintained package managers are
+ * checked in the order pnpm, Yarn Berry, Bun and npm. The content of
+ * `yarn.lock` is checked to tell Yarn Berry and Yarn Classic apart, and Yarn
+ * Classic is only reported when no maintained package manager is detected.
  *
  * 获取锁文件的类型
  *
- * 会检查 `yarn.lock` 的内容，以区分 Yarn 经典版和 Yarn Berry。
+ * 在同一个目录中，按 pnpm、Yarn Berry、Bun、npm 的顺序检查仍在维护的包管理器的锁文件。会检查 `yarn.lock` 的内容，以区分
+ * Yarn Berry 与 Yarn 经典版，并且只有在没有检测到仍在维护的包管理器时才会返回 Yarn 经典版。
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -301,9 +310,16 @@ export const getTypeofLockFile = (
  * The `packageManager` field of package.json is checked first, then the lock
  * file, and finally the globally installed package managers.
  *
+ * The `packageManager` field always wins over the lock file. Among the lock
+ * files, pnpm, Yarn Berry, Bun and npm are preferred over Yarn Classic, which
+ * reached its end of life.
+ *
  * 检测当前项目使用的包管理器
  *
  * 优先检查 package.json 的 `packageManager` 字段，然后是锁文件，最后是全局安装的包管理器。
+ *
+ * `packageManager` 字段总是优先于锁文件。在锁文件之间，优先使用 pnpm、Yarn Berry、Bun 和 npm，而不是已经停止维护的
+ * Yarn 经典版。
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
