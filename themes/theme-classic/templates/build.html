@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" data-color-mode="auto" data-color-mode-switch="true">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -19,17 +19,31 @@
       }
     </style>
     <script>
-      const useChoice = localStorage.getItem('vuepress-color-scheme')
-      const systemStatus =
-        'matchMedia' in window
-          ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          : false
+      ;(() => {
+        const root = document.documentElement
+        // `colorMode` and `colorModeSwitch` are injected into this template at
+        // build time, so the very first paint can follow the theme options
+        const colorMode = root.dataset.colorMode || 'auto'
+        const colorModeSwitch = root.dataset.colorModeSwitch !== 'false'
+        const prefersDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches
+        let isDark = false
 
-      if (useChoice === 'light') {
-        document.documentElement.dataset.theme = 'light'
-      } else if (useChoice === 'dark' || systemStatus) {
-        document.documentElement.dataset.theme = 'dark'
-      }
+        if (!colorModeSwitch) {
+          // switching is disabled, the mode is not a preference
+          isDark = colorMode === 'dark'
+        } else {
+          // the stored preference falls back to the configured mode, and
+          // `auto` follows the system
+          const preference =
+            localStorage.getItem('vuepress-color-scheme') || colorMode
+
+          isDark = preference === 'auto' ? prefersDark : preference === 'dark'
+        }
+
+        root.dataset.theme = isDark ? 'dark' : 'light'
+      })()
     </script>
     <!--vuepress-ssr-head-->
     <!--vuepress-ssr-styles-->
