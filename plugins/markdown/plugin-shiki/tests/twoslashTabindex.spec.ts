@@ -10,16 +10,15 @@ const highlight = async (meta: string): Promise<string> => {
     langs: ['python'],
     themes: ['nord'],
   })
-  const twoslashTransformer = (await createTwoslashTransformer()) as
-    | ShikiTransformer
-    | undefined
+  const twoslashTransformer =
+    (await createTwoslashTransformer()) as ShikiTransformer
 
   try {
     return highlighter.codeToHtml('print("hello")', {
       lang: 'python',
       theme: 'nord',
       meta: { __raw: meta },
-      transformers: [...getTransformers({}), twoslashTransformer!],
+      transformers: [...getTransformers({}), twoslashTransformer],
     })
   } finally {
     highlighter.dispose()

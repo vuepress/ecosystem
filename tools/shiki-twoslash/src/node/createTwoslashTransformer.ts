@@ -145,7 +145,8 @@ export const createTwoslashTransformer = async (
       const { transformers } = preprocessOptions
 
       // Only the blocks rendered by twoslash keep their `tabindex`, plain code
-      // blocks must still be cleaned up.
+      // blocks must still be cleaned up. The trigger check mirrors the v-pre
+      // one, so a block without the trigger marker is left untouched.
       if (
         transformers &&
         (!explicitTrigger ||
