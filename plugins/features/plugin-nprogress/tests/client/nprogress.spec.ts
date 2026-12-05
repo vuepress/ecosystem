@@ -78,6 +78,8 @@ describe('nprogress', () => {
     try {
       nprogress.start()
       nprogress.done(true)
+      // the fade-out has already started to hide the bar
+      await vi.advanceTimersByTimeAsync(250)
       // a new navigation starts while the finished progress is still fading out
       nprogress.start()
 
@@ -86,6 +88,9 @@ describe('nprogress', () => {
       await vi.advanceTimersByTimeAsync(600)
 
       expect(nprogress.isRendered()).toBe(true)
+      expect(
+        document.querySelector<HTMLElement>('#nprogress')!.style.opacity,
+      ).not.toBe('0')
       expect(document.querySelector('#nprogress [role="bar"]')).not.toBeNull()
     } finally {
       cleanup(nprogress)
