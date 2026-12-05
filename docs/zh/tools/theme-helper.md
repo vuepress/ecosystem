@@ -474,13 +474,14 @@ const active = hasActiveLink('guide/install.html', '', sidebarItems)
 
 遍历侧边栏条目，返回其中是否有激活的链接。子项字段同时支持 `items` 与 `children`，条目的链接默认按完全匹配处理。第四个参数传 `true` 可跳过 hash 比较，例如只关心路径的页面。
 
-### decodePath
+### tryDecodePath
 
 ```ts
-decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/100%') // '/100%'
 ```
 
-解码百分号编码的路由路径，遇到非法的转义时返回原始路径，因此坏链接不会抛错。
+解码百分号编码的路由路径。`%2F`、`%23`、`%3F` 等保留字符会保持编码状态，这是整条路径的正确形式；遇到非法的转义时返回原始路径，因此坏链接不会抛错。`normalize()` 依赖它。
 
 以上辅助函数从 `@vuepress/theme-helper/shared` 导出，主题在客户端与服务端都可以使用。
 
