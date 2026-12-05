@@ -1,3 +1,4 @@
+export * from './getActiveSidebarItem.js'
 export * from './isActiveSidebarItem.js'
 export * from './resolveAutoLink.js'
 export * from './resolveEditLink.js'
