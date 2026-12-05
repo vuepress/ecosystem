@@ -120,7 +120,11 @@ onContentUpdated((reason) => {
     @touchend="onTouchEnd"
   >
     <slot name="navbar">
-      <VPNavbar v-if="shouldShowNavbar" @toggle-sidebar="toggleSidebar">
+      <VPNavbar
+        v-if="shouldShowNavbar"
+        :open="isSidebarOpen"
+        @toggle-sidebar="toggleSidebar"
+      >
         <template #before>
           <slot name="navbar-before" />
         </template>

@@ -33,7 +33,7 @@
     "@vuepress/test-utils": "workspace:*",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "cross-env": "^10.1.0",
-    "cssnano": "^9.9.0",
+    "cssnano": "^10.0.0",
     "happy-dom": "^21.0.4",
     "html-minifier-terser": "^7.2.0",
     "husky": "^9.1.7",
@@ -69,7 +69,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.25.1",
+      "version": "12.26.0",
       "onFail": "download"
     },
     "runtime": {
