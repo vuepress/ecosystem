@@ -1,3 +1,6 @@
+/* The button is a control overlaid on the LTR code content, so it is pinned to
+   the physical top right corner of the code block and never mirrors with the
+   document direction. */
 .vp-copy-code-button {
   position: absolute;
   top: 0.5em;

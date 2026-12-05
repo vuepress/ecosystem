@@ -126,6 +126,15 @@ export default defineConfig({
       ...createSourceAliases(pluginPackages),
       ...createSourceAliases(themePackages),
       ...createSourceAliases(toolPackages),
+      // Node.js sub-path entries are resolved from source as well, so that a
+      // package importing them does not need a build step in unit tests
+      {
+        find: /^@vuepress\/helper\/packageManager$/u,
+        replacement: path.resolve(
+          __dirname,
+          './tools/helper/src/node/packageManager.ts',
+        ),
+      },
     ],
   },
   test: {

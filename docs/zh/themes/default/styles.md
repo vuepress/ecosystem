@@ -10,7 +10,7 @@ icon: paintbrush-vertical
 
 客户端入口按以下顺序导入主题的样式：
 
-1. Inter Web 字体和 `--vp-font-family-*` 变量。
+1. 自托管的 Inter 网络字体（`@font-face` 规则）。
 2. `@vuepress/helper` 的共享颜色变量。
 3. `vars.css` —— 主题的变量。
 4. `base.css` —— 重置样式和共享规则。
@@ -163,7 +163,7 @@ icon: paintbrush-vertical
 ::: fields
 @`--font-family` type=string default=`'Inter', -apple-system, blinkmacsystemfont, sans-serif, …, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`
 
-文本的字体族。客户端入口会从 Google Fonts 加载 Inter 网络字体，并声明该字体的自托管子集。
+文本的字体族。客户端入口通过本地 `@font-face` 声明自托管的 Inter 网络字体，不会从第三方 CDN 加载字体。
 
 @`--font-family-mono` type=string default=`'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace`
 

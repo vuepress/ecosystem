@@ -24,8 +24,8 @@ div[class*='language-'] {
     content: attr(data-ext);
 
     position: absolute;
-    inset-inline-end: 1em;
     top: 0.8em;
+    right: 1em;
     z-index: 3;
 
     color: var(--code-c-text);
@@ -33,6 +33,12 @@ div[class*='language-'] {
     font-size: 0.75rem;
   }
 
+  /* The code block is an LTR island: the code content (pre/code below) and the
+     chrome overlaid on it (language label, line number gutter, copy button,
+     collapsed toggle, notation/diff markers, twoslash decorations) are always
+     laid out left to right with physical `left`/`right` positions, even on RTL
+     pages. Only the UI outside the code frame (title bar text, navigation,
+     sidebar, search, page layout) follows the document direction. */
   pre {
     position: relative;
     z-index: 1;
@@ -45,6 +51,9 @@ div[class*='language-'] {
     font-size: var(--code-font-size);
     font-family: var(--code-font-family);
     line-height: var(--code-line-height);
+    text-align: left;
+    direction: ltr;
+    unicode-bidi: isolate;
 
     code {
       display: block;
@@ -57,6 +66,8 @@ div[class*='language-'] {
       background-color: transparent !important;
       color: var(--code-c-text);
 
+      text-align: left;
+      direction: ltr;
       overflow-wrap: unset;
 
       -webkit-font-smoothing: auto;

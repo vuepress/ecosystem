@@ -32,6 +32,15 @@ describe(getPackageManagerSetting, () => {
     ).toBe('yarn')
   })
 
+  it('should be yarn for yarn classic', () => {
+    expect(
+      getPackageManagerSetting(
+        path.resolve(fixtures, 'config/yarn-classic'),
+        false,
+      ),
+    ).toBe('yarn')
+  })
+
   it('should be pnpm', () => {
     expect(
       getPackageManagerSetting(path.resolve(fixtures, 'config/pnpm')),
@@ -99,6 +108,15 @@ describe(getTypeofLockFile, () => {
     )
   })
 
+  it('should be yarn for the yarn classic lock file', () => {
+    expect(
+      getTypeofLockFile(
+        path.resolve(fixtures, 'lock-file/yarn-classic'),
+        false,
+      ),
+    ).toBe('yarn')
+  })
+
   it('should be pnpm', () => {
     expect(getTypeofLockFile(path.resolve(fixtures, 'lock-file/pnpm'))).toBe(
       'pnpm',
@@ -133,6 +151,15 @@ describe(getPackageManager, () => {
     expect(getPackageManager(path.resolve(fixtures, 'lock-file/yarn'))).toBe(
       'yarn',
     )
+  })
+
+  it('should be yarn for a yarn classic project', () => {
+    expect(
+      getPackageManager(path.resolve(fixtures, 'config/yarn-classic')),
+    ).toBe('yarn')
+    expect(
+      getPackageManager(path.resolve(fixtures, 'lock-file/yarn-classic')),
+    ).toBe('yarn')
   })
 
   it('should be pnpm', () => {

@@ -52,7 +52,7 @@ describe(generateDescription, () => {
   it('keeps a complete text of the limit', () => {
     const page = createPage(`<p>${'a'.repeat(180)}</p>`)
 
-    generateDescription(app, page)
+    generateDescription(page)
 
     expect(page.frontmatter.description).toBe('a'.repeat(180))
   })
@@ -62,7 +62,7 @@ describe(generateDescription, () => {
       `<p>${'a'.repeat(180)}</p><p>${'a'.repeat(100)}</p>`,
     )
 
-    generateDescription(app, page)
+    generateDescription(page)
 
     expect(page.frontmatter.description).toBe(`${'a'.repeat(177)}...`)
   })

@@ -1,6 +1,5 @@
 import {
   computed,
-  nextTick,
   onMounted,
   onUnmounted,
   ref,
@@ -104,7 +103,7 @@ export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
     }
     if (isActiveLink.value) {
       hasActiveLink.value = true
-      void nextTick(() => (collapsed.value = false))
+      collapsed.value = false
       return
     }
     if (!item.value.items) {
@@ -118,7 +117,7 @@ export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
       skipHashCheck,
     )
     if (hasActiveLink.value) {
-      void nextTick(() => (collapsed.value = false))
+      collapsed.value = false
     }
   }
   // runs during setup so active classes render in SSR output too; the hash
@@ -142,8 +141,12 @@ export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
     return Boolean(item.value.items && item.value.items.length)
   })
 
+  // the group of the current page must be expanded on the server as well:
+  // the state is set synchronously in `updateActiveLink()`, and the effect
+  // keeps an active group from being collapsed again by the initial state
   watchEffect(() => {
-    collapsed.value = collapsible.value && !item.value.expanded
+    collapsed.value =
+      collapsible.value && !item.value.expanded && !hasActiveLink.value
   })
 
   const toggle = (): void => {

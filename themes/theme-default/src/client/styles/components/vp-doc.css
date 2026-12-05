@@ -231,7 +231,6 @@
 
 .vp-doc sup.footnote-ref {
   user-select: none;
-  user-select: none;
 }
 
 .vp-doc .footnote-ref a,
@@ -309,8 +308,10 @@
 
   background-color: var(--vp-code-bg);
 
-  /* keep the written order of identifiers and punctuation inside rtl prose */
-  unicode-bidi: plaintext;
+  /* code content is LTR by design: keep identifiers and punctuation in their
+     written order and left aligned inside rtl prose */
+  direction: ltr;
+  unicode-bidi: isolate;
 
   transition:
     color 0.25s,
@@ -332,9 +333,12 @@
   font-size: 0.9em;
 }
 
-/* code-block wrappers carry dir="ltr" (see preWrapper.ts), so code, its
-   gutter and its controls keep their physical layout on rtl pages; the
-   logical properties in this section resolve to left/right there */
+/* The code block is an LTR island: the code content (pre/code) is forced to
+   LTR below, and the chrome overlaid on it (line number gutter, copy button,
+   collapsed toggle, diff/notation markers) is positioned with physical
+   left/right values, so it never mirrors with the document direction. Logical
+   properties are only used for the UI outside the code frame (title bar text,
+   navigation, page layout). */
 .vp-doc div[class*='language-'],
 .vp-block {
   position: relative;
@@ -373,8 +377,6 @@
 .vp-doc [class*='language-'] pre,
 .vp-doc [class*='language-'] code {
   tab-size: 4;
-  tab-size: 4;
-  tab-size: 4;
 }
 
 .vp-doc [class*='language-'] pre {
@@ -388,7 +390,11 @@
 
   background: transparent;
 
-  text-align: start;
+  text-align: left;
+
+  /* code content is LTR by design: never inherit rtl ordering or alignment */
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .vp-doc [class*='language-'] code {
@@ -438,7 +444,7 @@
 
 .vp-doc [class*='language-'] code .diff::before {
   position: absolute;
-  inset-inline-start: 0.625rem;
+  left: 0.625rem;
 }
 
 .vp-doc [class*='language-'] .has-focused-lines .line:not(.has-focus) {
@@ -450,7 +456,11 @@
     opacity 0.35s;
 }
 
-.vp-doc [class*='language-'] .has-focused-lines .line:not(.has-focus) {
+[data-theme='dark']
+  .vp-doc
+  [class*='language-']
+  .has-focused-lines
+  .line:not(.has-focus) {
   opacity: 0.7;
   transition:
     filter 0.35s,
@@ -482,7 +492,7 @@
 }
 
 .vp-doc div[class*='language-'].line-numbers-mode {
-  padding-inline-start: 2rem;
+  padding-left: 2rem;
 }
 
 /**
@@ -505,12 +515,8 @@
   color: currentcolor;
 
   mask-image: var(--icon);
-  mask-image: var(--icon);
-  mask-position: center;
   mask-position: center;
   mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 

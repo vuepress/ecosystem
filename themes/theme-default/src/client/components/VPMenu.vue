@@ -13,12 +13,9 @@ defineProps<{
     <ul v-if="items" class="items">
       <template v-for="item in items" :key="JSON.stringify(item)">
         <VPMenuLink v-if="'link' in item" :item />
-        <component
-          v-else-if="'component' in item"
-          :is="item.component"
-          v-bind="item.props"
-          menu
-        />
+        <li v-else-if="'component' in item" class="item">
+          <component :is="item.component" v-bind="item.props" menu />
+        </li>
         <VPMenuGroup v-else :text="item.text" :items="item.items ?? []" />
       </template>
     </ul>

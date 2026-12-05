@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { inject, ref, watchPostEffect } from 'vue'
+import { computed, inject } from 'vue'
 
 import { useDarkMode, useThemeI18n } from '../composables/index.js'
 import VPSwitch from './VPSwitch.vue'
@@ -9,13 +9,11 @@ const isDark = useDarkMode()
 const toggleAppearance = inject('toggle-appearance', () => {
   isDark.value = !isDark.value
 })
-const switchTitle = ref('')
-
-watchPostEffect(() => {
-  switchTitle.value = isDark.value
+const switchTitle = computed(() =>
+  isDark.value
     ? i18n.value.lightModeSwitchTitle
-    : i18n.value.darkModeSwitchTitle
-})
+    : i18n.value.darkModeSwitchTitle,
+)
 </script>
 
 <template>

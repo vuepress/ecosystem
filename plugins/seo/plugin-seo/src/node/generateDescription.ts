@@ -1,10 +1,8 @@
 import { getPageRawExcerpt, getText } from '@vuepress/helper'
-import type { App } from 'vuepress/core'
 
 import type { ExtendPage } from '../typings/index.js'
 
 export const generateDescription = (
-  app: App,
   page: ExtendPage,
   autoDescription = true,
 ): void => {
@@ -18,7 +16,7 @@ export const generateDescription = (
 
     // request one more character than the limit to know whether the text
     // is longer than it, as the returned text reaches the requested length
-    const pageText = getText(content, app.siteData.base, {
+    const pageText = getText(content, {
       length: 181,
       singleLine: true,
     })

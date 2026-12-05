@@ -42,6 +42,7 @@ const setup = async (): Promise<{
         searchDelay: 300,
         suggestion: false,
         worker: 'custom.worker.js',
+        workerIdleTimeout: 1500,
       }),
     ],
   })
@@ -65,6 +66,7 @@ describe('flexsearch client config', () => {
         searchDelay: 300,
         suggestion: false,
         worker: 'custom.worker.js',
+        workerIdleTimeout: 1500,
       })
       expect(defines.__FLEXSEARCH_CUSTOM_FIELDS__).toStrictEqual({
         0: 'Author: $content',
@@ -85,6 +87,7 @@ describe('flexsearch client config', () => {
       const config = getSearchClientConfig()
 
       expect(config.options.worker).toBe('custom.worker.js')
+      expect(config.options.workerIdleTimeout).toBe(1500)
       expect(config.customFieldConfig).toStrictEqual({
         0: 'Author: $content',
       })

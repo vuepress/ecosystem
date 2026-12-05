@@ -12,25 +12,22 @@ import { useActiveState } from '../src/client/composables/index.js'
 import type { SearchClientConfig } from '../src/client/define.js'
 import { setSearchClientConfig } from '../src/client/define.js'
 import { injectSearchConfig } from '../src/client/helpers/index.js'
-import type { SearchWorker } from '../src/client/utils/index.js'
+import type { SharedSearchWorker } from '../src/client/utils/index.js'
 import type { SearchResult as SearchResultItem } from '../src/shared/index.js'
 
 vi.mock(import('../src/client/utils/index.js'), async (importOriginal) => {
   const actual = await importOriginal()
   const pending = (): Promise<never> => new Promise(() => {})
-  const terminate = (): void => {}
-  const createSearchWorker = vi.fn<() => SearchWorker>()
+  const getSearchWorker = vi.fn<() => SharedSearchWorker>()
 
-  // the worker cannot be created in a DOM environment, and the accessibility
-  // test does not depend on the worker
-  createSearchWorker.mockReturnValue({
+  // the worker cannot be created in a DOM environment, and the accessibility test does not depend on the worker
+  getSearchWorker.mockReturnValue({
     all: pending,
     search: pending,
     suggest: pending,
-    terminate,
   })
 
-  return { ...actual, createSearchWorker }
+  return { ...actual, getSearchWorker }
 })
 
 // the result list is mocked through the public composables entry; keep this
@@ -69,6 +66,7 @@ const createConfig = (): SearchClientConfig => ({
     resultHistoryCount: 0,
     hotKeys: [],
     worker: 'search.worker.js',
+    workerIdleTimeout: 60_000,
   },
   locales: {
     '/': {

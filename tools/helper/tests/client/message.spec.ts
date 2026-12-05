@@ -32,6 +32,34 @@ describe(Message, () => {
     expect(() => message.close(999_999)).not.toThrow()
   })
 
+  it('should remove the element and reset the state when no close animation is applied', () => {
+    const messageId = message.pop('message', 0)
+    const messageElement = message.getElement(messageId)
+
+    message.close(messageId)
+
+    expect(message.getElement(messageId)).toBeUndefined()
+    expect(messageElement.isConnected).toBe(false)
+  })
+
+  it('should remove the element after the close animation ends', () => {
+    vi.spyOn(globalThis, 'getComputedStyle').mockReturnValue({
+      animationName: 'message-move-out',
+    } as unknown as CSSStyleDeclaration)
+
+    const messageId = message.pop('message', 0)
+    const messageElement = message.getElement(messageId)
+
+    message.close(messageId)
+
+    expect(messageElement.isConnected).toBe(true)
+
+    messageElement.dispatchEvent(new Event('animationend'))
+
+    expect(message.getElement(messageId)).toBeUndefined()
+    expect(messageElement.isConnected).toBe(false)
+  })
+
   it('should not throw when the timer closes a message that is already removed', () => {
     vi.useFakeTimers()
 

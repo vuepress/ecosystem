@@ -1,5 +1,6 @@
 import type { Markdown } from 'vuepress/markdown'
 
+import { resolveRenderedCodeLines } from '../utils/resolveRenderedCodeLines.js'
 import type { MarkdownItCollapsedLinesOptions } from './options.js'
 import { resolveCollapsedLines } from './resolveCollapsedLine.js'
 
@@ -43,10 +44,11 @@ export const collapsedLines = (
 
     if (collapsedLinesInfo === false) return code
 
-    const lines =
-      code
-        .slice(code.indexOf('<code class="language-'), code.indexOf('</code>'))
-        .split('\n').length - (removeLastLine ? 1 : 0)
+    const lines = resolveRenderedCodeLines(
+      code,
+      token.content,
+      Boolean(removeLastLine),
+    ).length
     const startLines =
       typeof collapsedLinesInfo === 'number' ? collapsedLinesInfo : 15
 
