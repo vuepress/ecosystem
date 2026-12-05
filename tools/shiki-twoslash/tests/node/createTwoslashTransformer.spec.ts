@@ -77,7 +77,7 @@ describe(createTwoslashTransformer, () => {
     ).toBe('<pre>&#123; a: 1 }</pre>')
   })
 
-  it('drops the cleanup transformer so twoslash blocks keep their tabindex', async () => {
+  it('drops the cleanup transformer only for triggered blocks', async () => {
     const transformer = await createTwoslashTransformer()
     const cleanupTransformer: ShikiTransformer = {
       name: 'vuepress:cleanup',
@@ -85,11 +85,16 @@ describe(createTwoslashTransformer, () => {
         delete node.properties.tabindex
       },
     }
-    const transformers = [cleanupTransformer]
 
-    runPreprocess(transformer, transformers, 'twoslash')
+    const triggered = [cleanupTransformer]
+    runPreprocess(transformer, triggered, 'twoslash')
 
-    expect(transformers).not.toContain(cleanupTransformer)
+    expect(triggered).not.toContain(cleanupTransformer)
+
+    const untriggered = [cleanupTransformer]
+    runPreprocess(transformer, untriggered, '')
+
+    expect(untriggered).toContain(cleanupTransformer)
   })
 
   it('drops the v-pre transformer only for triggered blocks', async () => {

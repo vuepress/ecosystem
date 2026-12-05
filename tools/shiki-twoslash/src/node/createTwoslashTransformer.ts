@@ -144,7 +144,13 @@ export const createTwoslashTransformer = async (
     preprocess(code, preprocessOptions): string | void {
       const { transformers } = preprocessOptions
 
-      if (transformers) {
+      // Only the blocks rendered by twoslash keep their `tabindex`, plain code
+      // blocks must still be cleaned up.
+      if (
+        transformers &&
+        (!explicitTrigger ||
+          preprocessOptions.meta?.__raw?.match(triggerRegExp))
+      ) {
         const cleanupIndex = transformers.findIndex(
           ({ name }) => name === 'vuepress:cleanup',
         )
@@ -152,16 +158,11 @@ export const createTwoslashTransformer = async (
         if (cleanupIndex !== -1) transformers.splice(cleanupIndex, 1)
 
         // Disable v-pre for twoslash, because we need render it with FloatingVue
-        if (
-          !explicitTrigger ||
-          preprocessOptions.meta?.__raw?.match(triggerRegExp)
-        ) {
-          const vPreIndex = transformers.findIndex(
-            ({ name }) => name === 'vuepress:v-pre',
-          )
+        const vPreIndex = transformers.findIndex(
+          ({ name }) => name === 'vuepress:v-pre',
+        )
 
-          if (vPreIndex !== -1) transformers.splice(vPreIndex, 1)
-        }
+        if (vPreIndex !== -1) transformers.splice(vPreIndex, 1)
       }
 
       return twoslashTransformer.preprocess!.call(this, code, preprocessOptions)
