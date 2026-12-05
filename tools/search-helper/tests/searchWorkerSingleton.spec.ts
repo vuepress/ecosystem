@@ -359,6 +359,35 @@ describe('shared search worker idle timeout', () => {
     expect(getSearchWorker()).toBe(worker)
   })
 
+  it('should never terminate the worker when the idle timeout is encoded as Infinity', () => {
+    prepare()
+
+    const worker = getSearchWorker()
+
+    // `Infinity` can not pass through the plugin defines, so the node side
+    // encodes it as the largest safe integer
+    scheduleWorkerIdleTermination(Number.MAX_SAFE_INTEGER)
+    vi.advanceTimersByTime(10 ** 9)
+
+    expect(firstWorker().terminated).toBe(false)
+    expect(getSearchWorker()).toBe(worker)
+  })
+
+  it('should fall back to the default idle timeout when the option is not set', () => {
+    prepare(createConfig({ workerIdleTimeout: undefined }))
+
+    getSearchWorker()
+    scheduleWorkerIdleTermination()
+
+    vi.advanceTimersByTime(59_999)
+
+    expect(firstWorker().terminated).toBe(false)
+
+    vi.advanceTimersByTime(1)
+
+    expect(firstWorker().terminated).toBe(true)
+  })
+
   it('should terminate the worker after the configured idle timeout when the modal closes', async () => {
     prepare(createConfig({ workerIdleTimeout: 1000 }))
 
@@ -389,6 +418,40 @@ describe('shared search worker idle timeout', () => {
     await setModalActive(false)
 
     expect(firstWorker().terminated).toBe(true)
+
+    await cleanup(wrapper)
+  })
+
+  it('should not recreate the worker when the modal closes with a pending results search', async () => {
+    prepare(createConfig({ workerIdleTimeout: 0 }))
+
+    const wrapper = await mountSearchModal()
+
+    await setModalActive(true)
+    await flushPromises()
+
+    const input = wrapper.find<HTMLInputElement>('#vp-search-input')
+
+    input.element.value = 'vue'
+    input.element.dispatchEvent(new Event('input'))
+
+    // resolve the debounced input, so that the debounced results search is
+    // scheduled but has not been sent yet
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+
+    const worker = firstWorker()
+
+    await setModalActive(false)
+
+    expect(worker.terminated).toBe(true)
+
+    // the pending results search must be canceled with the modal instead of
+    // recreating the worker after it has been destroyed
+    vi.advanceTimersByTime(200)
+    await flushPromises()
+
+    expect(countWorkers()).toBe(1)
 
     await cleanup(wrapper)
   })

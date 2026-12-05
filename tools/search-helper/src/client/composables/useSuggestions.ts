@@ -6,7 +6,7 @@ import { useData } from 'vuepress/client'
 
 import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
-import { getSearchWorker } from '../utils/index.js'
+import { getSearchWorker, isWorkerTerminatedError } from '../utils/index.js'
 
 export interface SuggestionsRef {
   enabled: boolean
@@ -47,6 +47,10 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
           })
           // oxlint-disable-next-line promise/prefer-await-to-callbacks
           .catch((err: unknown) => {
+            // The worker is destroyed after the modal is closed, so the
+            // requests that are still pending are expected to be rejected
+            if (isWorkerTerminatedError(err)) return
+
             // oxlint-disable-next-line no-console
             console.error(err)
           })

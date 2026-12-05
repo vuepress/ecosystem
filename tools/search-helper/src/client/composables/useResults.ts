@@ -1,12 +1,12 @@
 import { useDebounceFn, watchImmediate } from '@vueuse/core'
 import type { Ref } from 'vue'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useData } from 'vuepress/client'
 
 import type { SearchResult } from '../../shared/index.js'
 import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
-import { getSearchWorker } from '../utils/index.js'
+import { getSearchWorker, isWorkerTerminatedError } from '../utils/index.js'
 
 export interface Results {
   results: Ref<SearchResult[]>
@@ -45,9 +45,15 @@ export const useResults = (queries: Ref<string[]>): Results => {
           })
           // oxlint-disable-next-line promise/prefer-await-to-callbacks
           .catch((err: unknown) => {
+            searchingProcessNumber.value -= 1
+
+            // The worker is destroyed after the modal is closed, so the
+            // requests that are still pending are expected to be rejected
+            if (isWorkerTerminatedError(err)) return
+
             // oxlint-disable-next-line no-console
             console.warn(err)
-            searchingProcessNumber.value -= 1
+
             if (!searchingProcessNumber.value) results.value = []
           })
       } else {
@@ -62,6 +68,11 @@ export const useResults = (queries: Ref<string[]>): Results => {
     watchImmediate([queries, routeLocale], ([newQueries]) =>
       performSearch(newQueries.join(' ')),
     )
+  })
+
+  // A pending search must not recreate the worker after the modal is closed
+  onUnmounted(() => {
+    performSearch.cancel()
   })
 
   return {

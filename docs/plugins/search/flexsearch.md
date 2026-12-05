@@ -222,7 +222,7 @@ The filename for the output Worker script.
 
 @`workerIdleTimeout` type=number default=`60000`
 
-The idle timeout in milliseconds of the shared search worker. `0` destroys the worker as soon as the search modal is closed, a positive value destroys it after that much time without any search, and `Infinity` keeps it alive for the lifetime of the page.
+The idle timeout in milliseconds of the shared search worker. `0` destroys the worker as soon as the search modal is closed, a positive value destroys it once the search modal has been closed for that long, and `Infinity` keeps it alive for the lifetime of the page.
 
 @`hotReload` type=boolean default="Same as the --debug flag status"
 

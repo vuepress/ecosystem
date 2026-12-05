@@ -84,6 +84,24 @@ const createWorker = (): Worker => {
     : new Worker(`${__VUEPRESS_BASE__}${options.worker}`)
 }
 
+const WORKER_TERMINATED_MESSAGE = 'Worker has been terminated.'
+
+/**
+ * Check whether a rejection is caused by the shared worker being terminated
+ *
+ * 判断 rejection 是否由共享工作线程被终止引起
+ *
+ * The shared worker is destroyed once the search modal has been closed for the
+ * idle timeout, so its consumers must ignore the pending requests it rejects.
+ *
+ * 搜索弹窗关闭且空闲超时后共享工作线程会被销毁，因此其调用方需要忽略被它拒绝的待处理请求。
+ *
+ * @param error - Error to check / 待判断的错误
+ * @returns Whether the error comes from the terminated worker / 错误是否来自被终止的工作线程
+ */
+export const isWorkerTerminatedError = (error: unknown): boolean =>
+  error instanceof Error && error.message === WORKER_TERMINATED_MESSAGE
+
 /**
  * Create a search worker
  *
@@ -217,7 +235,7 @@ export const createSearchWorker = (
     terminate: (): void => {
       worker.terminate()
 
-      workerError = new Error('Worker has been terminated.')
+      workerError = new Error(WORKER_TERMINATED_MESSAGE)
       rejectPending(workerError)
     },
   }

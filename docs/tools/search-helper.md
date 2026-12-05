@@ -436,7 +436,7 @@ The worker and the client share a message protocol, so an engine only has to imp
 ::: fields
 @`options` type=`SearchClientOptions` required
 
-The options of the search box, i.e. `suggestion`, `searchDelay`, `suggestDelay`, `queryHistoryCount`, `resultHistoryCount`, `hotKeys` and `worker`.
+The options of the search box, i.e. `suggestion`, `searchDelay`, `suggestDelay`, `queryHistoryCount`, `resultHistoryCount`, `hotKeys`, `worker` and `workerIdleTimeout`.
 
 @`locales` type=`ExactLocaleConfig<SearchLocaleData>` required
 
@@ -478,6 +478,8 @@ In dev it creates the worker with `createDevWorker`, otherwise it loads `options
 
 The optional `onFailure` callback is called when the worker fails to load or crashes. Such a worker never answers again, so it must not be reused.
 
+`isWorkerTerminatedError(error)` tells whether a rejected request is caused by a terminated worker. It allows the consumers of the shared worker to ignore the requests that were pending when the worker has been destroyed.
+
 ### getSearchWorker and terminateSearchWorker
 
 The search box and the search results share one worker. `getSearchWorker()` returns it, and creates it on the first call, so that the index is not downloaded and parsed before the user opens the search. A worker that failed to load or crashed is replaced by the next call.
@@ -485,6 +487,10 @@ The search box and the search results share one worker. `getSearchWorker()` retu
 The returned worker is a `SharedSearchWorker` and does not expose `terminate()`, use `terminateSearchWorker()` to stop it.
 
 `terminateSearchWorker()` stops the shared worker and resets it, so that the next `getSearchWorker()` call creates a new one.
+
+The worker is long-lived by default, but the search plugins destroy it once the search modal has been closed for `workerIdleTimeout` milliseconds: `scheduleWorkerIdleTermination(timeout)` starts the timer (replacing a pending one), `cancelWorkerIdleTermination()` cancels it, and `terminateSearchWorker()` stops the worker immediately. A timeout of `0` destroys the worker as soon as the modal is closed, a positive value waits until the modal has been closed for that long, and `Infinity` keeps the worker alive for the lifetime of the page.
+
+`resolveWorkerIdleTimeout(timeout?)` resolves the option on the node side, because `Infinity` can not pass through the JSON serialized client defines.
 
 ### defineSearchConfig, injectSearchConfig and useSearchOptions
 

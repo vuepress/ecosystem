@@ -436,7 +436,7 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 ::: fields
 @`options` type=`SearchClientOptions` required
 
-搜索框的选项，即 `suggestion`、`searchDelay`、`suggestDelay`、`queryHistoryCount`、`resultHistoryCount`、`hotKeys` 与 `worker`。
+搜索框的选项，即 `suggestion`、`searchDelay`、`suggestDelay`、`queryHistoryCount`、`resultHistoryCount`、`hotKeys`、`worker` 与 `workerIdleTimeout`。
 
 @`locales` type=`ExactLocaleConfig<SearchLocaleData>` required
 
@@ -478,6 +478,8 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 
 可选的 `onFailure` 回调会在 Worker 加载失败或崩溃时调用。此后该 Worker 不再响应，因此不可复用。
 
+`isWorkerTerminatedError(error)` 判断请求被拒绝是否由 Worker 被终止引起。共享 Worker 被销毁时，调用方可用它忽略仍在等待的请求。
+
 ### getSearchWorker 与 terminateSearchWorker
 
 搜索框与搜索结果共享同一个 Worker。`getSearchWorker()` 返回该 Worker，并在首次调用时创建它，从而在用户打开搜索前不会下载并解析索引。加载失败或崩溃的 Worker 会被下一次调用替换。
@@ -485,6 +487,10 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 返回的 Worker 是 `SharedSearchWorker`，不暴露 `terminate()`；如需停止请使用 `terminateSearchWorker()`。
 
 `terminateSearchWorker()` 停止共享的 Worker 并重置，下一次调用 `getSearchWorker()` 时会创建新的 Worker。
+
+Worker 默认长期存活，但搜索弹窗关闭 `workerIdleTimeout` 毫秒后会被销毁：`scheduleWorkerIdleTermination(timeout)` 启动计时器（并替换待执行的计时器），`cancelWorkerIdleTermination()` 取消计时器，`terminateSearchWorker()` 立即停止 Worker。超时为 `0` 表示弹窗关闭后立即销毁，正数表示弹窗关闭指定毫秒数后销毁，`Infinity` 表示页面存活期间永不销毁。
+
+`resolveWorkerIdleTimeout(timeout?)` 在 node 侧解析该选项，因为 `Infinity` 无法通过 JSON 序列化的客户端 define 传入。
 
 ### defineSearchConfig、injectSearchConfig 与 useSearchOptions
 

@@ -37,21 +37,21 @@ export interface SearchClientOptions {
    * Idle timeout of the shared search worker in milliseconds
    *
    * `0` terminates the worker as soon as the search modal is closed, a positive
-   * value terminates it after that many milliseconds of inactivity, and
-   * `Infinity` keeps it alive for the lifetime of the page.
+   * value terminates it after the search modal has been closed for that many
+   * milliseconds, and `Infinity` keeps it alive for the lifetime of the page.
    *
    * It is resolved by the plugin on the node side, because the search worker is
    * shared by every search plugin.
    *
    * 共享搜索工作线程的空闲超时（毫秒）
    *
-   * `0` 表示搜索弹窗关闭后立即终止工作线程，正数表示工作线程空闲指定毫秒数后终止，`Infinity` 表示页面存活期间永不终止。
+   * `0` 表示搜索弹窗关闭后立即终止工作线程，正数表示搜索弹窗关闭指定毫秒数后终止，`Infinity` 表示页面存活期间永不终止。
    *
    * 它由插件在 node 侧解析，因为搜索工作线程为所有搜索插件共用。
    *
    * @default 60000
    */
-  workerIdleTimeout: number
+  workerIdleTimeout?: number
 }
 
 /**

@@ -23,6 +23,9 @@ let idleTimer: ReturnType<typeof setTimeout> | null = null
 // because `define` values are JSON serialized.
 const MAX_TIMER_DELAY = 2_147_483_647
 
+// Fallback for a search plugin that does not provide the option
+const DEFAULT_WORKER_IDLE_TIMEOUT = 60_000
+
 /**
  * Cancel a pending termination of the shared search worker
  *
@@ -55,22 +58,24 @@ export const terminateSearchWorker = (): void => {
 }
 
 /**
- * Terminate the shared search worker after it has been idle for a while
+ * Terminate the shared search worker after the search modal has been closed for
+ * a while
  *
  * A pending timer is replaced. `0` terminates the worker immediately, a
- * positive value waits for that many milliseconds, and a value above the
- * maximum timer delay (which is how `Infinity` is injected on the client entry)
- * keeps the worker alive forever.
+ * positive value waits until the search modal has been closed for that many
+ * milliseconds, and a value above the maximum timer delay (which is how
+ * `Infinity` is injected on the client entry) keeps the worker alive forever.
  *
- * 共享搜索工作线程空闲一段时间后终止
+ * 搜索弹窗关闭一段时间后终止共享搜索工作线程
  *
- * 待执行的计时器会被替换。`0` 表示立即终止工作线程，正数表示等待相应毫秒数，超过计时器最大延时的值（`Infinity`
+ * 待执行的计时器会被替换。`0` 表示立即终止工作线程，正数表示等待搜索弹窗关闭相应毫秒数，超过计时器最大延时的值（`Infinity`
  * 在客户端入口中以此形式注入）表示工作线程永不终止。
  *
  * @param timeout - Idle timeout in milliseconds 空闲超时（毫秒）
  */
 export const scheduleWorkerIdleTermination = (
-  timeout: number = getSearchClientConfig().options.workerIdleTimeout,
+  timeout: number = getSearchClientConfig().options.workerIdleTimeout ??
+    DEFAULT_WORKER_IDLE_TIMEOUT,
 ): void => {
   cancelWorkerIdleTermination()
 
