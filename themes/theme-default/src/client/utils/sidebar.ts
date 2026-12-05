@@ -7,7 +7,7 @@ import {
 import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 
 import type { Sidebar, SidebarArray, SidebarItem } from '../../shared/index.js'
-import { decodePath, isExternal } from './links.js'
+import { isExternal, tryDecodePath } from './links.js'
 
 export interface SidebarLink {
   text: string
@@ -46,7 +46,7 @@ export const getSidebar = (
 
   // the route path of a hard refresh is percent-encoded, while the sidebar
   // keys of a non-ASCII directory are not
-  const normalizedPath = decodePath(ensureLeadingSlash(path))
+  const normalizedPath = tryDecodePath(ensureLeadingSlash(path))
   const dir = Object.keys(_sidebar)
     .sort((a, b) => {
       return b.split('/').length - a.split('/').length

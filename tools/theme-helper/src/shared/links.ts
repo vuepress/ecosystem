@@ -1,4 +1,4 @@
-import { ensureLeadingSlash } from '@vuepress/helper/shared'
+import { ensureLeadingSlash, tryDecodeURI } from '@vuepress/helper/shared'
 
 /**
  * The pattern of an external URL
@@ -34,18 +34,24 @@ export const isExternal = (path: string): boolean => EXTERNAL_URL_RE.test(path)
 /**
  * Decode a route path, keeping the raw path when it contains a malformed escape
  *
+ * Reserved characters like `%2F`, `%23` and `%3F` stay encoded, which is the
+ * correct form for a whole route path. `normalize()` relies on the tolerant
+ * behavior, so a broken link never throws.
+ *
  * 解码路由路径，遇到非法的转义时保留原始路径
  *
+ * `%2F`、`%23`、`%3F` 等保留字符会保持编码状态，这是整条路由路径的正确形式。`normalize()`
+ * 依赖这种容错行为，因此坏链接不会抛错。
+ *
+ * @example
+ *   tryDecodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+ *   tryDecodePath('/100%') // '/100%'
+ *
  * @param path - The route path / 路由路径
- * @returns The decoded path / 解码后的路径
+ * @returns The decoded path, or the path itself when the escape is malformed /
+ *   解码后的路径，转义非法时原样返回
  */
-export const decodePath = (path: string): string => {
-  try {
-    return decodeURI(path)
-  } catch {
-    return path
-  }
-}
+export const tryDecodePath = (path: string): string => tryDecodeURI(path)
 
 /**
  * Normalize a route path to its page path
@@ -63,7 +69,7 @@ export const decodePath = (path: string): string => {
  * @returns The normalized path / 归一化后的路径
  */
 export const normalize = (path: string): string => {
-  const decodedPath = decodePath(path)
+  const decodedPath = tryDecodePath(path)
   const hashIndex = decodedPath.indexOf('#')
   const queryIndex = decodedPath.indexOf('?')
   const indexes = [hashIndex, queryIndex].filter((index) => index >= 0)

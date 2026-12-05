@@ -1,7 +1,7 @@
 import { isLinkRelative, keys, startsWith } from '@vuepress/helper/client'
 import type { SidebarStructureItem } from '@vuepress/theme-helper/client'
 import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
-import { decodePath } from '@vuepress/theme-helper/shared'
+import { tryDecodePath } from '@vuepress/theme-helper/shared'
 import type { ComputedRef, InjectionKey } from 'vue'
 import { computed, inject, provide } from 'vue'
 import type { PageData, PageHeader } from 'vuepress/client'
@@ -259,7 +259,7 @@ export const resolveMultiSidebarItems = (
   const sidebarRoutes = keys(sidebarConfig).sort((a, b) => b.length - a.length)
   // the route path of a hard refresh is percent-encoded, while the sidebar
   // keys of a non-ASCII directory are not
-  const decodedPath = decodePath(path)
+  const decodedPath = tryDecodePath(path)
 
   // Find matching config
   for (const base of sidebarRoutes) {
