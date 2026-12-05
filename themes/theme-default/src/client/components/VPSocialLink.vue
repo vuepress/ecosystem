@@ -24,9 +24,17 @@ const isSvgIcon = computed(
 const svgIcon = computed(() =>
   typeof props.icon === 'object' ? props.icon.svg : '',
 )
-const label = computed(
-  () => props.ariaLabel ?? (typeof props.icon === 'string' ? props.icon : ''),
-)
+const label = computed(() => {
+  if (props.ariaLabel) return props.ariaLabel
+  if (typeof props.icon === 'string') return props.icon
+
+  // a raw SVG icon has no readable text, so fall back to the host of the
+  // profile link to keep the link named, e.g. `github.com`
+  return (
+    /^(?:[a-z][\da-z+.-]*:)?\/\/(?<host>[^/?#]+)/iu.exec(props.link)?.groups
+      ?.host ?? props.link
+  )
+})
 const fallbackLabel = computed(() => label.value.slice(0, 1).toUpperCase())
 const qualifiedIcon = computed(() =>
   typeof props.icon === 'string' && !props.icon.includes(':')

@@ -1,6 +1,7 @@
+import { isLinkAbsolute } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { MaybeRef, Ref } from 'vue'
-import { isRef, toValue } from 'vue'
+import { isRef, onScopeDispose, toValue } from 'vue'
 import { useSiteLocale, withBase } from 'vuepress/client'
 import { Watermark } from 'watermark-js-plus'
 
@@ -36,7 +37,9 @@ export const setupWatermark = (
         ...toValue(options),
       }
 
-      if (watermarkOptions.image?.startsWith('/'))
+      // `isLinkAbsolute` excludes protocol-relative urls like `//cdn.example.com`,
+      // which must not be prefixed with the site base
+      if (watermarkOptions.image && isLinkAbsolute(watermarkOptions.image))
         watermarkOptions.image = withBase(watermarkOptions.image)
 
       void watermark.changeOptions(watermarkOptions)
@@ -56,4 +59,8 @@ export const setupWatermark = (
     updateWaterMark,
     { flush: 'post' },
   )
+
+  onScopeDispose(() => {
+    watermark.destroy()
+  })
 }

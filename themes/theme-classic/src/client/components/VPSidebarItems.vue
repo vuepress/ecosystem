@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
-import { useRoute } from 'vuepress/client'
+import { useRoute, withBase } from 'vuepress/client'
 
+import { getActiveSidebarItem } from '@theme/getActiveSidebarItem'
 import { useSidebarItems } from '@theme/useSidebarItems'
 import VPSidebarItem from '@theme/VPSidebarItem.vue'
 
@@ -17,8 +18,10 @@ onMounted(() => {
       if (!sidebar) return
 
       // get the active sidebar item DOM, whose href equals to the current route
-      const activeSidebarItem = document.querySelector(
-        `.vp-sidebar .vp-sidebar-item.auto-link[href="${route.path}${hash}"]`,
+      // the href includes the site base, which is how the theme renders it
+      const activeSidebarItem = getActiveSidebarItem(
+        sidebar,
+        withBase(`${route.path}${hash}`),
       )
       if (!activeSidebarItem) return
 

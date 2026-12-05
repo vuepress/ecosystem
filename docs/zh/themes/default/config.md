@@ -258,7 +258,7 @@ export default defineUserConfig({
 
 @`socialLinks[*].ariaLabel` type=string
 
-链接的 `aria-label`。
+链接的 `aria-label`。省略时使用图标名，内联 SVG 图标则使用链接的主机名，因此链接始终具有可访问名称。
 
 @`socialLinks[*].target` type=string
 

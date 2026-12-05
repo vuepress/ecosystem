@@ -476,13 +476,14 @@ const active = hasActiveLink('guide/install.html', '', sidebarItems)
 
 It walks the sidebar items and returns whether any of them is active. Both `items` and `children` are supported as the children key, and the link of an item is matched exactly by default. Pass `true` as the fourth argument to skip the hash check, e.g. on a page that only tracks the path.
 
-### decodePath
+### tryDecodePath
 
 ```ts
-decodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/zh/%E6%8C%87%E5%8D%97/') // '/zh/指南/'
+tryDecodePath('/100%') // '/100%'
 ```
 
-It decodes a percent-encoded route path, and returns the raw path when the escape is malformed, so a broken link never throws.
+It decodes a percent-encoded route path. Reserved characters like `%2F`, `%23` and `%3F` stay encoded, which is the correct form for a whole path, and the raw path is returned when the escape is malformed, so a broken link never throws. `normalize()` relies on it.
 
 The helpers above are exported from `@vuepress/theme-helper/shared`, so a theme can use them in both the client and the node side.
 
