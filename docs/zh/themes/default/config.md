@@ -402,7 +402,7 @@ dir:
 
 大纲的标题。
 
-把 `outline` 设为 `false` 可完全移除大纲和侧边栏。它可以在 frontmatter 中按页面覆盖。
+把 `outline` 设为 `false` 可隐藏大纲。侧边栏本身由 `aside` 控制：把 `aside` 设为 `false` 即可隐藏它。
 
 @`aside` type=`boolean | 'left'`
 
