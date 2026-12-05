@@ -225,4 +225,4 @@ The language menu is derived from [`locales`](#locale-config): it lists every lo
 
 When the translated page does not exist yet, the menu links to the home page of the target language instead of a missing route, so a partially translated site never leads to a 404 from the menu.
 
-The `label` and `dir` of a locale, and the `lang` declared by the site `locales`, are used by that menu. The rest of the locale data is used by the pages of the language.
+The `label`, `dir` and `link` of a locale, and the `lang` declared by the site `locales`, are used by that menu. The rest of the locale data is used by the pages of the language.

@@ -560,7 +560,7 @@ appearance 是站点级配置：它只从根主题配置中读取，语言配置
 :::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-每种语言的主题配置。键是语言路径，值包含任意主题配置项，以及语言信息 `label`、`lang`、`dir` 和 `link`。
+每种语言的主题配置。键是路由语言路径，值包含任意主题配置项，以及语言信息 `label`、`dir` 和 `link`。语言的语言代码由站点 `locales` 声明。
 
 站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）不能按语言设置，它们只从根主题配置中读取。
 
