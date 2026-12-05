@@ -7,7 +7,6 @@ import { CLEAN_URLS } from './useRuntimeBase.js'
 import {
   useThemeLocalePath,
   useThemeLocales,
-  type ThemeLocale,
 } from './useThemeLocalePath.js'
 
 export interface UseLangsOptions {
@@ -38,11 +37,12 @@ export const useLangs = (
   )
   const currentLang = computed(() => ({
     label: locales.value[localePath.value]?.label,
-    link: locales.value[localePath.value]?.link ?? localePath.value,
+    // the language menu links to the route locale path of the language
+    link: localePath.value,
   }))
   const localeLinks = computed(() =>
-    Object.entries(locales.value).flatMap(([, value]) =>
-      currentLang.value.label === value.label
+    Object.entries(locales.value).flatMap(([path, value]) =>
+      path === localePath.value
         ? []
         : [
             {
@@ -50,10 +50,9 @@ export const useLangs = (
               link: resolveLocaleLink(
                 route,
                 {
-                  targetLocaleLink: value.link,
-                  // the route locale path is the path prefix of the pages of
-                  // the current locale, while `link` is only the target of the
-                  // language menu and may point to another URL
+                  // the key of the locale is the path prefix of its pages and
+                  // the target of the language menu
+                  targetLocalePath: path,
                   currentLocalePath: localePath.value,
                   linkToCorrespondingPage,
                 },
@@ -70,14 +69,19 @@ export const useLangs = (
 }
 
 export interface ResolveLocaleLinkOptions {
-  /** The link of the target locale / 目标语言的链接 */
-  targetLocaleLink: ThemeLocale['link']
+  /**
+   * The route locale path of the target locale, which is the target of its
+   * language menu item
+   *
+   * 目标语言的路由路径，即该语言菜单项的跳转目标
+   */
+  targetLocalePath: string
   /**
    * The route path of the current locale, which is the path prefix of its pages
    *
    * 当前语言的路由路径，即该语言页面的路径前缀
    */
-  currentLocalePath: ThemeLocale['link']
+  currentLocalePath: string
   /** Whether to append the current page path / 是否追加当前页面路径 */
   linkToCorrespondingPage: boolean
 }
@@ -87,12 +91,11 @@ export interface ResolveLocaleLinkOptions {
  *
  * When the page has no counterpart in the target locale, the link falls back to
  * the home page of that locale instead of a missing route. The page path is
- * stripped of the route locale path of the current locale, not of its menu
- * link.
+ * stripped of the route locale path of the current locale.
  *
  * 解析指向某个语言的链接
  *
- * 当目标语言中没有对应页面时，链接会回落到该语言的首页，而不是一个不存在的路由。 页面路径会去掉当前语言的路由路径，而不是该语言的菜单链接。
+ * 当目标语言中没有对应页面时，链接会回落到该语言的首页，而不是一个不存在的路由。 页面路径会去掉当前语言的路由路径。
  *
  * @param route - The current route / 当前路由
  * @param options - Options of the link / 链接选项
@@ -104,7 +107,7 @@ export const resolveLocaleLink = (
   options: ResolveLocaleLinkOptions,
   routePaths?: ReadonlySet<string>,
 ): string => {
-  const { targetLocaleLink, currentLocalePath, linkToCorrespondingPage } =
+  const { targetLocalePath, currentLocalePath, linkToCorrespondingPage } =
     options
   // the current page suffix (query and hash) of the route
   const suffix = route.fullPath.startsWith(route.path)
@@ -118,7 +121,7 @@ export const resolveLocaleLink = (
     : ''
 
   const pageLink = normalizeLink(
-    targetLocaleLink,
+    targetLocalePath,
     linkToCorrespondingPage,
     pagePath,
     !CLEAN_URLS,
@@ -131,17 +134,17 @@ export const resolveLocaleLink = (
 
   // the query and the hash belong to the missing page, so the home page of
   // the target locale is linked without them
-  return targetLocaleLink
+  return targetLocalePath
 }
 
 const normalizeLink = (
-  localeLink: string,
+  localePath: string,
   appendPagePath: boolean,
   pagePath: string,
   addHtmlExt: boolean,
 ): string => {
   return appendPagePath
-    ? localeLink.replace(/\/$/, '') +
+    ? localePath.replace(/\/$/, '') +
         ensureLeadingSlash(
           pagePath
             // VuePress treats both `index.md` and `README.md` as the index of a
@@ -149,5 +152,5 @@ const normalizeLink = (
             .replace(/(^|\/)(?:index|README)\.md$/u, '$1')
             .replace(/\.md$/, addHtmlExt ? '.html' : ''),
         )
-    : localeLink
+    : localePath
 }

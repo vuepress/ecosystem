@@ -4,7 +4,7 @@ icon: globe
 
 # Locale
 
-VuePress has two levels of locales, both keyed by the route locale paths. The [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) of VuePress declare the languages of the site and decide the locale of a route. The `locales` option of the theme only provides the theme options and the texts of each language, so its keys must be the same route locale paths as the site `locales` (`/`, `/zh/`, ...).
+VuePress has two levels of locales, both keyed by the route locale paths. The [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) declare the languages of the site and decide the locale of a route. The `locales` option of the theme only provides the theme options and the texts of each language, so its keys must be the same route locale paths as the site `locales` (`/`, `/zh/`, ...). The language menu is built from those paths, and reads the `lang` and `hreflang` of each language from the site `locales`.
 
 <NpmBadge package="@vuepress/theme-default" />
 
@@ -14,11 +14,14 @@ import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
   lang: 'en-US',
+  locales: {
+    '/': { lang: 'en-US' },
+    '/zh/': { lang: 'zh-CN' },
+  },
   theme: defaultTheme({
     locales: {
       '/': {
         label: 'English',
-        lang: 'en-US',
         navbar: [{ text: 'Guide', link: '/guide/' }],
         sidebar: ['/guide/'],
         editLink: {
@@ -27,7 +30,6 @@ export default defineUserConfig({
       },
       '/zh/': {
         label: '简体中文',
-        lang: 'zh-CN',
         navbar: [{ text: '指南', link: '/zh/guide/' }],
         sidebar: ['/zh/guide/'],
         editLink: {
@@ -53,7 +55,7 @@ export default defineUserConfig({
 })
 ```
 
-The `lang` of a locale is used by the document, while `label` is what the language menu shows.
+The language of a page is declared by the site `locales`, while `label` is what the language menu shows.
 
 ## Locale Config
 
@@ -68,20 +70,9 @@ The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownP
 
 The name of the language shown in the language menu, in its own language. It falls back to the locale path.
 
-@@`locales.<localePath>.lang` type=string
-
-The BCP 47 tag of the language, such as `'en-US'` or `'zh-CN'`. It falls back to the language of the site.
-
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
 The text direction of the language. It is applied to the alternate-language links in the language menu. The direction of the page itself is set by `@vuepress/plugin-rtl`.
-
-@@`locales.<localePath>.link` type=string
-
-The target of the language menu item, and the fallback target when the current page has no translation. It does not decide the route locale, nor the routes a language owns: those come from the site `locales` and the keys. It defaults to the locale path.
-:::
-
-The key is the path prefix of the language. It must be one of the route locale paths declared in the site `locales`, and the keys must match those paths: `root` and `/` both mean the default language, and `/zh-CN/` is the language of a site whose Chinese locale is `zh-CN`. Both `/` and `/zh/` are normalized to the trailing-slash form, so `zh` and `/zh/` are the same locale. A site that used `link` to set the route path has to use that path as the key instead.
 
 ::: tip
 A locale inherits every option of the root locale, which is the one configured on the theme itself, and overrides only the options it sets. Options whose value is an object or an array are replaced, not merged.
@@ -227,4 +218,4 @@ The language menu is derived from [`locales`](#locale-config): it lists every lo
 
 When the translated page does not exist yet, the menu links to the home page of the target language instead of a missing route, so a partially translated site never leads to a 404 from the menu.
 
-The `label`, `lang` and `dir` of a locale are used by that menu. The rest of the locale data is used by the pages of the language.
+The `label` and `dir` of a locale, and the `lang` declared by the site `locales`, are used by that menu. The rest of the locale data is used by the pages of the language.

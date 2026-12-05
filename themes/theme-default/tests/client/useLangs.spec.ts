@@ -9,11 +9,25 @@ import { createClientConfigs } from './utils.js'
 
 const { resolveLocaleLink, useLangs } =
   await import('../../src/client/composables/useLangs.js')
+const { useThemeLocales } =
+  await import('../../src/client/composables/useThemeLocalePath.js')
 
-const locales = {
-  '/': { label: 'English', lang: 'en-US' },
-  '/zh/': { label: '中文', lang: 'zh-CN' },
+const siteLocales = {
+  '/': { title: 'My Site', lang: 'en-US' },
+  '/zh/': { title: '我的站点', lang: 'zh-CN' },
 }
+
+const themeLocales = {
+  '/': { label: 'English' },
+  '/zh/': { label: '简体中文' },
+}
+
+// the deprecated `lang` and `link` of a theme locale must not affect the
+// language menu, even if a JavaScript config still passes them
+const legacyThemeLocales = {
+  '/': { label: 'English', lang: 'fr-FR', link: '/' },
+  '/zh/': { label: '简体中文', lang: 'ja-JP', link: '/zh-CN/' },
+} as unknown as typeof themeLocales
 
 const LangProbe = defineComponent({
   setup() {
@@ -22,7 +36,35 @@ const LangProbe = defineComponent({
     return (): VNode =>
       h(
         'div',
-        localeLinks.value.map(({ text, link }) => h('a', { href: link }, text)),
+        localeLinks.value.map(({ text, link, lang }) =>
+          h('a', { href: link, lang, hreflang: lang }, text),
+        ),
+      )
+  },
+})
+
+const CurrentLangProbe = defineComponent({
+  setup() {
+    const { currentLang } = useLangs()
+
+    return (): VNode =>
+      h('div', {
+        'data-current-label': currentLang.value.label,
+        'data-current-link': currentLang.value.link,
+      })
+  },
+})
+
+const LocaleLangProbe = defineComponent({
+  setup() {
+    const locales = useThemeLocales()
+
+    return (): VNode =>
+      h(
+        'div',
+        Object.entries(locales.value).map(([path, locale]) =>
+          h('span', { 'data-path': path, 'lang': locale.lang }),
+        ),
       )
   },
 })
@@ -38,7 +80,8 @@ const renderLocaleLinks = (
     },
     rootComponent: LangProbe,
     routes,
-    themeData: { locales },
+    site: { locales: siteLocales },
+    themeData: { locales: themeLocales },
   })
 
 const route = {
@@ -52,7 +95,7 @@ describe(resolveLocaleLink, () => {
     const link = resolveLocaleLink(
       { ...route, fullPath: '/guide/config.html' },
       {
-        targetLocaleLink: '/zh/',
+        targetLocalePath: '/zh/',
         currentLocalePath: '/',
         linkToCorrespondingPage: true,
       },
@@ -64,7 +107,7 @@ describe(resolveLocaleLink, () => {
 
   it('should keep the query and the hash of the current page', () => {
     const link = resolveLocaleLink(route, {
-      targetLocaleLink: '/zh/',
+      targetLocalePath: '/zh/',
       currentLocalePath: '/',
       linkToCorrespondingPage: true,
     })
@@ -76,7 +119,7 @@ describe(resolveLocaleLink, () => {
     const link = resolveLocaleLink(
       route,
       {
-        targetLocaleLink: '/zh/',
+        targetLocalePath: '/zh/',
         currentLocalePath: '/',
         linkToCorrespondingPage: true,
       },
@@ -90,7 +133,7 @@ describe(resolveLocaleLink, () => {
     const link = resolveLocaleLink(
       route,
       {
-        targetLocaleLink: '/zh/',
+        targetLocalePath: '/zh/',
         currentLocalePath: '/',
         linkToCorrespondingPage: false,
       },
@@ -99,14 +142,12 @@ describe(resolveLocaleLink, () => {
 
     expect(link).toBe('/zh/#options')
   })
-})
 
-describe(resolveLocaleLink, () => {
   it('should derive the page path from the route path', () => {
     const link = resolveLocaleLink(
       route,
       {
-        targetLocaleLink: '/zh/',
+        targetLocalePath: '/zh/',
         currentLocalePath: '/',
         linkToCorrespondingPage: true,
       },
@@ -125,6 +166,9 @@ describe(useLangs, () => {
     })
 
     expect(html).toContain('href="/zh/guide/config.html"')
+    // the language of the target locale comes from the site locales
+    expect(html).toContain('lang="zh-CN"')
+    expect(html).toContain('hreflang="zh-CN"')
   })
 
   it('should match a percent-encoded route path', async () => {
@@ -139,7 +183,8 @@ describe(useLangs, () => {
         '/%E6%8C%87%E5%8D%97/config.html': {},
         '/zh/%E6%8C%87%E5%8D%97/config.html': {},
       },
-      themeData: { locales },
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocales },
     })
 
     expect(html).toContain('href="/zh/指南/config.html"')
@@ -156,41 +201,11 @@ describe(useLangs, () => {
         '/guide/config.html': {},
         '/zh/guide/config.html': {},
       },
-      themeData: { locales },
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocales },
     })
 
     expect(html).toContain('href="/zh/guide/config.html"')
-  })
-
-  it('should use the route locale path as the page prefix, not the link of the locale', async () => {
-    const html = await renderVuePress({
-      page: {
-        path: '/zh/guide/config.html',
-        title: 'Config',
-        data: { filePathRelative: 'zh/guide/config.md' },
-      },
-      rootComponent: LangProbe,
-      routes: {
-        '/guide/config.html': {},
-        '/zh/guide/config.html': {},
-      },
-      site: {
-        locales: {
-          '/': { lang: 'en-US' },
-          '/zh/': { lang: 'zh-CN' },
-        },
-      },
-      themeData: {
-        locales: {
-          '/': { label: 'English', lang: 'en-US' },
-          // the link is the target of the language menu only, it is not the
-          // path prefix of the pages of the locale
-          '/zh/': { label: '中文', lang: 'zh-CN', link: '/zh-CN/' },
-        },
-      },
-    })
-
-    expect(html).toContain('href="/guide/config.html"')
   })
 
   it('should link to the home page of the locale when the page is missing', async () => {
@@ -202,10 +217,67 @@ describe(useLangs, () => {
     expect(html).toContain('href="/zh/"')
     expect(html).not.toContain('/zh/guide/config.html')
   })
+
+  it('should use the route locale path as the target of the language menu', async () => {
+    const html = await renderVuePress({
+      page: {
+        path: '/zh/guide/config.html',
+        title: 'Config',
+        data: { filePathRelative: 'zh/guide/config.md' },
+      },
+      rootComponent: LangProbe,
+      routes: {
+        '/guide/config.html': {},
+        '/zh/guide/config.html': {},
+      },
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocales },
+    })
+
+    expect(html).toContain('href="/guide/config.html"')
+    expect(html).not.toContain('/zh-CN/')
+  })
+
+  it('should ignore the deprecated link of the locale', async () => {
+    const html = await renderVuePress({
+      page: {
+        path: '/zh/guide/config.html',
+        title: 'Config',
+        data: { filePathRelative: 'zh/guide/config.md' },
+      },
+      rootComponent: LangProbe,
+      routes: {
+        '/guide/config.html': {},
+        '/zh/guide/config.html': {},
+      },
+      site: { locales: siteLocales },
+      themeData: { locales: legacyThemeLocales },
+    })
+
+    expect(html).toContain('href="/guide/config.html"')
+    expect(html).not.toContain('/zh-CN/')
+  })
+
+  it('should resolve the current language from the route locale', async () => {
+    const html = await renderVuePress({
+      page: {
+        path: '/zh/guide/config.html',
+        title: 'Config',
+        data: { filePathRelative: 'zh/guide/config.md' },
+      },
+      rootComponent: CurrentLangProbe,
+      site: { locales: siteLocales },
+      themeData: { locales: legacyThemeLocales },
+    })
+
+    expect(html).toContain('data-current-label="简体中文"')
+    expect(html).toContain('data-current-link="/zh/"')
+    expect(html).not.toContain('/zh-CN/')
+  })
 })
 
 describe('locale fallbacks', () => {
-  const renderWithCustomLocaleLink = async (
+  const renderWithLegacyLocaleLink = async (
     rootComponent: Component,
   ): Promise<string> =>
     renderVuePress({
@@ -216,33 +288,49 @@ describe('locale fallbacks', () => {
       },
       rootComponent,
       clientConfigs: await createClientConfigs(),
-      site: {
-        locales: {
-          '/': { lang: 'en-US' },
-          '/zh/': { lang: 'zh-CN' },
-        },
-      },
-      themeData: {
-        locales: {
-          '/': { label: 'English', lang: 'en-US' },
-          // the link is the target of the language menu only, it is not the
-          // home page of the locale
-          '/zh/': { label: '中文', lang: 'zh-CN', link: '/zh-CN/' },
-        },
-      },
+      site: { locales: siteLocales },
+      themeData: { locales: legacyThemeLocales },
     })
 
   it('should fall back to the route locale path for the navbar title', async () => {
-    const html = await renderWithCustomLocaleLink(VPNavBarTitle)
+    const html = await renderWithLegacyLocaleLink(VPNavBarTitle)
 
     expect(html).toContain('href="/zh/"')
     expect(html).not.toContain('/zh-CN/')
   })
 
   it('should fall back to the route locale path for the 404 link', async () => {
-    const html = await renderWithCustomLocaleLink(NotFound)
+    const html = await renderWithLegacyLocaleLink(NotFound)
 
     expect(html).toContain('href="/zh/"')
     expect(html).not.toContain('/zh-CN/')
+  })
+})
+
+describe(useThemeLocales, () => {
+  it('should read the language of the locale from the site locales', async () => {
+    const html = await renderVuePress({
+      page: { path: '/', title: 'Home' },
+      rootComponent: LocaleLangProbe,
+      site: { locales: siteLocales },
+      themeData: { locales: themeLocales },
+    })
+
+    expect(html).toContain('data-path="/" lang="en-US"')
+    expect(html).toContain('data-path="/zh/" lang="zh-CN"')
+  })
+
+  it('should ignore the deprecated language of a theme locale', async () => {
+    const html = await renderVuePress({
+      page: { path: '/', title: 'Home' },
+      rootComponent: LocaleLangProbe,
+      site: { locales: siteLocales },
+      themeData: { locales: legacyThemeLocales },
+    })
+
+    expect(html).toContain('data-path="/" lang="en-US"')
+    expect(html).toContain('data-path="/zh/" lang="zh-CN"')
+    expect(html).not.toContain('lang="fr-FR"')
+    expect(html).not.toContain('lang="ja-JP"')
   })
 })

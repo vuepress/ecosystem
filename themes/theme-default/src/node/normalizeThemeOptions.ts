@@ -805,6 +805,7 @@ export const normalizeThemeConfig = (
     editLinkText,
     home,
     lastUpdatedText,
+    link,
     logoAlt,
     logoDark,
     locales,
@@ -838,6 +839,14 @@ export const normalizeThemeConfig = (
   }
   if (pageNavbarLabel !== undefined || rest.navbarLabel !== undefined)
     warnDeprecatedThemeOption('navbarLabel', 'Use `navMenuLabel` instead.')
+  // the link of a locale is deprecated: the language menu links to the route
+  // locale path of the language, which is the key of the locale
+  if (link !== undefined && scope !== '/') {
+    warnDeprecatedThemeOption(
+      `locales['${scope}'].link`,
+      'The language menu links to the route locale path of the language instead; use that path as the key of the locale.',
+    )
+  }
   if (logoDark !== undefined) {
     warnDeprecatedThemeOption(
       'logoDark',

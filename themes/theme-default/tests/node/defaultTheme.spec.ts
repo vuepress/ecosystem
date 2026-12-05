@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import { createTestApp, createTestPage } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ThemeObject } from 'vuepress/core'
 
 import clientConfig from '../../src/client/config.js'
@@ -13,6 +13,7 @@ import {
   resolveHintLocales,
   resolveTemplateAppearance,
   resolveThemeData,
+  type ThemeOptions,
 } from '../../src/node/defaultTheme.js'
 
 const createTheme = (
@@ -91,9 +92,9 @@ describe(defaultTheme, () => {
   it('should convert VitePress locale keys to route locale paths', () => {
     const themeData = resolveThemeData({
       locales: {
-        root: { label: 'English', lang: 'en-US' },
-        ja: { label: '日本語', lang: 'ja-JP' },
-        zh: { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        root: { label: 'English' },
+        ja: { label: '日本語' },
+        zh: { label: '简体中文' },
       },
       navbar: [{ text: 'Guide', link: '/guide/' }],
     })
@@ -101,9 +102,9 @@ describe(defaultTheme, () => {
     expect(themeData).toStrictEqual({
       navbar: [{ text: 'Guide', link: '/guide/' }],
       locales: {
-        '/': { label: 'English', lang: 'en-US' },
-        '/ja/': { label: '日本語', lang: 'ja-JP' },
-        '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        '/': { label: 'English' },
+        '/ja/': { label: '日本語' },
+        '/zh/': { label: '简体中文' },
       },
     })
 
@@ -111,39 +112,58 @@ describe(defaultTheme, () => {
     expect(
       resolveThemeData({
         locales: {
-          '/': { label: 'English', lang: 'en-US' },
-          '/zh/': { label: '简体中文', lang: 'zh-CN' },
+          '/': { label: 'English' },
+          '/zh/': { label: '简体中文' },
         },
       }).locales,
     ).toStrictEqual({
+      '/': { label: 'English' },
+      '/zh/': { label: '简体中文' },
+    })
+  })
+
+  it('should derive the route locale path from the locale key', () => {
+    const themeData = resolveThemeData({
+      locales: {
+        root: { label: 'English', lang: 'en-US' },
+        ja: { label: '日本語', lang: 'ja-JP' },
+        zh: { label: '简体中文', lang: 'zh-CN' },
+      },
+    })
+
+    // the key of a locale decides which routes the locale owns
+    expect(themeData.locales).toStrictEqual({
       '/': { label: 'English', lang: 'en-US' },
+      '/ja/': { label: '日本語', lang: 'ja-JP' },
       '/zh/': { label: '简体中文', lang: 'zh-CN' },
     })
   })
 
-  it('should derive the route locale path from the locale key, not its link', () => {
+  it('should drop the deprecated link of a locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const themeData = resolveThemeData({
+      // the deprecated link is still accepted from a JavaScript config, but it
+      // must not be kept in the theme data
       locales: {
-        root: { label: 'English', lang: 'en-US', link: '/' },
-        ja: { label: '日本語', lang: 'ja-JP', link: '/ja/' },
-        zh: { label: '简体中文', lang: 'zh-CN', link: '/zh-CN/' },
-      },
+        zh: { label: '简体中文', link: '/zh-CN/' },
+      } as unknown as ThemeOptions['locales'],
     })
 
-    // the link of a locale is the target of the language menu only, it must
-    // not decide which routes the locale owns
     expect(themeData.locales).toStrictEqual({
-      '/': { label: 'English', lang: 'en-US', link: '/' },
-      '/ja/': { label: '日本語', lang: 'ja-JP', link: '/ja/' },
-      '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh-CN/' },
+      '/zh/': { label: '简体中文' },
     })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/zh/'].link"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+    warn.mockRestore()
   })
 
-  it('should key the hint locales by the route locale path, not by the link', () => {
+  it('should key the hint locales by the route locale path', () => {
     expect(
       resolveHintLocales({
         locales: {
-          zh: { link: '/zh-CN/', tip: '提示' },
+          zh: { tip: '提示' },
         },
       }),
     ).toStrictEqual({
@@ -287,8 +307,8 @@ describe(defaultTheme, () => {
         tip: 'Custom Tip',
         warning: 'Be careful',
         locales: {
-          root: { label: 'English', lang: 'en-US' },
-          zh: { label: '简体中文', lang: 'zh-CN', tip: '提示' },
+          root: { label: 'English' },
+          zh: { label: '简体中文', tip: '提示' },
         },
       }),
     })

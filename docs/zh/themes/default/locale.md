@@ -4,7 +4,7 @@ icon: globe
 
 # 语言配置 {#locale-config}
 
-VuePress 有两级 locales，它们的键是同一组路由语言路径。VuePress 的[站点级 `locales`](https://vuepress.vuejs.org/zh/guide/i18n.html) 声明站点的语言，并决定路由所属的语言。主题的 `locales` 配置项只提供每种语言的主题配置和文案，因此它的键必须与站点 `locales` 中的路由语言路径一致（`/`、`/zh/` 等）。
+VuePress 有两级 locales，它们的键是同一组路由语言路径。VuePress 的[站点级 `locales`](https://vuepress.vuejs.org/zh/guide/i18n.html) 声明站点的语言，并决定路由所属的语言。主题的 `locales` 配置项只提供每种语言的主题配置和文案，因此它的键必须与站点 `locales` 中的路由语言路径一致（`/`、`/zh/` 等）。语言菜单由这些路径生成，并从站点 `locales` 中读取每种语言的 `lang` 与 `hreflang`。
 
 <NpmBadge package="@vuepress/theme-default" />
 
@@ -14,11 +14,14 @@ import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
   lang: 'en-US',
+  locales: {
+    '/': { lang: 'en-US' },
+    '/zh/': { lang: 'zh-CN' },
+  },
   theme: defaultTheme({
     locales: {
       '/': {
         label: 'English',
-        lang: 'en-US',
         navbar: [{ text: 'Guide', link: '/guide/' }],
         sidebar: ['/guide/'],
         editLink: {
@@ -27,7 +30,6 @@ export default defineUserConfig({
       },
       '/zh/': {
         label: '简体中文',
-        lang: 'zh-CN',
         navbar: [{ text: '指南', link: '/zh/guide/' }],
         sidebar: ['/zh/guide/'],
         editLink: {
@@ -53,7 +55,7 @@ export default defineUserConfig({
 })
 ```
 
-语言配置中的 `lang` 供文档使用，而 `label` 是语言菜单显示的内容。
+页面的语言由站点 `locales` 声明，而 `label` 是语言菜单显示的内容。
 
 ## 语言配置 {#locale-options}
 
@@ -68,20 +70,9 @@ export default defineUserConfig({
 
 语言菜单中显示的语言名称，使用该语言自身的写法。它会回退到语言路径。
 
-@@`locales.<localePath>.lang` type=string
-
-语言的 BCP 47 标签，例如 `'en-US'` 或 `'zh-CN'`。它会回退到站点的语言。
-
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
 语言的文字方向。它会被应用到语言菜单中的备选语言链接。页面本身的方向由 `@vuepress/plugin-rtl` 设置。
-
-@@`locales.<localePath>.link` type=string
-
-语言菜单项的跳转目标，以及当前页面没有对应翻译时的回退目标。它不决定路由语言，也不决定该语言拥有哪些路由——这些由站点 `locales` 和键决定。默认等于语言路径。
-:::
-
-键是语言的路径前缀。它必须是站点 `locales` 中声明的路由语言路径，并且两边必须一致：`root` 与 `/` 都表示默认语言，站点中文语言为 `zh-CN` 时使用 `/zh-CN/`。`/` 和 `/zh/` 都会被规范化为带尾部斜杠的形式，因此 `zh` 和 `/zh/` 是同一个语言。用 `link` 设置过路由路径的站点，应当改用该路径作为键。
 
 ::: tip
 语言会继承根语言（即直接在主题上配置的那个语言）的所有配置项，并且只覆盖它自己设置的配置项。值为对象或数组的配置项会被整体替换，而不是合并。
@@ -227,4 +218,4 @@ defaultTheme({
 
 当目标语言中还没有该页面的译文时，菜单会链接到该语言的首页，而不是一个不存在的路由，因此部分翻译的站点不会从菜单跳到 404 页面。
 
-语言配置中的 `label`、`lang` 和 `dir` 会被该菜单使用。语言数据的其余部分由该语言的页面使用。
+语言菜单使用语言配置中的 `label`、`dir`，以及站点 `locales` 中声明的 `lang`。语言数据的其余部分由该语言的页面使用。
