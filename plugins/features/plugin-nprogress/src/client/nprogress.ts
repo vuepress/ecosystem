@@ -47,19 +47,15 @@ const queue = (() => {
 // navigation can start before they fire, and the old timeouts would then remove
 // the progress bar of the new navigation.
 let fadeOutTimers: ReturnType<typeof setTimeout>[] = []
-let fadeOutNext: (() => void) | undefined
 
-const cancelFadeOut = (): void => {
+const cancelFadeOut = (): boolean => {
+  if (fadeOutTimers.length === 0) return false
+
   for (const timeoutId of fadeOutTimers) clearTimeout(timeoutId)
 
   fadeOutTimers = []
 
-  const next = fadeOutNext
-
-  fadeOutNext = undefined
-
-  // the queue of the finished progress must keep going
-  next?.()
+  return true
 }
 
 const camelCase = (content: string): string =>
@@ -163,7 +159,7 @@ export const nprogress: NProgress = {
   isRendered: () => Boolean(document.querySelector('#nprogress')),
 
   set: (progress) => {
-    cancelFadeOut()
+    const wasFading = cancelFadeOut()
 
     const { speed, easing } = SETTINGS
 
@@ -179,6 +175,11 @@ export const nprogress: NProgress = {
 
     // oxlint-disable-next-line typescript/no-unused-expressions
     nprogressElement.offsetWidth /* Repaint */
+
+    if (wasFading) {
+      // the cancelled fade-out might have already started to hide the bar
+      addStyle(nprogressElement, { transition: 'none', opacity: '1' })
+    }
 
     queue((next) => {
       // Add transition
@@ -196,7 +197,6 @@ export const nprogress: NProgress = {
         // oxlint-disable-next-line typescript/no-unused-expressions
         nprogressElement.offsetWidth /* Repaint */
 
-        fadeOutNext = next
         fadeOutTimers.push(
           setTimeout(() => {
             addStyle(nprogressElement, {
@@ -206,7 +206,6 @@ export const nprogress: NProgress = {
             fadeOutTimers.push(
               setTimeout(() => {
                 fadeOutTimers = []
-                fadeOutNext = undefined
                 nprogress.remove()
                 next()
               }, speed),
