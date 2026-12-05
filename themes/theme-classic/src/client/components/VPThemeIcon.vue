@@ -19,12 +19,10 @@ const {
 const iconComponent = getCurrentInstance()?.appContext.components.VPIcon as
   | Component
   | undefined
-
-const isClassIcon = icon.startsWith('vpi-')
 </script>
 
 <template>
-  <span v-if="isClassIcon" :class="icon" class="vp-theme-icon" />
+  <span v-if="icon.startsWith('vpi-')" :class="icon" class="vp-theme-icon" />
   <component
     :is="iconComponent"
     v-else-if="iconComponent"

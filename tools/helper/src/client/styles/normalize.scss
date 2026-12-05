@@ -181,7 +181,11 @@ code {
     background: var(--vp-c-grey-soft, rgb(142 150 170 / 14%));
 
     font-size: 0.875em;
+
+    /* code content is LTR by design, even inside rtl prose */
+    direction: ltr;
     overflow-wrap: break-word;
+    unicode-bidi: isolate;
 
     transition:
       background-color var(--vp-t-color),

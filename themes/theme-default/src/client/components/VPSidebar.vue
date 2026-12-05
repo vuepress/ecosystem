@@ -39,16 +39,11 @@ watch(
 </script>
 
 <template>
-  <aside
-    v-if="hasSidebar"
-    class="vp-sidebar"
-    :class="{ open }"
-    ref="navEl"
-    @click.stop
-  >
+  <aside v-if="hasSidebar" class="vp-sidebar" :class="{ open }" @click.stop>
     <div class="curtain" />
 
     <nav
+      ref="navEl"
       class="nav"
       id="vp-sidebar-nav"
       :aria-label="i18n.sidebarNavLabel"
@@ -79,11 +74,13 @@ watch(
   box-shadow: var(--vp-c-shadow-3);
 
   opacity: 0;
+  visibility: hidden;
   overscroll-behavior: contain;
 
   transition:
     opacity 0.5s,
-    transform 0.25s ease;
+    transform 0.25s ease,
+    visibility 0.5s;
 
   transform: translateX(calc(-100% * var(--vp-direction-multiplier)));
 }

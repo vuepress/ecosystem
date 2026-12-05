@@ -17,10 +17,7 @@
 [class*=' vpi-']:not(.bg) {
   background-color: currentcolor;
   color: inherit;
-
   mask: var(--icon) no-repeat;
-  mask: var(--icon) no-repeat;
-  mask-size: 100% 100%;
   mask-size: 100% 100%;
 }
 

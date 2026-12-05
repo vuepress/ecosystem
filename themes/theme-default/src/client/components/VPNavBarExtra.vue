@@ -64,13 +64,15 @@ const hasContent = computed(
         <VPMenuLink v-if="'link' in item" :item />
         <!-- a menu panel is a vertical list context — components must
              render a flat list here, not a nested floating flyout -->
-        <component
-          v-else-if="'component' in item"
-          :is="item.component"
-          v-bind="item.props"
-          menu
+        <li v-else-if="'component' in item" class="item">
+          <component :is="item.component" v-bind="item.props" menu />
+        </li>
+        <VPMenuGroup
+          v-else
+          :text="item.text"
+          :icon="item.icon"
+          :items="item.items"
         />
-        <VPMenuGroup v-else :text="item.text" :items="item.items" />
       </template>
     </ul>
 

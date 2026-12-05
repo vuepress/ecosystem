@@ -250,7 +250,7 @@ export const sidebarZh: SidebarOptions = {
           text: 'Node',
           icon: 'nonicons:node-16',
           prefix: 'node/',
-          children: ['bundler', 'locales', 'page'],
+          children: ['bundler', 'locales', 'page', 'package-manager'],
         },
         'client',
         'shared',

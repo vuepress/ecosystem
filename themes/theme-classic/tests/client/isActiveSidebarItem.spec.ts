@@ -108,4 +108,13 @@ describe(isActiveSidebarItem, () => {
       true,
     )
   })
+
+  it('should not throw on a path with a malformed percent escape', () => {
+    const item = linkItem('/guide/100%')
+
+    expect(() =>
+      isActiveSidebarItem(item, createRoute('/guide/100%')),
+    ).not.toThrow()
+    expect(isActiveSidebarItem(item, createRoute('/guide/100%'))).toBe(true)
+  })
 })

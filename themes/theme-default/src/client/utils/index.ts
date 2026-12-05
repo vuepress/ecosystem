@@ -1,7 +1,5 @@
 export * from './html.js'
 export * from './links.js'
-export * from './lru.js'
 export * from './nav.js'
-export * from './reactivity.js'
 export * from './sidebar.js'
 export * from './utils.js'

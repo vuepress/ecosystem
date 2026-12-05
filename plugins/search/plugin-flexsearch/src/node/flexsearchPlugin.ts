@@ -8,7 +8,11 @@ import {
   fromEntries,
   getFullLocaleConfig,
 } from '@vuepress/helper'
-import { PathStore, searchLocaleInfo } from '@vuepress/search-helper'
+import {
+  PathStore,
+  resolveWorkerIdleTimeout,
+  searchLocaleInfo,
+} from '@vuepress/search-helper'
 import type { Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndexStore } from '../shared/index.js'
@@ -64,6 +68,9 @@ export const flexsearchPlugin =
             { key: '/', ctrl: true },
           ],
           worker: options.worker ?? 'flexsearch.worker.js',
+          workerIdleTimeout: resolveWorkerIdleTimeout(
+            options.workerIdleTimeout,
+          ),
         },
       },
 

@@ -15,7 +15,7 @@ Hostname to be deployed, e.g.: `https://example.com`
 
 Specify locales for i18n support.
 
-All the options inside the [Locale Config](#locale-config) section can be used in locales.
+All the options inside the [Locale Config](#locale-config) section can be used in locales, except the site-wide options, `sidebarSorter` and `themePlugins`, which are read from the root theme config only; a value in a locale config is ignored with a warning.
 
 This option will only take effect in classic theme, so don't confuse with `locales` in [Site Config](https://v2.vuepress.vuejs.org/reference/config.html#locales).
 
@@ -25,7 +25,7 @@ See also: [Guide > I18n](https://v2.vuepress.vuejs.org/guide/i18n.html)
 
 ## Locale Config
 
-Config of this section can be used as normal config, and can also be used in the [locales](#locales) option.
+Config of this section can be used as normal config, and can also be used in the [locales](#locales) option, except the site-wide options (`sidebarSorter` and `themePlugins`), which are read from the root theme config only.
 
 :::: fields
 @`colorMode` type=`'auto' | 'light' | 'dark'` default=`'auto'`
@@ -351,6 +351,8 @@ You can override this global option via [sidebarDepth](./frontmatter.md#sidebard
 @`sidebarSorter` type=`SidebarSorter` default=`['readme', 'order', 'title', 'filename']`
 
 The comparator of the items generated from the file structure. It accepts a keyword, a function, or an array of them.
+
+It is a site-wide option: set it in the root theme config, a value in a locale config is ignored with a warning.
 
 See also: [Sorting the items](../../tools/theme-helper.md#sorting-the-items)
 

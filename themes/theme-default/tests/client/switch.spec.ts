@@ -30,4 +30,26 @@ describe('theme appearance switch', () => {
       container.querySelector('button')?.getAttribute('aria-checked'),
     ).toBe('true')
   })
+
+  it('should hydrate the title of the switch', async () => {
+    // the server resolves the title from the injected theme data
+    const container = document.createElement('div')
+
+    container.innerHTML = await renderToString(
+      createSSRApp({ render: () => h(VPSwitch, { title: 'server title' }) }),
+    )
+    document.body.append(container)
+
+    // the client re-renders the title from the active color mode, the declared
+    // prop is patched during hydration
+    const app = createSSRApp({
+      render: () => h(VPSwitch, { title: 'client title' }),
+    })
+
+    app.mount(container)
+
+    expect(container.querySelector('button')?.getAttribute('title')).toBe(
+      'client title',
+    )
+  })
 })

@@ -1,44 +1,25 @@
-import { spawnSync } from 'node:child_process'
+import type {
+  DetectedPackageManager,
+  PackageManager,
+} from '../packageManager.js'
+import {
+  getPackageManagerSetting as detectPackageManagerSetting,
+  getTypeofLockFile as detectLockFileType,
+  isPackageManagerInstalled as detectPackageManagerInstalled,
+} from '../packageManager.js'
 
-import { fs, path } from 'vuepress/utils'
+export type { PackageManager } from '../packageManager.js'
 
-export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn'
-
-const PACKAGE_MANAGERS = new Set(['bun', 'npm', 'pnpm', 'yarn'])
-
-const globalCache = new Map<string, boolean>()
-const localCache = new Map<string, PackageManager>()
-
-const PACKAGE_CONFIG = 'package.json'
-const NPM_LOCK = 'package-lock.json'
-const YARN_LOCK = 'yarn.lock'
-const PNPM_LOCK = 'pnpm-lock.yaml'
-const BUN_LOCK = 'bun.lockb'
-const BUN_TEXT_LOCK = 'bun.lock'
-
-const isPackageManager = (value: string): value is PackageManager =>
-  PACKAGE_MANAGERS.has(value)
-
-const isInstalled = (packageManager: PackageManager): boolean => {
-  try {
-    // Windows can only start the `.cmd` shims through a shell, and passing an
-    // argument array to a shell triggers the Node.js DEP0190 warning.
-    const isWindows = process.platform === 'win32'
-
-    return (
-      spawnSync(
-        isWindows ? `${packageManager} --version` : packageManager,
-        isWindows ? [] : ['--version'],
-        {
-          shell: isWindows,
-          stdio: 'ignore',
-        },
-      ).status === 0
-    )
-  } catch {
-    return false
-  }
-}
+/**
+ * Normalize the detected package manager to the base public type
+ *
+ * Yarn Classic is a `yarn` installation as far as this API is concerned.
+ *
+ * @param type - The detected package manager
+ * @returns The package manager of the base public type
+ */
+const toPackageManager = (type: DetectedPackageManager): PackageManager =>
+  type === 'yarn1' ? 'yarn' : type
 
 /**
  * Check if a package manager is installed globally.
@@ -50,45 +31,7 @@ const isInstalled = (packageManager: PackageManager): boolean => {
  */
 export const isPackageManagerInstalled = (
   packageManager: PackageManager,
-): boolean => {
-  const key = `global:${packageManager}`
-
-  const status = globalCache.get(key)
-
-  if (status != null) return status
-
-  const installed = isInstalled(packageManager)
-
-  globalCache.set(key, installed)
-
-  return installed
-}
-
-const readPackageManagerSetting = (dir: string): PackageManager | null => {
-  const configPath = path.resolve(dir, PACKAGE_CONFIG)
-
-  if (!fs.existsSync(configPath)) return null
-
-  try {
-    const { packageManager } = JSON.parse(
-      fs.readFileSync(configPath, 'utf-8'),
-    ) as Record<string, unknown>
-
-    if (typeof packageManager !== 'string') return null
-
-    const [name, version] = packageManager.split('@')
-
-    // Ignore an unknown or crafted package manager, and keep searching the
-    // parents instead of running it as a command later.
-    if (!isPackageManager(name)) return null
-
-    // `yarn` without a version cannot tell Yarn Classic and Berry apart
-    return name === 'yarn' && !version ? null : name
-  } catch {
-    // Ignore an invalid package.json, and keep searching the parents
-    return null
-  }
-}
+): boolean => detectPackageManagerInstalled(packageManager)
 
 /**
  * Get package manager setting in package.json
@@ -110,40 +53,9 @@ export const getPackageManagerSetting = (
   cwd = process.cwd(),
   deep = true,
 ): PackageManager | null => {
-  const key = `package:${cwd}`
+  const type = detectPackageManagerSetting(cwd, deep)
 
-  const status = localCache.get(key)
-
-  if (status != null) return status
-
-  let type = readPackageManagerSetting(cwd)
-
-  if (deep) {
-    let dir = cwd
-
-    while (!type && dir !== path.dirname(dir)) {
-      dir = path.dirname(dir)
-      type = readPackageManagerSetting(dir)
-    }
-  }
-
-  if (!type) return null
-
-  localCache.set(key, type)
-
-  return type
-}
-
-const getLockFileTypeInDir = (dir: string): PackageManager | null => {
-  if (fs.existsSync(path.resolve(dir, PNPM_LOCK))) return 'pnpm'
-  if (fs.existsSync(path.resolve(dir, YARN_LOCK))) return 'yarn'
-  if (
-    fs.existsSync(path.resolve(dir, BUN_LOCK)) ||
-    fs.existsSync(path.resolve(dir, BUN_TEXT_LOCK))
-  )
-    return 'bun'
-  if (fs.existsSync(path.resolve(dir, NPM_LOCK))) return 'npm'
-  return null
+  return type && toPackageManager(type)
 }
 
 /**
@@ -159,34 +71,9 @@ export const getTypeofLockFile = (
   cwd = process.cwd(),
   deep = true,
 ): PackageManager | null => {
-  const key = `local:${cwd}`
+  const type = detectLockFileType(cwd, deep)
 
-  const status = localCache.get(key)
-
-  if (status != null) return status
-
-  let type = getLockFileTypeInDir(cwd)
-
-  if (type) {
-    localCache.set(key, type)
-    return type
-  }
-
-  if (deep) {
-    let dir = cwd
-
-    while (dir !== path.dirname(dir)) {
-      dir = path.dirname(dir)
-      type = getLockFileTypeInDir(dir)
-
-      if (type) {
-        localCache.set(key, type)
-        return type
-      }
-    }
-  }
-
-  return null
+  return type && toPackageManager(type)
 }
 
 /**

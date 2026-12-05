@@ -1,5 +1,5 @@
 import type { ComputedRef, InjectionKey, Ref, WritableComputedRef } from 'vue'
-import { inject, readonly, ref } from 'vue'
+import { getCurrentScope, inject, onScopeDispose, readonly, ref } from 'vue'
 
 import { getDarkMode } from '../utils/index.js'
 
@@ -11,11 +11,16 @@ export const darkModeSymbol: InjectionKey<
 
 const darkmode: DarkModeRef = ref(false)
 
-// Ensure darkmode is initialized only once in client-side
-if (typeof document !== 'undefined') {
+let mutationObserver: MutationObserver | undefined
+let subscriberCount = 0
+
+// Create the observer lazily, so importing this module has no document side effect
+const observe = (): void => {
+  if (mutationObserver || typeof document === 'undefined') return
+
   darkmode.value = getDarkMode()
 
-  const mutationObserver = new MutationObserver(() => {
+  mutationObserver = new MutationObserver(() => {
     darkmode.value = getDarkMode()
   })
 
@@ -23,6 +28,24 @@ if (typeof document !== 'undefined') {
     attributeFilter: ['data-theme'],
     attributes: true,
   })
+}
+
+const unobserve = (): void => {
+  mutationObserver?.disconnect()
+  mutationObserver = undefined
+}
+
+const subscribe = (): void => {
+  subscriberCount += 1
+  observe()
+
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      subscriberCount -= 1
+
+      if (subscriberCount === 0) unobserve()
+    })
+  }
 }
 
 /**
@@ -33,5 +56,12 @@ if (typeof document !== 'undefined') {
  * @returns Readonly darkmode ref / 只读的暗色模式响应式引用
  */
 
-export const useDarkMode = (): Readonly<Ref<boolean>> =>
-  readonly(inject(darkModeSymbol, darkmode))
+export const useDarkMode = (): Readonly<Ref<boolean>> => {
+  const darkMode = inject(darkModeSymbol, darkmode)
+
+  // The fallback ref is only updated by the observer owned by this module,
+  // so only it needs to be observed, and only while some consumer is alive.
+  if (darkMode === darkmode) subscribe()
+
+  return readonly(darkMode)
+}

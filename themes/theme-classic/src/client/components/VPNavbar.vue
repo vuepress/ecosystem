@@ -10,6 +10,15 @@ import VPNavbarItems from '@theme/VPNavbarItems.vue'
 import VPToggleColorModeButton from '@theme/VPToggleColorModeButton.vue'
 import VPToggleSidebarButton from '@theme/VPToggleSidebarButton.vue'
 
+defineProps<{
+  /**
+   * Whether the sidebar is open
+   *
+   * 侧边栏是否已打开
+   */
+  open?: boolean
+}>()
+
 defineEmits<{
   toggleSidebar: []
 }>()
@@ -68,7 +77,7 @@ useUpdateDeviceStatus(
 
 <template>
   <header ref="navbar" class="vp-navbar" vp-navbar>
-    <VPToggleSidebarButton @toggle="$emit('toggleSidebar')" />
+    <VPToggleSidebarButton :open="open" @toggle="$emit('toggleSidebar')" />
 
     <span ref="navbar-brand">
       <VPNavbarBrand />

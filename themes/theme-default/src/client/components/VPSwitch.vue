@@ -1,6 +1,15 @@
 <script lang="ts" setup>
 defineProps<{
   /**
+   * The accessible title of the switch
+   *
+   * 开关的可访问标题
+   *
+   * It is a prop rather than a fallthrough attribute, so that the hydration
+   * patches the attribute the server rendered with the value of the client.
+   */
+  title?: string
+  /**
    * Whether the switch is checked
    *
    * 开关是否处于选中状态
@@ -19,6 +28,7 @@ defineProps<{
     class="vp-switch"
     type="button"
     role="switch"
+    :title="title"
     :aria-checked="ariaChecked"
   >
     <span class="check">

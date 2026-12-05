@@ -1,6 +1,7 @@
 import { isLinkRelative, keys, startsWith } from '@vuepress/helper/client'
 import type { SidebarStructureItem } from '@vuepress/theme-helper/client'
 import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
+import { decodePath } from '@vuepress/theme-helper/shared'
 import type { ComputedRef, InjectionKey } from 'vue'
 import { computed, inject, provide } from 'vue'
 import type { PageData, PageHeader } from 'vuepress/client'
@@ -256,10 +257,13 @@ export const resolveMultiSidebarItems = (
   path: string,
 ): SidebarItem[] => {
   const sidebarRoutes = keys(sidebarConfig).sort((a, b) => b.length - a.length)
+  // the route path of a hard refresh is percent-encoded, while the sidebar
+  // keys of a non-ASCII directory are not
+  const decodedPath = decodePath(path)
 
   // Find matching config
   for (const base of sidebarRoutes) {
-    if (startsWith(decodeURI(path), base)) {
+    if (startsWith(decodedPath, base)) {
       const matched = sidebarConfig[base]
 
       return matched === false
@@ -273,7 +277,7 @@ export const resolveMultiSidebarItems = (
   }
 
   // oxlint-disable-next-line no-console
-  console.warn(`${decodeURI(path)} is missing sidebar config.`)
+  console.warn(`${decodedPath} is missing sidebar config.`)
 
   return []
 }
