@@ -70,6 +70,29 @@ describe('nprogress', () => {
     }
   })
 
+  it('should keep the bar of a new progress when a navigation starts during the fade-out', async () => {
+    vi.useFakeTimers()
+
+    const nprogress = await importNprogress()
+
+    try {
+      nprogress.start()
+      nprogress.done(true)
+      // a new navigation starts while the finished progress is still fading out
+      nprogress.start()
+
+      // the fade-out of the finished progress takes 2 * 200ms, so the old
+      // timers would have removed the bar by now
+      await vi.advanceTimersByTimeAsync(600)
+
+      expect(nprogress.isRendered()).toBe(true)
+      expect(document.querySelector('#nprogress [role="bar"]')).not.toBeNull()
+    } finally {
+      cleanup(nprogress)
+      vi.useRealTimers()
+    }
+  })
+
   it('should do nothing when it is done without being started', async () => {
     const nprogress = await importNprogress()
 
