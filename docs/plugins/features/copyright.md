@@ -39,7 +39,7 @@ To avoid disturbing visitors, copyright information will be appended only when t
 
 You can set default author and license information via `author` and `license` in plugin options.
 
-If your site have different authors and license in different pages, you can set `authorGetter` and `licenseGetter` with function `(page: Page) => string` that takes the current page object as parameter and returns the corresponding information.
+If your site have different authors and license in different pages, you can set `authorGetter` and `licenseGetter` with function `(page: Page) => string | null` that takes the current page object as parameter and returns the corresponding information, or `null` to omit the author/license information for that page.
 
 The plugin will generate copyright information from author, license, and page link via template by default, and append it when copying. If you think that this is not flexible enough, you can set `copyrightGetter` option to return a completely customized information with Page object or return null to use the default template.
 
@@ -63,11 +63,11 @@ Default license information.
 
 @`authorGetter` type=`(page: Page) => string | null`
 
-Author getter. It takes the current page as the parameter and returns the author information.
+Author getter. It takes the current page as the parameter and returns the author information. Returning `null` or an empty string clears the global `author` for that page.
 
 @`licenseGetter` type=`(page: Page) => string | null`
 
-License getter. It takes the current page as the parameter and returns the license information.
+License getter. It takes the current page as the parameter and returns the license information. Returning `null` or an empty string clears the global `license` for that page.
 
 @`copyrightGetter` type=`(page: Page) => string | null`
 
