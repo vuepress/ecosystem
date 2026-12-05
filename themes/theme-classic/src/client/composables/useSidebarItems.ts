@@ -113,6 +113,7 @@ const resolveStructureItems = (
         ...(item.link ? { link: item.link } : {}),
         ...(item.icon ? { icon: item.icon } : {}),
         collapsible: item.collapsible !== false,
+        ...(item.expanded ? { expanded: true } : {}),
         children: itemChildren,
       }
     }

@@ -59,7 +59,9 @@ const itemClass = computed(() => ({
 }))
 
 const isOpenDefault = computed(() =>
-  collapsible.value ? isActive.value : true,
+  collapsible.value
+    ? isActive.value || Boolean((item as SidebarGroupItem).expanded)
+    : true,
 )
 
 const [isOpen, toggleIsOpen] = useToggle(isOpenDefault.value)

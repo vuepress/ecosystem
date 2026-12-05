@@ -6,6 +6,7 @@ import { defineComponent, h } from 'vue'
 
 import themeDataClientConfig from '../../../../plugins/development/plugin-theme-data/src/client/config.js'
 import VPSidebarItem from '../../src/client/components/VPSidebarItem.vue'
+import VPSidebarItems from '../../src/client/components/VPSidebarItems.vue'
 import { useSidebarItems } from '../../src/client/composables/useSidebarItems.js'
 import themeClassicClientConfig from '../../src/client/config.js'
 import type { SidebarItem } from '../../src/client/typings.js'
@@ -30,6 +31,23 @@ const { structureData } = vi.hoisted(
       '/guide/': [
         { text: 'A', link: '/guide/a.html' },
         { text: 'B', link: '/guide/b.html' },
+      ],
+      '/expanded/': [
+        {
+          text: 'Collapsed',
+          collapsible: true,
+          children: [
+            { text: 'Collapsed Child', link: '/expanded/collapsed.html' },
+          ],
+        },
+        {
+          text: 'Expanded',
+          collapsible: true,
+          expanded: true,
+          children: [
+            { text: 'Expanded Child', link: '/expanded/expanded.html' },
+          ],
+        },
       ],
     },
   }),
@@ -90,6 +108,19 @@ const SidebarData = defineComponent({
     const sidebarItems = useSidebarItems()
 
     return () => h('pre', JSON.stringify(sidebarItems.value))
+  },
+})
+
+/**
+ * Render the whole sidebar items of the theme
+ *
+ * It is mounted with `mountVuePress()` in behavior tests, where the expanded
+ * state of the structure groups is reflected in the DOM.
+ */
+const SidebarItems = defineComponent({
+  name: 'TestSidebarItems',
+  setup(): () => VNode {
+    return () => h(VPSidebarItems)
   },
 })
 
@@ -307,6 +338,46 @@ describe('structure sidebar', () => {
     expect(html).toContain(
       ['A | /guide/a.html', 'B | /guide/b.html'].join('\n'),
     )
+  })
+
+  it('should keep the expanded state of a structure group', async () => {
+    const html = await renderVuePress({
+      clientConfigs,
+      rootComponent: SidebarData,
+      page: { path: '/expanded/child.html', title: 'Child' },
+      site: { title: 'My Site' },
+      themeData: {
+        locales: { '/': { sidebar: { '/expanded/': 'structure' } } },
+      },
+    })
+
+    // the expanded field of the structure group must survive the conversion to
+    // the sidebar items of the theme
+    expect(html).toContain('&quot;expanded&quot;:true')
+  })
+
+  it('should render a structure group expanded by default', async () => {
+    const wrapper = await mountVuePress({
+      clientConfigs,
+      rootComponent: SidebarItems,
+      page: { path: '/expanded/child.html', title: 'Child' },
+      site: { title: 'My Site' },
+      themeData: {
+        locales: { '/': { sidebar: { '/expanded/': 'structure' } } },
+      },
+      // the element must be attached to the document for `isVisible()` to
+      // read the computed style of `v-show`
+      attachTo: document.body,
+    })
+
+    const toggles = wrapper.findAll('button.vp-sidebar-item')
+    const children = wrapper.findAll('ul.vp-sidebar-children')
+
+    // the group without `expanded` stays collapsed, the other one is expanded
+    expect(toggles[0].attributes('aria-expanded')).toBe('false')
+    expect(children[0].isVisible()).toBe(false)
+    expect(toggles[1].attributes('aria-expanded')).toBe('true')
+    expect(children[1].isVisible()).toBe(true)
   })
 
   it('should resolve the structure items of a nested group', async () => {
