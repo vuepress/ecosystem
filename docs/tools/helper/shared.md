@@ -200,6 +200,11 @@ Return `false` if `a` is not a string.
 - `removeEndingSlash(x)`: Ensure `x` does not end with a slash.
 - `removeLeadingSlash(x)`: Ensure `x` does not start with a slash.
 
+## Decode Related
+
+- `tryDecodeURI(x)`: Decode `x` as a URI, keeping `x` unchanged when the escape is malformed. Reserved characters like `%2F`, `%23` and `%3F` stay encoded, which is the correct form for a whole route path.
+- `tryDecodeURIComponent(x)`: Decode `x` as a URI component, keeping `x` unchanged when the escape is malformed. Unlike `tryDecodeURI`, the reserved characters `%2F`, `%23` and `%3F` are decoded, which is the correct form for a fragment or a query value.
+
 ## Function Related
 
 - `throttleAndDebounce(fn, delay)`: Call `fn` immediately, at most once per `delay` milliseconds, plus one trailing call `delay` milliseconds after the last call of a burst.
