@@ -4,9 +4,7 @@ icon: globe
 
 # Locale
 
-A site can be translated with the `locales` option of the theme. Each locale carries its own theme options, so the navbar, the sidebar, the labels and the texts of a language are configured together.
-
-VuePress itself also has a [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) option, which declares the languages of the site and decides the locale of a route. The theme locales only carry the theme options of a language, so declare the same locale paths in both places.
+VuePress has two levels of locales, both keyed by the route locale paths. The [site-level `locales`](https://vuepress.vuejs.org/guide/i18n.html) of VuePress declare the languages of the site and decide the locale of a route. The `locales` option of the theme only provides the theme options and the texts of each language, so its keys must be the same route locale paths as the site `locales` (`/`, `/zh/`, ...).
 
 <NpmBadge package="@vuepress/theme-default" />
 
@@ -80,10 +78,10 @@ The text direction of the language. It is applied to the alternate-language link
 
 @@`locales.<localePath>.link` type=string
 
-The link of the language menu item. It defaults to the locale path. It is only used as the target of the language menu and as the fallback when a page has no translation: it does not decide the route locale of the language, which is always derived from the key.
+The target of the language menu item, and the fallback target when the current page has no translation. It does not decide the route locale, nor the routes a language owns: those come from the site `locales` and the keys. It defaults to the locale path.
 :::
 
-The key is the path prefix of the language and has to be the route locale path declared in the VuePress `locales`, for example `/zh-CN/` for a site whose Chinese locale is `zh-CN`. Both `/` and `/zh/` are normalized to the trailing-slash form, so `zh` and `/zh/` are the same locale. A locale that used `link` to set the route path has to use that path as the key instead.
+The key is the path prefix of the language. It must be one of the route locale paths declared in the site `locales`, and the keys must match those paths: `root` and `/` both mean the default language, and `/zh-CN/` is the language of a site whose Chinese locale is `zh-CN`. Both `/` and `/zh/` are normalized to the trailing-slash form, so `zh` and `/zh/` are the same locale. A site that used `link` to set the route path has to use that path as the key instead.
 
 ::: tip
 A locale inherits every option of the root locale, which is the one configured on the theme itself, and overrides only the options it sets. Options whose value is an object or an array are replaced, not merged.
