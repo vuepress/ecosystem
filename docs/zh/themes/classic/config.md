@@ -15,7 +15,7 @@ icon: settings-2
 
 多语言支持的各个语言 locales。
 
-所有在 [Locale 配置](#locale-config) 章节内的配置项都可以在 locales 中使用。
+所有在 [Locale 配置](#locale-config) 章节内的配置项都可以在 locales 中使用，站点级配置项除外：`sidebarSorter` 与 `themePlugins` 只从根主题配置中读取，写在语言配置里会被忽略并给出警告。
 
 该配置项仅能在经典主题内生效，注意不要和 [站点配置](https://v2.vuepress.vuejs.org/zh/reference/config.html#locales) 中的 `locales` 混淆。
 
@@ -25,7 +25,7 @@ icon: settings-2
 
 ## Locale 配置 {#locale-config}
 
-该章节内的配置项可以作为一般配置使用，也可以使用在 [locales](#locales) 内。
+该章节内的配置项可以作为一般配置使用，也可以使用在 [locales](#locales) 内，站点级配置项（`sidebarSorter` 与 `themePlugins`）除外，它们只从根主题配置中读取。
 
 :::: fields
 @`colorMode` type=`'auto' | 'light' | 'dark'` default=`'auto'`
@@ -352,6 +352,8 @@ export default {
 @`sidebarSorter` type=`SidebarSorter` default=`['readme', 'order', 'title', 'filename']`
 
 根据文件结构生成的条目的排序器。它接受关键字、函数或它们的数组。
+
+该配置项为站点级配置：请在根主题配置中设置，写在语言配置中会被忽略并给出警告。
 
 参考：[排序条目](../../tools/theme-helper.md#sorting-the-items)
 
