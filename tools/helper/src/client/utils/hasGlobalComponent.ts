@@ -11,8 +11,11 @@ import { camelize, capitalize, getCurrentInstance } from 'vue'
  * @returns Whether the global component exists / 全局组件是否存在
  */
 export const hasGlobalComponent = (name: string, app?: App): boolean => {
-  const globalComponents = (app?._instance ?? getCurrentInstance())?.appContext
-    .components
+  // the app context is used when the app is passed, so that the util can be
+  // called before the app is mounted (e.g. in an `enhance` hook of a theme)
+  const globalComponents = (
+    app?._context ?? (app?._instance ?? getCurrentInstance())?.appContext
+  )?.components
 
   if (!globalComponents) return false
 
