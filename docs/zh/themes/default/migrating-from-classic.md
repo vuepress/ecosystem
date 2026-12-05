@@ -38,7 +38,7 @@ icon: arrow-right-left
 | 经典主题           | 新主题                    | 说明                                                                                                                  |
 | ------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `hostname`         | `hostname`                | 相同。它会启用 SEO 插件和 sitemap 插件。                                                                              |
-| `locales`          | `locales`                 | 为每个语言添加 `label` 和 `link`，因为语言菜单依赖它们。语言的语言代码在站点 `locales` 的 `lang` 中声明。                                                      |
+| `locales`          | `locales`                 | 为每个语言添加 `label` 和 `link`，因为语言菜单依赖它们。语言的语言代码在站点 `locales` 的 `lang` 中声明。             |
 | `colorMode`        | `appearance`              | 在构建时映射，见[颜色模式](#color-mode)。会输出弃用警告。                                                             |
 | `logo`             | `logo`                    | 一个字符串，或一个 `ThemeableImage` 对象。                                                                            |
 | `logoDark`         | `logo: { light, dark }`   | logo 的暗色变体。                                                                                                     |
