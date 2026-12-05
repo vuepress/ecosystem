@@ -1,9 +1,9 @@
+import { tryDecodeURIComponent } from '@vuepress/helper/shared'
 import { useMediaQuery } from '@vueuse/core'
 import { onMounted, onUpdated, type TemplateRef, watch } from 'vue'
 import { useRoute } from 'vuepress/client'
 
 import type { ThemeConfig, OutlineItem } from '../../shared/index.js'
-import { decodePath } from '../utils/index.js'
 
 // cached list of anchor elements from resolveHeaders
 const resolvedHeaders: { element: HTMLHeadElement; link: string }[] = []
@@ -73,14 +73,16 @@ export const useActiveAnchor = (
   const activateLink = (hash: string | null): void => {
     // the hash of the route is the `#` followed by the id of the heading, so it
     // may be percent-encoded and a literal `%` makes the decoder throw: decode
-    // it safely first. Compare the attribute value instead of building a
-    // selector, because the id may contain quotes or backslashes that would
-    // break the selector, and the comparison keeps the exact-match semantics of
-    // the previous lookup
+    // it safely first. The hash is a fragment, so every escape is decoded,
+    // including the reserved characters `%2F`, `%23` and `%3F`, which must
+    // become `/`, `#` and `?` to be compared with the id of the heading.
+    // Compare the attribute value instead of building a selector, because the
+    // id may contain quotes or backslashes that would break the selector, and
+    // the comparison keeps the exact-match semantics of the previous lookup
     let activeLink: HTMLAnchorElement | null = null
 
     if (hash != null && container.value) {
-      const decodedHash = decodePath(hash)
+      const decodedHash = tryDecodeURIComponent(hash)
 
       activeLink =
         [

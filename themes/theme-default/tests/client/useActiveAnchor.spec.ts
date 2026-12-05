@@ -40,7 +40,25 @@ const stubAsideVisible = (): (() => void) => {
   }
 }
 
-const outlineIds = ['bar', 'foobar', 'a"b', String.raw`a\b`, '100%']
+// `bar`/`foobar` guard the suffix trap of the previous `[href$=...]` lookup;
+// the ids with a leading `x` guard it for the decoded ids below
+const outlineIds = [
+  'bar',
+  'foobar',
+  'a"b',
+  String.raw`a\b`,
+  '100%',
+  'x/a',
+  '/a',
+  'x#a',
+  '#a',
+  'x?a',
+  '?a',
+  'x%a',
+  '%a',
+  'x指南',
+  '指南',
+]
 
 const OutlineProbe = defineComponent({
   name: 'OutlineProbe',
@@ -139,6 +157,44 @@ describe(useActiveAnchor, () => {
       await activateHash(client, '#a%5Cb')
 
       expect(activeLinks(wrapper)).toStrictEqual([String.raw`#a\b`])
+    })
+  })
+
+  it('should decode the reserved characters of the hash', async () => {
+    await withVisibleAside(async ({ client, wrapper }) => {
+      // the hash is a fragment, so `%2F`, `%23` and `%3F` have to become `/`,
+      // `#` and `?` instead of staying encoded like in a whole route path
+      await activateHash(client, '#%2Fa')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['#/a'])
+
+      await activateHash(client, '#%23a')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['##a'])
+
+      await activateHash(client, '#%3Fa')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['#?a'])
+    })
+  })
+
+  it('should decode a percent-encoded unicode hash', async () => {
+    await withVisibleAside(async ({ client, wrapper }) => {
+      await activateHash(client, '#%E6%8C%87%E5%8D%97')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['#指南'])
+    })
+  })
+
+  it('should match a literal `%` in both forms of the hash', async () => {
+    await withVisibleAside(async ({ client, wrapper }) => {
+      await activateHash(client, '#%25a')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['#%a'])
+
+      await activateHash(client, '#x%a')
+
+      expect(activeLinks(wrapper)).toStrictEqual(['#x%a'])
     })
   })
 })
