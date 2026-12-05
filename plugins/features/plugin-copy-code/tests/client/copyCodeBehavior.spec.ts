@@ -57,6 +57,8 @@ const mountCopyCode = async (
     cleanup: (): void => {
       // unmount to dispose the window event listeners of the composable
       wrapper.unmount()
+      // remove the copied hint so that the tests do not affect each other
+      document.querySelector('#message-container')?.remove()
       restore()
       app.cleanup()
     },
