@@ -33,16 +33,16 @@ describe('doc aside', () => {
     expect(html).toContain('class="vp-doc-aside"')
   })
 
-  it('should not render the aside when the page disables the outline', async () => {
+  it('should still render the aside when the page disables the outline', async () => {
     const html = await renderPage({ frontmatter: { outline: false } })
 
-    expect(html).not.toContain('class="vp-doc-aside"')
+    expect(html).toContain('class="vp-doc-aside"')
   })
 
-  it('should not render the aside when the theme disables the outline', async () => {
+  it('should still render the aside when the theme disables the outline', async () => {
     const html = await renderPage({ themeData: { outline: false } })
 
-    expect(html).not.toContain('class="vp-doc-aside"')
+    expect(html).toContain('class="vp-doc-aside"')
   })
 
   it('should keep the aside when the page asks for it explicitly', async () => {
@@ -59,5 +59,15 @@ describe('doc aside', () => {
     })
 
     expect(html).toContain('Theme outline')
+  })
+
+  it('should not change the outline label from the page frontmatter', async () => {
+    const html = await renderPage({
+      frontmatter: { outline: { label: 'Page outline' } },
+      themeData: { outline: { label: 'Theme outline' } },
+    })
+
+    expect(html).toContain('Theme outline')
+    expect(html).not.toContain('Page outline')
   })
 })
