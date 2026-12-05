@@ -81,21 +81,24 @@ export const copyrightPlugin =
       }),
 
       extendsPage: (page: Page<Partial<CopyrightPluginPageData>>) => {
-        const authorText = authorGetter?.(page) ?? author
-        const licenseText = licenseGetter?.(page) ?? license
+        // A provided getter takes full control of the value, so that returning
+        // `null` or an empty string clears the global default instead of
+        // falling back to it.
+        const authorText = authorGetter ? authorGetter(page) : author
+        const licenseText = licenseGetter ? licenseGetter(page) : license
         const copyright = copyrightGetter?.(page)
 
         if (copyright) {
           page.data.copyright = copyright
         } else {
-          const hasDifferentAuthor = authorText && authorText !== author
-          const hasDifferentLicense = licenseText && licenseText !== license
+          const hasDifferentAuthor = authorText !== author
+          const hasDifferentLicense = licenseText !== license
 
           if (hasDifferentAuthor || hasDifferentLicense) {
             const copyrightInfo: CopyrightInfoData = {}
 
-            if (hasDifferentAuthor) copyrightInfo.author = authorText
-            if (hasDifferentLicense) copyrightInfo.license = licenseText
+            if (hasDifferentAuthor) copyrightInfo.author = authorText ?? ''
+            if (hasDifferentLicense) copyrightInfo.license = licenseText ?? ''
             page.data.copyright = copyrightInfo
           }
         }
