@@ -44,8 +44,10 @@ export const BackToTop = defineComponent({
     const progress = computed(() => {
       const total = bodyHeight.value - windowHeight.value
 
-      // guard against an unmeasurable body, which would produce `NaN` progress
-      return total > 0 ? (y.value / total) * 100 : 0
+      // guard against an unmeasurable body, which would produce `NaN` progress,
+      // and clamp the value, since overscroll (e.g. elastic scrolling) and
+      // stale measurements can push it outside of the 0-100 range
+      return total > 0 ? Math.max(0, Math.min((y.value / total) * 100, 100)) : 0
     })
 
     onMounted(() => {

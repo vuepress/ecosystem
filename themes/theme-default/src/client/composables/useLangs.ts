@@ -2,7 +2,7 @@ import { ensureLeadingSlash } from '@vuepress/helper/client'
 import { computed } from 'vue'
 import { useRoute, useRoutes } from 'vuepress/client'
 
-import { decodePath } from '../utils/index.js'
+import { tryDecodePath } from '../utils/index.js'
 import { CLEAN_URLS } from './useRuntimeBase.js'
 import {
   useThemeLocalePath,
@@ -33,7 +33,7 @@ export const useLangs = (
   // the paths of the pages that exist in the site, so that the language
   // switch never links to a missing translation
   const routePaths = computed(
-    () => new Set(Object.keys(routes.value).map((path) => decodePath(path))),
+    () => new Set(Object.keys(routes.value).map((path) => tryDecodePath(path))),
   )
   const currentLang = computed(() => ({
     label: locales.value[localePath.value]?.label,
@@ -130,7 +130,7 @@ export const resolveLocaleLink = (
   // the locale home page is always a valid target
   if (!linkToCorrespondingPage || !routePaths) return pageLink + suffix
 
-  if (routePaths.has(decodePath(pageLink))) return pageLink + suffix
+  if (routePaths.has(tryDecodePath(pageLink))) return pageLink + suffix
 
   // the query and the hash belong to the missing page, so the home page of
   // the target locale is linked without them

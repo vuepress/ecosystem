@@ -5,7 +5,25 @@ import {
   isActive,
   isLinkActive,
   normalize,
+  tryDecodePath,
 } from '../../src/shared/index.js'
+
+describe(tryDecodePath, () => {
+  it('should decode a percent-encoded route path', () => {
+    expect(tryDecodePath('/zh/%E6%8C%87%E5%8D%97/')).toBe('/zh/指南/')
+  })
+
+  it('should keep the reserved characters encoded', () => {
+    expect(tryDecodePath('/a%2Fb')).toBe('/a%2Fb')
+    expect(tryDecodePath('/a%23b')).toBe('/a%23b')
+    expect(tryDecodePath('/a%3Fb')).toBe('/a%3Fb')
+  })
+
+  it('should keep a malformed escape as is', () => {
+    expect(tryDecodePath('/100%/')).toBe('/100%/')
+    expect(tryDecodePath('/%zz/')).toBe('/%zz/')
+  })
+})
 
 describe(normalize, () => {
   it('should remove the hash, the query and the file extension', () => {

@@ -196,6 +196,11 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 - `removeEndingSlash(x)`: 确保 x 不以斜杠结尾。
 - `removeLeadingSlash(x)`: 确保 x 不以斜杠开头。
 
+## 解码相关 {#decode-related}
+
+- `tryDecodeURI(x)`: 将 `x` 作为 URI 解码，转义非法时原样返回 `x`。`%2F`、`%23`、`%3F` 等保留字符会保持编码，这是整条路由路径的正确形式。
+- `tryDecodeURIComponent(x)`: 将 `x` 作为 URI 组件解码，转义非法时原样返回 `x`。与 `tryDecodeURI` 不同，`%2F`、`%23`、`%3F` 等保留字符会被解码，这是 hash 片段或查询参数值的正确形式。
+
 ## 函数相关 {#function-related}
 
 - `throttleAndDebounce(fn, delay)`: 立即调用 `fn`，之后每 `delay` 毫秒最多调用一次；若窗口内还有调用，则在最后一次调用后的 `delay` 毫秒再补一次。
