@@ -122,7 +122,7 @@ git 仓库的 url，例如 `https://github.com/vuepress/ecosystem`。
 
 @@`changelog.issueUrlPattern` type=string default=`':repo/issues/:issue'`
 
-Issue url 模式。提交信息中的 issue 引用（`#123`）会使用它添加链接，而已有链接的文字与地址保持不变。
+Issue url 模式。提交信息中的 issue 引用（`#123`）会使用它添加链接，而已有链接的文字与地址以及行内代码的内容保持不变。
 
 - `:repo` - git 仓库的 url
 - `:issue` - Issue 的 ID

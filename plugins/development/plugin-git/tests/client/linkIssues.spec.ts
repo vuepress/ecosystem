@@ -47,4 +47,26 @@ describe('link issues', () => {
 
     expect(linkIssues(html, resolveUrl)).toBe(html)
   })
+
+  it('should not link an issue reference inside inline code', () => {
+    const html = 'revert <code>#123</code>, see #456'
+
+    expect(linkIssues(html, resolveUrl)).toBe(
+      'revert <code>#123</code>, see <a href="https://github.com/vuepress/ecosystem/issues/456" target="_blank" rel="noopener noreferrer">#456</a>',
+    )
+  })
+
+  it('should not read the digits of a numeric character reference as an issue', () => {
+    const html = 'fix Tom&#39;s bug, see #12'
+
+    expect(linkIssues(html, resolveUrl)).toBe(
+      'fix Tom&#39;s bug, see <a href="https://github.com/vuepress/ecosystem/issues/12" target="_blank" rel="noopener noreferrer">#12</a>',
+    )
+  })
+
+  it('should keep a message whose only hashes are character references', () => {
+    const html = '&#39; &#123; &#x27; &amp;'
+
+    expect(linkIssues(html, resolveUrl)).toBe(html)
+  })
 })
