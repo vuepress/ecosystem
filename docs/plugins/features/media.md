@@ -162,6 +162,14 @@ Requires `@embedpdf/vue-pdf-viewer` to be installed.
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+The viewer applies its configuration, including `src` and `config`, only when it is mounted. To switch the source at runtime, change the `key` as well so that the viewer is recreated:
+
+```md
+<PDFViewer :src="file" :key="file" />
+```
+
+If `config` also changes, make the `key` change with it. Recreating the viewer resets its state, such as the current page and the zoom level.
+
 ### VideoPlayer
 
 Play videos with [Video.js v10](https://videojs.org/).
