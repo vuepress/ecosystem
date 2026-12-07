@@ -472,6 +472,12 @@ with trailing spaces
 
 :::
 
+### Vue Compilation
+
+Code blocks are wrapped with `v-pre` by default, so Vue does not compile them. Add the `:no-v-pre` marker to the fence info to let Vue compile a code block, which enables `{{ ... }}` interpolation inside it.
+
+Mustache in a compiled block is kept intact and escaped before Vue evaluates it. In a default `v-pre` block, mustache is highlighted as normal code.
+
 ### Twoslash Support
 
 Enable `twoslash` to get type information for code blocks with [twoslash](https://github.com/twoslashes/twoslash). It adds type hints, error messages and completions to the code, rendered as a popup when hovering.
