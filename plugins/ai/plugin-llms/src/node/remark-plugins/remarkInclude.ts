@@ -1,11 +1,16 @@
 import type { MarkdownIncludePluginOptions } from '@vuepress/plugin-markdown-include'
-import type { Root } from 'mdast'
+import type { Html, PhrasingContent, Root, RootContent, Text } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { visit } from 'unist-util-visit'
+import { SKIP, visit } from 'unist-util-visit'
 import { fs, path } from 'vuepress/utils'
 
 import { dedent } from '../utils/dedent.js'
 import { logger } from '../utils/logger.js'
+import type { BlockReplacement } from './expandBlockContent.js'
+import {
+  applyBlockReplacements,
+  expandParagraph,
+} from './expandBlockContent.js'
 
 interface ImportFileLineInfo {
   filePath: string
@@ -206,8 +211,8 @@ const replaceInclude = async (
   content: string,
   options: RemarkIncludeOptions,
   { cwd }: IncludeInfo,
+  regex: RegExp = options.useComment ? INCLUDE_COMMENT_RE : INCLUDE_RE,
 ): Promise<string> => {
-  const regex = options.useComment ? INCLUDE_COMMENT_RE : INCLUDE_RE
   const matches = [...content.matchAll(regex)]
 
   const replacements = await Promise.all(
@@ -309,6 +314,52 @@ const resolveLink = (
 }
 
 /**
+ * Check whether a node contains an include directive
+ *
+ * @param node - Node to check
+ * @param useComment - Whether the comment syntax is enabled
+ * @returns Whether the node contains an include directive
+ */
+const isIncludeNode = (
+  node: RootContent | PhrasingContent,
+  useComment: boolean,
+): node is Html | Text => {
+  if (node.type === 'html')
+    return useComment && INCLUDE_COMMENT_RE_SINGLE.test(node.value)
+
+  if (node.type === 'text') return INCLUDE_RE_SINGLE.test(node.value)
+
+  return false
+}
+
+/**
+ * Expand a node containing include directives into block nodes
+ *
+ * @param node - Node to expand
+ * @param cwd - Directory of the page
+ * @param options - Include plugin options
+ * @returns Block nodes replacing the node, or `null` when it is not an include
+ */
+const expandIncludeNode = async (
+  node: RootContent | PhrasingContent,
+  cwd: string,
+  options: RemarkIncludeOptions,
+): Promise<RootContent[] | null> => {
+  if (!isIncludeNode(node, options.useComment)) return null
+
+  // HTML comments use the comment syntax while plain text directives use the
+  // non-comment syntax, independently of `useComment`.
+  const regex = node.type === 'html' ? INCLUDE_COMMENT_RE : INCLUDE_RE
+  const content = await replaceInclude(node.value, options, { cwd }, regex)
+  const subTree = fromMarkdown(content)
+
+  if (options.resolveLinkPath || options.resolveImagePath)
+    resolveLink(subTree, cwd, options.resolveLinkPath, options.resolveImagePath)
+
+  return subTree.children
+}
+
+/**
  * Remark plugin for include, which is based on markdown-it-include
  *
  * Remark 插件，用于包含其他文件内容，基于 markdown-it-include 实现
@@ -327,47 +378,46 @@ export const remarkInclude =
   (cwd: string, options: RemarkIncludeOptions) =>
   () =>
   async (tree: Root): Promise<void> => {
-    const tasks: {
-      parent: { children: unknown[] }
-      index: number
-      matched: string[]
-    }[] = []
+    const replacements: BlockReplacement[] = []
 
+    // Collect every replacement in a single pre-order traversal, so the array
+    // is in document order and the reverse splicing stays index-safe.
     visit(tree, (node, index, parent) => {
-      if (!parent || typeof index !== 'number') return
+      if (!parent || typeof index !== 'number') return null
 
-      let matched: string[] | null = null
+      if (
+        node.type === 'paragraph' &&
+        node.children.some((child) => isIncludeNode(child, options.useComment))
+      ) {
+        replacements.push({ parent, index, nodes: [] })
+        return SKIP
+      }
 
-      if (node.type === 'html' && options.useComment)
-        matched = node.value.match(INCLUDE_COMMENT_RE_SINGLE)
-      else if (node.type === 'text')
-        matched = node.value.match(INCLUDE_RE_SINGLE)
+      // Block level HTML comments, e.g. an include comment on its own line.
+      if (
+        node.type === 'html' &&
+        parent.type !== 'paragraph' &&
+        isIncludeNode(node, options.useComment)
+      )
+        replacements.push({ parent, index, nodes: [] })
 
-      if (matched) tasks.push({ parent, index, matched })
+      return null
     })
 
-    // Resolve all includes in parallel
-    const resolved = await Promise.all(
-      tasks.reverse().map(async ({ parent, index, matched }) => ({
-        parent,
-        index,
-        content: await resolveInclude(cwd, matched.slice(1), options),
-      })),
+    await Promise.all(
+      replacements.map(async (replacement) => {
+        const node = replacement.parent.children[replacement.index]
+
+        if (node?.type === 'paragraph') {
+          replacement.nodes = await expandParagraph(node, (child) =>
+            expandIncludeNode(child, cwd, options),
+          )
+        } else if (node) {
+          replacement.nodes =
+            (await expandIncludeNode(node, cwd, options)) ?? []
+        }
+      }),
     )
 
-    // Apply replacements in reverse order
-    for (const { parent, index, content } of resolved) {
-      if (content !== (parent.children[index] as { value: string }).value) {
-        const subTree = fromMarkdown(content)
-        if (options.resolveLinkPath || options.resolveImagePath) {
-          resolveLink(
-            subTree,
-            cwd,
-            options.resolveLinkPath,
-            options.resolveImagePath,
-          )
-        }
-        parent.children.splice(index, 1, ...subTree.children)
-      }
-    }
+    applyBlockReplacements(replacements)
   }
