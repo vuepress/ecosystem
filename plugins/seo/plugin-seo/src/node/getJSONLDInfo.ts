@@ -38,12 +38,18 @@ export const getJSONLDInfo = (
   const dateModified = git.updatedTime
     ? new Date(git.updatedTime).toISOString()
     : null
+  const jsonLDImages = images.length
+    ? images
+    : [cover || fallBackImage].filter((image): image is string =>
+        Boolean(image),
+      )
+
   return isArticle(page)
     ? {
         '@context': 'https://schema.org',
         '@type': 'Article',
         'headline': title,
-        'image': images.length ? images : [cover || fallBackImage],
+        ...(jsonLDImages.length ? { image: jsonLDImages } : {}),
         datePublished,
         dateModified,
         'author': author.map((item) =>

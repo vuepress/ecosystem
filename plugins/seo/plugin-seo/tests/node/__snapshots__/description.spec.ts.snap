@@ -69,7 +69,7 @@ exports[`should generate seo information > should contain basic properties 2`] =
     {
       "type": "application/ld+json",
     },
-    "{"@context":"https://schema.org","@type":"Article","headline":"Description Test","image":[""],"dateModified":null,"author":[]}",
+    "{"@context":"https://schema.org","@type":"Article","headline":"Description Test","dateModified":null,"author":[]}",
   ],
   [
     "meta",
@@ -214,7 +214,7 @@ exports[`should generate seo information > should contain basic properties 4`] =
     {
       "type": "application/ld+json",
     },
-    "{"@context":"https://schema.org","@type":"Article","headline":"Page Excerpt","image":[""],"dateModified":null,"author":[]}",
+    "{"@context":"https://schema.org","@type":"Article","headline":"Page Excerpt","dateModified":null,"author":[]}",
   ],
   [
     "meta",
@@ -345,7 +345,7 @@ exports[`should generate seo information > should contain basic properties 6`] =
     {
       "type": "application/ld+json",
     },
-    "{"@context":"https://schema.org","@type":"Article","headline":"描述测试","image":[""],"dateModified":null,"author":[]}",
+    "{"@context":"https://schema.org","@type":"Article","headline":"描述测试","dateModified":null,"author":[]}",
   ],
   [
     "meta",
@@ -490,7 +490,7 @@ exports[`should generate seo information > should contain basic properties 8`] =
     {
       "type": "application/ld+json",
     },
-    "{"@context":"https://schema.org","@type":"Article","headline":"页面摘要","image":[""],"dateModified":null,"author":[]}",
+    "{"@context":"https://schema.org","@type":"Article","headline":"页面摘要","dateModified":null,"author":[]}",
   ],
   [
     "meta",
