@@ -93,6 +93,10 @@ seoPlugin({
 
 例如你的站点部署在 `example.com` 的 `docs` 目录下，并可通过 `http://example.com/docs/xxx`、`https://example.com/docs/xxx`、`http://www.example.com/docs/xxx` 与首选的 `https://www.example.com/docs/xxx` 访问，将 `canonical` 设置为 `https://www.example.com/docs/`，搜索引擎便知道应当收录哪个地址。
 
+### robots.txt
+
+插件会在输出目录中写入 `robots.txt` 文件。public 目录中已有的 `robots.txt` 会被保留，包括 [@vuepress/plugin-sitemap](./sitemap.md) 添加的 `Sitemap:` 声明；只有当文件中还没有声明任何 `user-agent` 规则时，才会补充默认的 `User-agent: *` 与 `Disallow:` 规则。
+
 ### head 标签 {#head-tags}
 
 你可以通过页面的 `head` Frontmatter 直接添加标签：
