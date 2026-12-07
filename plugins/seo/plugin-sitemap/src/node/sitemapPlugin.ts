@@ -33,6 +33,8 @@ export const sitemapPlugin =
       isLinkHttp(hostname) ? hostname : `https://${hostname}`,
     )
 
+    const reportedLocales: string[] = []
+
     return {
       ...plugin,
 
@@ -43,7 +45,12 @@ export const sitemapPlugin =
             response: async (_request, response) => {
               response.setHeader('Content-Type', 'application/xml')
 
-              const [, content] = await getSiteMap(app, options, hostname)
+              const [, content] = await getSiteMap(
+                app,
+                options,
+                hostname,
+                reportedLocales,
+              )
 
               return content
             },
@@ -64,6 +71,6 @@ export const sitemapPlugin =
         }
       },
 
-      onGenerated: () => outputSitemap(app, options, hostname),
+      onGenerated: () => outputSitemap(app, options, hostname, reportedLocales),
     }
   }

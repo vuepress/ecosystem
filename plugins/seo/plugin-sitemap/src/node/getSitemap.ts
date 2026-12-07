@@ -14,6 +14,7 @@ export const getSiteMap = async (
   app: App,
   options: SitemapPluginOptions,
   hostname: string,
+  reportedLocales: string[] = [],
 ): Promise<[path: string, content: string]> => {
   const { extraUrls = [], xmlNameSpace: xmlns } = options
   const sitemapFilename = getSitemapFilename(options)
@@ -25,7 +26,7 @@ export const getSiteMap = async (
     options: { base },
   } = app
 
-  const sitemapInfos = getSitemapInfos(app, options)
+  const sitemapInfos = getSitemapInfos(app, options, reportedLocales)
 
   const sitemapStream = new SitemapStream({
     hostname,

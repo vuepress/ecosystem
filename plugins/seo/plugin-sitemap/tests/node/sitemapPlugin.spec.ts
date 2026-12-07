@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Page } from 'vuepress/core'
 import { fs } from 'vuepress/utils'
 
+import { logger } from '../../src/node/logger.js'
 import { sitemapPlugin } from '../../src/node/sitemapPlugin.js'
 
 vi.mock(import('@vuepress/helper'), async (importOriginal) => {
@@ -187,6 +188,42 @@ describe(sitemapPlugin, () => {
     ).resolves.toContain('https://example.com/new.html')
 
     app.cleanup()
+  })
+
+  it('should report a missing locale lang for each app instance', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const createApp = (): Promise<Awaited<ReturnType<typeof createTestApp>>> =>
+      createTestApp({
+        debug: true,
+        locales: {
+          '/': { lang: 'en' },
+          '/zh/': { lang: '' },
+        },
+        files: {
+          'README.md': '# Home',
+          'zh/README.md': '# 首页',
+        },
+      })
+
+    const app1 = await createApp()
+    await fs.ensureDir(app1.dir.dest())
+    await sitemapPlugin({ hostname: 'https://example.com' })(
+      app1,
+    ).onGenerated?.(app1)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+
+    const app2 = await createApp()
+    await fs.ensureDir(app2.dir.dest())
+    await sitemapPlugin({ hostname: 'https://example.com' })(
+      app2,
+    ).onGenerated?.(app2)
+
+    expect(warn).toHaveBeenCalledTimes(2)
+
+    app1.cleanup()
+    app2.cleanup()
+    warn.mockRestore()
   })
 
   it('should expose the plugin hooks', async () => {

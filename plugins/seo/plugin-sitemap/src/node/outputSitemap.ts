@@ -12,13 +12,19 @@ export const outputSitemap = async (
   app: App,
   options: SitemapPluginOptions,
   hostname: string,
+  reportedLocales: string[] = [],
 ): Promise<void> => {
   const {
     dir,
     options: { base },
   } = app
 
-  const [sitemapPath, sitemapContent] = await getSiteMap(app, options, hostname)
+  const [sitemapPath, sitemapContent] = await getSiteMap(
+    app,
+    options,
+    hostname,
+    reportedLocales,
+  )
   const [templatePath, templateContent] = getSiteMapTemplate(options)
 
   const sitemapDest = app.dir.dest(sitemapPath)
