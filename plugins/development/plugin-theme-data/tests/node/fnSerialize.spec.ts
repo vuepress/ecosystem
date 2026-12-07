@@ -147,6 +147,143 @@ describe(serializeFunctions, () => {
     expect(evaluateFunction(fns[2])(page)).toBe('quoted/guide/')
   })
 
+  it('should rewrite the shorthand method whose body contains an arrow function', () => {
+    const fns: string[] = []
+    const inactive = { active: false, path: '/inactive/' }
+    const found = { active: true, path: '/found/' }
+
+    const result = serializeFunctions(
+      {
+        sorter(items: (typeof inactive)[]) {
+          return items.find((item) => item.active)
+        },
+      },
+      fns,
+    )
+
+    expect(result).toStrictEqual({ sorter: '_vp-fn_0' })
+    // the arrow function in the body must not hide the shorthand
+    expect(fns[0]).toMatch(/^\(function\b/u)
+    expect(evaluateFunction(fns[0])([inactive, found])).toBe(found)
+    expect(evaluateFunction(fns[0])([inactive])).toBeUndefined()
+  })
+
+  it('should rewrite the shorthand method whose default parameter is an arrow function', () => {
+    const fns: string[] = []
+
+    const result = serializeFunctions(
+      {
+        apply(
+          value: number,
+          transform: (input: number) => number = (input) => input * 2,
+        ) {
+          return transform(value)
+        },
+      },
+      fns,
+    )
+
+    expect(result).toStrictEqual({ apply: '_vp-fn_0' })
+    expect(fns[0]).toMatch(/^\(function\b/u)
+    expect(evaluateFunction(fns[0])(3)).toBe(6)
+  })
+
+  it('should rewrite the async shorthand method whose body contains an arrow function', () => {
+    const fns: string[] = []
+    const items = [{ active: true }]
+
+    const result = serializeFunctions(
+      {
+        // oxlint-disable-next-line typescript/require-await -- the async shorthand is the subject of the test
+        async sorter(source: typeof items) {
+          return source.find((item) => item.active)
+        },
+      },
+      fns,
+    )
+
+    expect(result).toStrictEqual({ sorter: '_vp-fn_0' })
+    expect(fns[0]).toMatch(/^\(async function\b/u)
+
+    return expect(evaluateFunction(fns[0])(items)).resolves.toBe(items[0])
+  })
+
+  it('should keep the arrow functions untouched', () => {
+    const fns: string[] = []
+    const page = { path: '/guide/' }
+
+    const result = serializeFunctions(
+      {
+        withDefault: (payload: typeof page, suffix = ''): string =>
+          `${payload.path}${suffix}`,
+        withParens: (payload: typeof page): string => payload.path,
+      },
+      fns,
+    )
+
+    expect(result).toStrictEqual({
+      withDefault: '_vp-fn_0',
+      withParens: '_vp-fn_1',
+    })
+    // an arrow function is already an expression, it must not be rewritten
+    expect(fns[0]).toContain('=>')
+    expect(fns[1]).toContain('=>')
+    expect(fns[0]).not.toContain('function')
+    expect(fns[1]).not.toContain('function')
+    expect(evaluateFunction(fns[0])(page)).toBe('/guide/')
+    expect(evaluateFunction(fns[1])(page)).toBe('/guide/')
+  })
+
+  it('should keep the arrow function with the comments in its head untouched', () => {
+    const fns: string[] = []
+    const page = { path: '/guide/' }
+
+    // the source transform of the test runner drops the comments, so the
+    // functions are created from their source instead
+    const withCommentAfterAsync = new Function(
+      'return async /* keep the comment */ (payload) => payload.path',
+    )() as AnyFunction
+    const withCommentBeforeArrow = new Function(
+      'return (payload) /* keep the comment */ => payload.path',
+    )() as AnyFunction
+
+    const result = serializeFunctions(
+      { withCommentAfterAsync, withCommentBeforeArrow },
+      fns,
+    )
+
+    expect(result).toStrictEqual({
+      withCommentAfterAsync: '_vp-fn_0',
+      withCommentBeforeArrow: '_vp-fn_1',
+    })
+    // a comment in the head must not turn the arrow into a function expression
+    expect(fns[0]).toContain('keep the comment')
+    expect(fns[1]).toContain('keep the comment')
+    expect(fns[0]).not.toContain('function')
+    expect(fns[1]).not.toContain('function')
+    expect(evaluateFunction(fns[1])(page)).toBe('/guide/')
+
+    return expect(evaluateFunction(fns[0])(page)).resolves.toBe('/guide/')
+  })
+
+  it('should keep the parenthesless arrow function untouched', () => {
+    const fns: string[] = []
+    const double = new Function('return value => value * 2')() as AnyFunction
+    // an identifier may contain non-ASCII characters
+    const trim = new Function('return é => é.trim()')() as AnyFunction
+
+    const result = serializeFunctions({ double, trim }, fns)
+
+    expect(result).toStrictEqual({
+      double: '_vp-fn_0',
+      trim: '_vp-fn_1',
+    })
+    expect(fns[0]).not.toContain('function')
+    expect(fns[1]).not.toContain('function')
+    expect(evaluateFunction(fns[0])(3)).toBe(6)
+    expect(evaluateFunction(fns[1])(' text ')).toBe('text')
+  })
+
   it('should serialize a Date as an ISO string', () => {
     const fns: string[] = []
     const date = new Date('2026-01-02T03:04:05.678Z')

@@ -37,6 +37,17 @@ export const DESERIALIZE_FUNCTIONS = `function deserializeFunctions(value, fns) 
 }`
 
 /*
+ * `fn.toString()` of an arrow function starts with its parameter list followed
+ * by `=>`, while the body of an object method shorthand may contain an arrow
+ * function as well. Only the head is tested, so a shorthand is never mistaken
+ * for an arrow function. The parameter list is matched lazily, which keeps a
+ * default value or a destructuring pattern inside it covered, and the comments
+ * that `fn.toString()` preserves around `async` and `=>` are skipped as well.
+ */
+const ARROW_FUNCTION_SOURCE =
+  /^(?:async(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)+)?(?:\([\s\S]*?\)(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*|(?:[\w$]|\p{ID_Continue})+(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*)=>/u
+
+/*
  * `fn.toString()` of an object method shorthand returns `pattern(payload) { … }`,
  * which is not a valid expression, and the source is wrapped in parentheses
  * before it is emitted. Rewrite the shorthand forms — plain, `async`, generator,
@@ -45,7 +56,7 @@ export const DESERIALIZE_FUNCTIONS = `function deserializeFunctions(value, fns) 
  */
 const toFunctionExpression = (source: string): string => {
   if (
-    source.includes('=>') ||
+    ARROW_FUNCTION_SOURCE.test(source) ||
     /^(?:async\s+)?function\b/u.test(source) ||
     source.startsWith('class ')
   )
