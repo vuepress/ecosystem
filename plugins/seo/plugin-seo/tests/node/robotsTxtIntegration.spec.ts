@@ -1,0 +1,90 @@
+import { createTestApp } from '@vuepress/test-utils'
+import { describe, expect, it } from 'vitest'
+import { fs } from 'vuepress/utils'
+
+import { sitemapPlugin } from '../../../plugin-sitemap/src/node/sitemapPlugin.js'
+import { seoPlugin } from '../../src/node/seoPlugin.js'
+
+const HOSTNAME = 'https://example.com'
+const publicContent = 'User-agent: *\nDisallow: /secret/\n'
+const sitemapDeclaration = `Sitemap: ${HOSTNAME}/sitemap.xml\n`
+
+const preparePublicRobotsTxt = async (
+  app: Awaited<ReturnType<typeof createTestApp>>,
+  content: string,
+): Promise<void> => {
+  await fs.ensureDir(app.dir.public())
+  await fs.writeFile(app.dir.public('robots.txt'), content, 'utf-8')
+  await fs.ensureDir(app.dir.dest())
+  await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+}
+
+describe('robots.txt integration with plugin-sitemap', () => {
+  it('should keep the sitemap declaration when sitemap runs before seo', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+
+    await preparePublicRobotsTxt(app, publicContent)
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+
+  it('should keep the sitemap declaration when seo runs before sitemap', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+
+    await preparePublicRobotsTxt(app, publicContent)
+
+    await seo.onGenerated?.(app)
+    await sitemap.onGenerated?.(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+
+  it('should not duplicate the default rule when sitemap runs first without a public file', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+
+    await fs.ensureDir(app.dir.dest())
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    const robots = await fs.readFile(app.dir.dest('robots.txt'), 'utf-8')
+
+    expect(robots).toBe(`${sitemapDeclaration}\nUser-agent:*\nDisallow:\n`)
+
+    app.cleanup()
+  })
+
+  it('should not duplicate the default rule when seo runs first without a public file', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+
+    await fs.ensureDir(app.dir.dest())
+
+    await seo.onGenerated?.(app)
+    await sitemap.onGenerated?.(app)
+
+    const robots = await fs.readFile(app.dir.dest('robots.txt'), 'utf-8')
+
+    expect(robots).toBe(`User-agent:*\nDisallow:\n\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+})

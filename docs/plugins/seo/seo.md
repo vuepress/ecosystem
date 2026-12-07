@@ -93,6 +93,10 @@ If the same content is available under different URLs, you may need the [canonic
 
 For example, if your site is deployed under the `docs` directory of `example.com` and available at `http://example.com/docs/xxx`, `https://example.com/docs/xxx`, `http://www.example.com/docs/xxx` and `https://www.example.com/docs/xxx` which is preferred, set `canonical` to `https://www.example.com/docs/` so that search engines know which URL to index.
 
+### robots.txt
+
+The plugin writes a `robots.txt` to the output directory. The existing `robots.txt` in the public directory is kept, including the `Sitemap:` declaration added by [@vuepress/plugin-sitemap](./sitemap.md), and the default `User-agent: *` / `Disallow:` rule is only added when the file does not declare any `user-agent` rule yet.
+
 ### Head Tags
 
 You can add tags directly with the `head` frontmatter of a page:

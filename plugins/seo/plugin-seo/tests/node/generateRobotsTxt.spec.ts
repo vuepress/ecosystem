@@ -20,7 +20,7 @@ describe(generateRobotsTxt, () => {
 
     await expect(
       fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
-    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+    ).resolves.toBe(publicContent)
 
     app.cleanup()
   })
@@ -29,7 +29,6 @@ describe(generateRobotsTxt, () => {
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
     const publicPath = app.dir.public('robots.txt')
     const destPath = app.dir.dest('robots.txt')
-    const expected = `${publicContent}\n${generatedContent}`
 
     await fs.ensureDir(app.dir.public())
     await fs.writeFile(publicPath, publicContent, 'utf-8')
@@ -41,7 +40,7 @@ describe(generateRobotsTxt, () => {
     await generateRobotsTxt(app)
     await generateRobotsTxt(app)
 
-    await expect(fs.readFile(destPath, 'utf-8')).resolves.toBe(expected)
+    await expect(fs.readFile(destPath, 'utf-8')).resolves.toBe(publicContent)
 
     app.cleanup()
   })
@@ -61,7 +60,7 @@ describe(generateRobotsTxt, () => {
     ])
     await expect(
       fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
-    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+    ).resolves.toBe(publicContent)
 
     app.cleanup()
   })
@@ -85,7 +84,7 @@ describe(generateRobotsTxt, () => {
     ])
     await expect(
       fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
-    ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+    ).resolves.toBe(publicContent)
 
     app.cleanup()
   })
@@ -113,13 +112,48 @@ describe(generateRobotsTxt, () => {
       ])
       await expect(
         fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
-      ).resolves.toBe(`${publicContent}\n${generatedContent}`)
+      ).resolves.toBe(publicContent)
 
       app.cleanup()
     },
   )
 
-  it('should not write anything when the public file is invalid', async () => {
+  it('should match the user-agent rule case-insensitively', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const content = 'USER-AGENT: *\nDisallow: /secret/\n'
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), content, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(content)
+
+    app.cleanup()
+  })
+
+  it('should preserve the content already generated in dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const destContent =
+      'User-agent: *\nDisallow: /secret/\n\nSitemap: https://example.com/sitemap.xml\n'
+
+    await fs.ensureDir(app.dir.dest())
+    await fs.writeFile(app.dir.dest('robots.txt'), destContent, 'utf-8')
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(destContent)
+
+    app.cleanup()
+  })
+
+  it('should append the default rule when the public file has no user-agent', async () => {
     const invalidContent = 'Disallow: /private\n'
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
 
@@ -132,7 +166,21 @@ describe(generateRobotsTxt, () => {
 
     await expect(
       fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
-    ).resolves.toBe(invalidContent)
+    ).resolves.toBe(`Disallow: /private\n\n${generatedContent}`)
+
+    app.cleanup()
+  })
+
+  it('should write the default rule when there is no robots.txt', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+
+    await fs.ensureDir(app.dir.dest())
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(generatedContent)
 
     app.cleanup()
   })
