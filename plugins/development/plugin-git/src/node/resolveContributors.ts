@@ -3,7 +3,7 @@ import type { ContributorInfo, ContributorsOptions } from './options.js'
 import type { MergedRawCommit } from './typings.js'
 import {
   checkGithubUsername,
-  digestSHA256,
+  digestMD5,
   getContributorInfo,
   getUserNameWithNoreplyEmail,
 } from './utils/index.js'
@@ -28,7 +28,11 @@ const isNoreplyEmail = (email: string): boolean =>
 /**
  * Get the gravatar url of an email
  *
+ * Gravatar expects the MD5 hex digest of the trimmed, lowercase email.
+ *
  * 获取邮箱的 gravatar 地址
+ *
+ * Gravatar 要求使用经过去除首尾空格并转为小写后的邮箱的 MD5 十六进制摘要。
  *
  * @param email - The email / 邮箱
  * @param fallback - The value to hash when the email is empty / 邮箱为空时用于计算哈希的值
@@ -38,7 +42,7 @@ const getGravatarUrl = (
   email: string | undefined,
   fallback = email ?? '',
 ): string =>
-  `https://gravatar.com/avatar/${digestSHA256((email?.trim() || fallback).toLowerCase())}?d=retro`
+  `https://gravatar.com/avatar/${digestMD5((email?.trim() || fallback).toLowerCase())}?d=retro`
 
 /**
  * Find the contributor that may duplicate a noreply contributor
