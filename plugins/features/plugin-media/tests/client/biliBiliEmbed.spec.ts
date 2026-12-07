@@ -54,7 +54,10 @@ describe('bilibili embed', () => {
     const container = wrapper.find('.vp-bilibili')
 
     expect(container.attributes('id')).toBe('bilibili-player')
-    expect(container.classes()).toContain('custom-embed')
+    // A duplicate means the attributes are merged twice, which happens when
+    // `inheritAttrs: false` is missing. `classList` dedupes, so check the
+    // attribute itself.
+    expect(container.attributes('class')).toBe('vp-bilibili custom-embed')
     expect(container.attributes('style')).toContain('border: 1px solid red')
     expect(wrapper.find('.vp-bilibili-iframe').attributes('id')).toBeUndefined()
   })

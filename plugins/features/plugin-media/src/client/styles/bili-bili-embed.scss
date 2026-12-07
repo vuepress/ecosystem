@@ -2,6 +2,13 @@
   position: relative;
   margin-block: 8px;
 
+  @media print {
+    // The final height is set inline, but the player is hidden in print, so
+    // the box must not keep reserving it
+    height: auto !important;
+    margin-block: 0;
+  }
+
   .vp-bilibili-desc a {
     @media print {
       display: block;
