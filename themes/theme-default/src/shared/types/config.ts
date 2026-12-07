@@ -12,10 +12,10 @@ import type { Sidebar, SidebarItem } from './sidebar.js'
 import type { Footer, SocialLink } from './social.js'
 
 /**
- * The locale configs of the site, keyed by locale directory (`'root'` for the
- * default locale)
+ * The locale configs of the theme, keyed by route locale path (`'root'` and
+ * `'/'` for the default locale)
  *
- * 站点多语言配置，以语言目录为键（默认语言为 `'root'`）
+ * 主题多语言配置，以路由语言路径为键（默认语言为 `'root'` 或 `'/'`）
  */
 export type LocaleConfig<T = any> = Record<
   string,

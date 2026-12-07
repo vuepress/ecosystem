@@ -62,7 +62,7 @@ export default defineUserConfig({
 ::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-每种语言的主题配置项，以语言路径为键。每个值接受下文中语言配置的字段，以及任意其他[主题配置项](./config.md)，后者会为该语言的页面覆盖站点配置中的同名配置项。
+每种语言的主题配置项，以路由语言路径为键。每个值接受下文中语言配置的字段，以及任意其他[主题配置项](./config.md)，后者会为该语言的页面覆盖站点配置中的同名配置项。
 
 站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）与 `defaultTheme()` 的 `hostname` 只从根配置读取：写在语言配置里会被忽略并给出警告。
 
@@ -73,6 +73,10 @@ export default defineUserConfig({
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
 语言的文字方向。它会被应用到语言菜单中的备选语言链接。页面本身的方向由 `@vuepress/plugin-rtl` 设置。
+
+:::
+
+键是语言的路由语言路径，必须是站点级 [`locales`](https://vuepress.vuejs.org/guide/i18n.html) 声明的语言路径之一。`root` 和 `/` 都表示默认语言，`/zh-CN/` 表示中文语言为 `zh-CN` 的站点中的该语言。`zh` 和 `/zh/` 都会被规范化为带尾部斜杠的形式，因此它们是同一个语言。之前用 `link` 设置路由路径的站点需要改用该路径作为键。
 
 ::: tip
 语言会继承根语言（即直接在主题上配置的那个语言）的所有配置项，并且只覆盖它自己设置的配置项。值为对象或数组的配置项会被整体替换，而不是合并。

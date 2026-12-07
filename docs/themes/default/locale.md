@@ -62,7 +62,7 @@ The language of a page is declared by the site `locales`, while `label` is what 
 ::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-The theme options of every language, keyed by the locale path. Each value accepts the fields of the locale config below, plus any other [theme option](./config.md), which overrides the same option of the site config for the pages of that language.
+The theme options of every language, keyed by the route locale path. Each value accepts the fields of the locale config below, plus any other [theme option](./config.md), which overrides the same option of the site config for the pages of that language.
 
 The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`) and the `hostname` of `defaultTheme()` are read from the root config only: a value in a locale config is ignored with a warning.
 
@@ -73,6 +73,10 @@ The name of the language shown in the language menu, in its own language. It fal
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
 The text direction of the language. It is applied to the alternate-language links in the language menu. The direction of the page itself is set by `@vuepress/plugin-rtl`.
+
+:::
+
+The key is the route locale path of the language: it must be one of the locale paths declared in the site-level [`locales`](https://vuepress.vuejs.org/guide/i18n.html). `root` and `/` both mean the default language, and `/zh-CN/` is the language of a site whose Chinese locale is `zh-CN`. Both `zh` and `/zh/` are normalized to the trailing-slash form, so they are the same language. A site that used a `link` to set the route path has to use that path as the key instead.
 
 ::: tip
 A locale inherits every option of the root locale, which is the one configured on the theme itself, and overrides only the options it sets. Options whose value is an object or an array are replaced, not merged.

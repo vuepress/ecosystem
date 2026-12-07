@@ -775,6 +775,37 @@ const resolveThemePlugins = (
 }
 
 /**
+ * Drop the deprecated language declaration of a locale config.
+ *
+ * The language of a locale is read from the `locales` option of the site, so
+ * the theme config must not declare it any more.
+ *
+ * 丢弃语言配置中已废弃的语言声明。
+ *
+ * 语言由站点配置的 `locales` 读取，主题配置不再声明它。
+ *
+ * @param config - The normalized locale config / 归一化后的语言配置
+ * @param localePath - The route locale path of the locale / 语言的路由语言路径
+ * @returns The locale config without the deprecated `lang` / 不含已废弃 `lang` 的语言配置
+ */
+const stripDeprecatedLocaleLang = (
+  config: ThemeConfig,
+  localePath: string,
+): ThemeConfig => {
+  if ((config as ThemeConfig & { lang?: unknown }).lang === undefined)
+    return config
+
+  warnDeprecatedThemeOption(
+    `locales['${localePath}'].lang`,
+    'The language of a locale is read from the `locales` option of the site instead.',
+  )
+
+  return Object.fromEntries(
+    Object.entries(config).filter(([key]) => key !== 'lang'),
+  ) as ThemeConfig
+}
+
+/**
  * Normalize the theme config written in the classic theme syntax
  *
  * The classic options are mapped to their modern counterparts, every deprecated
@@ -787,11 +818,14 @@ const resolveThemePlugins = (
  * @param config - The theme config / 主题配置
  * @param scope - The route scope of the config, the locale path by default /
  *   配置的路由范围，默认为语言路径
+ * @param isLocale - Whether the config is the config of one locale /
+ *   该配置是否为某个语言的配置
  * @returns The normalized theme config / 归一化后的主题配置
  */
 export const normalizeThemeConfig = (
   config: ThemeConfigInput,
   scope = '/',
+  isLocale = false,
 ): ThemeConfig => {
   const {
     backToHome,
@@ -841,7 +875,7 @@ export const normalizeThemeConfig = (
     warnDeprecatedThemeOption('navbarLabel', 'Use `navMenuLabel` instead.')
   // the link of a locale is deprecated: the language menu links to the route
   // locale path of the language, which is the key of the locale
-  if (link !== undefined && scope !== '/') {
+  if (link !== undefined && (isLocale || scope !== '/')) {
     warnDeprecatedThemeOption(
       `locales['${scope}'].link`,
       'The language menu links to the route locale path of the language instead; use that path as the key of the locale.',
@@ -1058,7 +1092,14 @@ export const normalizeThemeConfig = (
           locales: Object.fromEntries(
             Object.entries(locales).map(([key, value]) => [
               key,
-              normalizeThemeConfig(stripSiteWideOptions(value, key), key),
+              stripDeprecatedLocaleLang(
+                normalizeThemeConfig(
+                  stripSiteWideOptions(value, key),
+                  key,
+                  true,
+                ),
+                key,
+              ),
             ]),
           ),
         }),

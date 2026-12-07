@@ -124,20 +124,41 @@ describe(defaultTheme, () => {
 
   it('should derive the route locale path from the locale key', () => {
     const themeData = resolveThemeData({
-      // the deprecated lang is still accepted from a JavaScript config
       locales: {
-        root: { label: 'English', lang: 'en-US' },
-        ja: { label: '日本語', lang: 'ja-JP' },
-        zh: { label: '简体中文', lang: 'zh-CN' },
-      } as unknown as ThemeOptions['locales'],
+        root: { label: 'English' },
+        ja: { label: '日本語' },
+        zh: { label: '简体中文' },
+      },
     })
 
     // the key of a locale decides which routes the locale owns
     expect(themeData.locales).toStrictEqual({
-      '/': { label: 'English', lang: 'en-US' },
-      '/ja/': { label: '日本語', lang: 'ja-JP' },
-      '/zh/': { label: '简体中文', lang: 'zh-CN' },
+      '/': { label: 'English' },
+      '/ja/': { label: '日本語' },
+      '/zh/': { label: '简体中文' },
     })
+  })
+
+  it('should normalize the locale keys into route locale paths', () => {
+    const resolveKeys = (locales: Record<string, unknown>): string[] =>
+      Object.keys(
+        resolveThemeData({ locales } as unknown as ThemeOptions)
+          .locales as Record<string, unknown>,
+      )
+
+    // the empty key and `root` both mean the default locale
+    expect(resolveKeys({ '': { label: 'Default' } })).toStrictEqual(['/'])
+    expect(resolveKeys({ root: { label: 'Default' } })).toStrictEqual(['/'])
+
+    // a bare key and a multi-segment key get the trailing slash
+    expect(
+      resolveKeys({ 'zh': { label: '中文' }, 'ja/guide': { label: '日本語' } }),
+    ).toStrictEqual(['/zh/', '/ja/guide/'])
+
+    // an explicit route locale path is kept as it is
+    expect(resolveKeys({ '/zh-CN/': { label: '中文' } })).toStrictEqual([
+      '/zh-CN/',
+    ])
   })
 
   it('should drop the deprecated link of a locale', () => {
@@ -155,6 +176,27 @@ describe(defaultTheme, () => {
     })
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("locales['/zh/'].link"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
+    warn.mockRestore()
+  })
+
+  it('should drop the deprecated lang of a locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const themeData = resolveThemeData({
+      // the deprecated lang is still accepted from a JavaScript config, but the
+      // language is read from the site locales, so it must not be kept
+      locales: {
+        zh: { label: '简体中文', lang: 'zh-CN' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    expect(themeData.locales).toStrictEqual({
+      '/zh/': { label: '简体中文' },
+    })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/zh/'].lang"),
     )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
 
