@@ -745,6 +745,9 @@ importers:
 
   plugins/development/plugin-active-header-links:
     dependencies:
+      '@vuepress/helper':
+        specifier: workspace:*
+        version: link:../../../tools/helper
       '@vueuse/core':
         specifier: 'catalog:'
         version: 15.1.0(vue@3.5.47(typescript@6.0.3))

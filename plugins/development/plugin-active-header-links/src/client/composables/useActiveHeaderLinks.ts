@@ -1,3 +1,4 @@
+import { tryDecodeURIComponent } from '@vuepress/helper/shared'
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { useRouter, withoutScrollRestoration } from 'vuepress/client'
 
@@ -77,6 +78,21 @@ export const useActiveHeaderLinks = ({
     }
   }
 
+  // get the header anchors that have a corresponding header link
+  const getLinkedHeaderAnchors = (): HTMLAnchorElement[] => {
+    // collect the hashes of the header links once, so that every anchor is
+    // matched in constant time instead of scanning all the links
+    const headerLinkHashes = new Set(
+      [...document.querySelectorAll<HTMLAnchorElement>(headerLinkSelector)].map(
+        (link) => link.hash,
+      ),
+    )
+
+    return [
+      ...document.querySelectorAll<HTMLAnchorElement>(headerAnchorSelector),
+    ].filter((anchor) => headerLinkHashes.has(anchor.hash))
+  }
+
   setActiveRouteHash = (): void => {
     if (isUpdating) {
       needsUpdate = true
@@ -111,36 +127,35 @@ export const useActiveHeaderLinks = ({
     // notice the `scrollBottom` might not be exactly equal to `scrollHeight`, so we add offset here
     const isAtPageBottom = Math.abs(scrollHeight - scrollBottom) < offset
 
-    // get all header links
-    const headerLinks = [
-      ...document.querySelectorAll<HTMLAnchorElement>(headerLinkSelector),
-    ]
-    // get all header anchors
-    const headerAnchors = [
-      ...document.querySelectorAll<HTMLAnchorElement>(headerAnchorSelector),
-    ]
-    // filter anchors that do not have corresponding links
-    const existedHeaderAnchors = headerAnchors.filter((anchor) =>
-      headerLinks.some((link) => link.hash === anchor.hash),
+    // only anchors that have a corresponding link are tracked
+    const existedHeaderAnchors = getLinkedHeaderAnchors()
+
+    // The bounding rect of an element is relative to the viewport, so adding
+    // the scroll top gives its position in the document. `offsetTop` cannot be
+    // used here, because it is relative to the nearest positioned ancestor
+    // instead. The element that holds the anchor, normally the heading, is
+    // measured, because the inline anchor sits below the padding of the heading
+    // and its own rect would move the activation point into the heading.
+    const anchorTops = existedHeaderAnchors.map(
+      (anchor) =>
+        (anchor.parentElement ?? anchor).getBoundingClientRect().top +
+        scrollTop,
     )
 
     for (let i = 0; i < existedHeaderAnchors.length; i++) {
       const anchor = existedHeaderAnchors[i]
-      const nextAnchor = existedHeaderAnchors[i + 1] as
-        | HTMLAnchorElement
-        | undefined
+      const nextAnchorTop = anchorTops[i + 1] as number | undefined
 
-      // notice the `scrollTop` might not be exactly equal to `offsetTop` after clicking the anchor
+      // notice the `scrollTop` might not be exactly equal to the position of
+      // the anchor after clicking the anchor
       // so we add offset
 
       // if has scrolled past this anchor
-      const hasPassedCurrentAnchor =
-        scrollTop >= (anchor.parentElement?.offsetTop ?? 0) - offset
+      const hasPassedCurrentAnchor = scrollTop >= anchorTops[i] - offset
 
       // if has not scrolled past next anchor
       const hasNotPassedNextAnchor =
-        !nextAnchor ||
-        scrollTop < (nextAnchor.parentElement?.offsetTop ?? 0) - offset
+        nextAnchorTop === undefined || scrollTop < nextAnchorTop - offset
 
       // if this anchor is the active anchor
       const isActive = hasPassedCurrentAnchor && hasNotPassedNextAnchor
@@ -148,8 +163,10 @@ export const useActiveHeaderLinks = ({
       // continue to find the active anchor
       if (!isActive) continue
 
-      const routeHash = decodeURIComponent(router.currentRoute.value.hash)
-      const anchorHash = decodeURIComponent(anchor.hash)
+      // the hash may be percent-encoded and a literal `%` makes the decoder
+      // throw, so decode it safely
+      const routeHash = tryDecodeURIComponent(router.currentRoute.value.hash)
+      const anchorHash = tryDecodeURIComponent(anchor.hash)
 
       // if the active anchor hash is current route hash, do nothing
       if (routeHash === anchorHash) return
@@ -158,7 +175,7 @@ export const useActiveHeaderLinks = ({
       if (isAtPageBottom) {
         for (let j = i + 1; j < existedHeaderAnchors.length; j++) {
           // if current route hash is below the active hash, do nothing
-          if (routeHash === decodeURIComponent(existedHeaderAnchors[j].hash))
+          if (routeHash === tryDecodeURIComponent(existedHeaderAnchors[j].hash))
             return
         }
       }
@@ -170,5 +187,7 @@ export const useActiveHeaderLinks = ({
     }
   }
 
-  useEventListener('scroll', useDebounceFn(setActiveRouteHash, delay))
+  useEventListener('scroll', useDebounceFn(setActiveRouteHash, delay), {
+    passive: true,
+  })
 }

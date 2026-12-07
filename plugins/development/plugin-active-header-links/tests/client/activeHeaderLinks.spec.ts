@@ -93,22 +93,29 @@ const probeOptions = {
 }
 
 /**
- * Give the fake offset of the sections that hold the anchors
+ * Stub the viewport rect of an element from its document top
  *
- * @param offsetA - The offset of the first section
- * @param offsetB - The offset of the second section
+ * `happy-dom` does not compute layout, so the rect has to be derived from the
+ * document position and the current scroll top, just as a browser does.
+ *
+ * @param element - The element to stub
+ * @param top - The top of the element in the document
  */
-const setSectionOffsets = (offsetA = 100, offsetB = 200): void => {
-  const sections = document.querySelectorAll<HTMLElement>('.probe > div')
+const stubRectFromDocumentTop = (element: HTMLElement, top: number): void => {
+  element.getBoundingClientRect = (): DOMRect =>
+    ({ top: top - document.documentElement.scrollTop }) as DOMRect
+}
 
-  Object.defineProperty(sections[0], 'offsetTop', {
-    configurable: true,
-    value: offsetA,
-  })
-  Object.defineProperty(sections[1], 'offsetTop', {
-    configurable: true,
-    value: offsetB,
-  })
+/**
+ * Give the sections that hold the header anchors a position in the document
+ *
+ * @param tops - The document tops of the sections, in DOM order
+ */
+const setSectionTops = (...tops: number[]): void => {
+  const anchors = document.querySelectorAll<HTMLElement>('.header-anchor')
+
+  for (const [index, top] of tops.entries())
+    stubRectFromDocumentTop(anchors[index].parentElement!, top)
 }
 
 /**
@@ -138,7 +145,7 @@ describe('active header links composable', () => {
     const wrapper = await client.mount({ attachTo: document.body })
 
     try {
-      setSectionOffsets()
+      setSectionTops(100, 200)
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
       await triggerScroll()
@@ -166,7 +173,7 @@ describe('active header links composable', () => {
     const replace = vi.spyOn(client.router, 'replace')
 
     try {
-      setSectionOffsets()
+      setSectionTops(100, 200)
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
       await triggerScroll()
@@ -208,7 +215,7 @@ describe('active header links composable', () => {
       })
 
     try {
-      setSectionOffsets()
+      setSectionTops(100, 200)
 
       // the first update targets `#b` and stays pending
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
@@ -244,7 +251,7 @@ describe('active header links composable', () => {
     const wrapper = await client.mount({ attachTo: document.body })
 
     try {
-      setSectionOffsets()
+      setSectionTops(100, 200)
 
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
       await triggerScroll()
@@ -301,14 +308,7 @@ describe('active header links composable', () => {
     const wrapper = await client.mount({ attachTo: document.body })
 
     try {
-      const sections = document.querySelectorAll<HTMLElement>('.probe > div')
-
-      for (const [index, offsetTop] of [100, 200, 300].entries()) {
-        Object.defineProperty(sections[index], 'offsetTop', {
-          configurable: true,
-          value: offsetTop,
-        })
-      }
+      setSectionTops(100, 200, 300)
 
       // the scroll position is above the orphan anchor
       setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
@@ -331,7 +331,7 @@ describe('active header links composable', () => {
     })
     const wrapper = await client.mount({ attachTo: document.body })
 
-    setSectionOffsets()
+    setSectionTops(100, 200)
 
     setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
     await triggerScroll()
@@ -346,6 +346,187 @@ describe('active header links composable', () => {
     ).toBe(true)
 
     removeListenerSpy.mockRestore()
+  })
+
+  it('should tolerate a hash with a malformed escape', async () => {
+    document.body.innerHTML = ''
+
+    const MalformedHashProbe = defineComponent({
+      name: 'MalformedHashProbe',
+      setup() {
+        useActiveHeaderLinks(probeOptions)
+
+        return (): VNode =>
+          h('div', { class: 'probe' }, [
+            h('a', { class: 'header-link', href: '#a' }),
+            h('a', { class: 'header-link', href: '#b%zz' }),
+            h(
+              'div',
+              { id: 'section-a' },
+              h('a', { class: 'header-anchor', href: '#a' }),
+            ),
+            h(
+              'div',
+              { id: 'section-b' },
+              h('a', { class: 'header-anchor', href: '#b%zz' }),
+            ),
+          ])
+      },
+    })
+
+    const client = await createTestClient({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: MalformedHashProbe,
+      route: '/guide/',
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+
+    try {
+      setSectionTops(100, 200)
+
+      // the anchor hash is malformed, so it is used as it is
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#b%zz')
+
+      // the route hash is malformed now, and decoding it must not throw
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#a')
+
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 250 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#b%zz')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('should tolerate a malformed hash below the active anchor at the page bottom', async () => {
+    document.body.innerHTML = ''
+
+    const PageBottomProbe = defineComponent({
+      name: 'PageBottomProbe',
+      setup() {
+        useActiveHeaderLinks(probeOptions)
+
+        return (): VNode =>
+          h('div', { class: 'probe' }, [
+            h('a', { class: 'header-link', href: '#a' }),
+            h('a', { class: 'header-link', href: '#b' }),
+            h('a', { class: 'header-link', href: '#c%zz' }),
+            h(
+              'div',
+              { id: 'section-a' },
+              h('a', { class: 'header-anchor', href: '#a' }),
+            ),
+            h(
+              'div',
+              { id: 'section-b' },
+              h('a', { class: 'header-anchor', href: '#b' }),
+            ),
+            h(
+              'div',
+              { id: 'section-c' },
+              h('a', { class: 'header-anchor', href: '#c%zz' }),
+            ),
+          ])
+      },
+    })
+
+    const client = await createTestClient({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: PageBottomProbe,
+      route: '/guide/',
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+
+    try {
+      setSectionTops(100, 200, 300)
+
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 150 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#a')
+
+      // at the page bottom, the hash of every anchor below the active one is
+      // compared with the route hash, which must tolerate a malformed escape
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 823, scrollTop: 220 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#b')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('should locate anchors inside a positioned ancestor by their document position', async () => {
+    document.body.innerHTML = ''
+
+    const client = await createTestClient({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createProbe(probeOptions),
+      route: '/guide/',
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+
+    try {
+      // simulate sections laid out inside a positioned ancestor, which makes
+      // `offsetTop` a small offset from that ancestor instead of a document
+      // position, while their bounding rect stays in document coordinates
+      const sections = document.querySelectorAll<HTMLElement>('.probe > div')
+
+      for (const [index, offsetTop] of [20, 30].entries()) {
+        Object.defineProperty(sections[index], 'offsetTop', {
+          configurable: true,
+          value: offsetTop,
+          writable: true,
+        })
+      }
+
+      setSectionTops(300, 500)
+
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 320 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#a')
+
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 520 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('#b')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('should listen to scroll events passively', async () => {
+    document.body.innerHTML = ''
+
+    const addListenerSpy = vi.spyOn(window, 'addEventListener')
+
+    const client = await createTestClient({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createProbe(probeOptions),
+      route: '/guide/',
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+
+    try {
+      const scrollListener = addListenerSpy.mock.calls.find(
+        ([type]) => type === 'scroll',
+      )
+
+      expect(scrollListener?.[2]).toStrictEqual(
+        expect.objectContaining({ passive: true }),
+      )
+    } finally {
+      wrapper.unmount()
+      addListenerSpy.mockRestore()
+    }
   })
 })
 
@@ -392,12 +573,7 @@ describe('active header links client config', () => {
         const wrapper = await client.mount({ attachTo: document.body })
 
         try {
-          const section = document.querySelector<HTMLElement>('#section-a')!
-
-          Object.defineProperty(section, 'offsetTop', {
-            configurable: true,
-            value: 100,
-          })
+          setSectionTops(100)
 
           setScrollMetrics({
             innerHeight: 600,
