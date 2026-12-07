@@ -10,6 +10,9 @@ import { escapeAttr } from './utils.js'
 const MARKER = ':'
 const MARKER_MIN_LEN = 3
 const NAME = 'file-tree'
+// A container name must be followed by whitespace or the end of the line, so
+// that a longer name such as `file-tree-custom` is not treated as a file tree.
+const NAME_RE = new RegExp(`^${NAME}(?=\\s|$)`, 'u')
 
 const defineFileTreeContainer = (
   state: StateBlock,
@@ -33,8 +36,8 @@ const defineFileTreeContainer = (
   const info = state.src.slice(pos, max).trim()
 
   // ::: file-tree
-  // check info starts with file-tree
-  if (!info.startsWith(NAME)) return false
+  // check info starts with the file-tree name
+  if (!NAME_RE.test(info)) return false
 
   /* istanbul ignore if -- @preserve */
   if (silent) return true
@@ -124,7 +127,7 @@ export const fileTree: PluginWithOptions<FileIconOptions> = (
           const iconRendered = icon ? ` icon="${escapeAttr(icon)}"` : ''
           const propsRendered = `type="${nodeType}" filename="${escapeAttr(filename)}" :level="${level}"${nodeType === 'folder' && expanded ? ' expanded' : ''}${focus ? ' focus' : ''}${diff ? ` diff="${diff}"` : ''}${isEmptyFolder ? ' empty' : ''}${iconRendered}`
           const commentRendered = comment
-            ? `${indent}  <template #comment>${md.renderInline(comment.replaceAll('#', String.raw`\#`))}</template>`
+            ? `${indent}  <template #comment>${md.renderInline(comment)}</template>`
             : ''
           const childrenRendered =
             children.length > 0
