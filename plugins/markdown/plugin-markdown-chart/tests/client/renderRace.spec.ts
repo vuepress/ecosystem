@@ -162,7 +162,7 @@ const resetMocks = (): void => {
   mocks.echartsInit.mockClear()
   mocks.chartJsConstructions.length = 0
   mocks.flowchartChart.clean.mockClear()
-  mocks.flowchartChart.draw.mockClear()
+  mocks.flowchartChart.draw.mockReset()
   mocks.flowchartParse.mockClear()
   mocks.mermaidInitialize.mockClear()
   mocks.mermaidRender.mockClear()
@@ -396,10 +396,21 @@ describe('flowchart render race', () => {
     expect(mocks.flowchartChart.draw).not.toHaveBeenCalled()
   })
 
-  it('should draw the chart against the container when it stays mounted', async () => {
+  it('should draw the chart against the visible container when it stays mounted', async () => {
     resetMocks()
 
     const wrapper = mount(FlowChart, { props: { code: CONTENT } })
+    const wrapperStyles: string[] = []
+
+    // flowchart.ts measures the text boxes of the elements, so the wrapper
+    // must be visible when the chart is drawn
+    mocks.flowchartChart.draw.mockImplementation(() => {
+      wrapperStyles.push(
+        String(
+          wrapper.find('.flowchart-wrapper').element.getAttribute('style'),
+        ),
+      )
+    })
 
     fireContentUpdated()
     resolveFlowchartModules()
@@ -410,6 +421,7 @@ describe('flowchart render race', () => {
     expect(mocks.flowchartChart.draw.mock.calls[0]?.[0]).toBe(
       wrapper.find('.flowchart-wrapper').attributes('id'),
     )
+    expect(wrapperStyles).toStrictEqual(['display: block;'])
 
     wrapper.unmount()
   })

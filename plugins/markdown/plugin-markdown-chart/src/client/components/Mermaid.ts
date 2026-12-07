@@ -7,16 +7,9 @@ import {
 } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  onMounted,
-  onUnmounted,
-  ref,
-  useId,
-} from 'vue'
+import { computed, defineComponent, h, onMounted, ref, useId } from 'vue'
 
+import { useAsyncRender } from '../composables/useAsyncRender.js'
 import { useMermaidOptions } from '../helpers/index.js'
 import { DOWNLOAD_ICON, PREVIEW_ICON } from '../utils/index.js'
 
@@ -55,23 +48,21 @@ export default defineComponent({
 
     const svgCode = ref('')
 
-    let isUnmounted = false
-    let latestRenderId = 0
     let previewElement: HTMLDivElement | null = null
 
-    const renderMermaid = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    const closePreview = (): void => {
+      previewElement?.remove()
+      previewElement = null
+    }
 
-      latestRenderId += 1
-      const renderId = latestRenderId
-
+    const { render: renderMermaid } = useAsyncRender(async ({ isCurrent }) => {
       const { default: mermaid } = await import(
         /* webpackChunkName: "mermaid" */ 'mermaid'
       )
 
-      // The component may have been unmounted, or a newer render may have been
-      // requested, while the module was loading.
-      if (isUnmounted || renderId !== latestRenderId) return
+      // The component may have been unmounted, or a newer render may have
+      // been requested, while the module was loading.
+      if (!isCurrent()) return
 
       mermaid.initialize({
         theme: isDarkMode.value ? 'dark' : 'default',
@@ -93,17 +84,12 @@ export default defineComponent({
 
       const { svg } = await mermaid.render(id, code.value)
 
-      // The component may have been unmounted, or a newer render may have been
-      // requested, while the diagram was rendering.
-      if (isUnmounted || renderId !== latestRenderId) return
+      // The component may have been unmounted, or a newer render may have
+      // been requested, while the diagram was rendering.
+      if (!isCurrent()) return
 
       svgCode.value = svg
-    }
-
-    const closePreview = (): void => {
-      previewElement?.remove()
-      previewElement = null
-    }
+    }, closePreview)
 
     const preview = (): void => {
       closePreview()
@@ -138,11 +124,6 @@ export default defineComponent({
       watchImmediate([code, isDarkMode], renderMermaid, {
         flush: 'post',
       })
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      closePreview()
     })
 
     return (): VNode[] => [

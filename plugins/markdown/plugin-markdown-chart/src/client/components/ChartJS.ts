@@ -2,15 +2,9 @@ import { LoadingIcon, decodeData, useDarkMode } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { Chart, ChartConfiguration } from 'chart.js'
 import type { PropType, VNode } from 'vue'
-import {
-  defineComponent,
-  h,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  useId,
-} from 'vue'
+import { defineComponent, h, onMounted, useId } from 'vue'
+
+import { useAsyncRender } from '../composables/useAsyncRender.js'
 
 import '../styles/chartjs.scss'
 
@@ -70,41 +64,33 @@ export default defineComponent({
   setup(props) {
     const isDarkMode = useDarkMode()
     const id = useId()
-    const loaded = ref(false)
 
-    let chartjs: Chart | null
+    let chartjs: Chart | null = null
 
-    let isUnmounted = false
-    let latestRenderId = 0
+    const { loaded, reload: reloadChart } = useAsyncRender(
+      async ({ isCurrent }) => {
+        const { default: ChartJs } = await import(
+          /* webpackChunkName: "chart" */ 'chart.js/auto'
+        )
 
-    const destroyChart = (): void => {
-      chartjs?.destroy()
-      chartjs = null
-    }
+        // The component may have been unmounted, or a newer render may have
+        // been requested, while the chart was loading.
+        if (!isCurrent()) return
 
-    const renderChart = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+        ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
+        ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'
+        ChartJs.defaults.maintainAspectRatio = false
 
-      latestRenderId += 1
-      const renderId = latestRenderId
+        const chartConfig = decodeData(props.config)
+        const data = parseChartConfig(chartConfig, props.type)
 
-      const { default: ChartJs } = await import(
-        /* webpackChunkName: "chart" */ 'chart.js/auto'
-      )
-
-      // The component may have been unmounted, or a newer render may have been
-      // requested, while the chart was loading.
-      if (isUnmounted || renderId !== latestRenderId) return
-
-      ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
-      ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'
-      ChartJs.defaults.maintainAspectRatio = false
-
-      const chartConfig = decodeData(props.config)
-      const data = parseChartConfig(chartConfig, props.type)
-
-      chartjs = new ChartJs(id, data)
-    }
+        chartjs = new ChartJs(id, data)
+      },
+      () => {
+        chartjs?.destroy()
+        chartjs = null
+      },
+    )
 
     onMounted(() => {
       watchImmediate(
@@ -112,19 +98,9 @@ export default defineComponent({
           ? // config must be changed if type is changed, so no need to watch type
             [(): string => props.config, isDarkMode]
           : isDarkMode,
-        async () => {
-          destroyChart()
-          await nextTick()
-          await renderChart()
-          loaded.value = true
-        },
+        reloadChart,
         { flush: 'post' },
       )
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      destroyChart()
     })
 
     return (): (VNode | null)[] => [
