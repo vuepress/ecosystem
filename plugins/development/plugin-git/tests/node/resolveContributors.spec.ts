@@ -8,7 +8,11 @@ import type { ContributorsOptions } from '../../src/node/options.js'
 import type { MergedRawCommit } from '../../src/node/typings.js'
 
 const GRAVATAR_URL_PATTERN =
-  /^https:\/\/gravatar\.com\/avatar\/[a-f\d]{64}\?d=retro$/u
+  /^https:\/\/gravatar\.com\/avatar\/[a-f\d]{32}\?d=retro$/u
+
+/** The canonical Gravatar example: the md5 of `myemailaddress@example.com` */
+const GRAVATAR_URL =
+  'https://gravatar.com/avatar/0bc83cb571cd1c50ba6f3e8a78ef1346?d=retro'
 
 const createCommit = (
   overrides: Partial<MergedRawCommit> = {},
@@ -97,6 +101,16 @@ describe('raw contributors', () => {
     )
 
     expect(contributors[0].avatar).toBe('https://example.com/avatar/alice')
+  })
+
+  it('should use the md5 of the email for gravatar', () => {
+    const [contributor] = getRawContributors(
+      [createCommit({ author: 'Alice', email: 'MyEmailAddress@example.com ' })],
+      { avatar: true },
+      'gitlab',
+    )
+
+    expect(contributor.avatar).toBe(GRAVATAR_URL)
   })
 
   it('should normalize the email used for gravatar', () => {
@@ -382,26 +396,21 @@ describe('extra contributors', () => {
         avatar: true,
         info: [
           {
-            email: '  Alice@Example.com  ',
+            email: '  MyEmailAddress@example.com  ',
             username: 'alice',
           },
         ],
       } satisfies ContributorsOptions,
       ['alice'],
     )
-    const [raw] = getRawContributors(
-      [createCommit({ author: 'Alice', email: 'alice@example.com' })],
-      { avatar: true },
-      'gitlab',
-    )
 
     expect(contributors).toHaveLength(1)
     expect(contributors[0]).toMatchObject({
       commits: 0,
-      email: '  Alice@Example.com  ',
+      email: '  MyEmailAddress@example.com  ',
       username: 'alice',
     })
-    expect(contributors[0].avatar).toBe(raw.avatar)
+    expect(contributors[0].avatar).toBe(GRAVATAR_URL)
     expect(contributors[0].url).toBeUndefined()
   })
 
