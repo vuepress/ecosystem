@@ -19,6 +19,12 @@ describe('noreply username', () => {
     expect(getUserNameWithNoreplyEmail('@users.noreply.github.com')).toBeNull()
   })
 
+  it('should return null for a numeric account id', () => {
+    expect(
+      getUserNameWithNoreplyEmail('123456@users.noreply.github.com'),
+    ).toBeNull()
+  })
+
   it('should return null for a regular email', () => {
     expect(getUserNameWithNoreplyEmail('alice@example.com')).toBeNull()
   })

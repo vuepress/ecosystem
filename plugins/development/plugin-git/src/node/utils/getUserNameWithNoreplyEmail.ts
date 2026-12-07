@@ -13,6 +13,8 @@ export const getUserNameWithNoreplyEmail = (email: string): string | null => {
   if (!email.endsWith(NOREPLY_SUFFIX)) return null
 
   const localPart = email.slice(0, -NOREPLY_SUFFIX.length)
+  const username = localPart.split('+').at(-1)
 
-  return localPart.split('+').at(-1) || null
+  // A numeric local part is an account id, not a username
+  return username && !/^\d+$/u.test(username) ? username : null
 }

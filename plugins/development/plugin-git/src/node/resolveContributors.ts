@@ -49,7 +49,7 @@ const getGravatarUrl = (
  *
  * 查找可能与 noreply 贡献者重复的贡献者
  *
- * Noreply 贡献者的显示名称是用户名，因此还会比较作者名称与用户名。可信用户名不同的 贡献者即使作者名称相同，也不是重复项。
+ * Noreply 贡献者的显示名称是用户名，因此还会比较作者名称与用户名。可信用户名不同的贡献者即使作者名称相同，也不是重复项。
  *
  * @param item - The noreply contributor / noreply 贡献者
  * @param index - The index of the noreply contributor / noreply 贡献者的索引
@@ -130,7 +130,10 @@ const mergeNoreplyContributors = (
       for (const authorName of itemMeta.authorNames)
         targetMeta.authorNames.add(authorName)
 
-      targetMeta.config ??= itemMeta.config
+      if (!targetMeta.config && itemMeta.config) {
+        targetMeta.config = itemMeta.config
+        if (itemMeta.config.name) target.name = itemMeta.config.name
+      }
 
       // A username from `info` or a noreply email is more reliable than the
       // one inferred from the author name.

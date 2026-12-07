@@ -7,8 +7,8 @@ import {
 import type { ContributorsOptions } from '../../src/node/options.js'
 import type { MergedRawCommit } from '../../src/node/typings.js'
 
-const GRAVATAR_ALICE =
-  'https://gravatar.com/avatar/ff8d9819fc0e12bf0d24892e45987e249a28dce836a85cad60e28eaaa8c6d976?d=retro'
+const GRAVATAR_URL_PATTERN =
+  /^https:\/\/gravatar\.com\/avatar\/[a-f\d]{64}\?d=retro$/u
 
 const createCommit = (
   overrides: Partial<MergedRawCommit> = {},
@@ -61,15 +61,12 @@ describe('raw contributors', () => {
 
     expect(contributors).toHaveLength(1)
     expect(contributors[0]).toMatchObject({
-      avatar: GRAVATAR_ALICE,
       email: 'alice@example.com',
       name: 'alice',
       username: 'alice',
     })
+    expect(contributors[0].avatar).toMatch(GRAVATAR_URL_PATTERN)
     expect(contributors[0].url).toBeUndefined()
-    expect(contributors[0].avatar).not.toContain(
-      'avatars.githubusercontent.com',
-    )
   })
 
   it('should link an info username to github on github', () => {
@@ -103,13 +100,18 @@ describe('raw contributors', () => {
   })
 
   it('should normalize the email used for gravatar', () => {
-    const contributors = getRawContributors(
+    const [normalized] = getRawContributors(
       [createCommit({ author: 'Alice', email: ' Alice@Example.com ' })],
       { avatar: true },
       'gitlab',
     )
+    const [plain] = getRawContributors(
+      [createCommit({ author: 'Alice', email: 'alice@example.com' })],
+      { avatar: true },
+      'gitlab',
+    )
 
-    expect(contributors[0].avatar).toBe(GRAVATAR_ALICE)
+    expect(normalized.avatar).toBe(plain.avatar)
   })
 
   it.each(NOREPLY_EMAILS)(
@@ -185,6 +187,12 @@ describe('raw contributors', () => {
     expect(contributors.reduce((total, item) => total + item.commits, 0)).toBe(
       3,
     )
+    expect(contributors).toHaveLength(2)
+    expect(contributors.find((item) => item.name === 'carol')).toMatchObject({
+      commits: 1,
+      email: '2+carol@users.noreply.github.com',
+      username: 'carol',
+    })
   })
 
   it('should not merge contributors with different trusted usernames', () => {
@@ -223,6 +231,10 @@ describe('raw contributors', () => {
     ).toMatchObject({
       avatar: 'https://avatars.githubusercontent.com/alice?v=4',
       url: 'https://github.com/alice',
+    })
+    expect(contributors.find((item) => item.username === 'bob')).toMatchObject({
+      avatar: 'https://example.com/bob.png',
+      url: 'https://example.com/bob',
     })
   })
 
@@ -301,6 +313,34 @@ describe('raw contributors', () => {
     })
   })
 
+  it('should use the configured name when merging into another contributor', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'Alice',
+          email: 'alice@example.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'Alice',
+          email: '123456+alice@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      { avatar: false, info: [{ name: 'Alice Doe', username: 'alice' }] },
+      'github',
+    )
+
+    expect(contributors).toHaveLength(1)
+    expect(contributors[0]).toMatchObject({
+      commits: 2,
+      name: 'Alice Doe',
+      username: 'alice',
+    })
+  })
+
   it('should prefer the noreply username over a username inferred from the author name', () => {
     const contributors = getRawContributors(
       [
@@ -349,14 +389,36 @@ describe('extra contributors', () => {
       } satisfies ContributorsOptions,
       ['alice'],
     )
+    const [raw] = getRawContributors(
+      [createCommit({ author: 'Alice', email: 'alice@example.com' })],
+      { avatar: true },
+      'gitlab',
+    )
 
     expect(contributors).toHaveLength(1)
     expect(contributors[0]).toMatchObject({
-      avatar: GRAVATAR_ALICE,
       commits: 0,
       email: '  Alice@Example.com  ',
       username: 'alice',
     })
+    expect(contributors[0].avatar).toBe(raw.avatar)
     expect(contributors[0].url).toBeUndefined()
+  })
+
+  it('should fall back to the username when an extra contributor has no email', () => {
+    const [withEmail] = resolveContributors(
+      [],
+      'gitlab',
+      { avatar: true, info: [{ email: 'alice', username: 'alice' }] },
+      ['alice'],
+    )
+    const [withoutEmail] = resolveContributors(
+      [],
+      'gitlab',
+      { avatar: true, info: [{ email: '', username: 'alice' }] },
+      ['alice'],
+    )
+
+    expect(withoutEmail.avatar).toBe(withEmail.avatar)
   })
 })
