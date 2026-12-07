@@ -43,6 +43,9 @@
     "build": "tsdown",
     "clean": "rimraf ./dist"
   },
+  "dependencies": {
+    "@vuepress/helper": "workspace:*"
+  },
   "peerDependencies": {
     "vuepress": "catalog:"
   }
