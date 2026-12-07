@@ -5,6 +5,8 @@ import {
   extractIconsFromComponents,
   parseComponentField,
 } from '../src/node/extractIconsFromComponents.js'
+import type { ComponentField } from '../src/node/extractIconsFromComponents.js'
+import { getPageElements } from '../src/node/getPageElements.js'
 import { logger } from '../src/node/utils.js'
 
 const createApp = (contentRendered: string, template?: string): App =>
@@ -20,6 +22,12 @@ const createApp = (contentRendered: string, template?: string): App =>
 const fields = ['VPCustom.icon', 'VPTest.files[*]']
   .map((field) => parseComponentField(field))
   .filter((field) => field != null)
+
+const extract = (
+  app: App,
+  componentFields: ComponentField[] = fields,
+): string[] =>
+  extractIconsFromComponents(app.pages.map(getPageElements), componentFields)
 
 describe(parseComponentField, () => {
   it('should parse a component field', () => {
@@ -42,68 +50,55 @@ describe(parseComponentField, () => {
 
 describe(extractIconsFromComponents, () => {
   it('should read a static prop', () => {
-    expect(
-      extractIconsFromComponents(
-        createApp('<VPCustom icon="mdi:home" />'),
-        fields,
-      ),
-    ).toStrictEqual(['mdi:home'])
+    expect(extract(createApp('<VPCustom icon="mdi:home" />'))).toStrictEqual([
+      'mdi:home',
+    ])
   })
 
   it('should read the kebab-case form of the component', () => {
-    expect(
-      extractIconsFromComponents(
-        createApp('<v-p-custom icon="mdi:home" />'),
-        fields,
-      ),
-    ).toStrictEqual(['mdi:home'])
+    expect(extract(createApp('<v-p-custom icon="mdi:home" />'))).toStrictEqual([
+      'mdi:home',
+    ])
   })
 
   it('should read the elements of a bound array prop', () => {
     expect(
-      extractIconsFromComponents(
-        createApp(`<VPTest :files="['mdi:a', 'mdi:b']" />`),
-        fields,
-      ),
+      extract(createApp(`<VPTest :files="['mdi:a', 'mdi:b']" />`)),
     ).toStrictEqual(['mdi:a', 'mdi:b'])
   })
 
   it('should decode the entities of a bound prop', () => {
     expect(
-      extractIconsFromComponents(
-        createApp('<VPTest :files="[&#39;mdi:a&#39;]" />'),
-        fields,
-      ),
+      extract(createApp('<VPTest :files="[&#39;mdi:a&#39;]" />')),
     ).toStrictEqual(['mdi:a'])
   })
 
   it('should read the icons in the template block', () => {
     expect(
-      extractIconsFromComponents(
-        createApp('<p>Text</p>', '<VPCustom icon="mdi:home" />'),
-        fields,
-      ),
+      extract(createApp('<p>Text</p>', '<VPCustom icon="mdi:home" />')),
     ).toStrictEqual(['mdi:home'])
   })
 
+  it('should keep the order of the contents and the fields', () => {
+    expect(
+      extract(
+        createApp(
+          `<VPCustom icon="mdi:r1" /><VPTest :files="['mdi:t1']" />`,
+          `<VPCustom icon="mdi:r2" /><VPTest :files="['mdi:t2']" />`,
+        ),
+      ),
+    ).toStrictEqual(['mdi:r1', 'mdi:t1', 'mdi:r2', 'mdi:t2'])
+  })
+
   it('should ignore the other components and the missing props', () => {
-    expect(
-      extractIconsFromComponents(createApp('<Other icon="mdi:x" />'), fields),
-    ).toStrictEqual([])
-    expect(
-      extractIconsFromComponents(createApp('<VPCustom />'), fields),
-    ).toStrictEqual([])
+    expect(extract(createApp('<Other icon="mdi:x" />'))).toStrictEqual([])
+    expect(extract(createApp('<VPCustom />'))).toStrictEqual([])
   })
 
   it('should report the bound props that cannot be parsed', () => {
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
-    expect(
-      extractIconsFromComponents(
-        createApp('<VPTest :files="myFiles" />'),
-        fields,
-      ),
-    ).toStrictEqual([])
+    expect(extract(createApp('<VPTest :files="myFiles" />'))).toStrictEqual([])
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('cannot be detected'),
     )
@@ -114,12 +109,7 @@ describe(extractIconsFromComponents, () => {
   it('should report a spread prop object', () => {
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
-    expect(
-      extractIconsFromComponents(
-        createApp('<VPCustom v-bind="props" />'),
-        fields,
-      ),
-    ).toStrictEqual([])
+    expect(extract(createApp('<VPCustom v-bind="props" />'))).toStrictEqual([])
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('cannot be detected'),
     )
