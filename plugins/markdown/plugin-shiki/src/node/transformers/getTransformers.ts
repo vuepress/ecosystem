@@ -12,6 +12,7 @@ import type { WhitespacePosition } from '@vuepress/highlighter-helper'
 import { resolveWhitespacePosition } from '@vuepress/highlighter-helper'
 import type { ShikiTransformer } from 'shiki'
 
+import type { ShikiPluginOptions } from '../options.js'
 import type { ShikiHighlightOptions } from '../types.js'
 import {
   addClassTransformer,
@@ -21,9 +22,7 @@ import {
 } from './vuepressTransformers.js'
 
 export const getTransformers = (
-  options: ShikiHighlightOptions & {
-    twoslash?: boolean
-  },
+  options: ShikiHighlightOptions & Pick<ShikiPluginOptions, 'twoslash'>,
 ): ShikiTransformer[] => {
   const transformers: ShikiTransformer[] = []
 
