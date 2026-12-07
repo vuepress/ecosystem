@@ -6,8 +6,10 @@ import { path } from 'vuepress/utils'
 import type { GitContributorInfo, SubmoduleInfo } from '../../shared/index.js'
 import type { GitPluginOptions } from '../options.js'
 import type { MergedRawCommit, RawCommit } from '../typings.js'
-import { getRemoteUrl, normalizeRepoUrl } from './inferGitProvider.js'
+import { limitGitCommand } from './gitProcessLimit.js'
+import { normalizeRepoUrl } from './inferGitProvider.js'
 import { logger } from './logger.js'
+import { clearRemoteUrlCache, getCachedRemoteUrl } from './remoteUrlCache.js'
 
 const INFO_SPLITTER = '[|]'
 const COMMIT_SPLITTER = String.raw`\|/`
@@ -51,39 +53,44 @@ const getGitLogFormat = ({
  * @returns A promise that resolves with the stdout of the git command
  */
 const runGit = (args: string[], cwd: string): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const gitProcess = spawn('git', args, {
-      cwd,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+  limitGitCommand(
+    () =>
+      new Promise((resolve, reject) => {
+        const gitProcess = spawn('git', args, {
+          cwd,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
 
-    let stdoutData = ''
-    let stderrData = ''
+        let stdoutData = ''
+        let stderrData = ''
 
-    gitProcess.stdout.on('data', (chunk: Buffer) => {
-      stdoutData += chunk.toString('utf-8')
-    })
+        gitProcess.stdout.on('data', (chunk: Buffer) => {
+          stdoutData += chunk.toString('utf-8')
+        })
 
-    gitProcess.stderr.on('data', (chunk: Buffer) => {
-      stderrData += chunk.toString('utf-8')
-    })
+        gitProcess.stderr.on('data', (chunk: Buffer) => {
+          stderrData += chunk.toString('utf-8')
+        })
 
-    gitProcess.on('error', (error) => {
-      reject(new Error(`Failed to spawn 'git ${args[0]}': ${error.message}`))
-    })
+        gitProcess.on('error', (error) => {
+          reject(
+            new Error(`Failed to spawn 'git ${args[0]}': ${error.message}`),
+          )
+        })
 
-    gitProcess.on('close', (code) => {
-      if (code === 0) {
-        resolve(stdoutData)
-      } else {
-        reject(
-          new Error(
-            `'git ${args[0]}' failed with exit code ${code}: ${stderrData.trim()}`,
-          ),
-        )
-      }
-    })
-  })
+        gitProcess.on('close', (code) => {
+          if (code === 0) {
+            resolve(stdoutData)
+          } else {
+            reject(
+              new Error(
+                `'git ${args[0]}' failed with exit code ${code}: ${stderrData.trim()}`,
+              ),
+            )
+          }
+        })
+      }),
+  )
 
 /**
  * Get git repository root directory for a given file path.
@@ -190,7 +197,7 @@ export const getRawCommits = async (
         gitRoot !== cwd && relative !== '' && !relative.startsWith('..')
 
       if (isSubmodule) {
-        const remoteUrl = getRemoteUrl(gitRoot)
+        const remoteUrl = getCachedRemoteUrl(gitRoot)
 
         if (remoteUrl) submodule = { repoUrl: normalizeRepoUrl(remoteUrl) }
       }
@@ -306,7 +313,14 @@ export const getCommits = async (
   return mergeRawCommits(rawCommits).sort((a, b) => b.time - a.time)
 }
 
+/**
+ * Clear the cache of git repository roots, together with the cached remote URLs
+ * that are derived from them.
+ *
+ * 清除 Git 仓库根目录缓存，以及由这些根目录得到的远程 URL 缓存。
+ */
 export const clearGitRepoRootCache = (): void => {
   gitRepoRootResultCache.clear()
   gitRepoRootTaskCache.clear()
+  clearRemoteUrlCache()
 }
