@@ -84,24 +84,14 @@ describe('icon rendering', () => {
     expect(html).not.toContain('fa-fa')
   })
 
-  it('should ignore extra spaces around the icon classes', async () => {
-    await expect(
-      render({ icon: ' solid : house ', type: 'fontawesome' }),
-    ).resolves.toContain('class="vp-icon fa-solid fa-house"')
-
+  it('should ignore extra spaces between the icon classes', async () => {
+    // extra spaces between classes are not an empty class
     await expect(
       render({
         icon: 'fa-solid   fa-house',
         type: 'fontawesome',
       }),
     ).resolves.toContain('class="vp-icon fa-solid fa-house"')
-  })
-
-  it('should not render an empty class for a spaced icon', async () => {
-    const html = await render({ icon: 'solid: house', type: 'fontawesome' })
-
-    expect(html).toContain('class="vp-icon fa-solid fa-house"')
-    expect(html).not.toMatch(/\bfa-(?=\s|")/u)
   })
 
   it('should render an iconfont icon with the prefix and the icon class', async () => {

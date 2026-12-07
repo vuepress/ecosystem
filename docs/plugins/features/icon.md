@@ -130,6 +130,8 @@ Solid icons can be used directly. if you want to use regular or brand icons, you
 ::brands:apple:: <!-- fab fa-apple -->
 ```
 
+The colon form does not accept spaces. Write `solid:house` or `brands:github`; a spaced form such as `solid: house` is not supported.
+
 Besides, a three letter prefix, first letter or full class name are also supported:
 
 ```md

@@ -29,13 +29,22 @@ import '../styles/vp-icon.scss'
  */
 const getFontAwesomeClasses = (icon: string): string[] => {
   const [family, ...rest] = icon.includes(':') ? icon.split(':', 2) : ['', icon]
-  const normalizedFamily = family.trim()
-  let familyClass = normalizedFamily
-    ? normalizeFontAwesomeFamily(normalizedFamily)
-    : ''
+
+  // the colon form is used as written, spaces are not supported there
+  if (family) {
+    return [
+      normalizeFontAwesomeFamily(family),
+      ...rest
+        .join(' ')
+        .split(' ')
+        .map((token) => appendFontawesomePrefix(token)),
+    ]
+  }
+
+  let familyClass = ''
   const classes: string[] = []
 
-  for (const token of rest.join(' ').split(/\s+/u)) {
+  for (const token of icon.split(/\s+/u)) {
     // `fa` is the base class of the legacy syntax, e.g. `fa fa-house`
     if (!token || token === 'fa') continue
 

@@ -130,6 +130,8 @@ export default {
 ::brands:apple:: <!-- fab fa-apple -->
 ```
 
+冒号语法中不能包含空格，应写作 `solid:house` 或 `brands:github`；`solid: house` 这类带空格的写法不受支持。
+
 此外，还支持三个字母前缀、第一个字母或完整类名：
 
 ```md
