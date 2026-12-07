@@ -315,6 +315,62 @@ describe(appendDateToPage, () => {
     }
   })
 
+  it('should create a new frontmatter block with CRLF in a CRLF file', async () => {
+    const dir = await createTempDir()
+
+    try {
+      const original = '# Heading\r\n\r\nBody text\r\n'
+      const filePath = await writeTempFile(
+        dir,
+        'no-frontmatter-crlf.md',
+        original,
+      )
+      const page = createPage(filePath)
+
+      await appendDateToPage({}, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(
+        `---\r\ndate: ${DATE_TEXT}\r\n---\r\n\r\n# Heading\r\n\r\nBody text\r\n`,
+      )
+      expect(countFrontmatterDelimiters(content)).toBe(2)
+      expect(hasLoneLf(content)).toBe(false)
+      expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+    } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should create a CRLF frontmatter block after a BOM in a CRLF file', async () => {
+    const dir = await createTempDir()
+
+    try {
+      const original = '\uFEFF# Heading\r\n\r\nBody text\r\n'
+      const filePath = await writeTempFile(
+        dir,
+        'no-frontmatter-bom-crlf.md',
+        original,
+      )
+      const page = createPage(filePath)
+
+      await appendDateToPage({}, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(
+        `\uFEFF---\r\ndate: ${DATE_TEXT}\r\n---\r\n\r\n# Heading\r\n\r\nBody text\r\n`,
+      )
+      expect(content.charCodeAt(0)).toBe(0xfe_ff)
+      expect(content.indexOf('\uFEFF', 1)).toBe(-1)
+      expect(countFrontmatterDelimiters(content)).toBe(2)
+      expect(hasLoneLf(content)).toBe(false)
+      expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+    } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
   it('should use the configured key for the appended date', async () => {
     const dir = await createTempDir()
 
