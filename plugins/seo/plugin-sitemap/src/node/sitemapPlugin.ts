@@ -4,7 +4,7 @@ import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
 import { colors } from 'vuepress/utils'
 
 import type { SitemapPluginOptions } from '../typings/index.js'
-import { getSiteMap } from './getSitemap.js'
+import { getSiteMap, getSitemapFilename } from './getSitemap.js'
 import { getSiteMapTemplate } from './getSitemapTemplate.js'
 import { PLUGIN_NAME, logger } from './logger.js'
 import { outputSitemap } from './outputSitemap.js'
@@ -36,17 +36,30 @@ export const sitemapPlugin =
     return {
       ...plugin,
 
-      extendsBundlerOptions: async (config) => {
+      extendsBundlerOptions: (config) => {
         if (options.devServer) {
-          ;[
-            await getSiteMap(app, options, hostname),
-            getSiteMapTemplate(options),
-          ].forEach(([path, content]) => {
-            customizeDevServer(config, app, {
-              path,
-              response: () => Promise.resolve(content),
-              errMsg: 'Unexpected sitemap generation error',
-            })
+          customizeDevServer(config, app, {
+            path: getSitemapFilename(options),
+            response: async (_request, response) => {
+              response.setHeader('Content-Type', 'application/xml')
+
+              const [, content] = await getSiteMap(app, options, hostname)
+
+              return content
+            },
+            errMsg: 'Unexpected sitemap generation error',
+          })
+
+          const [templatePath, templateContent] = getSiteMapTemplate(options)
+
+          customizeDevServer(config, app, {
+            path: templatePath,
+            response: (_request, response) => {
+              response.setHeader('Content-Type', 'application/xml')
+
+              return Promise.resolve(templateContent)
+            },
+            errMsg: 'Unexpected sitemap generation error',
           })
         }
       },
