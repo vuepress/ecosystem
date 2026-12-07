@@ -2,12 +2,14 @@ import type { PDFViewerConfig, PluginRegistry } from '@embedpdf/vue-pdf-viewer'
 import { LoadingIcon } from '@vuepress/helper/client'
 import type { Component, PropType, VNode } from 'vue'
 import {
+  computed,
   defineComponent,
   h,
   onMounted,
   onUnmounted,
   ref,
   shallowRef,
+  watch,
 } from 'vue'
 import { usePageLang } from 'vuepress/client'
 
@@ -108,7 +110,19 @@ export const PDFViewer = defineComponent({
 
     const loaded = ref(false)
     const viewerComponent = shallowRef<Component | null>(null)
-    const viewerConfig = shallowRef<PDFViewerConfig | null>(null)
+
+    /**
+     * Key of the viewer instance
+     *
+     * The EmbedPDF viewer reads its config once on mount and ignores later
+     * changes, so every config change has to rebuild the viewer. A new key
+     * unmounts the previous instance and mounts a new one.
+     *
+     * 查看器实例的 key
+     *
+     * EmbedPDF 查看器只在挂载时读取一次配置，忽略之后的变更，因此每次配置变化都必须重建查看器。新的 key 会卸载旧实例并挂载新实例。
+     */
+    const viewerKey = ref(0)
 
     let destroyed = false
 
@@ -130,6 +144,20 @@ export const PDFViewer = defineComponent({
       }
     }
 
+    // The config is recomputed whenever the source, the options or the page
+    // language change, including a change of a nested option
+    const viewerConfig = computed(getConfig)
+
+    watch(
+      viewerConfig,
+      () => {
+        // Before the viewer is loaded the first mount already uses the latest
+        // config
+        if (loaded.value) viewerKey.value += 1
+      },
+      { deep: true },
+    )
+
     onMounted(async () => {
       // EmbedPDF relies on Canvas, WASM and web worker, which are client only
       const { PDFViewer: EmbedPDFViewer } = await import(
@@ -138,7 +166,6 @@ export const PDFViewer = defineComponent({
 
       if (destroyed) return
 
-      viewerConfig.value = getConfig()
       viewerComponent.value = EmbedPDFViewer
       loaded.value = true
       resize()
@@ -158,7 +185,8 @@ export const PDFViewer = defineComponent({
           viewer
             ? [
                 h(viewer, {
-                  config: viewerConfig.value ?? {},
+                  key: viewerKey.value,
+                  config: viewerConfig.value,
                   style: {
                     width: width.value,
                     height: height.value,

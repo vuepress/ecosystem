@@ -1,0 +1,189 @@
+// @vitest-environment happy-dom
+// oxlint-disable vitest/no-hooks -- the EmbedPDF stub must be registered before the component import, and the stubs are restored after the tests
+import type { VueWrapper } from '@vue/test-utils'
+import { stubClientDefines, stubModule } from '@vuepress/test-utils'
+import { mountVuePress } from '@vuepress/test-utils/client'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import type { Component } from 'vue'
+import { defineComponent, h, onUnmounted, reactive } from 'vue'
+
+/** Configs that the stub EmbedPDF viewer received, in mount order */
+const configList: Record<string, unknown>[] = []
+
+/** Number of stub viewers that are currently mounted */
+// oxlint-disable-next-line vitest/require-hook -- the stub resets the counter with the mounted viewers, not in a hook
+let activeViewers = 0
+
+/**
+ * Stub of the EmbedPDF viewer
+ *
+ * The real viewer reads its config once on mount and ignores later changes, so
+ * the stub captures the config it receives in `setup()` as well.
+ *
+ * EmbedPDF 查看器桩
+ *
+ * 真实查看器只在挂载时读取一次配置，忽略之后的变更，因此桩也在 `setup()` 中记录收到的配置。
+ */
+const FakePDFViewer = defineComponent({
+  name: 'FakePDFViewer',
+
+  props: {
+    config: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
+
+  setup(props) {
+    configList.push(props.config as Record<string, unknown>)
+    activeViewers += 1
+
+    onUnmounted(() => {
+      activeViewers -= 1
+    })
+
+    return (): ReturnType<typeof h> => h('div', { class: 'fake-pdf-viewer' })
+  },
+})
+
+/** Props of the fixture, which the tests can change after mounting */
+interface FixtureProps {
+  src: string
+  config?: Record<string, unknown>
+}
+
+/** Wrappers mounted by the current test, unmounted afterwards */
+const wrappers: VueWrapper[] = []
+
+let PDFViewer: Component
+let restoreDefines: () => void
+let restoreModule: () => void
+
+/**
+ * Mount `PDFViewer` with reactive props
+ *
+ * 用响应式 props 挂载 `PDFViewer`
+ *
+ * @param props - Reactive props of the component / 组件的响应式 props
+ * @returns The mounted wrapper / 挂载后的 wrapper
+ */
+const mountPDFViewer = async (props: FixtureProps): Promise<VueWrapper> => {
+  const wrapper = await mountVuePress({
+    rootComponent: defineComponent({
+      name: 'PDFViewerFixture',
+      setup: () => (): ReturnType<typeof h> => h(PDFViewer, props),
+    }),
+  })
+
+  wrappers.push(wrapper)
+
+  return wrapper
+}
+
+describe('pdf viewer', () => {
+  beforeAll(async () => {
+    restoreDefines = stubClientDefines({ PDF_LOCALES: [], PDF_OPTIONS: {} })
+    restoreModule = stubModule('@embedpdf/vue-pdf-viewer', {
+      PDFViewer: FakePDFViewer,
+    })
+
+    // The stubbed module has to be registered before the component is imported
+    ;({ PDFViewer } = await import('../../src/client/components/PDFViewer.js'))
+  })
+
+  beforeEach(() => {
+    configList.length = 0
+    activeViewers = 0
+  })
+
+  afterEach(() => {
+    for (const wrapper of wrappers.splice(0)) wrapper.unmount()
+  })
+
+  afterAll(() => {
+    restoreModule()
+    restoreDefines()
+  })
+
+  it('should pass the resolved source to the viewer', async () => {
+    await mountPDFViewer({ src: '/files/a.pdf' })
+
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+
+    // The source is resolved against the site base
+    expect(configList[0].src).toBe('/files/a.pdf')
+  })
+
+  it('should rebuild the viewer when the source changes', async () => {
+    const props = reactive<FixtureProps>({ src: '/files/a.pdf' })
+
+    await mountPDFViewer(props)
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+
+    props.src = '/files/b.pdf'
+
+    await vi.waitFor(() => expect(configList).toHaveLength(2))
+
+    expect(configList[1].src).toBe('/files/b.pdf')
+    // The previous viewer is unmounted, so only one is alive
+    expect(activeViewers).toBe(1)
+  })
+
+  it('should rebuild the viewer when the config changes', async () => {
+    const props = reactive<FixtureProps>({
+      src: '/files/a.pdf',
+      config: { theme: { preference: 'light' } },
+    })
+
+    await mountPDFViewer(props)
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+
+    expect(configList[0].theme).toStrictEqual({ preference: 'light' })
+
+    props.config = { theme: { preference: 'dark' } }
+
+    await vi.waitFor(() => expect(configList).toHaveLength(2))
+
+    expect(configList[1].theme).toStrictEqual({ preference: 'dark' })
+    expect(activeViewers).toBe(1)
+  })
+
+  it('should rebuild the viewer when a nested config value changes', async () => {
+    const props = reactive<FixtureProps>({
+      src: '/files/a.pdf',
+      config: { theme: { preference: 'light' } },
+    })
+
+    await mountPDFViewer(props)
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+
+    // The config object is mutated in place, which is what a reactive config
+    // object does
+    ;(props.config!.theme as { preference: string }).preference = 'dark'
+
+    await vi.waitFor(() => expect(configList).toHaveLength(2))
+
+    expect(configList[1].theme).toStrictEqual({ preference: 'dark' })
+  })
+
+  it('should remove the viewer when it is unmounted', async () => {
+    const wrapper = await mountPDFViewer({ src: '/files/a.pdf' })
+
+    await vi.waitFor(() => expect(activeViewers).toBe(1))
+
+    wrapper.unmount()
+    wrappers.length = 0
+
+    // The stub viewer is destroyed with the component that owns it
+    expect(activeViewers).toBe(0)
+  })
+})

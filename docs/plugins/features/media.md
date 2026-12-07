@@ -162,6 +162,8 @@ Requires `@embedpdf/vue-pdf-viewer` to be installed.
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+Changing `src` or `config` after mounting rebuilds the viewer, so its state (current page, zoom, and so on) is reset.
+
 ### VideoPlayer
 
 Play videos with [Video.js v10](https://videojs.org/).

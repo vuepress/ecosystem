@@ -164,6 +164,8 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+挂载后修改 `src` 或 `config` 会重建查看器，当前页码、缩放等状态会重置。
+
 ### VideoPlayer
 
 使用 [Video.js v10](https://videojs.org/) 播放视频。
