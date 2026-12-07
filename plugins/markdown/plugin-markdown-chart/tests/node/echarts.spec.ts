@@ -77,6 +77,52 @@ const option = {
     expect(result).toMatchSnapshot()
   })
 
+  it('should ignore other markdown blocks inside the container', () => {
+    const result = md.render(
+      `
+::: echarts A line chart
+
+Some text that is not part of the chart.
+
+\`\`\`json
+{ "series": [] }
+\`\`\`
+
+:::
+`,
+      {},
+    )
+
+    expect(result).toMatch(/<ECharts[^>]*><\/ECharts>/u)
+    expect(result).not.toContain('<p>')
+    expect(result).not.toContain('Some text')
+    expect(result).not.toContain('<pre')
+  })
+
+  it('should ignore a chart container nested inside the container', () => {
+    const result = md.render(
+      `
+:::: echarts Outer
+
+::: echarts Inner
+
+\`\`\`json
+{ "series": [] }
+\`\`\`
+
+:::
+
+::::
+`,
+      {},
+    )
+
+    expect(result).toMatch(
+      /^<ECharts config="[^"]*" title="Outer"><\/ECharts>$/u,
+    )
+    expect(result).not.toContain('Inner')
+  })
+
   it('should keep colons in the fence title', () => {
     const result = md.render(
       `

@@ -119,6 +119,49 @@ const config = {
     expect(result).toMatchSnapshot()
   })
 
+  it('should ignore other markdown blocks inside the container', () => {
+    const result = md.render(
+      `
+::: chartjs A bar chart
+
+Some text that is not part of the chart.
+
+\`\`\`json
+{ "type": "bar", "data": { "labels": [], "datasets": [] } }
+\`\`\`
+
+:::
+`,
+      {},
+    )
+
+    expect(result).toMatch(/<ChartJS[^>]*><\/ChartJS>/u)
+    expect(result).not.toContain('<p>')
+    expect(result).not.toContain('Some text')
+    expect(result).not.toContain('<pre')
+  })
+
+  it('should ignore a chart container nested inside the container', () => {
+    const result = md.render(
+      `
+:::: chartjs Outer
+
+::: chartjs Inner
+
+\`\`\`json
+{ "type": "line" }
+\`\`\`
+
+:::
+
+::::
+`,
+      {},
+    )
+
+    expect(result).toBe('<ChartJS config="{}" title="Outer"></ChartJS>')
+  })
+
   it('should resolve chart info with javascript block', () => {
     const result = md.render(
       `
