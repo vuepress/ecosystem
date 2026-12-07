@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
-import { useWindowScroll } from '@vueuse/core'
 import { computed } from 'vue'
 
 import type { ThemeConfig } from '../../shared/index.js'
-import { useLayout, provideNavOverflow } from '../composables/index.js'
+import {
+  useLayout,
+  provideNavOverflow,
+  useWindowScrollY,
+} from '../composables/index.js'
 import VPNavAppearance from './VPNavAppearance.vue'
 import VPNavBarExtra from './VPNavBarExtra.vue'
 import VPNavBarHamburger from './VPNavBarHamburger.vue'
@@ -21,7 +24,7 @@ defineProps<{
 defineEmits<(e: 'toggle-screen') => void>()
 const theme = useThemeLocaleData<ThemeConfig>()
 const { isHome, hasSidebar, hasLocalNav } = useLayout()
-const { y } = useWindowScroll()
+const y = useWindowScrollY()
 const isTop = computed(() => y.value <= 0)
 const overflow = provideNavOverflow({
   itemsKey: () => JSON.stringify(theme.value.navbar ?? null),
