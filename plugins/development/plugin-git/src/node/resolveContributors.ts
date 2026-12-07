@@ -9,8 +9,8 @@ import {
 } from './utils/index.js'
 
 interface ContributorMeta {
-  /** Name of the commit author / 提交作者名称 */
-  authorName: string
+  /** Names of the commit authors / 提交作者名称 */
+  authorNames: Set<string>
   /** Matched contributor info / 匹配到的贡献者信息 */
   config: ContributorInfo | null
   /**
@@ -43,17 +43,19 @@ const getGravatarUrl = (
 /**
  * Find the contributor that may duplicate a noreply contributor
  *
- * The display name of a noreply contributor is its username, so the author name
- * and the username are compared as well.
+ * The display name of a noreply contributor is its username, so the author
+ * names and the username are compared as well. Contributors with different
+ * trusted usernames are not duplicates, even when they share an author name.
  *
  * 查找可能与 noreply 贡献者重复的贡献者
  *
- * Noreply 贡献者的显示名称是用户名，因此还会比较作者名称与用户名。
+ * Noreply 贡献者的显示名称是用户名，因此还会比较作者名称与用户名。可信用户名不同的 贡献者即使作者名称相同，也不是重复项。
  *
  * @param item - The noreply contributor / noreply 贡献者
  * @param index - The index of the noreply contributor / noreply 贡献者的索引
  * @param contributors - The contributors / 贡献者列表
  * @param meta - The contributor metadata / 贡献者元数据
+ * @param removed - The contributors that have been merged / 已被合并的贡献者
  * @returns The index of the duplicate, or `-1` / 重复项的索引，不存在时为 `-1`
  */
 const findDuplicateIndex = (
@@ -61,16 +63,38 @@ const findDuplicateIndex = (
   index: number,
   contributors: GitContributorInfo[],
   meta: WeakMap<GitContributorInfo, ContributorMeta>,
+  removed: Set<GitContributorInfo>,
 ): number => {
-  const authorName = meta.get(item)?.authorName ?? item.name
+  const itemMeta = meta.get(item)
+  const itemUsername = item.username.toLowerCase()
+  const itemNames = new Set([
+    item.name.toLowerCase(),
+    ...(itemMeta?.authorNames ?? []),
+  ])
 
-  return contributors.findIndex(
-    (info, infoIndex) =>
-      infoIndex !== index &&
-      (info.name === item.name ||
-        info.name === authorName ||
-        (item.username !== '' && info.username === item.username)),
-  )
+  return contributors.findIndex((info, infoIndex) => {
+    if (infoIndex === index || removed.has(info)) return false
+
+    const infoMeta = meta.get(info)
+
+    // Different trusted usernames mean different accounts
+    if (
+      itemMeta?.hasTrustedUsername &&
+      infoMeta?.hasTrustedUsername &&
+      itemUsername !== info.username.toLowerCase()
+    )
+      return false
+
+    const infoNames = new Set([
+      info.name.toLowerCase(),
+      ...(infoMeta?.authorNames ?? []),
+    ])
+
+    return (
+      [...itemNames].some((name) => infoNames.has(name)) ||
+      (itemUsername !== '' && info.username.toLowerCase() === itemUsername)
+    )
+  })
 }
 
 /**
@@ -85,11 +109,13 @@ const findDuplicateIndex = (
 const mergeNoreplyContributors = (
   contributors: GitContributorInfo[],
   meta: WeakMap<GitContributorInfo, ContributorMeta>,
-): GitContributorInfo[] =>
-  contributors.filter((item, index, self) => {
+): GitContributorInfo[] => {
+  const removed = new Set<GitContributorInfo>()
+
+  return contributors.filter((item, index, self) => {
     if (!isNoreplyEmail(item.email)) return true
 
-    const duplicateIndex = findDuplicateIndex(item, index, self, meta)
+    const duplicateIndex = findDuplicateIndex(item, index, self, meta, removed)
 
     if (duplicateIndex === -1) return true
 
@@ -101,6 +127,9 @@ const mergeNoreplyContributors = (
     const itemMeta = meta.get(item)
 
     if (targetMeta && itemMeta) {
+      for (const authorName of itemMeta.authorNames)
+        targetMeta.authorNames.add(authorName)
+
       targetMeta.config ??= itemMeta.config
 
       // A username from `info` or a noreply email is more reliable than the
@@ -111,8 +140,11 @@ const mergeNoreplyContributors = (
       }
     }
 
+    removed.add(item)
+
     return false
   })
+}
 
 /**
  * Resolve the avatar and url of a contributor
@@ -138,7 +170,7 @@ const resolveContributorIdentity = (
         : null) ??
       (gitProvider === 'github' && item.username
         ? `https://avatars.githubusercontent.com/${item.username}?v=4`
-        : getGravatarUrl(item.email))
+        : getGravatarUrl(item.email, item.username))
   }
 
   const url =
@@ -149,6 +181,25 @@ const resolveContributorIdentity = (
 
   if (url) item.url = url
 }
+
+/**
+ * Resolve the username of a contributor
+ *
+ * 解析贡献者的用户名
+ *
+ * @param name - The commit author name / 提交作者名称
+ * @param trustedUsername - The username from `info` or a noreply email / 来自
+ *   `info` 或 noreply 邮箱的用户名
+ * @param gitProvider - Git provider / Git 提供商
+ * @returns The username / 用户名
+ */
+const resolveUsername = (
+  name: string,
+  trustedUsername: string | null | undefined,
+  gitProvider: KnownGitProvider | null,
+): string =>
+  trustedUsername ??
+  (gitProvider === 'github' && checkGithubUsername(name) ? name : '')
 
 /**
  * Get raw contributors from commits
@@ -184,14 +235,13 @@ export const getRawContributors = (
 
       // Only trust the username from `info` and `noreply email`.
       const trustedUsername = config?.username ?? usernameWithNoreplyEmail
-      const username =
-        trustedUsername ??
-        (gitProvider === 'github' && checkGithubUsername(name) ? name : '')
+      const username = resolveUsername(name, trustedUsername, gitProvider)
 
       const contributor = contributors.get(trustedUsername ?? name)
 
       if (contributor) {
         contributor.commits += 1
+        meta.get(contributor)?.authorNames.add(name.toLowerCase())
         // try to rewrite the no-reply email to a genuine email
         if (contributor.email.includes('@users.noreply.github.com'))
           contributor.email = config?.email ?? email
@@ -204,7 +254,7 @@ export const getRawContributors = (
         }
 
         meta.set(item, {
-          authorName: name,
+          authorNames: new Set([name.toLowerCase()]),
           config,
           hasTrustedUsername: Boolean(trustedUsername),
         })

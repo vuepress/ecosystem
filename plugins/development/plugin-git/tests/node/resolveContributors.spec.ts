@@ -26,6 +26,28 @@ const createCommit = (
   ...overrides,
 })
 
+const NOREPLY_EMAILS = [
+  'alice@users.noreply.github.com',
+  '123456+alice@users.noreply.github.com',
+]
+
+const createNoreplyScenario = (
+  email: string,
+): { emailCommit: MergedRawCommit; noreplyCommit: MergedRawCommit } => ({
+  emailCommit: createCommit({
+    author: 'Alice Smith',
+    email: 'alice@example.com',
+    hash: 'bbbbbb',
+    time: 2,
+  }),
+  noreplyCommit: createCommit({
+    author: 'Alice Smith',
+    email,
+    hash: 'aaaaaa',
+    time: 1,
+  }),
+})
+
 describe('raw contributors', () => {
   it('should not link an info username to github on a non-github provider', () => {
     const contributors = getRawContributors(
@@ -90,47 +112,153 @@ describe('raw contributors', () => {
     expect(contributors[0].avatar).toBe(GRAVATAR_ALICE)
   })
 
-  it.each([
-    'alice@users.noreply.github.com',
-    '123456+alice@users.noreply.github.com',
-  ])(
-    'should merge a noreply contributor into the contributor with the same author name for %s',
+  it.each(NOREPLY_EMAILS)(
+    'should merge a %s commit when it is the oldest commit',
     (email) => {
-      const noreplyCommit = createCommit({
-        author: 'Alice Smith',
-        email,
-        hash: 'aaaaaa',
-        time: 1,
-      })
-      const emailCommit = createCommit({
-        author: 'Alice Smith',
-        email: 'alice@example.com',
-        hash: 'bbbbbb',
-        time: 2,
-      })
-
-      for (const commits of [
+      const { emailCommit, noreplyCommit } = createNoreplyScenario(email)
+      const contributors = getRawContributors(
         [emailCommit, noreplyCommit],
-        [noreplyCommit, emailCommit],
-      ]) {
-        const contributors = getRawContributors(
-          commits,
-          { avatar: true },
-          'github',
-        )
+        { avatar: true },
+        'github',
+      )
 
-        expect(contributors).toHaveLength(1)
-        expect(contributors[0]).toMatchObject({
-          avatar: 'https://avatars.githubusercontent.com/alice?v=4',
-          commits: 2,
-          email: 'alice@example.com',
-          name: 'Alice Smith',
-          url: 'https://github.com/alice',
-          username: 'alice',
-        })
-      }
+      expect(contributors).toHaveLength(1)
+      expect(contributors[0]).toMatchObject({
+        avatar: 'https://avatars.githubusercontent.com/alice?v=4',
+        commits: 2,
+        email: 'alice@example.com',
+        name: 'Alice Smith',
+        url: 'https://github.com/alice',
+        username: 'alice',
+      })
     },
   )
+
+  it.each(NOREPLY_EMAILS)(
+    'should merge a %s commit when it is the newest commit',
+    (email) => {
+      const { emailCommit, noreplyCommit } = createNoreplyScenario(email)
+      const contributors = getRawContributors(
+        [noreplyCommit, emailCommit],
+        { avatar: true },
+        'github',
+      )
+
+      expect(contributors).toHaveLength(1)
+      expect(contributors[0]).toMatchObject({
+        avatar: 'https://avatars.githubusercontent.com/alice?v=4',
+        commits: 2,
+        email: 'alice@example.com',
+        name: 'Alice Smith',
+        url: 'https://github.com/alice',
+        username: 'alice',
+      })
+    },
+  )
+
+  it('should keep every commit when merging noreply contributors', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'alice',
+          email: '2+carol@users.noreply.github.com',
+          hash: 'cccccc',
+          time: 3,
+        }),
+        createCommit({
+          author: 'bob',
+          email: 'bob@example.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'bob',
+          email: '1+alice@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      { avatar: false },
+      'github',
+    )
+
+    expect(contributors.reduce((total, item) => total + item.commits, 0)).toBe(
+      3,
+    )
+  })
+
+  it('should not merge contributors with different trusted usernames', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'alice',
+          email: '2+bob@users.noreply.github.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'alice',
+          email: '1+alice@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      {
+        avatar: true,
+        info: [
+          {
+            avatar: 'https://example.com/bob.png',
+            name: 'Bob',
+            url: 'https://example.com/bob',
+            username: 'bob',
+          },
+        ],
+      },
+      'github',
+    )
+
+    expect(contributors).toHaveLength(2)
+    expect(
+      contributors.find((item) => item.username === 'alice'),
+    ).toMatchObject({
+      avatar: 'https://avatars.githubusercontent.com/alice?v=4',
+      url: 'https://github.com/alice',
+    })
+  })
+
+  it('should merge a noreply contributor after the author name changes', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'Robert',
+          email: 'robert@example.com',
+          hash: 'cccccc',
+          time: 3,
+        }),
+        createCommit({
+          author: 'Robert',
+          email: '2+bob@users.noreply.github.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'Bob',
+          email: '1+bob@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      { avatar: false },
+      'github',
+    )
+
+    expect(contributors).toHaveLength(1)
+    expect(contributors[0]).toMatchObject({
+      commits: 3,
+      email: 'robert@example.com',
+      username: 'bob',
+    })
+  })
 
   it('should keep the noreply identity when merging into a contributor', () => {
     const contributors = getRawContributors(
@@ -148,17 +276,27 @@ describe('raw contributors', () => {
           time: 1,
         }),
       ],
-      { avatar: true, info: [{ name: 'Bob Smith', username: 'bob' }] },
+      {
+        avatar: true,
+        info: [
+          {
+            avatar: 'https://example.com/bob.png',
+            name: 'Bob Smith',
+            url: 'https://example.com/bob',
+            username: 'bob',
+          },
+        ],
+      },
       'github',
     )
 
     expect(contributors).toHaveLength(1)
     expect(contributors[0]).toMatchObject({
-      avatar: 'https://avatars.githubusercontent.com/bob?v=4',
+      avatar: 'https://example.com/bob.png',
       commits: 2,
       email: 'bob@example.com',
       name: 'Bob Smith',
-      url: 'https://github.com/bob',
+      url: 'https://example.com/bob',
       username: 'bob',
     })
   })
