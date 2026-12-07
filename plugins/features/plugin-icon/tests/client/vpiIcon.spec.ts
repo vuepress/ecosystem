@@ -78,7 +78,7 @@ describe('image icons', () => {
     expect(html).toContain('<img')
     expect(html).toContain('src="/images/logo.png"')
     // decorative icons are hidden from assistive technology
-    expect(html).toContain('aria-hidden')
+    expect(html).toContain('aria-hidden="true"')
   })
 
   it('should render an http link as an image', async () => {

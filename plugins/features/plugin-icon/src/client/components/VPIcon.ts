@@ -119,7 +119,7 @@ export const VPIcon = defineComponent({
           'class': 'vp-icon',
           'src': imageLink.value,
           'alt': '',
-          'aria-hidden': '',
+          'aria-hidden': 'true',
           'no-view': '',
           ...attrs.value,
         })
