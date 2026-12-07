@@ -3,16 +3,9 @@ import type { Markmap, ViewOptions } from '@markmap/view'
 import { LoadingIcon, decodeData, useDarkMode } from '@vuepress/helper/client'
 import { useDebounceFn, useEventListener, watchImmediate } from '@vueuse/core'
 import type { InjectionKey, VNode } from 'vue'
-import {
-  defineComponent,
-  h,
-  inject,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  shallowRef,
-} from 'vue'
+import { defineComponent, h, inject, onMounted, shallowRef } from 'vue'
+
+import { useAsyncRender } from '../composables/useAsyncRender.js'
 
 import '../styles/markmap.scss'
 
@@ -72,13 +65,8 @@ export default defineComponent({
     const markmapWrapper = shallowRef<HTMLElement>()
     const markmapSVG = shallowRef<SVGSVGElement>()
 
-    const loaded = ref(false)
-
     let markmap: Markmap | null = null
     let toolbar: { element: HTMLElement; destroy: () => void } | null = null
-
-    let isUnmounted = false
-    let latestRenderId = 0
 
     useEventListener(
       'resize',
@@ -87,84 +75,70 @@ export default defineComponent({
       }, 100),
     )
 
-    const destroyMarkmap = (): void => {
-      toolbar?.destroy()
-      toolbar = null
-      markmap?.destroy()
-      markmap = null
-    }
+    const { loaded, reload: reloadMarkmap } = useAsyncRender(
+      async ({ isCurrent }) => {
+        const [{ parse }, markmapView, { createToolbar }] = await Promise.all([
+          import(/* webpackChunkName: "markmap" */ '@markmap/parse'),
+          import(/* webpackChunkName: "markmap" */ '@markmap/view'),
+          import(/* webpackChunkName: "markmap" */ '@markmap/toolbar'),
+        ])
 
-    const renderMarkmap = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+        // The refs are read again after the await: the component may have been
+        // unmounted, or a newer render may have been requested, while the
+        // modules were loading.
+        const svg = markmapSVG.value
+        const wrapper = markmapWrapper.value
 
-      latestRenderId += 1
-      const renderId = latestRenderId
+        if (!isCurrent() || !svg || !wrapper) return
 
-      const [{ parse }, markmapView, { createToolbar }] = await Promise.all([
-        import(/* webpackChunkName: "markmap" */ '@markmap/parse'),
-        import(/* webpackChunkName: "markmap" */ '@markmap/view'),
-        import(/* webpackChunkName: "markmap" */ '@markmap/toolbar'),
-      ])
+        const { Markmap, resolveViewOptions } = markmapView
 
-      // The refs are read again after the await: the component may have been
-      // unmounted, or a newer render may have been requested, while the modules
-      // were loading.
-      const svg = markmapSVG.value
-      const wrapper = markmapWrapper.value
+        const { frontmatter, root } = parse(
+          decodeData(props.content),
+          math ? { plugins: math.parsePlugins } : undefined,
+        )
+        const { options, warnings } = resolveViewOptions(
+          {
+            colorScheme: isDarkMode.value ? 'dark' : 'light',
+            wrapWidth: 240,
+            ...(math ? { plugins: math.contentPlugins } : {}),
+          },
+          frontmatter?.markmap,
+        )
 
-      if (isUnmounted || renderId !== latestRenderId || !svg || !wrapper) return
+        if (__VUEPRESS_DEV__ && warnings.length > 0) {
+          // oxlint-disable-next-line no-console
+          console.warn(`[markmap]: ${warnings.join('\n')}`)
+        }
 
-      const { Markmap, resolveViewOptions } = markmapView
+        const map = Markmap.create(svg, root, options)
 
-      const { frontmatter, root } = parse(
-        decodeData(props.content),
-        math ? { plugins: math.parsePlugins } : undefined,
-      )
-      const { options, warnings } = resolveViewOptions(
-        {
-          colorScheme: isDarkMode.value ? 'dark' : 'light',
-          wrapWidth: 240,
-          ...(math ? { plugins: math.contentPlugins } : {}),
-        },
-        frontmatter?.markmap,
-      )
+        markmap = map
 
-      if (__VUEPRESS_DEV__ && warnings.length > 0) {
-        // oxlint-disable-next-line no-console
-        console.warn(`[markmap]: ${warnings.join('\n')}`)
-      }
+        const mapToolbar = createToolbar(map)
 
-      const map = Markmap.create(svg, root, options)
+        // Let the toolbar use the theme tokens of the map
+        mapToolbar.element.classList.add(map.themeClass)
 
-      markmap = map
-
-      const mapToolbar = createToolbar(map)
-
-      // Let the toolbar use the theme tokens of the map
-      mapToolbar.element.classList.add(map.themeClass)
-
-      toolbar = mapToolbar
-      wrapper.append(mapToolbar.element)
-    }
+        toolbar = mapToolbar
+        wrapper.append(mapToolbar.element)
+      },
+      () => {
+        toolbar?.destroy()
+        toolbar = null
+        markmap?.destroy()
+        markmap = null
+      },
+    )
 
     onMounted(() => {
       watchImmediate(
         __VUEPRESS_DEV__
           ? [(): string => props.content, isDarkMode]
           : isDarkMode,
-        async () => {
-          destroyMarkmap()
-          await nextTick()
-          await renderMarkmap()
-          loaded.value = true
-        },
+        reloadMarkmap,
         { flush: 'post' },
       )
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      destroyMarkmap()
     })
 
     return (): VNode =>

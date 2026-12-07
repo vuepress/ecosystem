@@ -4,18 +4,10 @@ import type { EChartsOption, EChartsType } from 'echarts'
 // oxlint-disable-next-line import/no-namespace
 import type * as ECharts from 'echarts'
 import type { PropType, VNode } from 'vue'
-import {
-  defineComponent,
-  h,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  shallowRef,
-  watch,
-} from 'vue'
+import { defineComponent, h, onMounted, shallowRef, watch } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
+import { useAsyncRender } from '../composables/useAsyncRender.js'
 import { useEChartsConfig } from '../helpers/index.js'
 
 import '../styles/echarts.scss'
@@ -93,12 +85,7 @@ export default defineComponent({
     const echartsConfig = useEChartsConfig()
     const echartsContainer = shallowRef<HTMLElement>()
 
-    const loaded = ref(false)
-
     let instance: EChartsType | null = null
-
-    let isUnmounted = false
-    let latestRenderId = 0
 
     useEventListener(
       'resize',
@@ -107,92 +94,69 @@ export default defineComponent({
       }, 100),
     )
 
-    const destroyECharts = (): void => {
-      instance?.dispose()
-      instance = null
-    }
-
-    const renderECharts = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
-
-      latestRenderId += 1
-      const renderId = latestRenderId
-
-      const echarts = await import(/* webpackChunkName: "echarts" */ 'echarts')
-
-      // The refs are read again after every await: the component may have been
-      // unmounted, or a newer render may have been requested, while the chart
-      // was loading.
-      const container = echartsContainer.value
-
-      if (isUnmounted || renderId !== latestRenderId || !container) return
-
-      if (!echartsConfig.isSetup) {
-        await echartsConfig.setup?.()
-        echartsConfig.isSetup = true
-
-        if (
-          isUnmounted ||
-          renderId !== latestRenderId ||
-          !echartsContainer.value
+    const {
+      loaded,
+      render: renderECharts,
+      reload: reloadECharts,
+    } = useAsyncRender(
+      async ({ isCurrent }) => {
+        const echarts = await import(
+          /* webpackChunkName: "echarts" */ 'echarts'
         )
+
+        // The refs are read again after every await: the component may have
+        // been unmounted, or a newer render may have been requested, while the
+        // chart was loading.
+        const container = echartsContainer.value
+
+        if (!isCurrent() || !container) return
+
+        if (!echartsConfig.isSetup) {
+          await echartsConfig.setup?.()
+          echartsConfig.isSetup = true
+
+          if (!isCurrent() || !echartsContainer.value) return
+        }
+
+        const chart = echarts.init(container)
+
+        instance = chart
+
+        const { option, ...size } = await parseEChartsConfig(
+          decodeData(props.config),
+          props.type,
+          echarts,
+          chart,
+        )
+
+        if (!isCurrent() || !echartsContainer.value) {
+          // A newer render already disposed the instance, but this one did not
+          // exist at that time, so it must clean itself up.
+          chart.dispose()
+
+          if (instance === chart) instance = null
+
           return
-      }
+        }
 
-      const chart = echarts.init(container)
-
-      instance = chart
-
-      const { option, ...size } = await parseEChartsConfig(
-        decodeData(props.config),
-        props.type,
-        echarts,
-        chart,
-      )
-
-      if (
-        isUnmounted ||
-        renderId !== latestRenderId ||
-        !echartsContainer.value
-      ) {
-        // A newer render already called `destroyECharts()`, but this instance
-        // did not exist at that time, so it must clean itself up.
-        chart.dispose()
-
-        if (instance === chart) instance = null
-
-        return
-      }
-
-      chart.resize(size)
-      chart.setOption({ ...echartsConfig.option, ...option })
-    }
+        chart.resize(size)
+        chart.setOption({ ...echartsConfig.option, ...option })
+      },
+      () => {
+        instance?.dispose()
+        instance = null
+      },
+    )
 
     onContentUpdated(async (reason) => {
-      if (reason === 'mounted') {
-        await renderECharts()
-        loaded.value = true
-      }
+      if (reason === 'mounted') await renderECharts()
     })
 
     onMounted(() => {
       if (!__VUEPRESS_DEV__) return
 
       // config must be changed if type is changed, so no need to watch it
-      watch(
-        () => props.config,
-        async () => {
-          destroyECharts()
-          await nextTick()
-          await renderECharts()
-        },
-        { flush: 'post' },
-      )
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      destroyECharts()
+      watch(() => props.config, reloadECharts, { flush: 'post' })
     })
 
     return (): (VNode | null)[] => [
