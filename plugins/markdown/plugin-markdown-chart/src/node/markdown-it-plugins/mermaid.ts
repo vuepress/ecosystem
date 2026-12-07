@@ -38,7 +38,9 @@ export const getMermaidContent = ({
   const frontmatter = (
     !title || /^title:\s*(?:.*)/mu.test(originalFrontmatter)
       ? originalFrontmatter
-      : `title: ${title}\n${originalFrontmatter}`
+      : // A JSON string is a valid YAML double-quoted scalar, so the title
+        // cannot break the frontmatter with characters like `:` or `#`
+        `title: ${JSON.stringify(title)}\n${originalFrontmatter}`
   ).trim()
 
   return `\
