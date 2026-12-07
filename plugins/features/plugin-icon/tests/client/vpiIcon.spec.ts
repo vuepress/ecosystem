@@ -48,6 +48,52 @@ describe('icon rendering', () => {
     expect(html).toContain('class="vp-icon fas fa-home"')
   })
 
+  it('should use the family class of a fontawesome icon', async () => {
+    const html = await render({ icon: 'fab fa-github', type: 'fontawesome' })
+
+    expect(html).toContain('class="vp-icon fab fa-github"')
+    // the solid family must not be added next to the brands family
+    expect(html).not.toContain('fas')
+  })
+
+  it('should keep a single letter icon name', async () => {
+    await expect(render({ icon: 'b', type: 'fontawesome' })).resolves.toContain(
+      'class="vp-icon fas fa-b"',
+    )
+
+    await expect(
+      render({ icon: 's:house', type: 'fontawesome' }),
+    ).resolves.toContain('class="vp-icon fas fa-house"')
+  })
+
+  it('should use the family class written after the icon name', async () => {
+    const html = await render({
+      icon: 'house fa-regular',
+      type: 'fontawesome',
+    })
+
+    expect(html).toContain('class="vp-icon fa-regular fa-house"')
+    expect(html).not.toContain('fas')
+  })
+
+  it('should support the legacy base class', async () => {
+    const html = await render({ icon: 'fa fa-house', type: 'fontawesome' })
+
+    expect(html).toContain('class="vp-icon fas fa-house"')
+    // the base class is not an icon name
+    expect(html).not.toContain('fa-fa')
+  })
+
+  it('should ignore extra spaces between the icon classes', async () => {
+    // extra spaces between classes are not an empty class
+    await expect(
+      render({
+        icon: 'fa-solid   fa-house',
+        type: 'fontawesome',
+      }),
+    ).resolves.toContain('class="vp-icon fa-solid fa-house"')
+  })
+
   it('should render an iconfont icon with the prefix and the icon class', async () => {
     const html = await render({
       icon: 'home',

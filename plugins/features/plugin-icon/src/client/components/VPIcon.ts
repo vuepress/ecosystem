@@ -3,12 +3,62 @@ import type { CSSProperties, PropType, VNode } from 'vue'
 import { computed, defineComponent, h } from 'vue'
 import { withBase } from 'vuepress/client'
 
+import {
+  appendFontawesomePrefix,
+  getFontAwesomeClassStyle,
+  normalizeFontAwesomeFamily,
+} from '../../shared/index.js'
 import type { IconType } from '../../shared/index.js'
 
 import '../styles/vp-icon.scss'
 
-const appendFontawesomePrefix = (icon: string): string =>
-  icon.includes('fa-') || /^fa.$/u.test(icon) ? icon : `fa-${icon}`
+/**
+ * Get the classes of a FontAwesome icon
+ *
+ * 获取 FontAwesome 图标的类名
+ *
+ * The family may be given before the icon name, e.g. `solid:house`, or as a
+ * class among the icon classes, e.g. `fab fa-github`. The solid family is only
+ * added when the icon does not declare one.
+ *
+ * 字体族可以写在图标名称之前，例如 `solid:house`，也可以作为类名写在其中，例如 `fab
+ * fa-github`。仅当图标未声明字体族时才添加实心字体族。
+ *
+ * @param icon - Icon classes / 图标类名
+ * @returns Icon classes with the family / 包含字体族的图标类名
+ */
+const getFontAwesomeClasses = (icon: string): string[] => {
+  const [family, ...rest] = icon.includes(':') ? icon.split(':', 2) : ['', icon]
+
+  // the colon form is used as written, spaces are not supported there
+  if (family) {
+    return [
+      normalizeFontAwesomeFamily(family),
+      ...rest
+        .join(' ')
+        .split(' ')
+        .map((token) => appendFontawesomePrefix(token)),
+    ]
+  }
+
+  let familyClass = ''
+  const classes: string[] = []
+
+  for (const token of icon.split(/\s+/u)) {
+    // `fa` is the base class of the legacy syntax, e.g. `fa fa-house`
+    if (!token || token === 'fa') continue
+
+    // the family may also be given as a class, e.g. `fab fa-github`
+    if (getFontAwesomeClassStyle(token)) {
+      familyClass ||= appendFontawesomePrefix(token)
+      continue
+    }
+
+    classes.push(appendFontawesomePrefix(token))
+  }
+
+  return [familyClass || 'fas', ...classes]
+}
 
 export const VPIcon = defineComponent({
   name: 'VPIcon',
@@ -136,22 +186,9 @@ export const VPIcon = defineComponent({
       }
 
       if (type === 'fontawesome') {
-        const [iconType, rest] = icon.includes(':')
-          ? icon.split(':', 2)
-          : ['fas', icon]
-
         return h('i', {
           key: icon,
-          class: [
-            'vp-icon',
-            // declare icon type
-            iconType.length === 1
-              ? `fa${iconType}`
-              : appendFontawesomePrefix(iconType),
-            ...rest
-              .split(' ')
-              .map((iconName) => appendFontawesomePrefix(iconName)),
-          ],
+          class: ['vp-icon', ...getFontAwesomeClasses(icon)],
           ...attrs.value,
         })
       }

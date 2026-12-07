@@ -130,6 +130,8 @@ export default {
 ::brands:apple:: <!-- fab fa-apple -->
 ```
 
+冒号语法中不能包含空格，应写作 `solid:house` 或 `brands:github`；`solid: house` 这类带空格的写法不受支持。
+
 此外，还支持三个字母前缀、第一个字母或完整类名：
 
 ```md
@@ -144,6 +146,13 @@ export default {
 ::r:heart:: <!-- far fa-heart -->
 ::far:heart:: <!-- far fa-heart -->
 ::fa-regular:heart:: <!-- fa-regular fa-heart -->
+```
+
+样式也可以作为类名给出，位置不限，同样可以省略 `fa-` 前缀。仅当图标未声明样式时才添加实心样式：
+
+```md
+::fab fa-github:: <!-- fab fa-github -->
+::fa-heart fa-regular:: <!-- fa-regular fa-heart -->
 ```
 
 你可以在图标名称后添加其他 fontawesome 支持的类，并用空格分隔，其中 `fa-` 前缀是可选的：
