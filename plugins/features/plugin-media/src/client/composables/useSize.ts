@@ -3,6 +3,19 @@ import { useEventListener } from '@vueuse/core'
 import type { MaybeRef, Ref, ShallowRef } from 'vue'
 import { computed, isRef, onMounted, ref, shallowRef, unref, watch } from 'vue'
 
+const DEFAULT_RATIO = 16 / 9
+
+/**
+ * Whether a ratio is usable, i.e. a positive finite number
+ *
+ * 判断长宽比是否可用，即是否是正的有限数
+ *
+ * @param value - Ratio value / 长宽比值
+ * @returns Whether the ratio is usable / 长宽比是否可用
+ */
+const isValidRatio = (value: number): boolean =>
+  Number.isFinite(value) && value > 0
+
 /**
  * Whether a value is a plain number, so that a unit has to be appended
  *
@@ -42,15 +55,47 @@ export interface SizeInfo<El extends HTMLElement> {
   resize: () => void
 }
 
-const getRadio = (ratio: number | string | undefined): number => {
-  if (isString(ratio)) {
-    const [radioWidth, radioHeight] = ratio.split(':')
-    const parsedRadio = Number(radioWidth) / Number(radioHeight)
+/**
+ * Get the width / height ratio of a component
+ *
+ * 获取组件的长宽比
+ *
+ * The ratio is either a number, a numeric string, or a `<width>:<height>` or
+ * `<width>/<height>` string. An invalid or non-positive ratio falls back to the
+ * default ratio.
+ *
+ * 长宽比可以是数字、数字字符串，或 `<width>:<height>`、`<width>/<height>` 字符串。无效或非正的长宽比会回退到默认值。
+ *
+ * @param ratio - Ratio value / 长宽比
+ * @returns The parsed ratio / 解析后的长宽比
+ */
+const getRatio = (ratio: number | string | undefined): number => {
+  if (typeof ratio === 'number')
+    return isValidRatio(ratio) ? ratio : DEFAULT_RATIO
 
-    if (!Number.isNaN(parsedRadio)) return parsedRadio
+  if (isString(ratio)) {
+    const value = ratio.trim()
+
+    if (isPlainNumber(value)) {
+      const parsed = Number(value)
+
+      return isValidRatio(parsed) ? parsed : DEFAULT_RATIO
+    }
+
+    const parts = value.split(/[:/]/u)
+
+    if (parts.length === 2) {
+      const [width, height] = parts.map((part) => part.trim())
+
+      if (isPlainNumber(width) && isPlainNumber(height)) {
+        const parsed = Number(width) / Number(height)
+
+        return isValidRatio(parsed) ? parsed : DEFAULT_RATIO
+      }
+    }
   }
 
-  return typeof ratio === 'number' ? ratio : 16 / 9
+  return DEFAULT_RATIO
 }
 
 export const useSize = <El extends HTMLElement>(
@@ -63,7 +108,7 @@ export const useSize = <El extends HTMLElement>(
 
   const getHeight = (widthValue: number): string => {
     const heightValue = unref(options.height)
-    const ratio = getRadio(unref(options.ratio))
+    const ratio = getRatio(unref(options.ratio))
 
     return heightValue
       ? getValue(heightValue)
