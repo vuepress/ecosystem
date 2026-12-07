@@ -18,7 +18,7 @@ import type { LLMPage } from './types.js'
  *
  * @returns Unified plugin to remove HTML nodes from markdown AST
  */
-const cleanMarkdown: Plugin = () => (tree) => {
+export const cleanMarkdown: Plugin = () => (tree) => {
   unistRemove(tree, { type: 'html' })
 
   return tree
