@@ -66,6 +66,27 @@ describe('regular tabs', () => {
     expect(navs[1].attributes('aria-selected')).toBe('false')
   })
 
+  it('should use the tab class layout', async () => {
+    const wrapper = await mountVuePress({ rootComponent: TabsHost })
+
+    expect(wrapper.find('.vp-tabs').exists()).toBe(true)
+    expect(wrapper.find('.vp-tabs-nav').exists()).toBe(true)
+    expect(wrapper.findAll('.vp-tab-title')).toHaveLength(2)
+    expect(wrapper.findAll('.vp-tab')).toHaveLength(2)
+  })
+
+  it('should activate the tab with Space and Enter', async () => {
+    const wrapper = await mountVuePress({ rootComponent: TabsHost })
+
+    await wrapper.findAll('.vp-tab-nav')[1].trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+
+    await wrapper.findAll('.vp-tab-nav')[0].trigger('keydown', { key: ' ' })
+
+    expect(wrapper.findAll('.vp-tab-nav')[0].classes()).toContain('active')
+  })
+
   it('should only activate the panel of the active tab', async () => {
     const wrapper = await mountVuePress({ rootComponent: TabsHost })
     const panels = wrapper.findAll('.vp-tab')
@@ -282,6 +303,14 @@ const CodeTabsHost = defineComponent({
 })
 
 describe('code tabs', () => {
+  it('should use the code tab class layout', async () => {
+    const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
+
+    expect(wrapper.find('.vp-code-tabs-nav').exists()).toBe(true)
+    expect(wrapper.findAll('.vp-code-tab-title')).toHaveLength(2)
+    expect(wrapper.findAll('.vp-code-tab')).toHaveLength(2)
+  })
+
   it('should dispatch the activate event once the new panel is rendered', async () => {
     const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
     const activatedPanels = await activatedPanelsAfter(wrapper, async () => {

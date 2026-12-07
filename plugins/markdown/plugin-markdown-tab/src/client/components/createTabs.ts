@@ -1,5 +1,5 @@
 import type { RequiredSlot } from '@vuepress/helper/client'
-import type { Component, PropType, Ref, SlotsType, VNode } from 'vue'
+import type { PropType, Ref, SlotsType, VNode } from 'vue'
 import {
   defineComponent,
   h,
@@ -55,20 +55,17 @@ export interface CreateTabsComponentOptions {
   activateEvent?: string
 }
 
-/**
- * Create a tabs component using the given CSS classes and store
- *
- * 创建使用指定类名与存储的标签页组件
- *
- * @param options - Component options / 组件选项
- * @returns The tabs component / 标签页组件
- */
-export const createTabsComponent = ({
+// The inferred return type keeps the props and slots of the component in the
+// declaration file; a `Component` annotation would erase them for TS consumers.
+const createTabsComponentImpl = ({
   name,
   classPrefix,
   store,
   activateEvent,
-}: CreateTabsComponentOptions): Component => {
+  // oxlint-disable-next-line typescript/explicit-function-return-type
+}: CreateTabsComponentOptions) => {
+  // The class layout is derived from the prefix, e.g. `vp-tab` renders
+  // `vp-tabs` (root), `vp-tabs-nav`, `vp-tab-nav` (button) and `vp-tab-title`.
   const rootClass = `${classPrefix}s`
   const navClass = `${classPrefix}s-nav`
   const buttonClass = `${classPrefix}-nav`
@@ -129,8 +126,9 @@ export const createTabsComponent = ({
       // Refs of the tab buttons
       const tabRefs = shallowRef<HTMLButtonElement[]>([])
 
-      // Switch the active tab and notify listeners after the new panel is
-      // rendered, so they can measure the DOM instead of guessing the classes
+      // Switch the active tab. Code tabs additionally notify listeners after
+      // the new panel is rendered, so they can measure the DOM instead of
+      // guessing the classes.
       const activate = (index: number): void => {
         // Switching to the tab that is already active does not move the panels
         if (index === activeIndex.value) return
@@ -267,3 +265,14 @@ export const createTabsComponent = ({
     },
   })
 }
+
+/**
+ * Create a tabs component using the given CSS classes and store
+ *
+ * 创建使用指定类名与存储的标签页组件
+ *
+ * @param options - Component options / 组件选项
+ * @returns The tabs component / 标签页组件
+ */
+export const createTabsComponent: typeof createTabsComponentImpl =
+  createTabsComponentImpl
