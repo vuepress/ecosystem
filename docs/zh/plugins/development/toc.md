@@ -74,8 +74,8 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 <template>
   <Toc
     :headers="headers"
-    :headersOptions="headersOptions"
-    :renderOptions="renderOptions"
+    :headers-options="headersOptions"
+    :render-options="renderOptions"
   />
 </template>
 ```

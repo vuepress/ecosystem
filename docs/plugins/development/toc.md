@@ -74,8 +74,8 @@ The TOC component also accepts props for customization.
 <template>
   <Toc
     :headers="headers"
-    :headersOptions="headersOptions"
-    :renderOptions="renderOptions"
+    :headers-options="headersOptions"
+    :render-options="renderOptions"
   />
 </template>
 ```
