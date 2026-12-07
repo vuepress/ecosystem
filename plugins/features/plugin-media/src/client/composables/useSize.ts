@@ -104,20 +104,50 @@ export const useSize = <El extends HTMLElement>(
 ): SizeInfo<El> => {
   const el = shallowRef<El>()
   const width = computed(() => getValue(unref(options.width) ?? '100%'))
-  const height = ref('auto')
 
-  const getHeight = (widthValue: number): string => {
-    const heightValue = unref(options.height)
-    const ratio = getRatio(unref(options.ratio))
+  /**
+   * Get the height given by the options
+   *
+   * It is known during SSR, so it is also used as the initial value of the
+   * height, which otherwise stays `auto` until the element is measured.
+   *
+   * 获取选项给定的高度
+   *
+   * 该值在 SSR 时已知，因此也作为高度的初始值；否则高度在元素测量前保持 `auto`。
+   *
+   * @returns The height, or `undefined` when the ratio is used / 给定高度，未提供时返回
+   *   `undefined`
+   */
+  const getFixedHeight = (): string | undefined => {
+    const height = unref(options.height)
 
-    return heightValue
-      ? getValue(heightValue)
-      : `${widthValue / ratio + unref(extraHeight)}px`
+    return height ? getValue(height) : undefined
   }
+
+  const height = ref(getFixedHeight() ?? 'auto')
 
   const updateHeight = (): void => {
-    if (el.value) height.value = getHeight(el.value.clientWidth)
+    if (el.value) {
+      height.value =
+        getFixedHeight() ??
+        `${el.value.clientWidth / getRatio(unref(options.ratio)) + unref(extraHeight)}px`
+    } else {
+      height.value = getFixedHeight() ?? 'auto'
+    }
   }
+
+  // The width and the ratio only change the height when it is not given, but
+  // the height itself is always applied
+  watch(
+    [
+      (): SizeOptions['width'] => unref(options.width),
+      (): SizeOptions['height'] => unref(options.height),
+      (): SizeOptions['ratio'] => unref(options.ratio),
+    ],
+    updateHeight,
+    // The element has to be measured after the new width is applied
+    { flush: 'post' },
+  )
 
   onMounted(() => {
     updateHeight()
