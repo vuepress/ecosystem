@@ -10,6 +10,7 @@ import { usePhotoSwipeOptions } from '../helpers/index.js'
 import type { PhotoSwipeBehaviorOptions } from '../typings.js'
 import {
   createErrorPlaceholder,
+  destroyPhotoSwipe,
   LOADING_ICON,
   resolveImageInfoFromElement,
   setupPhotoSwipe,
@@ -138,7 +139,7 @@ export const usePhotoSwipe = ({
   }))
 
   let photoSwipeLoader: Promise<typeof PhotoSwipe> | null = null
-  let photoSwipeId = 0
+  let photoSwipeRequestId = 0
   let photoSwipe: PhotoSwipe | null = null
 
   const initPhotoSwipe = async (event: MouseEvent): Promise<void> => {
@@ -154,11 +155,18 @@ export const usePhotoSwipe = ({
     )
       return
 
-    // there is an active instance
-    if (photoSwipeId !== 0) photoSwipe!.destroy()
+    // there is an active instance, replace it with the new one
+    if (photoSwipe) destroyPhotoSwipe(photoSwipe)
+    photoSwipe = null
 
-    const id = Date.now()
+    // claim the id before awaiting the loader, so that a second click during
+    // the import does not create another instance
+    photoSwipeRequestId += 1
+    const id = photoSwipeRequestId
     const PhotoSwipeConstructor = await photoSwipeLoader
+
+    // another click has taken over while the loader was resolving
+    if (photoSwipeRequestId !== id) return
 
     const images = [
       ...document.querySelectorAll<HTMLImageElement>(imageSelector.value),
@@ -169,7 +177,7 @@ export const usePhotoSwipe = ({
       msrc: image.src,
     }))
 
-    photoSwipe = new PhotoSwipeConstructor({
+    const instance = new PhotoSwipeConstructor({
       preloaderDelay: 0,
       showHideAnimationType: 'zoom',
       ...options.value,
@@ -179,18 +187,26 @@ export const usePhotoSwipe = ({
         ? { closeOnVerticalDrag: true, wheelToZoom: false }
         : {}),
     })
-    photoSwipeId = id
 
-    setupPhotoSwipe(photoSwipe, { download, fullscreen })
+    photoSwipe = instance
 
-    photoSwipe.init()
+    setupPhotoSwipe(instance, { download, fullscreen })
 
-    photoSwipe.on('destroy', () => {
+    instance.init()
+
+    instance.on('destroy', () => {
+      // a newer instance may already have replaced this one
+      if (photoSwipe !== instance) return
+
       photoSwipe = null
-      photoSwipeId = 0
     })
 
-    resolveSlideData(photoSwipe, images, dataSource, () => photoSwipeId === id)
+    resolveSlideData(
+      instance,
+      images,
+      dataSource,
+      () => photoSwipe === instance,
+    )
   }
 
   useEventListener('click', initPhotoSwipe, { passive: true })
@@ -212,6 +228,9 @@ export const usePhotoSwipe = ({
   })
 
   onUnmounted(() => {
-    photoSwipe?.destroy()
+    // invalidate a request that is still waiting for the loader
+    photoSwipeRequestId += 1
+
+    if (photoSwipe) destroyPhotoSwipe(photoSwipe)
   })
 }

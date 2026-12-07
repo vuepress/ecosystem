@@ -10,6 +10,8 @@ interface PhotoSwipeInstance {
   options: Record<string, unknown>
   close: () => void
   destroy: () => void
+  emit: (event: string) => void
+  isDestroying: boolean
   refreshSlideContent: (index: number) => void
 }
 
@@ -18,16 +20,34 @@ const mocks = vi.hoisted(() => ({ instances: [] as PhotoSwipeInstance[] }))
 vi.mock(import('photoswipe'), () => {
   class MockPhotoSwipe {
     close = vi.fn<() => void>()
-    destroy = vi.fn<() => void>()
+    destroy = vi.fn<() => void>(() => {
+      // PhotoSwipe ignores destroy() until the opening animation ends
+      if (!this.isOpened) return
+
+      this.isDestroying = true
+    })
     getNumItems = vi.fn<() => number>(() => 0)
     goTo = vi.fn<(index: number) => void>()
+    handlers = new Map<string, (() => void)[]>()
     init = vi.fn<() => void>()
-    on = vi.fn<(event: string, handler: () => void) => void>()
+    isDestroying = false
+    isOpened = false
+    on = vi.fn<(event: string, handler: () => void) => void>(
+      (event, handler) => {
+        this.handlers.set(event, [...(this.handlers.get(event) ?? []), handler])
+      },
+    )
     refreshSlideContent = vi.fn<() => void>()
     ui = { registerElement: vi.fn<(element: unknown) => void>() }
 
     constructor(public options: Record<string, unknown>) {
       mocks.instances.push(this)
+    }
+
+    emit(event: string): void {
+      if (event === 'openingAnimationEnd') this.isOpened = true
+
+      for (const handler of this.handlers.get(event) ?? []) handler()
     }
   }
 
@@ -127,6 +147,85 @@ describe('create photo swipe', () => {
     }
   })
 
+  it('should destroy the previous instance when it is opened again', async () => {
+    mocks.instances.length = 0
+    vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined)
+
+    const state = await createPhotoSwipe(['https://example.com/a.png'], {
+      download: false,
+      fullscreen: false,
+    })
+
+    state.open(0)
+    await flushPromises()
+
+    state.open(0)
+    await flushPromises()
+
+    expect(mocks.instances).toHaveLength(2)
+    expect(mocks.instances[0].destroy).toHaveBeenCalledTimes(1)
+    expect(mocks.instances[1].destroy).not.toHaveBeenCalled()
+  })
+
+  it('should ignore the resolved images of a replaced instance', async () => {
+    mocks.instances.length = 0
+
+    const resolvers: (() => void)[] = []
+
+    vi.spyOn(HTMLImageElement.prototype, 'decode').mockImplementation(() => {
+      const promise = new Promise<void>((resolve) => {
+        resolvers.push(resolve)
+      })
+
+      return promise
+    })
+
+    const state = await createPhotoSwipe(['https://example.com/a.png'], {
+      download: false,
+      fullscreen: false,
+    })
+
+    state.open(0)
+    state.open(0)
+
+    // both instances started to resolve the same image
+    expect(resolvers).toHaveLength(2)
+
+    for (const resolve of resolvers) resolve()
+
+    await flushPromises()
+
+    expect(mocks.instances).toHaveLength(2)
+    expect(mocks.instances[0].refreshSlideContent).not.toHaveBeenCalled()
+    expect(mocks.instances[1].refreshSlideContent).toHaveBeenCalledWith(0)
+  })
+
+  it('should destroy a replaced instance when its opening animation ends', async () => {
+    mocks.instances.length = 0
+    vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined)
+
+    const state = await createPhotoSwipe(['https://example.com/a.png'], {
+      download: false,
+      fullscreen: false,
+    })
+
+    state.open(0)
+    await flushPromises()
+
+    state.open(0)
+    await flushPromises()
+
+    const [replaced, current] = mocks.instances
+
+    // the instance is still opening, so PhotoSwipe ignores the destroy call
+    expect(replaced.isDestroying).toBe(false)
+
+    replaced.emit('openingAnimationEnd')
+
+    expect(replaced.isDestroying).toBe(true)
+    expect(current.isDestroying).toBe(false)
+  })
+
   it('should destroy the created instance', async () => {
     mocks.instances.length = 0
     vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined)
@@ -148,6 +247,13 @@ describe('create photo swipe', () => {
     state.destroy()
 
     expect(instance.destroy).toHaveBeenCalledTimes(1)
+
+    // the instance is still opening, so the destroy is deferred
+    expect(instance.isDestroying).toBe(false)
+
+    instance.emit('openingAnimationEnd')
+
+    expect(instance.isDestroying).toBe(true)
 
     // the instance is gone, so closing again does nothing
     state.close()
