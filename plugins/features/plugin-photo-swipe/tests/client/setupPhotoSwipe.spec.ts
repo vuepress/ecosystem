@@ -161,4 +161,44 @@ describe('setup photo swipe', () => {
     expect(bullets[2].classList.contains('active')).toBe(true)
     expect(bullets[0].classList.contains('active')).toBe(false)
   })
+
+  it('should not throw when there are no items', () => {
+    const photoSwipe = createPhotoSwipeStub(0)
+
+    photoSwipe.setup({ download: false, fullscreen: false })
+
+    const element = photoSwipe.elements.find(
+      ({ name }) => name === 'bulletsIndicator',
+    )!
+    const wrapper = document.createElement('div')
+
+    element.onInit!(wrapper)
+
+    expect(wrapper.querySelectorAll('.vp-photo-swipe-bullet')).toHaveLength(0)
+
+    // PhotoSwipe reports an index that has no bullet
+    photoSwipe.stub.currIndex = 0
+
+    expect(() => {
+      photoSwipe.emit('change')
+    }).not.toThrow()
+  })
+
+  it('should not throw when the current index has no bullet', () => {
+    const photoSwipe = createPhotoSwipeStub(1)
+
+    photoSwipe.setup({ download: false, fullscreen: false })
+
+    const element = photoSwipe.elements.find(
+      ({ name }) => name === 'bulletsIndicator',
+    )!
+
+    element.onInit!(document.createElement('div'))
+
+    photoSwipe.stub.currIndex = 3
+
+    expect(() => {
+      photoSwipe.emit('change')
+    }).not.toThrow()
+  })
 })

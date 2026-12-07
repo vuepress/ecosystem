@@ -176,7 +176,7 @@ onUnmounted(() => {
 ::: fields
 @`open` type=`(index: number) => void`
 
-在指定图片索引处打开 PhotoSwipe。
+在指定图片索引处打开 PhotoSwipe。之前打开的实例会先被销毁。
 
 @`close` type=`() => void`
 
