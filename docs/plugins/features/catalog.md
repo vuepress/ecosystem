@@ -28,6 +28,10 @@ export default {
 
 ## Guide
 
+### Generated Pages
+
+For each page, the plugin generates a catalog page for every parent folder, from the deepest one up to the locale directory the page belongs to. Folders that already have a page or are excluded are skipped. A page under a non-root locale whose permalink points outside that locale does not generate catalog pages.
+
 ### Catalog Info
 
 First, you should set catalog info in `routeMeta`:
