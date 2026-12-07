@@ -226,3 +226,107 @@ describe(linksCheckPlugin, () => {
     expect(env.markdownAnchorLinks).toBeUndefined()
   })
 })
+
+describe('malformed and encoded link paths', () => {
+  it('should not throw on a relative link containing a malformed URI sequence', () => {
+    mockWarn()
+
+    const page = createPage('guide/a.md', {
+      links: [createLink('./100%.md', 'guide/100%.md', '/guide/100%.md')],
+      markdownEnv: { markdownAnchors: [] },
+    })
+    const app = createApp([page])
+
+    expect(checkMarkdownLink(page, app, () => false)).toBe(true)
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Broken links found in guide/a.md: ./100%.md',
+    )
+  })
+
+  it('should not throw on an absolute link containing a malformed URI sequence', () => {
+    mockWarn()
+
+    const page = createPage('guide/a.md', {
+      links: [createLink('/100%.md', '100%.md', '/100%.md')],
+      markdownEnv: { markdownAnchors: [] },
+    })
+    const app = createApp([page])
+
+    expect(() => checkMarkdownLink(page, app, () => false)).not.toThrow()
+    expect(checkMarkdownLink(page, app, () => false)).toBe(true)
+  })
+
+  it('should not throw when decoding a malformed anchor of an existing page', () => {
+    mockWarn()
+
+    const target = createPage('guide/100%.md', {
+      markdownEnv: { markdownAnchors: ['section'] },
+    })
+    const page = createPage('guide/a.md', {
+      links: [createLink('./100%.md#50%', 'guide/100%.md', '/guide/100%.md')],
+      markdownEnv: { markdownAnchors: [] },
+    })
+    const app = createApp([page, target])
+
+    expect(() => checkMarkdownLink(page, app, () => false, true)).not.toThrow()
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Broken anchors found in guide/a.md: ./100%.md#50%',
+    )
+  })
+
+  it('should match pages whose path contains a literal percent sign', () => {
+    mockWarn()
+
+    const target = createPage('guide/100%.md', {
+      markdownEnv: { markdownAnchors: [] },
+    })
+    const page = createPage('guide/a.md', {
+      links: [createLink('./100%.md', 'guide/100%.md', '/guide/100%.md')],
+      markdownEnv: { markdownAnchors: [] },
+    })
+
+    expect(
+      checkMarkdownLink(page, createApp([page, target]), () => false),
+    ).toBe(false)
+  })
+
+  it('should match pages through encoded link paths', () => {
+    mockWarn()
+
+    const target = createPage('guide/a b.md', {
+      markdownEnv: { markdownAnchors: [] },
+    })
+    const page = createPage('guide/a.md', {
+      links: [createLink('./a%20b.md', 'guide/a%20b.md', '/guide/a%20b.md')],
+      markdownEnv: { markdownAnchors: [] },
+    })
+
+    expect(
+      checkMarkdownLink(page, createApp([page, target]), () => false),
+    ).toBe(false)
+  })
+
+  it('should apply exclude to absolute links when no page has a file path', () => {
+    mockWarn()
+
+    const page = {
+      ...createPage('guide/a.md', {
+        links: [createLink('/ignored.md', 'ignored.md', '/ignored.md')],
+        markdownEnv: { markdownAnchors: [] },
+      }),
+      filePathRelative: null,
+      path: '/guide/a.html',
+    } as unknown as Page
+    const virtualPage = {
+      ...createPage('virtual.md'),
+      filePathRelative: null,
+      path: '/virtual.html',
+    } as unknown as Page
+    const app = createApp([page, virtualPage])
+
+    expect(checkMarkdownLink(page, app, (link) => link === '/ignored.md')).toBe(
+      false,
+    )
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
