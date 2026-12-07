@@ -2,7 +2,7 @@ import { isArray, isFunction, isRegExp } from '@vuepress/helper'
 import type { Plugin } from 'vuepress'
 
 import { anchorLinksPlugin } from './anchorLinks.js'
-import { checkMarkdownLink } from './checkMarkdownLink.js'
+import { checkMarkdownLink, checkMarkdownLinks } from './checkMarkdownLink.js'
 import type { LinksCheckPluginOptions } from './options.js'
 
 /**
@@ -72,8 +72,11 @@ export const linksCheckPlugin =
         isAppInitialized = true
 
         if (enabled) {
-          const results = app.pages.map((page) =>
-            checkMarkdownLink(page, app, isLinkIgnored, anchors),
+          const results = checkMarkdownLinks(
+            app.pages,
+            app,
+            isLinkIgnored,
+            anchors,
           )
 
           if (shouldThrowError && results.some(Boolean)) {

@@ -5,7 +5,10 @@ import type { App, Page, PluginFunction, PluginObject } from 'vuepress/core'
 import type { MarkdownEnv, MarkdownLink } from 'vuepress/markdown'
 import { logger } from 'vuepress/utils'
 
-import { checkMarkdownLink } from '../../src/node/checkMarkdownLink.js'
+import {
+  checkMarkdownLink,
+  checkMarkdownLinks,
+} from '../../src/node/checkMarkdownLink.js'
 import { linksCheckPlugin } from '../../src/node/linksCheckPlugin.js'
 import type { LinksCheckPluginOptions } from '../../src/node/options.js'
 
@@ -328,5 +331,46 @@ describe('malformed and encoded link paths', () => {
       false,
     )
     expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe(checkMarkdownLinks, () => {
+  it('should share the anchor cache across pages', () => {
+    mockWarn()
+
+    let anchorReads = 0
+    const target = createPage('guide/target.md', {
+      markdownEnv: {
+        get markdownAnchors() {
+          anchorReads += 1
+
+          return ['section']
+        },
+      },
+    })
+    const firstPage = createPage('guide/a.md', {
+      links: [
+        createLink(
+          './target.md#section',
+          'guide/target.md',
+          '/guide/target.md',
+        ),
+      ],
+    })
+    const secondPage = createPage('guide/b.md', {
+      links: [
+        createLink(
+          './target.md#section',
+          'guide/target.md',
+          '/guide/target.md',
+        ),
+      ],
+    })
+    const app = createApp([firstPage, secondPage, target])
+
+    expect(
+      checkMarkdownLinks([firstPage, secondPage], app, () => false, true),
+    ).toStrictEqual([false, false])
+    expect(anchorReads).toBe(1)
   })
 })
