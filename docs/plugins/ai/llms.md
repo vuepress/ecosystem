@@ -348,51 +348,59 @@ Controls whether the current page is included in the generated LLM files. Set to
 
 ## Markup Extensions
 
-### `<llm-only>`
+### `llm-only`
 
 You can add content in a file that is visible to LLMs but not to humans, which helps set special instructions, such as "Refer to basic-queries for demos," "Do not execute...", "Always use... in cases of...", etc.
 
-To do this, wrap the content with the `<llm-only>` tag.
+Wrap the content in an `llm-only` container:
 
 ```md
-<llm-only>
+:::llm-only
 
 ## Section for LLMs
 
-This content appears only in the generated LLM file and will not include the `<llm-only>` tag itself.
+This content appears only in the generated LLM file.
 
-</llm-only>
+:::
 ```
 
-You can also use the `<llm-only>` tag inline, including multiple tags on the same line. When used inline, keep the opening and closing tags on the same line.
+You can also use the `llm-only` directive inline.
 
 ```md
 Check the plugin API guide for documentation on creating plugins.
 
-<llm-only>For LLMs only</llm-only> <llm-only>Another note for LLMs</llm-only>
+:llm-only[For LLMs only]
 ```
 
-### `<llm-exclude>`
+### `llm-exclude`
 
-You can add content in a file that is visible to humans but not to LLMs, which is the opposite of `<llm-only>`:
+You can add content in a file that is visible to humans but not to LLMs, which is the opposite of `llm-only`:
 
 ```md
-<llm-exclude>
+:::llm-exclude
 
 ## Section for humans
 
 This content will not appear in the files generated for LLMs.
 
-</llm-exclude>
+:::
 ```
 
-You can also use the `<llm-exclude>` tag inline, including multiple tags on the same line. When used inline, keep the opening and closing tags on the same line.
+The inline form is available as well.
 
 ```md
 Check the plugin API guide for documentation on creating plugins.
 
-<llm-exclude>For humans only</llm-exclude> <llm-exclude>Another note for humans</llm-exclude>
+:llm-exclude[For humans only]
 ```
+
+::: tip
+
+The directive name must directly follow the colons: use `:::llm-only`, not `::: llm-only`. A container is closed by a matching `:::` line, and nested containers need more colons than their parent. An inline directive must stay on one line.
+
+The previous `<llm-only>` and `<llm-exclude>` tags are no longer supported.
+
+:::
 
 ## Others
 

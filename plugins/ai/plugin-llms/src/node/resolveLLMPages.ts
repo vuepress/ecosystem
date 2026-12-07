@@ -1,5 +1,6 @@
 import matter from 'gray-matter'
 import { remark } from 'remark'
+import remarkDirective from 'remark-directive'
 import type { Plugin } from 'unified'
 import { remove as unistRemove } from 'unist-util-remove'
 import type { App } from 'vuepress'
@@ -9,7 +10,7 @@ import type { LlmsPluginOptions } from './options.js'
 import {
   remarkImportCode,
   remarkInclude,
-  remarkPlease,
+  remarkLlmDirective,
 } from './remark-plugins/index.js'
 import type { LLMPage } from './types.js'
 
@@ -54,9 +55,7 @@ const processPage = async (
     transformMarkdown,
   }: Required<Pick<LlmsPluginOptions, 'stripHTML' | 'transformMarkdown'>>,
 ): Promise<LLMPage> => {
-  const remarkInstance = remark()
-    .use(remarkPlease('unwrap', 'llm-only'))
-    .use(remarkPlease('remove', 'llm-exclude'))
+  const remarkInstance = remark().use(remarkDirective).use(remarkLlmDirective)
 
   // Adapt the plugin-markdown-include
   if (app.options.markdown.include) {

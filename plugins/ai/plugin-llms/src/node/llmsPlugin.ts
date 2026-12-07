@@ -6,7 +6,7 @@ import { DEFAULT_LLMSTXT_TEMPLATE, PLUGIN_NAME } from './constants.js'
 import { generateLLMFriendlyDocs } from './generateLLMFriendlyDocs.js'
 import { generateLLMsFullTxt } from './generateLLMsFullTxt.js'
 import { generateLLMsTxt } from './generateLLMsTxt.js'
-import { llmExcludePlugin, llmOnlyPlugin } from './markdown-it-plugins/index.js'
+import { llmDirectivePlugin } from './markdown-it-plugins/index.js'
 import type { LlmsPluginOptions } from './options.js'
 import { resolveLLMPagesForLocales } from './resolveLLMPages.js'
 import type { LLMPage, LLMState } from './types.js'
@@ -37,8 +37,7 @@ export const llmsPlugin =
       name: PLUGIN_NAME,
 
       extendsMarkdown: (md) => {
-        md.use(llmOnlyPlugin)
-        md.use(llmExcludePlugin)
+        md.use(llmDirectivePlugin)
       },
 
       onGenerated: async () => {

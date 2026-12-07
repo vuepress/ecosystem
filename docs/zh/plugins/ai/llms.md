@@ -396,52 +396,60 @@ _建议：为每个页面编写清晰、简洁的描述，帮助 LLM 理解链�
 
 ## 扩展标记 (Markup) {#markup-extensions}
 
-### `<llm-only>`
+### `llm-only`
 
 你可以在文件中添加对 LLM 可见但对人类不可见的内容，这有助于设置特殊指令，
 例如 “参考 basic-queries 获取演示”、“切勿执行……”、“在……情况下始终使用……”等。
 
-为此，需要使用 `<llm-only>` 标签来包裹内容。
+使用 `llm-only` 容器包裹内容：
 
 ```md
-<llm-only>
+:::llm-only
 
 ## Section for LLMs
 
-此内容仅出现在生成的LLM文件中，不会包含 `<llm-only>` 标签本身。
+此内容仅出现在生成的 LLM 文件中。
 
-</llm-only>
+:::
 ```
 
-也可以在单行中使用 `<llm-only>` 标签，支持同一行包含多个标签。内联使用时，请将开始与结束标签放在同一行。
+也可以使用行内的 `llm-only` 指令。
 
 ```md
-查看插件API指南，了解创建插件的相关文档。
+查看插件 API 指南，了解创建插件的相关文档。
 
-<llm-only>仅限 LLM 阅读</llm-only> <llm-only>另一条给 LLM 的备注</llm-only>
+:llm-only[仅限 LLM 阅读]
 ```
 
-### `<llm-exclude>`
+### `llm-exclude`
 
-你可以在文件中添加对人类可见但对LLM不可见的内容，这与 `<llm-only>` 的作用相反：
+你可以在文件中添加对人类可见但对 LLM 不可见的内容，这与 `llm-only` 的作用相反：
 
 ```md
-<llm-exclude>
+:::llm-exclude
 
 ## Section for humans
 
-此内容将不会出现在为 LLMs 生成的文件中
+此内容将不会出现在为 LLMs 生成的文件中。
 
-</llm-exclude>
+:::
 ```
 
-也可以在单行中使用 `<llm-exclude>` 标签，支持同一行包含多个标签。内联使用时，请将开始与结束标签放在同一行。
+同样支持行内形式。
 
 ```md
-查看插件API指南，了解创建插件的相关文档。
+查看插件 API 指南，了解创建插件的相关文档。
 
-<llm-exclude>仅限人类阅读</llm-exclude> <llm-exclude>另一条给人类的备注</llm-exclude>
+:llm-exclude[仅限人类阅读]
 ```
+
+::: tip
+
+指令名称必须紧跟在冒号之后：请使用 `:::llm-only`，而不是 `::: llm-only`。容器需要用匹配的 `:::` 行闭合，嵌套容器需要比父容器更多的冒号。行内指令必须写在同一行内。
+
+之前的 `<llm-only>` 与 `<llm-exclude>` 标签已不再支持。
+
+:::
 
 ## 其他 (Others) {#others}
 
