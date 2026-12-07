@@ -99,7 +99,7 @@ export const appendDateToPage = async (
   const bom = markdownContent.startsWith('\uFEFF') ? '\uFEFF' : ''
   const content = bom ? markdownContent.slice(1) : markdownContent
 
-  // Match the file's own EOL style, defaulting to LF when it has no newline
+  // Use the EOL of the file's first line, defaulting to LF when it has none
   const eol = /\r\n|\n/u.exec(content)?.[0] ?? '\n'
 
   await fs.writeFile(

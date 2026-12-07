@@ -336,6 +336,7 @@ describe(appendDateToPage, () => {
       )
       expect(countFrontmatterDelimiters(content)).toBe(2)
       expect(hasLoneLf(content)).toBe(false)
+      expect(parseFrontmatter(content).date).toBeInstanceOf(Date)
       expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
     } finally {
       await rm(dir, { force: true, recursive: true })
@@ -365,6 +366,31 @@ describe(appendDateToPage, () => {
       expect(content.indexOf('\uFEFF', 1)).toBe(-1)
       expect(countFrontmatterDelimiters(content)).toBe(2)
       expect(hasLoneLf(content)).toBe(false)
+      expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
+    } finally {
+      await rm(dir, { force: true, recursive: true })
+    }
+  })
+
+  it('should fall back to LF in a file without a newline', async () => {
+    const dir = await createTempDir()
+
+    try {
+      const original = '# Heading'
+      const filePath = await writeTempFile(
+        dir,
+        'no-frontmatter-single-line.md',
+        original,
+      )
+      const page = createPage(filePath)
+
+      await appendDateToPage({}, page)
+
+      const content = await readFile(filePath, 'utf-8')
+
+      expect(content).toBe(`---\ndate: ${DATE_TEXT}\n---\n\n# Heading`)
+      expect(countFrontmatterDelimiters(content)).toBe(2)
+      expect(content).not.toContain('\r\n')
       expect(page.frontmatter.date).toStrictEqual(new Date(CREATED_TIME))
     } finally {
       await rm(dir, { force: true, recursive: true })
