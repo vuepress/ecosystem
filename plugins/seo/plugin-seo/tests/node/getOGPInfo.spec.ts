@@ -17,6 +17,9 @@ const getOGPInfoFromFrontmatter = async (
     isArticle: (): boolean => true,
     hostname,
     fallBackImage: '',
+    alternatePaths: [],
+    cover: null,
+    images: [],
   })
 
   app.cleanup()

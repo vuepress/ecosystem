@@ -2,6 +2,7 @@ import { createTestApp, createTestPage } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import { getJSONLDInfo } from '../../src/node/getJSONLDInfo.js'
+import { getCover, getImages } from '../../src/node/utils/index.js'
 
 const hostname = 'https://example.com'
 
@@ -16,8 +17,9 @@ const getJSONLDInfoFromContent = async (
   })
   const info = getJSONLDInfo(page, app, {
     isArticle: (): boolean => true,
-    hostname,
     fallBackImage,
+    cover: getCover(page, app, hostname),
+    images: getImages(page, app, hostname),
   })
 
   app.cleanup()

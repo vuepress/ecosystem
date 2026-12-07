@@ -73,6 +73,16 @@ describe('seo image extraction', () => {
     ).resolves.toStrictEqual(['https://example.com/images/d.png'])
   })
 
+  it('should not match across a blank line', async () => {
+    await expect(
+      getImageUrls('Use `![alt]` for an image.\n\nSee [docs](/guide).'),
+    ).resolves.toStrictEqual([])
+
+    await expect(
+      getImageUrls('![unclosed\n\nSee [docs](/guide).'),
+    ).resolves.toStrictEqual([])
+  })
+
   it('should collect every image of the page', async () => {
     await expect(
       getImageUrls(
