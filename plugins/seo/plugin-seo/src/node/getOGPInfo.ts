@@ -4,13 +4,8 @@ import type { App } from 'vuepress/core'
 
 import type { ExtendPage, SeoContent } from '../typings/index.js'
 import type { SeoPluginOptions } from './options.js'
-import {
-  getAlternatePaths,
-  getCover,
-  getImages,
-  getSEOAuthor,
-  getUrl,
-} from './utils/index.js'
+import type { AlternatePath } from './utils/getAlternatePaths.js'
+import { getSEOAuthor, getUrl } from './utils/index.js'
 
 // oxlint-disable-next-line complexity
 export const getOGPInfo = (
@@ -23,6 +18,9 @@ export const getOGPInfo = (
     fallBackImage,
     restrictions,
     twitterID,
+    alternatePaths,
+    cover,
+    images,
   }: {
     isArticle: Exclude<SeoPluginOptions['isArticle'], undefined>
     author?: SeoPluginOptions['author']
@@ -30,6 +28,9 @@ export const getOGPInfo = (
     fallBackImage: Exclude<SeoPluginOptions['fallBackImage'], undefined>
     restrictions?: SeoPluginOptions['restrictions']
     twitterID?: SeoPluginOptions['twitterID']
+    alternatePaths: AlternatePath[]
+    cover: string | null
+    images: string[]
   },
 ): UnionToIntersection<SeoContent> => {
   const { base, title: siteTitle, locales } = app.siteData
@@ -50,9 +51,6 @@ export const getOGPInfo = (
     : null
   const articleTags = isArray(tags) ? tags : isString(tag) ? [tag] : []
   const articleTitle = page.title
-  const cover = getCover(page, app, hostname)
-  const images = getImages(page, app, hostname)
-  const alternateLocalePaths = getAlternatePaths(page, app)
   const publishedTime = getDate(date)?.toISOString()
 
   const ogImage = cover || images[0] || fallBackImage
@@ -65,7 +63,7 @@ export const getOGPInfo = (
     'og:type': isArticle(page) ? 'article' : 'website',
     'og:image': ogImage,
     'og:locale': page.lang,
-    'og:locale:alternate': alternateLocalePaths.map(({ lang }) => lang),
+    'og:locale:alternate': alternatePaths.map(({ lang }) => lang),
     ...(modifiedTime ? { 'og:updated_time': modifiedTime } : {}),
     ...(restrictions ? { 'og:restrictions:age': restrictions } : {}),
     ...(twitterID ? { 'twitter:creator': twitterID } : {}),

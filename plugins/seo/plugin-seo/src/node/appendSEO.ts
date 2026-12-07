@@ -10,7 +10,14 @@ import {
 import { getJSONLDInfo } from './getJSONLDInfo.js'
 import { getOGPInfo } from './getOGPInfo.js'
 import type { SeoPluginOptions } from './options.js'
-import { getAlternateLinks, getCanonicalLink, logger } from './utils/index.js'
+import {
+  getAlternateLinks,
+  getAlternatePaths,
+  getCanonicalLink,
+  getCover,
+  getImages,
+  logger,
+} from './utils/index.js'
 
 export const appendSEO = (
   app: App,
@@ -27,27 +34,42 @@ export const appendSEO = (
     ...rest
   }: SeoPluginOptions,
 ): void => {
+  const pagePaths = new Set(app.pages.map(({ path }) => path))
+
   app.pages.forEach((page: ExtendPage) => {
     const head = page.frontmatter.head ?? []
 
     const canonicalLink = getCanonicalLink(page, canonical)
-    const alternateLinks = getAlternateLinks(app, page, hostname)
+    const alternatePaths = getAlternatePaths(page, app, pagePaths)
+    const alternateLinks = getAlternateLinks(
+      app,
+      page,
+      hostname,
+      alternatePaths,
+    )
 
     appendAlternate(head, alternateLinks)
     appendCanonical(head, canonicalLink)
 
     if (page.frontmatter.seo ?? true) {
+      const cover = getCover(page, app, hostname)
+      const images = getImages(page, app, hostname)
+
       const defaultOGP = getOGPInfo(page, app, {
         isArticle,
         fallBackImage,
         hostname,
+        alternatePaths,
+        cover,
+        images,
         ...rest,
       })
       const defaultJSONLD = getJSONLDInfo(page, app, {
         isArticle,
-        hostname,
         author,
         fallBackImage,
+        cover,
+        images,
       })
 
       const ogpContent = ogp ? ogp(defaultOGP, page, app) : defaultOGP
