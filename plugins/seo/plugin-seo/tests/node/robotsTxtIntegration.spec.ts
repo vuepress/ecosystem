@@ -62,6 +62,31 @@ describe('robots.txt integration with plugin-sitemap', () => {
     app.cleanup()
   })
 
+  it('should replace a stale sitemap declaration of a case variant', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+    const contentWithStaleSitemap = `${publicContent}\nSitemap: https://old.example.com/sitemap.xml\n`
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(
+      app.dir.public('Robots.txt'),
+      contentWithStaleSitemap,
+      'utf-8',
+    )
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+
   it('should keep the sitemap declaration when seo runs before sitemap', async () => {
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
     const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)

@@ -98,7 +98,7 @@ const getSitemapDeclarations = (contents: string[]): string[] => {
  * Remove the `Sitemap:` declarations from the given content
  *
  * @param content - Existing `robots.txt` content / 现有的 `robots.txt` 内容
- * @returns The content without declarations / 不含声明的声明
+ * @returns The content without declarations / 不含声明的内容
  */
 const removeSitemapDeclarations = (content: string): string =>
   content
@@ -154,9 +154,16 @@ const resolveRobotsTxtContent = async (app: App): Promise<string> => {
       : publicContent
 
   // Declarations are read from the dest files, because another plugin updates
-  // them there. The base content may still contain a declaration from the
-  // public file, which must not be kept next to the newer one.
-  const destDeclarations = getSitemapDeclarations(destContents)
+  // them there. The canonical file is preferred, as another plugin updates that
+  // file; a case variant may still contain the declaration from the public
+  // file. The base content may still contain a declaration from the public
+  // file, which must not be kept next to the newer one.
+  const canonicalDeclarations = getSitemapDeclarations(
+    normalizedCanonicalDestContent ? [normalizedCanonicalDestContent] : [],
+  )
+  const destDeclarations = canonicalDeclarations.length
+    ? canonicalDeclarations
+    : getSitemapDeclarations(destContents)
   const contentWithoutDeclarations = destDeclarations.length
     ? removeSitemapDeclarations(baseContent)
     : baseContent
