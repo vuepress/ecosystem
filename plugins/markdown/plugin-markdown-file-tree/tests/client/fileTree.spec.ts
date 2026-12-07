@@ -147,17 +147,172 @@ describe('file tree node', () => {
   it('should collapse and expand a folder when it is clicked', async () => {
     const wrapper = await mountVuePress({ rootComponent: FolderHost })
     const info = wrapper.find('.vp-file-tree-info.folder')
+    const button = wrapper.find('.vp-file-tree-button')
 
     await info.trigger('click')
 
     expect(wrapper.find('.vp-file-tree-group').attributes('style')).toContain(
       'display: block',
     )
+    expect(button.attributes('aria-expanded')).toBe('true')
 
     await info.trigger('click')
 
     expect(wrapper.find('.vp-file-tree-group').attributes('style')).toContain(
       'display: none',
+    )
+    expect(button.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('should expose a folder as a keyboard accessible button', async () => {
+    const wrapper = await mountVuePress({ rootComponent: FolderHost })
+    const info = wrapper.find('.vp-file-tree-info.folder')
+    const button = wrapper.find('.vp-file-tree-button')
+
+    // the row itself is not interactive, the button holds the semantics
+    expect(info.attributes('role')).toBeUndefined()
+    expect(info.attributes('tabindex')).toBeUndefined()
+    expect(button.attributes('type')).toBe('button')
+    expect(button.attributes('aria-expanded')).toBe('false')
+
+    await button.trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.find('.vp-file-tree-group').attributes('style')).toContain(
+      'display: block',
+    )
+    expect(button.attributes('aria-expanded')).toBe('true')
+
+    await button.trigger('keydown', { key: ' ' })
+
+    expect(wrapper.find('.vp-file-tree-group').attributes('style')).toContain(
+      'display: none',
+    )
+    expect(button.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('should ignore modified key presses', async () => {
+    const wrapper = await mountVuePress({ rootComponent: FolderHost })
+    const button = wrapper.find('.vp-file-tree-button')
+
+    await button.trigger('keydown', { ctrlKey: true, key: 'Enter' })
+
+    expect(wrapper.find('.vp-file-tree-group').attributes('style')).toContain(
+      'display: none',
+    )
+  })
+
+  it('should not nest a comment link in the node button', async () => {
+    const wrapper = await mountVuePress({
+      rootComponent: createHost(() =>
+        h(
+          VPFileTreeNode,
+          { expanded: true, filename: 'src', type: 'folder' },
+          {
+            comment: (): VNode[] => [
+              h('a', { href: '#src-comment' }, 'src comment'),
+            ],
+            default: (): VNode[] => [createChildNode()],
+          },
+        ),
+      ),
+    })
+
+    const link = wrapper.find('.vp-file-tree-comment a')
+
+    expect(
+      wrapper.find('.vp-file-tree-button').element.contains(link.element),
+    ).toBe(false)
+    expect(wrapper.find('.vp-file-tree-button a').exists()).toBe(false)
+
+    const keydown = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'Enter',
+    })
+
+    link.element.dispatchEvent(keydown)
+
+    // the link keeps its own keyboard behavior
+    expect(keydown.defaultPrevented).toBe(false)
+  })
+
+  it('should keep a comment link from changing the active code tree file', async () => {
+    const activeFile = ref('src/a.ts')
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'CommentLinkHost',
+        setup() {
+          provide(activeFileKey, activeFile)
+
+          return (): VNode =>
+            h(
+              VPFileTreeNode,
+              { filepath: 'src/b.ts', filename: 'b.ts' },
+              {
+                comment: (): VNode[] => [h('a', { href: '#b' }, 'b comment')],
+              },
+            )
+        },
+      }),
+    })
+
+    await wrapper.find('.vp-file-tree-comment a').trigger('click')
+    await flushPromises()
+
+    expect(activeFile.value).toBe('src/a.ts')
+  })
+
+  it('should not make a plain file node focusable', async () => {
+    const wrapper = await mountVuePress({ rootComponent: FileNodeHost })
+    const info = wrapper.find('.vp-file-tree-info.file')
+
+    expect(info.attributes('role')).toBeUndefined()
+    expect(info.attributes('tabindex')).toBeUndefined()
+    expect(wrapper.find('.vp-file-tree-button').exists()).toBe(false)
+    expect(wrapper.find('.vp-file-tree-label').exists()).toBe(true)
+  })
+
+  it('should select a code tree file with the keyboard', async () => {
+    const ActiveFileHost = defineComponent({
+      name: 'ActiveFileHost',
+      setup() {
+        provide(activeFileKey, ref(''))
+
+        return (): VNode =>
+          h('div', [
+            h(VPFileTreeNode, { filepath: 'src/a.ts', filename: 'a.ts' }),
+            h(VPFileTreeNode, { filepath: 'src/b.ts', filename: 'b.ts' }),
+          ])
+      },
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: ActiveFileHost })
+    const buttons = wrapper.findAll('.vp-file-tree-button')
+
+    expect(buttons[1].attributes('type')).toBe('button')
+    expect(buttons[1].attributes('aria-pressed')).toBe('false')
+    expect(buttons[0].attributes('aria-pressed')).toBe('false')
+
+    await buttons[1].trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-file-tree-info')[1].classes()).toContain(
+      'active',
+    )
+    expect(wrapper.findAll('.vp-file-tree-info')[0].classes()).not.toContain(
+      'active',
+    )
+    expect(
+      wrapper.findAll('.vp-file-tree-button')[1].attributes('aria-pressed'),
+    ).toBe('true')
+
+    await wrapper
+      .findAll('.vp-file-tree-button')[0]
+      .trigger('keydown', { key: ' ' })
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-file-tree-info')[0].classes()).toContain(
+      'active',
     )
   })
 
@@ -167,10 +322,12 @@ describe('file tree node', () => {
     expect(wrapper.find('.vp-file-tree-group').classes()).toContain('empty')
     expect(wrapper.find('.vp-file-tree-name.omit').text()).toBe('…')
 
-    // the ellipsis has no icon
+    // the ellipsis has no icon and is not interactive
     const omitNode = wrapper.find('.vp-file-tree-node[data-title="…"]')
 
     expect(omitNode.find('.vp-file-tree-icon').exists()).toBe(false)
+    expect(omitNode.find('.vp-file-tree-button').exists()).toBe(false)
+    expect(omitNode.find('.vp-file-tree-label').exists()).toBe(true)
   })
 
   it('should keep the folder expanded when its comment is clicked', async () => {
