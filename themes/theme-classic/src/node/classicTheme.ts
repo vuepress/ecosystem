@@ -112,6 +112,9 @@ export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
  *   export default defineUserConfig({
  *     theme: classicTheme({}),
  *   })
+ *
+ * @param options - Theme options / 主题配置项
+ * @returns The theme plugin / 主题插件
  */
 export const classicTheme = ({
   hostname,

@@ -40,12 +40,13 @@ const isDesktop = useMediaQuery('(min-width: 60rem)')
  * Get the layout state of the current page
  *
  * The state includes whether the page is the home page, its sidebar items and
- * groups, whether it has a sidebar or an aside, whether the aside is placed on
- * the left, and the outline headers of the page.
+ * groups, whether it has a sidebar, whether the sidebar is enabled, whether it
+ * has an aside, whether the aside is placed on the left, the outline headers of
+ * the page, and whether the page has a local nav.
  *
  * 获取当前页面的布局状态
  *
- * 状态包括页面是否为主页、页面的侧边栏条目与分组、是否有侧边栏或侧边区域、侧边区域是否在左侧，以及页面的大纲标题。
+ * 状态包括页面是否为主页、页面的侧边栏条目与分组、是否有侧边栏、侧边栏是否启用、是否有侧边区域、侧边区域是否在左侧、页面的大纲标题，以及页面是否有本地导航。
  *
  * @returns The layout state of the current page / 当前页面的布局状态
  */
