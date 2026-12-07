@@ -77,7 +77,7 @@ export const VPCodeTabs = defineComponent({
     const activeIndex = ref(props.active)
 
     // Refs of the tab buttons
-    const tabRefs = shallowRef<HTMLUListElement[]>([])
+    const tabRefs = shallowRef<HTMLButtonElement[]>([])
 
     // Switch the active tab and notify the listeners once the new panel is
     // rendered, so they can measure the DOM instead of guessing the classes
@@ -95,20 +95,22 @@ export const VPCodeTabs = defineComponent({
 
     // Update store
     const updateStore = (): void => {
-      if (props.tabId)
-        codeTabStore.value[props.tabId] = props.data[activeIndex.value].id
+      const currentTab = props.data[activeIndex.value]
+
+      if (props.tabId && currentTab)
+        codeTabStore.value[props.tabId] = currentTab.id
     }
 
     // Activate next tab
     const activateNext = (index = activeIndex.value): void => {
-      activate(index < tabRefs.value.length - 1 ? index + 1 : 0)
-      tabRefs.value[activeIndex.value].focus()
+      activate(index < props.data.length - 1 ? index + 1 : 0)
+      tabRefs.value[activeIndex.value]?.focus()
     }
 
     // Activate previous tab
     const activatePrev = (index = activeIndex.value): void => {
-      activate(index > 0 ? index - 1 : tabRefs.value.length - 1)
-      tabRefs.value[activeIndex.value].focus()
+      activate(index > 0 ? index - 1 : props.data.length - 1)
+      tabRefs.value[activeIndex.value]?.focus()
     }
 
     // Handle keyboard event
@@ -122,10 +124,11 @@ export const VPCodeTabs = defineComponent({
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
         activatePrev()
+      } else {
+        return
       }
 
-      if (props.tabId)
-        codeTabStore.value[props.tabId] = props.data[activeIndex.value].id
+      updateStore()
     }
 
     const getInitialIndex = (): number => {
@@ -170,7 +173,7 @@ export const VPCodeTabs = defineComponent({
                     'type': 'button',
                     'ref': (element) => {
                       if (element)
-                        tabRefs.value[index] = element as HTMLUListElement
+                        tabRefs.value[index] = element as HTMLButtonElement
                     },
                     'class': ['vp-code-tab-nav', { active: isActive }],
                     'role': 'tab',
