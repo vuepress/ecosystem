@@ -1,4 +1,4 @@
-import { isLinkAbsolute } from '@vuepress/helper'
+import { isLinkAbsolute, tryDecodeURI } from '@vuepress/helper'
 import type { App, Page } from 'vuepress/core'
 import type { MarkdownEnv, MarkdownLink } from 'vuepress/markdown'
 import { logger } from 'vuepress/utils'
@@ -15,22 +15,6 @@ import { logger } from 'vuepress/utils'
 export type AnchorsCheckMode = boolean | 'same-page'
 
 /**
- * Decode an anchor, leaving it unchanged when it is malformed
- *
- * 解码锚点，格式错误时原样返回
- *
- * @param anchor - Anchor to decode / 要解码的锚点
- * @returns Decoded anchor / 解码后的锚点
- */
-const decodeAnchor = (anchor: string): string => {
-  try {
-    return decodeURI(anchor)
-  } catch {
-    return anchor
-  }
-}
-
-/**
  * Resolve the page that a markdown link points to
  *
  * 解析 Markdown 链接指向的页面
@@ -45,7 +29,7 @@ const resolveTargetPage = (app: App, link: MarkdownLink): Page | null => {
   if (isLinkAbsolute(raw)) {
     if (!absolute) return null
 
-    const path = decodeURI(absolute)
+    const path = tryDecodeURI(absolute)
 
     return (
       app.pages.find(
@@ -56,7 +40,7 @@ const resolveTargetPage = (app: App, link: MarkdownLink): Page | null => {
     )
   }
 
-  const path = decodeURI(relative)
+  const path = tryDecodeURI(relative)
 
   return (
     app.pages.find(({ filePathRelative }) => filePathRelative === path) ?? null
@@ -100,7 +84,7 @@ const collectBrokenAnchors = (
       const { markdownAnchors } = target.markdownEnv as MarkdownEnv
 
       anchors = markdownAnchors
-        ? new Set(markdownAnchors.map((anchor) => decodeAnchor(anchor)))
+        ? new Set(markdownAnchors.map((anchor) => tryDecodeURI(anchor)))
         : null
       anchorCache.set(target, anchors)
     }
@@ -123,7 +107,7 @@ const collectBrokenAnchors = (
 
     const hash = raw.slice(raw.indexOf('#') + 1)
 
-    if (!anchors.has(decodeAnchor(hash))) broken.push(raw)
+    if (!anchors.has(tryDecodeURI(hash))) broken.push(raw)
   }
 
   const env = page.markdownEnv as MarkdownEnv
@@ -177,28 +161,31 @@ export const checkMarkdownLink = (
     ...markdownLinks
       // Relative markdown links
       .filter(({ raw }) => !isLinkAbsolute(raw))
-      .filter(
-        ({ relative }) =>
-          // Check whether the page exists
-          app.pages.every(
-            ({ filePathRelative }) => filePathRelative !== decodeURI(relative),
-          ) && !isIgnoreLink(relative),
-      ),
+      .filter(({ relative }) => {
+        if (isIgnoreLink(relative)) return false
+
+        const path = tryDecodeURI(relative)
+
+        // Check whether the page exists
+        return app.pages.every(
+          ({ filePathRelative }) => filePathRelative !== path,
+        )
+      }),
     ...markdownLinks
       // Absolute markdown links
       .filter(({ raw }) => isLinkAbsolute(raw))
-      .filter(
-        ({ absolute }) =>
-          // Check whether the page exists
-          absolute &&
-          app.pages.every(
-            ({ filePathRelative }) =>
-              !filePathRelative ||
-              (`${app.siteData.base}${filePathRelative}` !==
-                decodeURI(absolute) &&
-                !isIgnoreLink(absolute)),
-          ),
-      ),
+      .filter(({ absolute }) => {
+        if (absolute == null || isIgnoreLink(absolute)) return false
+
+        const path = tryDecodeURI(absolute)
+
+        // Check whether the page exists
+        return app.pages.every(
+          ({ filePathRelative }) =>
+            !filePathRelative ||
+            `${app.siteData.base}${filePathRelative}` !== path,
+        )
+      }),
   ].map(({ raw }) => raw)
 
   const brokenAnchors =
