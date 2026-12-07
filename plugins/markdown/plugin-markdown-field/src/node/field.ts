@@ -7,6 +7,7 @@ import { ensureLeadingSlash } from '@vuepress/helper'
 import type { MarkdownEnv } from 'vuepress/markdown'
 import { resolveLocalePath } from 'vuepress/shared'
 
+import { cleanMarkdownEnv } from './cleanMarkdownEnv.js'
 import type {
   MarkdownFieldPluginLocaleConfig,
   MarkdownFieldPluginLocaleData,
@@ -93,7 +94,7 @@ export const field: PluginWithOptions<FieldPluginOptions> = (
         defaultValue = `\
 <div class="vp-field-default">
 <span class="vp-field-default-label">${locale.default}</span>
-${quote === 'backtick' ? `<code>${escape(value)}</code>` : md.renderInline(escape(value))}
+${quote === 'backtick' ? `<code>${escape(value)}</code>` : value === true ? '' : md.renderInline(value, cleanMarkdownEnv(env))}
 </div>
 `
       } else if (
@@ -105,7 +106,7 @@ ${quote === 'backtick' ? `<code>${escape(value)}</code>` : md.renderInline(escap
         badges.push(`<span class="vp-field-${attr}">${locale[attr]}</span>\n`)
       } else {
         badges.push(
-          `<span class="vp-field-attr">${attr}: ${escape(value)}</span>\n`,
+          `<span class="vp-field-attr">${escapeHtml(attr)}${value === true ? '' : `: ${escape(value)}`}</span>\n`,
         )
       }
     }
