@@ -164,7 +164,7 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 <PDFViewer src="/assets/document.pdf" />
 ```
 
-挂载后修改 `src` 或 `config` 会重建查看器，当前页码、缩放等状态会重置。
+挂载后修改 `src`、`config` 或页面语言会重建查看器，当前页码、缩放等状态会重置，`customViewer` 会再次被调用。内容相同的新 `config` 对象不会重建查看器。
 
 ### VideoPlayer
 

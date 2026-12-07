@@ -1,5 +1,5 @@
 import type { PDFViewerConfig, PluginRegistry } from '@embedpdf/vue-pdf-viewer'
-import { LoadingIcon } from '@vuepress/helper/client'
+import { LoadingIcon, isPlainObject } from '@vuepress/helper/client'
 import type { Component, PropType, VNode } from 'vue'
 import {
   computed,
@@ -40,6 +40,64 @@ const pruneUndefined = <T extends object>(value: T): T =>
   Object.fromEntries(
     Object.entries(value).filter(([, item]) => item !== undefined),
   ) as T
+
+/**
+ * Copy a config value, so that later mutations can be detected
+ *
+ * 复制配置值，以便检测之后的修改
+ *
+ * Plain objects and arrays are copied recursively, every other value (such as a
+ * function) is kept by reference.
+ *
+ * 普通对象与数组会递归复制，其他值（如函数）按引用保留。
+ *
+ * @param value - Value to copy / 待复制的值
+ * @returns The copy / 副本
+ */
+const cloneValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map((item) => cloneValue(item))
+
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, cloneValue(item)]),
+    )
+  }
+
+  return value
+}
+
+/**
+ * Whether two config values have the same content
+ *
+ * 两个配置值的内容是否相同
+ *
+ * @param left - First value / 第一个值
+ * @param right - Second value / 第二个值
+ * @returns Whether the contents are equal / 内容是否相等
+ */
+const isSameValue = (left: unknown, right: unknown): boolean => {
+  if (Object.is(left, right)) return true
+
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return (
+      Array.isArray(left) &&
+      Array.isArray(right) &&
+      left.length === right.length &&
+      left.every((item, index) => isSameValue(item, right[index]))
+    )
+  }
+
+  if (!isPlainObject(left) || !isPlainObject(right)) return false
+
+  const leftKeys = Object.keys(left)
+
+  return (
+    leftKeys.length === Object.keys(right).length &&
+    leftKeys.every(
+      (key) => Object.hasOwn(right, key) && isSameValue(left[key], right[key]),
+    )
+  )
+}
 
 /**
  * EmbedPDF viewer
@@ -112,15 +170,15 @@ export const PDFViewer = defineComponent({
     const viewerComponent = shallowRef<Component | null>(null)
 
     /**
-     * Key of the viewer instance
+     * Version of the viewer instance
      *
      * The EmbedPDF viewer reads its config once on mount and ignores later
-     * changes, so every config change has to rebuild the viewer. A new key
-     * unmounts the previous instance and mounts a new one.
+     * changes, so a content change unmounts the previous instance and mounts a
+     * new one with the current config.
      *
-     * 查看器实例的 key
+     * 查看器实例的版本
      *
-     * EmbedPDF 查看器只在挂载时读取一次配置，忽略之后的变更，因此每次配置变化都必须重建查看器。新的 key 会卸载旧实例并挂载新实例。
+     * EmbedPDF 查看器只在挂载时读取一次配置，忽略之后的变更，因此内容变化会卸载旧实例并按当前配置挂载新实例。
      */
     const viewerKey = ref(0)
 
@@ -148,17 +206,36 @@ export const PDFViewer = defineComponent({
     // language change, including a change of a nested option
     const viewerConfig = computed(getConfig)
 
-    watch(
-      viewerConfig,
-      () => {
-        // Before the viewer is loaded the first mount already uses the latest
-        // config
-        if (loaded.value) viewerKey.value += 1
-      },
-      { deep: true },
-    )
+    // Snapshot of the config content that the current viewer was created with
+    let appliedConfig: unknown
 
     onMounted(async () => {
+      // The config is only resolved on the client, where the viewer is loaded
+      appliedConfig = cloneValue(viewerConfig.value)
+
+      watch(
+        viewerConfig,
+        () => {
+          const nextConfig = viewerConfig.value
+
+          // Before the viewer is loaded the first mount already uses the latest
+          // config
+          if (!loaded.value) {
+            appliedConfig = cloneValue(nextConfig)
+
+            return
+          }
+
+          // A parent may pass a new config object with the same content on
+          // every render, which must not rebuild the viewer and reset its state
+          if (isSameValue(appliedConfig, nextConfig)) return
+
+          appliedConfig = cloneValue(nextConfig)
+          viewerKey.value += 1
+        },
+        { deep: true },
+      )
+
       // EmbedPDF relies on Canvas, WASM and web worker, which are client only
       const { PDFViewer: EmbedPDFViewer } = await import(
         /* webpackChunkName: "embedpdf" */ '@embedpdf/vue-pdf-viewer'

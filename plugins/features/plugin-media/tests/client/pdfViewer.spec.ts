@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // oxlint-disable vitest/no-hooks -- the EmbedPDF stub must be registered before the component import, and the stubs are restored after the tests
 import type { VueWrapper } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { stubClientDefines, stubModule } from '@vuepress/test-utils'
 import { mountVuePress } from '@vuepress/test-utils/client'
 import {
@@ -16,7 +17,10 @@ import {
 import type { Component } from 'vue'
 import { defineComponent, h, onUnmounted, reactive } from 'vue'
 
-/** Configs that the stub EmbedPDF viewer received, in mount order */
+/**
+ * Snapshots of the configs that the stub EmbedPDF viewer received, in mount
+ * order
+ */
 const configList: Record<string, unknown>[] = []
 
 /** Number of stub viewers that are currently mounted */
@@ -44,7 +48,13 @@ const FakePDFViewer = defineComponent({
   },
 
   setup(props) {
-    configList.push(props.config as Record<string, unknown>)
+    // The real viewer reads the config once, so the stub keeps a snapshot of
+    // what the instance received, which later mutations must not change
+    configList.push(
+      // The config may hold reactive proxies, which `structuredClone()` rejects
+      // oxlint-disable-next-line unicorn/prefer-structured-clone
+      JSON.parse(JSON.stringify(props.config)) as Record<string, unknown>,
+    )
     activeViewers += 1
 
     onUnmounted(() => {
@@ -169,6 +179,32 @@ describe('pdf viewer', () => {
     // The config object is mutated in place, which is what a reactive config
     // object does
     ;(props.config!.theme as { preference: string }).preference = 'dark'
+
+    await vi.waitFor(() => expect(configList).toHaveLength(2))
+
+    // The snapshot of the first viewer is not changed by the later mutation
+    expect(configList[0].theme).toStrictEqual({ preference: 'light' })
+    expect(configList[1].theme).toStrictEqual({ preference: 'dark' })
+  })
+
+  it('should keep the viewer when a new config object has the same content', async () => {
+    const props = reactive<FixtureProps>({
+      src: '/files/a.pdf',
+      config: { theme: { preference: 'light' } },
+    })
+
+    await mountPDFViewer(props)
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+
+    // A parent may create a new object with the same content on every render
+    props.config = { theme: { preference: 'light' } }
+    await flushPromises()
+
+    // The viewer keeps its state instead of being rebuilt
+    expect(configList).toHaveLength(1)
+
+    // An actual change after an ignored one is still detected
+    props.config = { theme: { preference: 'dark' } }
 
     await vi.waitFor(() => expect(configList).toHaveLength(2))
 
