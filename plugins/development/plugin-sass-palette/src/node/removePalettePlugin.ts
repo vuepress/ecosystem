@@ -2,6 +2,9 @@ import type { App, PluginObject } from 'vuepress/core'
 
 import { PLUGIN_NAME } from './utils.js'
 
+const isPalettePlugin = (plugin: PluginObject, id: string): boolean =>
+  plugin.name === PLUGIN_NAME && 'id' in plugin && plugin.id === id
+
 /**
  * Remove sass palette plugin with specific id
  *
@@ -18,12 +21,7 @@ import { PLUGIN_NAME } from './utils.js'
 export const removePalettePlugin = (app: App, id: string): void => {
   const { plugins } = app.pluginApi
 
-  const index = plugins
-    .filter<PluginObject & { id: string }>(
-      (plugin): plugin is PluginObject & { id: string } =>
-        plugin.name === PLUGIN_NAME,
-    )
-    .findIndex((plugin) => plugin.id === id)
+  const index = plugins.findIndex((plugin) => isPalettePlugin(plugin, id))
 
   if (index !== -1) plugins.splice(index, 1)
 }
