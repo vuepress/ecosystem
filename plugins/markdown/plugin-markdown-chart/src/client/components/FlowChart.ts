@@ -53,6 +53,9 @@ export default defineComponent({
 
     let flowchart: Chart | null = null
 
+    let isUnmounted = false
+    let latestRenderId = 0
+
     useEventListener(
       'resize',
       useDebounceFn(() => {
@@ -72,6 +75,9 @@ export default defineComponent({
     )
 
     const destroyFlowChart = (): void => {
+      // Invalidate the in-flight renders: the chart instance they parsed no
+      // longer exists, so they must not draw afterwards.
+      latestRenderId += 1
       flowchart?.clean()
       flowchart = null
     }
@@ -79,9 +85,16 @@ export default defineComponent({
     const renderFlowChart = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      latestRenderId += 1
+      const renderId = latestRenderId
+
       const { parse } = await import(
         /* webpackChunkName: "flowchart" */ 'flowchart.ts'
       )
+
+      // The component may have been unmounted, or a newer render may have been
+      // requested, while the module was loading.
+      if (isUnmounted || renderId !== latestRenderId) return
 
       flowchart = parse(decodeData(code.value))
 
@@ -93,6 +106,10 @@ export default defineComponent({
       // The svg size is calculated from the bounding boxes of the text,
       // so the container must be visible before drawing.
       await nextTick()
+
+      // The component may have been unmounted, or a newer render may have been
+      // requested, while waiting for the container.
+      if (isUnmounted || renderId !== latestRenderId) return
 
       // Draw svg to #id
       flowchart.draw(id, {
@@ -119,7 +136,10 @@ export default defineComponent({
       )
     })
 
-    onUnmounted(destroyFlowChart)
+    onUnmounted(() => {
+      isUnmounted = true
+      destroyFlowChart()
+    })
 
     return (): (VNode | null)[] => [
       loaded.value
