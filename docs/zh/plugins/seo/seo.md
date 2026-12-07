@@ -95,7 +95,7 @@ seoPlugin({
 
 ### robots.txt
 
-插件会在输出目录中写入 `robots.txt`。public 目录中已有的 `robots.txt` 会被保留，包括 [@vuepress/plugin-sitemap](./sitemap.md) 添加的 `Sitemap:` 声明；只有当文件中还没有声明任何 `user-agent` 规则时，才会补充默认的 `User-agent: *` 与 `Disallow:` 规则。
+插件会在输出目录中写入 `robots.txt` 文件。public 目录中已有的 `robots.txt` 会被保留，包括 [@vuepress/plugin-sitemap](./sitemap.md) 添加的 `Sitemap:` 声明；只有当文件中还没有声明任何 `user-agent` 规则时，才会补充默认的 `User-agent: *` 与 `Disallow:` 规则。
 
 ### head 标签 {#head-tags}
 

@@ -125,7 +125,23 @@ describe(generateRobotsTxt, () => {
     await fs.ensureDir(app.dir.public())
     await fs.writeFile(app.dir.public('robots.txt'), content, 'utf-8')
     await fs.ensureDir(app.dir.dest())
-    await fs.copy(app.dir.public('robots.txt'), app.dir.dest('robots.txt'))
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(content)
+
+    app.cleanup()
+  })
+
+  it('should find a user-agent rule after comments and leading whitespace', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const content = '# site rules\n  User-agent : *\nDisallow: /secret/\n'
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('robots.txt'), content, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
 
     await generateRobotsTxt(app)
 

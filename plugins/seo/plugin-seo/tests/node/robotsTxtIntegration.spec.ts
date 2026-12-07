@@ -37,6 +37,31 @@ describe('robots.txt integration with plugin-sitemap', () => {
     app.cleanup()
   })
 
+  it('should keep the sitemap declaration and rules for a case-variant public file', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('Robots.txt'), publicContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    expect(
+      (await fs.readdir(app.dir.dest())).filter(
+        (filename) => filename.toLowerCase() === 'robots.txt',
+      ),
+    ).toStrictEqual(['robots.txt'])
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${publicContent}\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+
   it('should keep the sitemap declaration when seo runs before sitemap', async () => {
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
     const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)

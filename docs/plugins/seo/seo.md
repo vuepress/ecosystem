@@ -95,7 +95,7 @@ For example, if your site is deployed under the `docs` directory of `example.com
 
 ### robots.txt
 
-The plugin writes a `robots.txt` to the output directory. The existing `robots.txt` in the public directory is kept, including the `Sitemap:` declaration added by [@vuepress/plugin-sitemap](./sitemap.md), and the default `User-agent: *` / `Disallow:` rule is only added when the file does not declare any `user-agent` rule yet.
+The plugin writes a `robots.txt` file to the output directory. The existing `robots.txt` in the public directory is kept, including the `Sitemap:` declaration added by [@vuepress/plugin-sitemap](./sitemap.md), and the default `User-agent: *` / `Disallow:` rule is only added when the file does not declare any `user-agent` rule yet.
 
 ### Head Tags
 
