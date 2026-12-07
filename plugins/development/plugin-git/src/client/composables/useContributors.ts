@@ -32,7 +32,7 @@ export const useContributors =
           if (frontmatter.value.contributors === false || !toValue(enabled))
             return []
 
-          return page.value.git.contributors ?? []
+          return page.value.git?.contributors ?? []
         })
       }
     : (): ComputedRef<GitContributorInfo[]> => computed(() => [])

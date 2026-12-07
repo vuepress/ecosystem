@@ -9,6 +9,50 @@ import {
 } from './utils/index.js'
 
 /**
+ * Get the gravatar url of an email
+ *
+ * 获取邮箱的 gravatar 地址
+ *
+ * @param email - The email / 邮箱
+ * @param fallback - The value to hash when the email is empty / 邮箱为空时用于计算哈希的值
+ * @returns The gravatar url / gravatar 地址
+ */
+const getGravatarUrl = (
+  email: string | undefined,
+  fallback = email ?? '',
+): string =>
+  `https://gravatar.com/avatar/${digestSHA256((email?.trim() || fallback).toLowerCase())}?d=retro`
+
+/**
+ * Merge noreply contributors into the contributor with the same name
+ *
+ * 将 noreply 贡献者合并到同名贡献者中
+ *
+ * @param contributors - The contributors / 贡献者列表
+ * @returns The merged contributors / 合并后的贡献者列表
+ */
+const mergeNoreplyContributors = (
+  contributors: GitContributorInfo[],
+): GitContributorInfo[] =>
+  contributors.filter((item, index, self) => {
+    // If one of the contributors is a "noreply" email address, and there's
+    // already a contributor with the same name, it is very likely a duplicate,
+    // so it can be removed.
+    if (/no-?reply/u.test(item.email.split('@')[1])) {
+      const realIndex = self.findIndex(
+        (info, infoIndex) => infoIndex !== index && info.name === item.name,
+      )
+      if (realIndex !== -1) {
+        // Update the "real" contributor to also include the noreply's commits
+        self[realIndex].commits += item.commits
+        return false
+      }
+      return true
+    }
+    return true
+  })
+
+/**
  * Get raw contributors from commits
  *
  * 从提交记录中获取原始贡献者信息
@@ -67,14 +111,16 @@ export const getRawContributors = (
             (item.username
               ? options.avatarPattern?.replace(':username', item.username)
               : null) ??
-            (item.username
+            (gitProvider === 'github' && item.username
               ? `https://avatars.githubusercontent.com/${item.username}?v=4`
-              : `https://gravatar.com/avatar/${digestSHA256(email)}?d=retro`)
+              : getGravatarUrl(email))
         }
 
         const url =
           config?.url ??
-          (item.username ? `https://github.com/${item.username}` : undefined)
+          (gitProvider === 'github' && item.username
+            ? `https://github.com/${item.username}`
+            : undefined)
 
         if (url) item.url = url
 
@@ -83,21 +129,7 @@ export const getRawContributors = (
     }
   }
 
-  return [...contributors.values()].filter((item, index, self) => {
-    // If one of the contributors is a "noreply" email address, and there's
-    // already a contributor with the same name, it is very likely a duplicate,
-    // so it can be removed.
-    if (/no-?reply/u.test(item.email.split('@')[1])) {
-      const realIndex = self.findIndex((info) => info.name === item.name)
-      if (realIndex !== index) {
-        // Update the "real" contributor to also include the noreply's commits
-        self[realIndex].commits += item.commits
-        return false
-      }
-      return true
-    }
-    return true
-  })
+  return mergeNoreplyContributors([...contributors.values()])
 }
 
 /**
@@ -157,7 +189,7 @@ export const resolveContributors = (
             ) ??
             (gitProvider === 'github'
               ? `https://avatars.githubusercontent.com/${contributorInfo.username}?v=4`
-              : `https://gravatar.com/avatar/${digestSHA256(contributorInfo.username)}?d=retro`)
+              : getGravatarUrl(contributorInfo.email, contributorInfo.username))
         }
 
         if (url) result.url = url
