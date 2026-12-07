@@ -6,7 +6,11 @@ import {
   resolveGroupScope,
   resolveScopedLink,
 } from '@vuepress/theme-helper/shared'
-import { isLinkHttp } from 'vuepress/shared'
+import {
+  isLinkHttp,
+  removeEndingSlash,
+  removeLeadingSlash,
+} from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
@@ -538,6 +542,43 @@ const resolveLogo = (config: ThemeConfigInput): ThemeableImage | undefined => {
 }
 
 /**
+ * Expand a classic edit link pattern with the repository options
+ *
+ * The classic theme expands `:repo`, `:branch` and the directory prefix of
+ * `:path` at runtime, while the client only replaces `:path`, so the pattern
+ * has to be expanded before it reaches the client.
+ *
+ * 使用仓库配置展开 classic 的编辑链接模式
+ *
+ * Classic 主题会在运行时展开 `:repo`、`:branch` 以及 `:path` 的目录前缀，而客户端只会替换
+ * `:path`，因此模式需要在传给客户端之前展开。
+ *
+ * @param pattern - The classic edit link pattern / classic 的编辑链接模式
+ * @param docsRepo - The documentation repository / 文档仓库
+ * @param docsBranch - The documentation branch / 文档仓库分支
+ * @param docsDir - The documentation directory / 文档目录
+ * @returns The expanded pattern / 展开后的模式
+ */
+const expandEditLinkPattern = (
+  pattern: string,
+  docsRepo: string,
+  docsBranch?: string,
+  docsDir?: string,
+): string => {
+  const repoLink = isLinkHttp(docsRepo)
+    ? removeEndingSlash(docsRepo)
+    : `https://github.com/${removeEndingSlash(docsRepo)}`
+  const normalizedDir = isNonEmptyString(docsDir)
+    ? `${removeEndingSlash(removeLeadingSlash(docsDir))}/`
+    : ''
+
+  return pattern
+    .replaceAll(':repo', repoLink)
+    .replaceAll(':branch', docsBranch ?? 'main')
+    .replaceAll(':path', `${normalizedDir}:path`)
+}
+
+/**
  * Resolve the edit link option from the classic edit link options
  *
  * The classic theme builds the edit link from the repository options, the
@@ -563,8 +604,14 @@ const resolveEditLink = (
     repo,
   } = config
   const editRepo = docsRepo ?? repo
+  // the classic `editLinkPattern` contains the repository placeholders, which
+  // the client cannot expand, so they are expanded here at build time
+  const classicPattern =
+    isNonEmptyString(editLinkPattern) && isNonEmptyString(editRepo)
+      ? expandEditLinkPattern(editLinkPattern, editRepo, docsBranch, docsDir)
+      : editLinkPattern
   const pattern =
-    editLinkPattern ??
+    classicPattern ??
     (isNonEmptyString(editRepo)
       ? getEditLinkPattern({
           repo: editRepo,
