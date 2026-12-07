@@ -58,11 +58,11 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 
 @`headersOptions` type=GetHeadersOptions default=`{}`
 
-覆盖组件 [headersOptions](#headersoptions-1) Prop 的默认值。
+组件 [headersOptions](#headersoptions-1) Prop 的默认值。你传入的键会覆盖该默认值。
 
 @`renderOptions` type=TocRenderOptions default=`{}`
 
-覆盖组件 [renderOptions](#renderoptions-1) Prop 的默认值。
+组件 [renderOptions](#renderoptions-1) Prop 的默认值。你传入的键会覆盖该默认值。
 
 :::
 
@@ -105,11 +105,11 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 
 自定义标题提取行为。
 
-可用的选项详见 [GetHeadersOptions](../../tools/helper/client.md#getheaders)，它可以通过插件配置项中的 [headersOptions](#headersoptions) 来覆盖。
+可用的选项详见 [GetHeadersOptions](../../tools/helper/client.md#getheaders)，你传入的键会覆盖插件配置项中的 [headersOptions](#headersoptions)，未传入的键保留该配置项的值。
 
 @`renderOptions` type=TocRenderOptions
 
-自定义目录组件渲染行为。它可以通过插件配置项中的 [renderOptions](#renderoptions) 来覆盖。
+自定义目录组件渲染行为。你传入的键会覆盖插件配置项中的 [renderOptions](#renderoptions)，未传入的键保留该配置项的值。
 
 使用默认配置的目录组件的渲染结果类似以下结构：
 
