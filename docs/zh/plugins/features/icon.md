@@ -146,6 +146,13 @@ export default {
 ::fa-regular:heart:: <!-- fa-regular fa-heart -->
 ```
 
+样式也可以作为类名给出，位置不限，同样可以省略 `fa-` 前缀。仅当图标未声明样式时才添加实心样式：
+
+```md
+::fab fa-github:: <!-- fab fa-github -->
+::fa-heart fa-regular:: <!-- fa-regular fa-heart -->
+```
+
 你可以在图标名称后添加其他 fontawesome 支持的类，并用空格分隔，其中 `fa-` 前缀是可选的：
 
 ```md

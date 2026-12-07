@@ -146,6 +146,13 @@ Besides, a three letter prefix, first letter or full class name are also support
 ::fa-regular:heart:: <!-- fa-regular fa-heart -->
 ```
 
+The style can also be given as a class, in any position, where the `fa-` prefix is optional as well. The solid style is only added when the icon does not declare one:
+
+```md
+::fab fa-github:: <!-- fab fa-github -->
+::fa-heart fa-regular:: <!-- fa-regular fa-heart -->
+```
+
 You can add other classes that fontawesome supports after the icon name and split them with a space, where `fa-` prefix is optional:
 
 ```md
