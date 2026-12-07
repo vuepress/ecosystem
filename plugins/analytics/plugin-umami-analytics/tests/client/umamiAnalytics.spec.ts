@@ -4,10 +4,15 @@ import {
   createTestApp,
   stubClientDefines,
 } from '@vuepress/test-utils'
-import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
+import {
+  mountVuePress,
+  renderVuePress,
+  setSsr,
+} from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 
 import umamiClientConfig from '../../src/client/config.js'
+import { useUmamiAnalytics } from '../../src/client/index.js'
 import { umamiAnalyticsPlugin } from '../../src/node/index.js'
 
 const UMM_ID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
@@ -114,5 +119,37 @@ describe('umami analytics client config', () => {
       expect(document.head.querySelector(scriptSelector)).toBeNull()
       expect(tracks).toStrictEqual([])
     })
+  })
+})
+
+describe('umami analytics composable', () => {
+  it('should not touch the DOM when called during SSR', () => {
+    document.head.innerHTML = ''
+    setSsr(true)
+
+    try {
+      useUmamiAnalytics({ id: UMM_ID })
+
+      expect(window.umami).toBeUndefined()
+      expect(document.head.querySelector(scriptSelector)).toBeNull()
+    } finally {
+      setSsr(false)
+      Reflect.deleteProperty(window, 'umami')
+      document.head.innerHTML = ''
+    }
+  })
+
+  it('should inject the tracking script only once when called repeatedly', () => {
+    document.head.innerHTML = ''
+
+    try {
+      useUmamiAnalytics({ id: UMM_ID })
+      useUmamiAnalytics({ id: UMM_ID })
+
+      expect(document.head.querySelectorAll(scriptSelector)).toHaveLength(1)
+    } finally {
+      Reflect.deleteProperty(window, 'umami')
+      document.head.innerHTML = ''
+    }
   })
 })
