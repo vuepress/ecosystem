@@ -213,6 +213,27 @@ const removeTrailingSlashes = (link: string): string => {
 }
 
 /**
+ * Remove the leading and trailing slashes of a directory
+ *
+ * Loops are used instead of a regular expression because the value comes from
+ * the user config and a polynomial regular expression is rejected by CodeQL.
+ *
+ * 移除目录开头和结尾的斜杠
+ *
+ * 使用循环而不是正则表达式，因为该值来自用户配置，多项式正则表达式会被 CodeQL 拒绝。
+ *
+ * @param dir - The directory to normalize / 需要归一化的目录
+ * @returns The normalized directory / 归一化后的目录
+ */
+const trimSlashes = (dir: string): string => {
+  let result = dir
+
+  while (result.startsWith('/')) result = result.slice(1)
+
+  return removeTrailingSlashes(result)
+}
+
+/**
  * Normalize a sidebar item written in the classic theme syntax
  *
  * The link of the item is resolved against the scope of its group, which
@@ -567,7 +588,7 @@ const expandEditLinkPattern = (
   // the classic theme treats an empty branch as unset and normalizes the
   // directory, so `''`, `'/'` and `'docs/'` all produce a valid path prefix
   const branch = isNonEmptyString(docsBranch) ? docsBranch : 'main'
-  const dir = (docsDir ?? '').replaceAll(/^\/+|\/+$/gu, '')
+  const dir = trimSlashes(docsDir ?? '')
 
   return pattern
     .replaceAll(':repo', repoLink)
@@ -615,10 +636,15 @@ const resolveEditLink = (
   const { editLink, editLinkPattern, editLinkText } = config
   // the classic theme reads these options from the merged locale data, so the
   // values of the root config are used when the locale does not define them
-  const docsBranch = config.docsBranch ?? inherited?.docsBranch
-  const docsDir = config.docsDir ?? inherited?.docsDir
-  const docsRepo = config.docsRepo ?? inherited?.docsRepo
-  const repo = config.repo ?? inherited?.repo
+  // an option that the locale defines, even as `null`, overrides the root
+  // value instead of inheriting it
+  const docsBranch =
+    config.docsBranch === undefined ? inherited?.docsBranch : config.docsBranch
+  const docsDir =
+    config.docsDir === undefined ? inherited?.docsDir : config.docsDir
+  const docsRepo =
+    config.docsRepo === undefined ? inherited?.docsRepo : config.docsRepo
+  const repo = config.repo === undefined ? inherited?.repo : config.repo
   const editRepo = docsRepo ?? repo
   // the classic `editLinkPattern` contains the repository placeholders, which
   // the client cannot expand, so they are expanded here at build time

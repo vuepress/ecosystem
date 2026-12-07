@@ -323,6 +323,38 @@ describe(normalizeThemeConfig, () => {
       })
     })
 
+    it('should let the classic edit link options of a locale override the root ones', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': {
+            docsBranch: 'master',
+            docsRepo: 'https://gitlab.com/owner/name',
+            editLinkPattern: ':repo/edit/:branch/:path',
+          },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      expect(normalized.locales?.['/zh/']?.editLink).toStrictEqual({
+        pattern: 'https://gitlab.com/owner/name/edit/master/:path',
+      })
+    })
+
+    it('should not inherit the root repository when a locale defines it as null', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': { repo: null },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      // the locale overrides the root repository, so no default edit link is
+      // generated with the repository of the root config
+      expect(normalized.locales?.['/zh/']?.editLink).toBeUndefined()
+    })
+
     it('should keep the classic edit link pattern without a repository', () => {
       expect(
         normalize({ editLinkPattern: ':repo/edit/:branch/:path' }).editLink,
