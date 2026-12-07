@@ -16,7 +16,7 @@ import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
 import type { ClientConfig } from 'vuepress/client'
 
-import { useMediumZoom } from '../../src/client/composables/index.js'
+import type { MediumZoomPluginOptions } from '../../src/node/index.js'
 import { mediumZoomPlugin } from '../../src/node/index.js'
 
 interface ZoomMock {
@@ -37,56 +37,92 @@ vi.mock(
     }) as unknown as Partial<{ default: typeof mediumZoomDefault }>,
 )
 
-/** Probe that renders whether the composable returned a zoom instance */
-const ZoomProbe: Component = defineComponent({
-  name: 'ZoomProbe',
-  setup() {
-    const zoom = useMediumZoom()
+interface LoadedClient {
+  clientConfig: ClientConfig
+  mediumZoom: Mock<() => ZoomMock>
+  mountVuePress: typeof mountVuePressFn
+  renderVuePress: typeof renderVuePressFn
+  /** Probe that renders whether the composable resolved a zoom instance */
+  zoomProbe: Component
+}
 
-    return () => h('div', { class: 'zoom-probe' }, zoom ? 'instance' : 'null')
-  },
-})
+const withZoomOptions: MediumZoomPluginOptions = {
+  selector: 'img.zoomable',
+  zoomOptions: { margin: 10 },
+}
 
-let clientConfig: ClientConfig
-let mountVuePress: typeof mountVuePressFn
-let renderVuePress: typeof renderVuePressFn
-let mediumZoom: Mock<() => ZoomMock>
+const withEmptySelector: MediumZoomPluginOptions = { selector: '' }
 
-let setupPromise: Promise<void> | undefined
+const loadedClients = new Map<string, Promise<LoadedClient>>()
 
-/** Create the test app and load the client modules once for the suite */
-const setup = async (): Promise<void> => {
-  setupPromise ??= (async (): Promise<void> => {
-    const app = await createTestApp({
-      plugins: [
-        mediumZoomPlugin({
-          selector: 'img.zoomable',
-          zoomOptions: { margin: 10 },
-        }),
-      ],
+const createClient = async (
+  options: MediumZoomPluginOptions,
+): Promise<LoadedClient> => {
+  const app = await createTestApp({ plugins: [mediumZoomPlugin(options)] })
+  const restore = stubClientDefines(await collectClientDefines(app))
+
+  // The client config reads the defines at module scope, so everything that
+  // depends on it must be imported after the defines are stubbed.
+  vi.resetModules()
+
+  try {
+    const { mountVuePress, renderVuePress } =
+      await import('@vuepress/test-utils/client')
+    const { default: clientConfig } = await import('../../src/client/config.js')
+    const { useMediumZoom } =
+      await import('../../src/client/composables/index.js')
+    const { default: mediumZoom } = await import('medium-zoom')
+
+    // The probe has to use the composable of the same module generation as the
+    // client config, otherwise it injects with a different injection key.
+    const zoomProbe: Component = defineComponent({
+      name: 'ZoomProbe',
+      setup() {
+        const zoom = useMediumZoom()
+
+        return () =>
+          h('div', { class: 'zoom-probe' }, zoom ? 'instance' : 'null')
+      },
     })
 
-    stubClientDefines(await collectClientDefines(app))
+    return {
+      clientConfig,
+      mediumZoom: mediumZoom as unknown as Mock<() => ZoomMock>,
+      mountVuePress,
+      renderVuePress,
+      zoomProbe,
+    }
+  } finally {
+    restore()
+  }
+}
 
-    // The client config reads the defines at module scope, so everything that
-    // depends on it must be imported after the defines are stubbed.
-    vi.resetModules()
+/**
+ * Load the client modules once per option set, sharing the module registry
+ *
+ * @param options - Plugin options to resolve the client config with /
+ *   用于解析客户端配置的插件选项
+ * @returns The loaded client modules / 加载好的客户端模块
+ */
+const loadClient = (
+  options: MediumZoomPluginOptions,
+): Promise<LoadedClient> => {
+  const key = JSON.stringify(options)
+  let client = loadedClients.get(key)
 
-    const testUtils = await import('@vuepress/test-utils/client')
+  if (!client) {
+    client = createClient(options)
+    loadedClients.set(key, client)
+  }
 
-    ;({ mountVuePress, renderVuePress } = testUtils)
-    clientConfig = (await import('../../src/client/config.js')).default
-    mediumZoom = (await import('medium-zoom')).default as unknown as Mock<
-      () => ZoomMock
-    >
-  })()
-
-  await setupPromise
+  return client
 }
 
 describe('medium zoom client config', () => {
   it('should create the zoom instance with the resolved zoom options', async () => {
-    await setup()
+    const { clientConfig, mediumZoom, mountVuePress } =
+      await loadClient(withZoomOptions)
+
     mediumZoom.mockClear()
 
     await mountVuePress({ clientConfigs: [clientConfig], content: '<p>hi</p>' })
@@ -96,7 +132,8 @@ describe('medium zoom client config', () => {
   })
 
   it('should refresh the zoom with the resolved selector', async () => {
-    await setup()
+    const { clientConfig, mediumZoom, mountVuePress } =
+      await loadClient(withZoomOptions)
 
     await mountVuePress({ clientConfigs: [clientConfig], content: '<p>hi</p>' })
     await flushPromises()
@@ -109,8 +146,22 @@ describe('medium zoom client config', () => {
     expect(zoom.attach).toHaveBeenCalledWith('img.zoomable')
   })
 
+  it('should provide the zoom instance to the composable', async () => {
+    const { clientConfig, mountVuePress, zoomProbe } =
+      await loadClient(withZoomOptions)
+
+    const wrapper = await mountVuePress({
+      clientConfigs: [clientConfig],
+      rootComponent: zoomProbe,
+    })
+
+    expect(wrapper.find('.zoom-probe').text()).toBe('instance')
+  })
+
   it('should not create a zoom instance in SSR', async () => {
-    await setup()
+    const { clientConfig, mediumZoom, renderVuePress } =
+      await loadClient(withZoomOptions)
+
     mediumZoom.mockClear()
 
     const html = await renderVuePress({
@@ -123,18 +174,19 @@ describe('medium zoom client config', () => {
   })
 
   it('should return null from the composable in SSR', async () => {
-    await setup()
+    const { clientConfig, renderVuePress, zoomProbe } =
+      await loadClient(withZoomOptions)
 
     const html = await renderVuePress({
       clientConfigs: [clientConfig],
-      rootComponent: ZoomProbe,
+      rootComponent: zoomProbe,
     })
 
     expect(html).toContain('>null<')
   })
 
   it('should throw when the composable is used without a provider', async () => {
-    await setup()
+    const { mountVuePress, zoomProbe } = await loadClient(withZoomOptions)
 
     // Vue warns about the missing injection while the failed setup makes it
     // warn about the missing render function as well, so keep both out of the
@@ -142,7 +194,7 @@ describe('medium zoom client config', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     try {
-      await expect(mountVuePress({ rootComponent: ZoomProbe })).rejects.toThrow(
+      await expect(mountVuePress({ rootComponent: zoomProbe })).rejects.toThrow(
         'useMediumZoom() is called without provider.',
       )
 
@@ -154,5 +206,43 @@ describe('medium zoom client config', () => {
     } finally {
       warn.mockRestore()
     }
+  })
+})
+
+describe('medium zoom client config with an empty selector', () => {
+  it('should mount without creating a zoom instance', async () => {
+    const { clientConfig, mediumZoom, mountVuePress } =
+      await loadClient(withEmptySelector)
+
+    mediumZoom.mockClear()
+
+    const wrapper = await mountVuePress({
+      clientConfigs: [clientConfig],
+      content: '<p>hi</p>',
+    })
+
+    expect(wrapper.html()).toContain('hi')
+    expect(mediumZoom).not.toHaveBeenCalled()
+  })
+
+  it('should not throw on content updates', async () => {
+    const { clientConfig, mountVuePress } = await loadClient(withEmptySelector)
+
+    const wrapper = await mountVuePress({
+      clientConfigs: [clientConfig],
+      content: '<p>hi</p>',
+      routes: {
+        '/other/': {
+          component: defineComponent({
+            setup: () => (): ReturnType<typeof h> => h('p', 'other'),
+          }),
+        },
+      },
+    })
+
+    await wrapper.vm.$router.push('/other/')
+    await flushPromises()
+
+    expect(wrapper.html()).toContain('other')
   })
 })
