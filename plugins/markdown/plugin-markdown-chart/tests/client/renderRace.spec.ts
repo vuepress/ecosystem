@@ -6,7 +6,9 @@ import { nextTick } from 'vue'
 
 import ChartJS from '../../src/client/components/ChartJS.js'
 import ECharts from '../../src/client/components/ECharts.js'
+import FlowChart from '../../src/client/components/FlowChart.js'
 import MarkMap from '../../src/client/components/MarkMap.js'
+import Mermaid from '../../src/client/components/Mermaid.js'
 
 // the components expect compressed data, as the markdown-it extensions encode it
 const CONFIG = encodeData('{}')
@@ -64,6 +66,29 @@ const mocks = vi.hoisted(() => {
     }
   }
 
+  const flowchartChart = {
+    clean: vi.fn<() => void>(),
+    draw: vi.fn<(id: string, options: unknown) => void>(),
+  }
+
+  const flowchartParse = vi.fn<(code: string) => typeof flowchartChart>(
+    () => flowchartChart,
+  )
+
+  const mermaidInitialize = vi.fn<(options: unknown) => void>()
+
+  const mermaidRenderCalls: Deferred<{ svg: string }>[] = []
+
+  const mermaidRender = vi.fn<
+    (id: string, code: string) => Promise<{ svg: string }>
+  >(() => {
+    const deferred = createDeferred<{ svg: string }>()
+
+    mermaidRenderCalls.push(deferred)
+
+    return deferred.promise
+  })
+
   return {
     chartJs: ChartJsMock,
     chartJsConstructions,
@@ -72,7 +97,14 @@ const mocks = vi.hoisted(() => {
     createDeferred,
     echarts: createDeferred(),
     echartsInit,
+    flowchart: createDeferred(),
+    flowchartChart,
+    flowchartParse,
     markmapCreate,
+    mermaid: createDeferred(),
+    mermaidInitialize,
+    mermaidRender,
+    mermaidRenderCalls,
     parse: createDeferred(),
     toolbar: createDeferred(),
     view: createDeferred(),
@@ -98,6 +130,10 @@ vi.mock('chart.js/auto', () => mocks.chartjs.promise)
 // oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('echarts', () => mocks.echarts.promise)
 // oxlint-disable-next-line vitest/prefer-import-in-mock
+vi.mock('flowchart.ts', () => mocks.flowchart.promise)
+// oxlint-disable-next-line vitest/prefer-import-in-mock
+vi.mock('mermaid', () => mocks.mermaid.promise)
+// oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('vuepress/client', () => ({
   onContentUpdated: (listener: (reason: string) => unknown): void => {
     mocks.contentUpdatedCallbacks.add(listener)
@@ -119,10 +155,23 @@ const resetMocks = (): void => {
   mocks.toolbar = mocks.createDeferred()
   mocks.echarts = mocks.createDeferred()
   mocks.chartjs = mocks.createDeferred()
+  mocks.flowchart = mocks.createDeferred()
+  mocks.mermaid = mocks.createDeferred()
   mocks.contentUpdatedCallbacks.clear()
   mocks.markmapCreate.mockClear()
   mocks.echartsInit.mockClear()
   mocks.chartJsConstructions.length = 0
+  mocks.flowchartChart.clean.mockClear()
+  mocks.flowchartChart.draw.mockClear()
+  mocks.flowchartParse.mockClear()
+  mocks.mermaidInitialize.mockClear()
+  mocks.mermaidRender.mockClear()
+  mocks.mermaidRenderCalls.length = 0
+
+  // A preview overlay is appended to the body, outliving the mounted component
+  document.querySelectorAll('.mermaid-preview').forEach((element) => {
+    element.remove()
+  })
 }
 
 /**
@@ -166,6 +215,46 @@ const resolveEChartsModules = (): void => {
  */
 const resolveChartJsModules = (): void => {
   mocks.chartjs.resolve({ default: mocks.chartJs })
+}
+
+/**
+ * Resolve the deferred flowchart module
+ *
+ * 让延迟的 flowchart 模块完成加载
+ *
+ * @returns Nothing / 无返回值
+ */
+const resolveFlowchartModules = (): void => {
+  mocks.flowchart.resolve({ parse: mocks.flowchartParse })
+}
+
+/**
+ * Resolve the deferred mermaid module
+ *
+ * 让延迟的 mermaid 模块完成加载
+ *
+ * @returns Nothing / 无返回值
+ */
+const resolveMermaidModules = (): void => {
+  mocks.mermaid.resolve({
+    default: {
+      initialize: mocks.mermaidInitialize,
+      render: mocks.mermaidRender,
+    },
+  })
+}
+
+/**
+ * Resolve one pending `mermaid.render()` call
+ *
+ * 让一次待完成的 `mermaid.render()` 调用返回
+ *
+ * @param index - The index of the call / 调用序号
+ * @param svg - The svg to return / 要返回的 svg
+ * @returns Nothing / 无返回值
+ */
+const resolveMermaidRender = (index: number, svg: string): void => {
+  mocks.mermaidRenderCalls[index]?.resolve({ svg })
 }
 
 /**
@@ -286,6 +375,186 @@ describe('chart.js render race', () => {
     await flushPromises()
 
     expect(mocks.chartJsConstructions).toHaveLength(1)
+
+    wrapper.unmount()
+  })
+})
+
+describe('flowchart render race', () => {
+  it('should not parse or draw the chart when the component is unmounted during the import', async () => {
+    resetMocks()
+
+    const wrapper = mount(FlowChart, { props: { code: CONTENT } })
+
+    fireContentUpdated()
+    wrapper.unmount()
+
+    resolveFlowchartModules()
+    await flushPromises()
+
+    expect(mocks.flowchartParse).not.toHaveBeenCalled()
+    expect(mocks.flowchartChart.draw).not.toHaveBeenCalled()
+  })
+
+  it('should draw the chart against the container when it stays mounted', async () => {
+    resetMocks()
+
+    const wrapper = mount(FlowChart, { props: { code: CONTENT } })
+
+    fireContentUpdated()
+    resolveFlowchartModules()
+    await flushPromises()
+
+    expect(mocks.flowchartParse).toHaveBeenCalledTimes(1)
+    expect(mocks.flowchartChart.draw).toHaveBeenCalledTimes(1)
+    expect(mocks.flowchartChart.draw.mock.calls[0]?.[0]).toBe(
+      wrapper.find('.flowchart-wrapper').attributes('id'),
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should only draw the latest render request', async () => {
+    resetMocks()
+
+    const wrapper = mount(FlowChart, { props: { code: CONTENT } })
+
+    // two updates arrive while the module is still loading
+    fireContentUpdated()
+    fireContentUpdated()
+
+    resolveFlowchartModules()
+    await flushPromises()
+
+    expect(mocks.flowchartParse).toHaveBeenCalledTimes(1)
+    expect(mocks.flowchartChart.draw).toHaveBeenCalledTimes(1)
+
+    wrapper.unmount()
+  })
+
+  it('should not draw the chart when the component is unmounted between parsing and drawing', async () => {
+    resetMocks()
+
+    const wrapper = mount(FlowChart, { props: { code: CONTENT } })
+
+    mocks.flowchartParse.mockImplementationOnce(() => {
+      // the chart waits for the next tick before drawing, so unmounting while
+      // it is being parsed simulates an unmount during that wait
+      wrapper.unmount()
+
+      return mocks.flowchartChart
+    })
+
+    fireContentUpdated()
+    resolveFlowchartModules()
+    await flushPromises()
+
+    expect(mocks.flowchartParse).toHaveBeenCalledTimes(1)
+    expect(mocks.flowchartChart.draw).not.toHaveBeenCalled()
+  })
+})
+
+describe('mermaid render race', () => {
+  it('should not render the diagram when the component is unmounted during the import', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+    wrapper.unmount()
+
+    resolveMermaidModules()
+    await flushPromises()
+
+    expect(mocks.mermaidRender).not.toHaveBeenCalled()
+  })
+
+  it('should render the diagram when it stays mounted', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+    resolveMermaidModules()
+    await flushPromises()
+
+    expect(mocks.mermaidRender).toHaveBeenCalledTimes(1)
+    expect(mocks.mermaidRender.mock.calls[0]?.[1]).toBe('# Root')
+
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-content svg').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('should only apply the latest render result', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+    resolveMermaidModules()
+    await flushPromises()
+
+    // a code update arrives while the first render is still in progress
+    await wrapper.setProps({ code: encodeData('graph LR') })
+    await flushPromises()
+
+    expect(mocks.mermaidRender).toHaveBeenCalledTimes(2)
+
+    resolveMermaidRender(1, '<svg id="latest-diagram"></svg>')
+    await flushPromises()
+
+    resolveMermaidRender(0, '<svg id="stale-diagram"></svg>')
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-content').html()).toContain('latest-diagram')
+    expect(wrapper.find('.mermaid-content').html()).not.toContain(
+      'stale-diagram',
+    )
+
+    wrapper.unmount()
+  })
+})
+
+describe('mermaid preview', () => {
+  it('should remove the preview overlay on unmount', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+    resolveMermaidModules()
+    await flushPromises()
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
+    await flushPromises()
+
+    await wrapper.find('.preview-button').trigger('click')
+
+    expect(document.querySelector('.mermaid-preview')).not.toBeNull()
+
+    wrapper.unmount()
+
+    expect(document.querySelector('.mermaid-preview')).toBeNull()
+  })
+
+  it('should close the preview overlay on click', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+    resolveMermaidModules()
+    await flushPromises()
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
+    await flushPromises()
+
+    await wrapper.find('.preview-button').trigger('click')
+    document.querySelector<HTMLElement>('.mermaid-preview')?.click()
+
+    expect(document.querySelector('.mermaid-preview')).toBeNull()
 
     wrapper.unmount()
   })
