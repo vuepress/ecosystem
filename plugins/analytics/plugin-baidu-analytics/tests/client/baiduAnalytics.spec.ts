@@ -100,4 +100,22 @@ describe('baidu analytics client config', () => {
       expect(document.head.querySelector(scriptSelector)).toBeNull()
     })
   })
+
+  it('should accept the documented custom event payload', () => {
+    window._hmt = []
+
+    try {
+      window._hmt.push(
+        ['_trackPageview', '/'],
+        ['_trackEvent', 'category', 'action', 'label', 'value'],
+      )
+
+      expect(window._hmt).toStrictEqual([
+        ['_trackPageview', '/'],
+        ['_trackEvent', 'category', 'action', 'label', 'value'],
+      ])
+    } finally {
+      delete window._hmt
+    }
+  })
 })

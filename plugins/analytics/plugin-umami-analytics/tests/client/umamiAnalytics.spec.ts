@@ -152,4 +152,24 @@ describe('umami analytics composable', () => {
       document.head.innerHTML = ''
     }
   })
+
+  it('should stay idempotent for an id that is not a plain attribute value', () => {
+    const id = 'a"b'
+    document.head.innerHTML = ''
+
+    try {
+      useUmamiAnalytics({ id })
+      useUmamiAnalytics({ id })
+
+      const scripts = document.head.querySelectorAll<HTMLScriptElement>(
+        'script[data-website-id]',
+      )
+
+      expect(scripts).toHaveLength(1)
+      expect(scripts[0]?.dataset.websiteId).toBe(id)
+    } finally {
+      Reflect.deleteProperty(window, 'umami')
+      document.head.innerHTML = ''
+    }
+  })
 })

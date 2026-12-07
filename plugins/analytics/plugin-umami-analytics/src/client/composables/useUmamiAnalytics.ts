@@ -26,8 +26,15 @@ export const useUmamiAnalytics = ({
   if (__VUEPRESS_SSR__) return
 
   // avoid duplicated import: `window.umami` is only set after the script is
-  // executed, so the injected script tag has to be checked as well
-  if (window.umami || document.querySelector(`script[data-website-id="${id}"]`))
+  // executed, so the injected script tags have to be checked as well
+  const injectedScripts = document.querySelectorAll<HTMLScriptElement>(
+    'script[data-website-id]',
+  )
+
+  if (
+    window.umami ||
+    [...injectedScripts].some(({ dataset }) => dataset.websiteId === id)
+  )
     return
 
   const script = document.createElement('script')
