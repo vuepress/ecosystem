@@ -76,6 +76,33 @@ export const isIconifySetInstalled = (prefix: string): boolean =>
   isModuleInstalled(`${getIconifySetPackage(prefix)}/package.json`)
 
 /**
+ * Get the default prefix of the Iconify icons from the value of the `prefix`
+ * option
+ *
+ * 从 `prefix` 选项的值中获取 Iconify 图标的默认前缀
+ *
+ * The trailing colons are stripped, as the prefix may also be written with
+ * them, e.g. `mdi:`. The trailing colons are scanned backwards instead of using
+ * a regular expression, as a trailing colon pattern backtracks on a long
+ * string.
+ *
+ * 末尾的冒号会被移除，因为前缀也可以带冒号书写，例如 `mdi:`。这里通过反向扫描实现，而非使用会在长字符串上回溯的正则。
+ *
+ * @param prefix - Value of the `prefix` option / `prefix` 选项的值
+ * @returns Default prefix, `undefined` when it is not given / 默认前缀，未提供时为
+ *   `undefined`
+ */
+export const normalizeIconifyPrefix = (prefix?: string): string | undefined => {
+  if (!prefix) return prefix
+
+  let end = prefix.length
+
+  while (end > 0 && prefix[end - 1] === ':') end -= 1
+
+  return prefix.slice(0, end)
+}
+
+/**
  * Parse an icon written in markdown syntax
  *
  * 解析 Markdown 语法中的图标

@@ -79,6 +79,15 @@ describe(prepareIconifyEntry, () => {
     expect(getAppOutput(app)).toContain('"home"')
   })
 
+  it('should strip the trailing colons of the `prefix` option', async () => {
+    const app = createApp([{ contentRendered: '<VPIcon icon="home" />' }])
+
+    await prepareIconifyEntry(app, { offline: true, prefix: 'mdi::' })
+
+    expect(getAppOutput(app)).toContain('"prefix":"mdi"')
+    expect(getAppOutput(app)).toContain('"home"')
+  })
+
   it('should merge the icons of the scanner', async () => {
     const app = createApp([{ contentRendered: '<VPIcon icon="mdi:home" />' }])
 

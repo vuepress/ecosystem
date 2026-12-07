@@ -7,6 +7,7 @@ import {
   ICONIFY_ICON,
   isIconifyInstalled,
   isIconifySetInstalled,
+  normalizeIconifyPrefix,
   parseIconifyIcon,
 } from './getIconifyOffline.js'
 import { getIconsToBundle } from './getIconsToBundle.js'
@@ -31,7 +32,7 @@ export const prepareIconifyEntry = async (
   app: App,
   options: IconPluginOptions,
 ): Promise<string> => {
-  const defaultPrefix = options.prefix?.replace(/:+$/u, '')
+  const defaultPrefix = normalizeIconifyPrefix(options.prefix)
 
   if (!isIconifyInstalled()) {
     throw new Error(

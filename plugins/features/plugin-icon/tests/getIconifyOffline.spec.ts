@@ -7,6 +7,7 @@ import {
   getUsedIconSet,
   isIconifyInstalled,
   isIconifySetInstalled,
+  normalizeIconifyPrefix,
   parseIconifyIcon,
 } from '../src/node/getIconifyOffline.js'
 
@@ -54,6 +55,37 @@ describe(isIconifySetInstalled, () => {
   })
 })
 
+describe(normalizeIconifyPrefix, () => {
+  it('should strip the trailing colons of the prefix', () => {
+    expect(normalizeIconifyPrefix('mdi:')).toBe('mdi')
+    expect(normalizeIconifyPrefix('mdi::')).toBe('mdi')
+    expect(normalizeIconifyPrefix(':mdi:')).toBe(':mdi')
+    expect(normalizeIconifyPrefix('mdi:x:')).toBe('mdi:x')
+  })
+
+  it('should keep the prefix that has no trailing colon', () => {
+    expect(normalizeIconifyPrefix('mdi')).toBe('mdi')
+    expect(normalizeIconifyPrefix(':mdi')).toBe(':mdi')
+  })
+
+  it('should handle a missing and an empty prefix', () => {
+    expect(normalizeIconifyPrefix()).toBeUndefined()
+    expect(normalizeIconifyPrefix('')).toBe('')
+    expect(normalizeIconifyPrefix(':')).toBe('')
+  })
+
+  it('should strip a pathological prefix in linear time', () => {
+    // a trailing colon pattern backtracks quadratically on this input
+    const prefix = `${':'.repeat(50_000)}x`
+    const start = performance.now()
+
+    expect(normalizeIconifyPrefix(prefix)).toBe(prefix)
+    expect(normalizeIconifyPrefix(':'.repeat(50_000))).toBe('')
+
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+})
+
 describe(parseIconifyIcon, () => {
   it('should parse an icon with a prefix', () => {
     expect(parseIconifyIcon('mdi:home')).toStrictEqual({
@@ -98,6 +130,34 @@ describe(parseIconifyIcon, () => {
       type: 'unresolved',
     })
     expect(parseIconifyIcon('', 'mdi')).toStrictEqual({ type: 'unresolved' })
+  })
+
+  it('should keep the empty and the extra segments of an icon', () => {
+    // an empty name is unresolved, even when a default prefix is given
+    expect(parseIconifyIcon('mdi::home', 'lucide')).toStrictEqual({
+      type: 'unresolved',
+    })
+    // an empty prefix falls back to the default prefix
+    expect(parseIconifyIcon(':home', 'mdi')).toStrictEqual({
+      type: 'icon',
+      name: 'home',
+      prefix: 'mdi',
+    })
+    // the segments after the name are ignored
+    expect(parseIconifyIcon('mdi:home:extra')).toStrictEqual({
+      type: 'icon',
+      name: 'home',
+      prefix: 'mdi',
+    })
+  })
+
+  it('should parse a pathological icon in linear time', () => {
+    const icon = ':'.repeat(50_000)
+    const start = performance.now()
+
+    expect(parseIconifyIcon(icon, 'mdi')).toStrictEqual({ type: 'unresolved' })
+
+    expect(performance.now() - start).toBeLessThan(100)
   })
 })
 
