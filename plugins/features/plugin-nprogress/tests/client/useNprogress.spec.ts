@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createTestClient } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
+import { NavigationFailureType } from 'vue-router'
 
 import nprogressClientConfig from '../../src/client/config.js'
 import { nprogress } from '../../src/client/nprogress.js'
@@ -22,7 +23,7 @@ const setup = async (): Promise<{
     clientConfigs: [nprogressClientConfig],
     content: 'home',
     page: { path: '/' },
-    routes: { '/guide/': {} },
+    routes: { '/api/': {}, '/guide/': {} },
   })
   const wrapper = await client.mount()
 
@@ -38,6 +39,24 @@ const setup = async (): Promise<{
       nprogress.percent = null
     },
   }
+}
+
+/**
+ * Create a promise with an external resolve function
+ *
+ * @returns The promise and its resolve function
+ */
+const createGate = (): {
+  gate: Promise<void>
+  open: () => void
+} => {
+  let open = (): void => {}
+
+  const gate = new Promise<void>((resolve) => {
+    open = resolve
+  })
+
+  return { gate, open }
 }
 
 describe('nprogress client config', () => {
@@ -103,6 +122,151 @@ describe('nprogress client config', () => {
       await client.router.push('/guide/')
 
       expect(startSpy).toHaveBeenCalledTimes(2)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should not finish the bar of a newer navigation when an older one is cancelled', async () => {
+    const { client, doneSpy, startSpy, unmount } = await setup()
+
+    try {
+      const slowGate = createGate()
+      const slowEntered = createGate()
+      const newGate = createGate()
+      const newEntered = createGate()
+
+      const gates = new Map([
+        ['/guide/', { entered: slowEntered, gate: slowGate }],
+        ['/api/', { entered: newEntered, gate: newGate }],
+      ])
+
+      client.router.beforeEach(async (to) => {
+        const navigation = gates.get(to.path)
+
+        navigation?.entered.open()
+        await navigation?.gate.gate
+      })
+
+      const slowNavigation = client.router.push('/guide/')
+
+      await slowEntered.gate
+
+      const newNavigation = client.router.push('/api/')
+
+      await newEntered.gate
+
+      // The newer navigation cancels the older one
+      slowGate.open()
+      await slowNavigation
+
+      // The newer navigation is still pending, so its bar must keep running
+      expect(startSpy).toHaveBeenCalledWith()
+      expect(doneSpy).not.toHaveBeenCalled()
+      expect(nprogress.isStarted()).toBe(true)
+
+      newGate.open()
+      await newNavigation
+
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+      expect(nprogress.isStarted()).toBe(false)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should finish the bar and not mark the page as loaded when a navigation is aborted', async () => {
+    const { client, doneSpy, startSpy, unmount } = await setup()
+
+    try {
+      const unregister = client.router.beforeEach(() => false)
+
+      const aborted = await client.router.push('/guide/')
+
+      expect(aborted?.type).toBe(NavigationFailureType.aborted)
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+      expect(nprogress.isStarted()).toBe(false)
+
+      unregister()
+
+      // The aborted navigation did not load the page
+      await client.router.push('/guide/')
+
+      expect(startSpy).toHaveBeenCalledTimes(2)
+      expect(doneSpy).toHaveBeenCalledTimes(2)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should ignore a duplicated navigation', async () => {
+    const { client, doneSpy, startSpy, unmount } = await setup()
+
+    try {
+      await client.router.push('/guide/')
+
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+
+      const duplicated = await client.router.push('/guide/')
+
+      expect(duplicated?.type).toBe(NavigationFailureType.duplicated)
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should finish the bar when a duplicated navigation cancels a pending one', async () => {
+    const { client, doneSpy, unmount } = await setup()
+
+    try {
+      const slowGate = createGate()
+      const slowEntered = createGate()
+
+      client.router.beforeEach(async () => {
+        slowEntered.open()
+        await slowGate.gate
+      })
+
+      const slowNavigation = client.router.push('/guide/')
+
+      await slowEntered.gate
+
+      // Pushing the current page is a duplicated navigation, and it cancels
+      // the pending navigation
+      const duplicated = await client.router.push('/')
+
+      expect(duplicated?.type).toBe(NavigationFailureType.duplicated)
+
+      slowGate.open()
+      await slowNavigation
+
+      // No navigation is pending anymore, so the bar must be finished
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+      expect(nprogress.isStarted()).toBe(false)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should finish the bar when a navigation fails with an error', async () => {
+    const { client, doneSpy, startSpy, unmount } = await setup()
+
+    try {
+      client.router.beforeEach(() => {
+        throw new Error('navigation failed')
+      })
+
+      await expect(client.router.push('/guide/')).rejects.toThrow(
+        'navigation failed',
+      )
+
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+      expect(nprogress.isStarted()).toBe(false)
     } finally {
       unmount()
     }
