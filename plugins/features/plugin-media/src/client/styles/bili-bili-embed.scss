@@ -1,15 +1,33 @@
-.vp-bilibili-desc a {
-  @media print {
-    display: block;
+.vp-bilibili {
+  position: relative;
+  margin-block: 8px;
+
+  .vp-bilibili-desc a {
+    @media print {
+      display: block;
+    }
   }
-}
 
-.vp-bilibili-iframe {
-  margin: 8px 0;
-  border: none;
-  border-radius: 8px;
+  .vp-bilibili-iframe {
+    display: block;
 
-  @media print {
-    display: none;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 8px;
+
+    @media print {
+      display: none;
+    }
+  }
+
+  .vp-bilibili-loading {
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+
+    pointer-events: none;
   }
 }

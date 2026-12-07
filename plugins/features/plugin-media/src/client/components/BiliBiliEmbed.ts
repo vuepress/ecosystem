@@ -12,6 +12,8 @@ const BILIBILI_PLAYER_LINK = 'https://player.bilibili.com/player.html'
 export const BiliBiliEmbed = defineComponent({
   name: 'BiliBiliEmbed',
 
+  inheritAttrs: false,
+
   props: {
     /**
      * BiliBili video id
@@ -99,8 +101,8 @@ export const BiliBiliEmbed = defineComponent({
     autoplay: Boolean,
   },
 
-  setup(props) {
-    const { el, width, height, resize } = useSize<HTMLIFrameElement>(props)
+  setup(props, { attrs }) {
+    const { el, width, height, resize } = useSize<HTMLDivElement>(props)
 
     const loaded = ref(false)
 
@@ -118,32 +120,47 @@ export const BiliBiliEmbed = defineComponent({
           : null
     })
 
-    return (): (VNode | null)[] =>
-      videoLink.value
-        ? [
-            h(
-              'div',
-              { class: 'vp-bilibili-desc' },
-              h('a', { class: 'sr-only', href: videoLink.value }, props.title),
-            ),
-            h('iframe', {
-              ref: el,
-              // Tip: `https://www.bilibili.com/blackboard/newplayer.html?bvid=${props.bvid}&as_wide=1&page=1` only support whitelist sites now
-              src: videoLink.value,
-              title: props.title,
-              class: 'vp-bilibili-iframe',
-              allow: videoIframeAllow,
-              style: {
-                width: width.value,
-                height: loaded.value ? height.value : 0,
-              },
-              onLoad: () => {
-                loaded.value = true
-                resize()
-              },
-            }),
-            loaded.value ? null : h(LoadingIcon),
-          ]
-        : []
+    return (): VNode =>
+      h(
+        'div',
+        {
+          ...attrs,
+          ref: el,
+          class: ['vp-bilibili', attrs.class],
+          style: [{ width: width.value, height: height.value }, attrs.style],
+        },
+        videoLink.value
+          ? [
+              h(
+                'div',
+                { class: 'vp-bilibili-desc' },
+                h(
+                  'a',
+                  { class: 'sr-only', href: videoLink.value },
+                  props.title,
+                ),
+              ),
+              h('iframe', {
+                // Tip: `https://www.bilibili.com/blackboard/newplayer.html?bvid=${props.bvid}&as_wide=1&page=1` only support whitelist sites now
+                src: videoLink.value,
+                title: props.title,
+                class: 'vp-bilibili-iframe',
+                allow: videoIframeAllow,
+                loading: 'lazy',
+                onLoad: () => {
+                  loaded.value = true
+                  resize()
+                },
+              }),
+              loaded.value
+                ? null
+                : h(
+                    'div',
+                    { class: 'vp-bilibili-loading' },
+                    h(LoadingIcon, { wrapper: false }),
+                  ),
+            ]
+          : [],
+      )
   },
 })
