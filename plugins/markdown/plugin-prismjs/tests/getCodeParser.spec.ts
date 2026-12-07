@@ -14,6 +14,8 @@ import {
 } from '../src/node/index.js'
 
 const genCode = (code: string): string => `<pre><code>${code}</code></pre>`
+// simulate the trailing newline that markdown-it appends to a rendered fence
+const genFence = (code: string): string => `${genCode(code)}\n`
 
 describe('@vuepress/plugin-prismjs > parser', () => {
   it('normal parse', () => {
@@ -572,6 +574,37 @@ console.log('hello world)\t
       expect(parser.lines[0].content).not.toContain('class="space"')
       expect(parser.lines[1].content).toContain('class="space"')
       expect(parser.lines[3].content).toContain('class="tab"')
+      expect(result).toMatchSnapshot()
+    })
+  })
+
+  describe('should render only ASCII spaces and tabs as whitespace', () => {
+    const spaceCode = genFence(`\
+const a = 1\u00A0+ 2
+const b = 'x'\u3000\u0020`)
+
+    it(':whitespace=all keeps non-ASCII whitespace characters', () => {
+      const parser = getCodeParser(spaceCode)
+      metaWhitespace(parser, 'js :whitespace')
+      const result = parser.stringify()
+
+      expect(result).not.toContain('class="undefined"')
+      expect(parser.lines[0].content).toContain('\u00A0')
+      expect(parser.lines[0].content).toContain('<span class="space">')
+      expect(parser.lines[1].content).toContain('\u3000')
+      expect(parser.lines[1].content).toContain('<span class="space"> </span>')
+      expect(result).toMatchSnapshot()
+    })
+
+    it(':whitespace=trailing keeps non-ASCII whitespace characters', () => {
+      const parser = getCodeParser(spaceCode)
+      metaWhitespace(parser, 'js :whitespace=trailing')
+      const result = parser.stringify()
+
+      expect(result).not.toContain('class="undefined"')
+      expect(parser.lines[0].content).not.toContain('class="space"')
+      expect(parser.lines[1].content).toContain('\u3000')
+      expect(parser.lines[1].content).toContain('<span class="space"> </span>')
       expect(result).toMatchSnapshot()
     })
   })

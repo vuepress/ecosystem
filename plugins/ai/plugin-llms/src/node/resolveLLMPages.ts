@@ -24,10 +24,139 @@ const cleanMarkdown: Plugin = () => (tree) => {
   return tree
 }
 
-interface ResolveLLMPagesOptions extends Required<
+type ResolveLLMPagesBaseOptions = Required<
   Pick<LlmsPluginOptions, 'filter' | 'stripHTML' | 'transformMarkdown'>
-> {
+>
+
+interface ResolveLLMPagesOptions extends ResolveLLMPagesBaseOptions {
   currentLocale: string
+}
+
+interface ResolveLLMPagesForLocalesOptions extends ResolveLLMPagesBaseOptions {
+  locales: string[]
+}
+
+/**
+ * Process the content of one page into an LLM page
+ *
+ * @param app - VuePress app instance
+ * @param page - Page to process
+ * @param content - Markdown content without frontmatter
+ * @param options - Processing options
+ * @returns Processed LLM page
+ */
+const processPage = async (
+  app: App,
+  page: App['pages'][number],
+  content: string,
+  {
+    stripHTML,
+    transformMarkdown,
+  }: Required<Pick<LlmsPluginOptions, 'stripHTML' | 'transformMarkdown'>>,
+): Promise<LLMPage> => {
+  const remarkInstance = remark()
+    .use(remarkPlease('unwrap', 'llm-only'))
+    .use(remarkPlease('remove', 'llm-exclude'))
+
+  // Adapt the plugin-markdown-include
+  if (app.options.markdown.include) {
+    remarkInstance.use(
+      remarkInclude(path.dirname(page.filePath!), {
+        resolvePath: (filepath) => filepath,
+        deep: false,
+        resolveLinkPath: true,
+        resolveImagePath: true,
+        useComment: true,
+        ...app.options.markdown.include,
+      }),
+    )
+  }
+
+  // Adapt the built-in plugin markdown-import-code
+  if (app.options.markdown.importCode !== false) {
+    remarkInstance.use(
+      remarkImportCode(
+        path.dirname(page.filePath!),
+        app.options.markdown.importCode ?? {},
+      ),
+    )
+  }
+
+  if (stripHTML) remarkInstance.use(cleanMarkdown)
+
+  const result = await remarkInstance.process(content)
+
+  page.markdown = transformMarkdown(String(result), page)
+
+  return page as LLMPage
+}
+
+/**
+ * Resolve and filter pages for a set of locales with a single traversal
+ *
+ * @param app - VuePress app instance
+ * @param options - Locales, filtering and processing options
+ * @returns Pages grouped by locale and sorted by path
+ */
+export const resolveLLMPagesForLocales = async (
+  app: App,
+  {
+    locales,
+    stripHTML,
+    filter,
+    transformMarkdown,
+  }: ResolveLLMPagesForLocalesOptions,
+): Promise<Map<string, LLMPage[]>> => {
+  const localeSet = new Set(locales)
+  const candidates: {
+    page: App['pages'][number]
+    content: string
+    localePath: string
+  }[] = []
+
+  for (const page of app.pages) {
+    if (
+      // not in the requested locales
+      !localeSet.has(page.pathLocale) ||
+      // non-markdown pages
+      !page.filePath?.endsWith('.md') ||
+      // disabled
+      page.frontmatter.llmstxt === false ||
+      // filtered
+      !filter(page)
+    )
+      continue
+
+    const { content } = matter(page.content)
+
+    // Ignore empty pages
+    if (!content.trim()) continue
+
+    candidates.push({ page, content, localePath: page.pathLocale })
+  }
+
+  const pagesByLocale = new Map<string, LLMPage[]>(
+    locales.map((localePath) => [localePath, []]),
+  )
+
+  const processedPages = await Promise.all(
+    candidates.map(async ({ page, content, localePath }) => ({
+      localePath,
+      page: await processPage(app, page, content, {
+        stripHTML,
+        transformMarkdown,
+      }),
+    })),
+  )
+
+  for (const { localePath, page } of processedPages)
+    pagesByLocale.get(localePath)?.push(page)
+
+  // Sort pages by path for better organization
+  for (const pages of pagesByLocale.values())
+    pages.sort((a, b) => a.path.localeCompare(b.path))
+
+  return pagesByLocale
 }
 
 /**
@@ -39,78 +168,11 @@ interface ResolveLLMPagesOptions extends Required<
  */
 export const resolveLLMPages = async (
   app: App,
-  {
-    stripHTML,
-    filter,
-    currentLocale,
-    transformMarkdown,
-  }: ResolveLLMPagesOptions,
-): Promise<LLMPage[]> => {
-  const processPage = async (page: App['pages'][number]): Promise<LLMPage> => {
-    const { content } = matter(page.content)
-
-    const remarkInstance = remark()
-      .use(remarkPlease('unwrap', 'llm-only'))
-      .use(remarkPlease('remove', 'llm-exclude'))
-
-    // Adapt the plugin-markdown-include
-    if (app.options.markdown.include) {
-      remarkInstance.use(
-        remarkInclude(path.dirname(page.filePath!), {
-          resolvePath: (filepath) => filepath,
-          deep: false,
-          resolveLinkPath: true,
-          resolveImagePath: true,
-          useComment: true,
-          ...app.options.markdown.include,
-        }),
-      )
-    }
-
-    // Adapt the built-in plugin markdown-import-code
-    if (app.options.markdown.importCode !== false) {
-      remarkInstance.use(
-        remarkImportCode(
-          path.dirname(page.filePath!),
-          app.options.markdown.importCode ?? {},
-        ),
-      )
-    }
-
-    if (stripHTML) remarkInstance.use(cleanMarkdown)
-
-    const result = await remarkInstance.process(content)
-
-    page.markdown = transformMarkdown(String(result), page)
-
-    return page as LLMPage
-  }
-
-  const pageTasks = app.pages
-    .filter((page) => {
-      if (
-        // not in current locale
-        page.pathLocale !== currentLocale ||
-        // non-markdown pages
-        !page.filePath?.endsWith('.md') ||
-        // disabled
-        page.frontmatter.llmstxt === false ||
-        // filtered
-        !filter(page)
-      )
-        return false
-
-      const { content } = matter(page.content)
-
-      // Ignore empty pages
-      return content.trim().length > 0
+  options: ResolveLLMPagesOptions,
+): Promise<LLMPage[]> =>
+  (
+    await resolveLLMPagesForLocales(app, {
+      ...options,
+      locales: [options.currentLocale],
     })
-    .map((page) => processPage(page))
-
-  const llmPages = await Promise.all(pageTasks)
-
-  // Sort pages by path for better organization
-  llmPages.sort((a, b) => a.path.localeCompare(b.path))
-
-  return llmPages
-}
+  ).get(options.currentLocale) ?? []
