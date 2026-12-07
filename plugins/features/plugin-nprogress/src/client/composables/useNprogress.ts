@@ -12,10 +12,10 @@ import '../styles/nprogress.scss'
  * 使用 nprogress
  */
 export const useNprogress = (): void => {
-  onMounted(() => {
-    // get vue-router instance
-    const router = useRouter()
+  // get vue-router instance
+  const router = useRouter()
 
+  onMounted(() => {
     // record which pages have been loaded
     const loadedPages = new Set()
 
@@ -29,8 +29,9 @@ export const useNprogress = (): void => {
     })
 
     // hide progress bar after navigation
-    router.afterEach((to) => {
-      loadedPages.add(to.path)
+    router.afterEach((to, _from, failure) => {
+      // a failed navigation does not load the page, so it must be retried
+      if (!failure) loadedPages.add(to.path)
       nprogress.done()
     })
   })
