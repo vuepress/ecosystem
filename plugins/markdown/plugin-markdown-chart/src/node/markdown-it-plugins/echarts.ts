@@ -6,7 +6,11 @@ import { colors } from 'vuepress/utils'
 
 const echartsRender = (tokens: Token[], index: number): string => {
   const { content, info } = tokens[index]
-  const [, title] = info.trim().split(':', 2)
+  const rawInfo = info.trim()
+  // `info` is `echarts:title`, and the title itself may contain colons, so
+  // only split the first one off
+  const titleIndex = rawInfo.indexOf(':')
+  const title = titleIndex === -1 ? '' : rawInfo.slice(titleIndex + 1).trim()
 
   return `<ECharts config="${encodeData(content)}"${
     title ? ` title="${encodeURIComponent(title)}"` : ''

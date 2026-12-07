@@ -77,6 +77,19 @@ const option = {
     expect(result).toMatchSnapshot()
   })
 
+  it('should keep colons in the fence title', () => {
+    const result = md.render(
+      `
+\`\`\`echarts:Top: 10
+{ "series": [] }
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toContain(`title="${encodeURIComponent('Top: 10')}"`)
+  })
+
   it('should resolve echarts container with javascript block', () => {
     const result = md.render(
       `
