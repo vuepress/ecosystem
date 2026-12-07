@@ -91,6 +91,28 @@ export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
   themePlugins?: ClassicThemePluginsOptions
 }
 
+/**
+ * Create the classic theme, the former default theme of VuePress
+ *
+ * The theme is a thin layer on top of a set of official plugins, most of which
+ * are enabled by default and can be disabled or configured through the
+ * `themePlugins` option. The `hostname` option is required when the SEO or the
+ * sitemap plugin is enabled, and `sidebarSorter` controls the order of the
+ * sidebar generated from the file structure.
+ *
+ * 创建经典主题，它是 VuePress 之前的默认主题
+ *
+ * 该主题是若干官方插件的薄封装：这些插件默认启用，你可以通过 `themePlugins` 配置项关闭或配置它们。 启用 SEO 或 sitemap
+ * 插件时必须提供 `hostname` 配置项，`sidebarSorter` 控制由文件结构生成的侧边栏的顺序。
+ *
+ * @example
+ *   import { classicTheme } from '@vuepress/theme-classic'
+ *   import { defineUserConfig } from 'vuepress'
+ *
+ *   export default defineUserConfig({
+ *     theme: classicTheme({}),
+ *   })
+ */
 export const classicTheme = ({
   hostname,
   themePlugins = {},
