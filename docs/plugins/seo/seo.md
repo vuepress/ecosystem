@@ -57,14 +57,14 @@ Only the tags with a value are injected, so `og:updated_time`, `article:tag` and
 
 ### Default JSON-LD Generation
 
-|  Property Name  |                                    Value                                    |
-| :-------------: | :-------------------------------------------------------------------------: |
-|   `@context`    |                           `"https://schema.org"`                            |
-|     `@type`     | `"Article"` with `headline` for articles, `"WebPage"` with `name` otherwise |
-|     `image`     |           All images in the page, falling back to `fallBackImage`           |
-| `datePublished` |       `page.frontmatter.date`, falling back to the git creation time        |
-| `dateModified`  |                         from `@vuepress/plugin-git`                         |
-|    `author`     |         `page.frontmatter.author` \|\| `author`, marked as `Person`         |
+|  Property Name  |                                          Value                                          |
+| :-------------: | :-------------------------------------------------------------------------------------: |
+|   `@context`    |                                 `"https://schema.org"`                                  |
+|     `@type`     |       `"Article"` with `headline` for articles, `"WebPage"` with `name` otherwise       |
+|     `image`     | All images in the page, falling back to `fallBackImage`; omitted when there is no image |
+| `datePublished` |             `page.frontmatter.date`, falling back to the git creation time              |
+| `dateModified`  |                               from `@vuepress/plugin-git`                               |
+|    `author`     |               `page.frontmatter.author` \|\| `author`, marked as `Person`               |
 
 ### Article Type
 

@@ -5,7 +5,7 @@ import type { ExtendPage } from '../../typings/index.js'
 import { getUrl } from './getUrl.js'
 
 const IMAGE_REG_EXP =
-  /!\[[^\]]*\]\(\s*(?:<(?<angleSrc>[^>]*)>|(?<src>[^\s)]+))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/gu
+  /!\[.*?\]\(\s*(?:<(?<angleSrc>[^>]*)>|(?<src>[^\s)]+))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/gsu
 
 export const getImages = (
   { content }: ExtendPage,

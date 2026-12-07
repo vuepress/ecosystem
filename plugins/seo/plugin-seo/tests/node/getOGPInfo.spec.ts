@@ -49,6 +49,12 @@ describe('ogp info generation', () => {
     expect(ogp['article:tag']).toStrictEqual(['tag-a'])
   })
 
+  it('should fall back to the tag value when tags is null', async () => {
+    const ogp = await getOGPInfoFromFrontmatter('tag: tag-c\ntags:')
+
+    expect(ogp['article:tag']).toStrictEqual(['tag-c'])
+  })
+
   it('should use an empty array without tags', async () => {
     const ogp = await getOGPInfoFromFrontmatter('title: Foo')
 

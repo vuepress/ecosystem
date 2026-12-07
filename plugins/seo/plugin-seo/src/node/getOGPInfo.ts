@@ -43,7 +43,13 @@ export const getOGPInfo = (
   const modifiedTime = git.updatedTime
     ? new Date(git.updatedTime).toISOString()
     : null
-  const articleTags = isArray(tags) ? tags : isString(tags) ? [tags] : []
+  const articleTags = isArray(tags)
+    ? tags
+    : isString(tags)
+      ? [tags]
+      : isString(tag)
+        ? [tag]
+        : []
   const articleTitle = page.title
   const publishedTime = getDate(date)?.toISOString()
 

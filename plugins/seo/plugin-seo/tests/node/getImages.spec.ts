@@ -55,6 +55,24 @@ describe('seo image extraction', () => {
     ).resolves.toStrictEqual(['https://example.com/images/a.png'])
   })
 
+  it('should support alt text containing brackets', async () => {
+    await expect(
+      getImageUrls('![a [b] c](/images/a.png)'),
+    ).resolves.toStrictEqual(['https://example.com/images/a.png'])
+
+    await expect(
+      getImageUrls(String.raw`![a \[b\] c](/images/b.png)`),
+    ).resolves.toStrictEqual(['https://example.com/images/b.png'])
+
+    await expect(
+      getImageUrls('[![a [b] c](/images/c.png)](/link)'),
+    ).resolves.toStrictEqual(['https://example.com/images/c.png'])
+
+    await expect(
+      getImageUrls('![line one\nline two](/images/d.png)'),
+    ).resolves.toStrictEqual(['https://example.com/images/d.png'])
+  })
+
   it('should collect every image of the page', async () => {
     await expect(
       getImageUrls(
