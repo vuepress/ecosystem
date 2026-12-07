@@ -9,6 +9,7 @@ import markdownIt from 'markdown-it'
 import type { MarkdownIt } from 'markdown-it'
 import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
+import { fs as vuepressFs } from 'vuepress/utils'
 
 import { embedCodeTree } from '../src/node/codeTree/embedCodeTree.js'
 import type { CodeTreeEnv } from '../src/node/codeTree/renderCodeTree.js'
@@ -148,6 +149,28 @@ const readAttr = (html: string, attr: string): string[] => {
 }
 
 describe(embedCodeTree, () => {
+  it('should resolve the real path of the source directory only once', () => {
+    const realpathSyncSpy = vi.spyOn(vuepressFs, 'realpathSync')
+
+    try {
+      const md = createMarkdown()
+      const env = createEnv('index.md')
+      const result = md.render(
+        '@[code-tree](embed)\n\n@[code-tree](embed)\n',
+        env,
+      )
+
+      const sourceCalls = realpathSyncSpy.mock.calls.filter(
+        ([file]) => file === FIXTURES_DIR,
+      )
+
+      expect(sourceCalls).toHaveLength(1)
+      expect(result.match(/<VPCodeTree /gu)).toHaveLength(2)
+    } finally {
+      realpathSyncSpy.mockRestore()
+    }
+  })
+
   it('should embed a directory as code tree', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')
