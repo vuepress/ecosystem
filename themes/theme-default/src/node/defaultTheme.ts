@@ -127,7 +127,12 @@ export const resolveThemeData = (
       Object.entries(locales).map(([key, value]) => {
         const localePath = resolveLocalePath(key)
 
-        return [localePath, normalizeThemeConfig(value, localePath)]
+        return [
+          localePath,
+          // the config belongs to a locale, even when it resolves to the
+          // default locale path, so the deprecated locale options still warn
+          normalizeThemeConfig(value, localePath, true),
+        ]
       }),
     ),
   }) as unknown as Record<string, unknown>

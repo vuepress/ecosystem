@@ -182,6 +182,27 @@ describe(defaultTheme, () => {
     warn.mockRestore()
   })
 
+  it('should drop the deprecated link of the default locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const themeData = resolveThemeData({
+      // the deprecated link is still accepted from a JavaScript config, but it
+      // must not be kept in the theme data, even for the default locale
+      locales: {
+        '/': { label: 'English', link: '/en/' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    expect(themeData.locales).toStrictEqual({
+      '/': { label: 'English' },
+    })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/'].link"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
+    warn.mockRestore()
+  })
+
   it('should drop the deprecated lang of a locale', () => {
     const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
     const themeData = resolveThemeData({
