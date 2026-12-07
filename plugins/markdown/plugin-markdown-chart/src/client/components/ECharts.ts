@@ -8,7 +8,7 @@ import { defineComponent, h, onMounted, shallowRef, watch } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
 import { useAsyncRender } from '../composables/useAsyncRender.js'
-import { useEChartsConfig } from '../helpers/index.js'
+import { setupECharts, useEChartsConfig } from '../helpers/index.js'
 
 import '../styles/echarts.scss'
 
@@ -111,12 +111,9 @@ export default defineComponent({
 
         if (!isCurrent() || !container) return
 
-        if (!echartsConfig.isSetup) {
-          await echartsConfig.setup?.()
-          echartsConfig.isSetup = true
+        await setupECharts(echartsConfig)
 
-          if (!isCurrent() || !echartsContainer.value) return
-        }
+        if (!isCurrent() || !echartsContainer.value) return
 
         const chart = echarts.init(container)
 
