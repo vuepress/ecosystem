@@ -55,6 +55,27 @@ describe('@vuepress/plugin-llms > directive pipeline', () => {
     expect(page.markdown).not.toContain(':::')
   })
 
+  it('should handle multiple inline directives in one paragraph', async () => {
+    const app = createApp(
+      [
+        'A :llm-only[llm-note] B :llm-exclude[human-note] C :llm-only[second] D',
+        '',
+      ].join('\n'),
+    )
+
+    const pages = await resolveLLMPagesForLocales(app, {
+      locales: ['/'],
+      stripHTML: true,
+      filter: () => true,
+      transformMarkdown: (content) => content,
+    })
+    const [page] = pages.get('/')!
+
+    expect(page.markdown).toContain('A llm-note B  C second D')
+    expect(page.markdown).not.toContain('human-note')
+    expect(page.markdown).not.toContain(':llm-')
+  })
+
   it('should hide directives from the human-facing page', async () => {
     const app = { env: { isDebug: false } } as unknown as App
     const plugin = (llmsPlugin() as (app: App) => PluginObject)(app)

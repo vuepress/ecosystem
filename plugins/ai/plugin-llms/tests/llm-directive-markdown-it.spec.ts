@@ -54,6 +54,20 @@ describe('@vuepress/plugin-llms > llmDirectivePlugin', () => {
       '<ul>\n<li>item\n tail</li>\n<li>next</li>\n</ul>\n',
     )
   })
+
+  it('should handle multiple inline directives in one paragraph', () => {
+    expect(
+      md.render(
+        'A :llm-only[hidden1] B :llm-exclude[shown1] C :llm-only[hidden2] D\n',
+      ),
+    ).toBe('<p>A  B shown1 C  D</p>\n')
+  })
+
+  it('should handle adjacent inline directives', () => {
+    expect(md.render(':llm-only[hidden]:llm-exclude[shown]\n')).toBe(
+      '<p>shown</p>\n',
+    )
+  })
 })
 
 describe('@vuepress/plugin-llms > llmDirectivePlugin > VuePress markdown pipeline', () => {
@@ -73,5 +87,13 @@ describe('@vuepress/plugin-llms > llmDirectivePlugin > VuePress markdown pipelin
     expect(
       vuepressMd.render('Human :llm-only[hidden] :llm-exclude[shown] text.\n'),
     ).toBe('<p>Human  shown text.</p>\n')
+  })
+
+  it('should handle multiple inline directives in one paragraph', () => {
+    expect(
+      vuepressMd.render(
+        'A :llm-only[hidden1] B :llm-exclude[shown1] C :llm-only[hidden2] D\n',
+      ),
+    ).toBe('<p>A  B shown1 C  D</p>\n')
   })
 })

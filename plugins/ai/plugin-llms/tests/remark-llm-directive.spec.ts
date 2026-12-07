@@ -78,4 +78,18 @@ describe('@vuepress/plugin-llms > remarkLlmDirective > inline directives', () =>
   it('should ignore unknown inline directives', async () => {
     await expect(render(':note[content]\n')).resolves.toBe(':note[content]\n')
   })
+
+  it('should handle multiple inline directives in one paragraph', async () => {
+    await expect(
+      render(
+        'A :llm-only[only-llm] B :llm-exclude[only-human] C :llm-only[second] D\n',
+      ),
+    ).resolves.toBe('A only-llm B  C second D\n')
+  })
+
+  it('should handle adjacent inline directives', async () => {
+    await expect(
+      render(':llm-only[kept]:llm-exclude[dropped]\n'),
+    ).resolves.toBe('kept\n')
+  })
 })
