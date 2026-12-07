@@ -521,4 +521,19 @@ ${codeFence}
       },
     )
   })
+
+  describe('language lookup', () => {
+    it('should fall back to the fence info for prototype keys', () => {
+      const md = createMarkdown()
+      const result = md.render(
+        `${codeFence}constructor\nRaw text\n${codeFence}\n`,
+      )
+
+      expect(result).toContain(
+        '<div class="language-constructor line-numbers-mode" data-highlighter="prismjs"',
+      )
+      expect(result).toContain('data-ext="constructor"')
+      expect(result).toContain('<code class="language-constructor">')
+    })
+  })
 })

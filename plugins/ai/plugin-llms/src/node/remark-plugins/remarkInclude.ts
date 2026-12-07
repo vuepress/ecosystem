@@ -231,8 +231,25 @@ const replaceInclude = async (
   return result
 }
 
-const convertLink = (filepath: string, base: string): string =>
-  filepath.startsWith('.') ? path.relative(base, filepath) : filepath
+const convertLink = (
+  filepath: string,
+  cwd: string,
+  currentDir: string,
+): string => {
+  if (!filepath.startsWith('.')) return filepath
+
+  const relativePath = path
+    .relative(cwd, path.resolve(currentDir, filepath))
+    .split(path.sep)
+    .join('/')
+
+  if (!relativePath) return filepath
+
+  // Keep the `./` prefix so links in the same directory stay explicit.
+  return filepath.startsWith('./') && !relativePath.startsWith('.')
+    ? `./${relativePath}`
+    : relativePath
+}
 
 const resolveLink = (
   tree: Root,
@@ -263,27 +280,28 @@ const resolveLink = (
 
     if (!currentDir) return
 
-    const base = path.relative(cwd, currentDir)
     if (resolveLinkPath) {
       // markdown syntax: [link](path)
-      if (node.type === 'link') node.url = convertLink(node.url, base)
+      if (node.type === 'link')
+        node.url = convertLink(node.url, cwd, currentDir)
 
       // html tag: <a href="path">
       if (node.type === 'html' && node.value.startsWith('<a ')) {
         node.value = node.value.replace(HTML_LINK_RE, (matched, link: string) =>
-          matched.replace(link, convertLink(link, base)),
+          matched.replace(link, () => convertLink(link, cwd, currentDir)),
         )
       }
     }
 
     if (resolveImagePath) {
       // markdown syntax: ![alt](path)
-      if (node.type === 'image') node.url = convertLink(node.url, base)
+      if (node.type === 'image')
+        node.url = convertLink(node.url, cwd, currentDir)
 
       // html tag: <img src="path">
       if (node.type === 'html' && node.value.startsWith('<img ')) {
         node.value = node.value.replace(HTML_LINK_RE, (matched, link: string) =>
-          matched.replace(link, convertLink(link, base)),
+          matched.replace(link, () => convertLink(link, cwd, currentDir)),
         )
       }
     }

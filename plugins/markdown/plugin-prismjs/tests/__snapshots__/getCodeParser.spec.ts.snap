@@ -149,6 +149,18 @@ exports[`@vuepress/plugin-prismjs > parser > should remove single line // [!code
 <span class="line has-focus">const b = 2</code></pre></span>"
 `;
 
+exports[`@vuepress/plugin-prismjs > parser > should render only ASCII spaces and tabs as whitespace > :whitespace=all keeps non-ASCII whitespace characters 1`] = `
+"<pre><code><span class="line">const<span class="space"> </span>a<span class="space"> </span>=<span class="space"> </span>1 +<span class="space"> </span>2</span>
+<span class="line">const<span class="space"> </span>b<span class="space"> </span>=<span class="space"> </span>'x'　<span class="space"> </span></span></code></pre>
+"
+`;
+
+exports[`@vuepress/plugin-prismjs > parser > should render only ASCII spaces and tabs as whitespace > :whitespace=trailing keeps non-ASCII whitespace characters 1`] = `
+"<pre><code><span class="line">const a = 1 + 2</span>
+<span class="line">const b = 'x'　<span class="space"> </span></span></code></pre>
+"
+`;
+
 exports[`@vuepress/plugin-prismjs > parser > should work \`metaWhitespace\` with \`all\` / \`true\` options > \`all\` and  \`:whitespace\` 1`] = `
 "<pre><code><span class="line">function<span class="space"> </span>foo(bar:<span class="space"> </span>string,<span class="space"> </span>baz:<span class="space"> </span>string)<span class="space"> </span>{</span>
 <span class="line"><span class="space"> </span><span class="space"> </span>console.log('hello<span class="space"> </span>world')<span class="space"> </span><span class="space"> </span></span>
