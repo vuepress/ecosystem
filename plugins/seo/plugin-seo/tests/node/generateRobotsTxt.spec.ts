@@ -187,6 +187,53 @@ describe(generateRobotsTxt, () => {
     app.cleanup()
   })
 
+  it('should prefer the latest public rules over a stale canonical dest file', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const latestContent = 'User-agent: *\nDisallow: /v2/\n'
+    const staleDestContent =
+      'User-agent: *\nDisallow: /v1/\n\nSitemap: https://example.com/sitemap.xml\n'
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('Robots.txt'), latestContent, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.writeFile(app.dir.dest('robots.txt'), staleDestContent, 'utf-8')
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(
+      'User-agent: *\nDisallow: /v2/\n\nSitemap: https://example.com/sitemap.xml\n',
+    )
+
+    app.cleanup()
+  })
+
+  it('should replace a stale sitemap declaration with the one in dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const stalePublicContent =
+      'User-agent: *\nDisallow: /\n\nSitemap: https://old.example.com/sitemap.xml\n'
+    const destContent =
+      'User-agent: *\nDisallow: /\n\nSitemap: https://new.example.com/sitemap.xml\n'
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(
+      app.dir.public('robots.txt'),
+      stalePublicContent,
+      'utf-8',
+    )
+    await fs.ensureDir(app.dir.dest())
+    await fs.writeFile(app.dir.dest('robots.txt'), destContent, 'utf-8')
+
+    await generateRobotsTxt(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(destContent)
+
+    app.cleanup()
+  })
+
   it('should write the default rule when there is no robots.txt', async () => {
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
 

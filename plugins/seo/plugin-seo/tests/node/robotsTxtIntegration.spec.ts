@@ -96,6 +96,34 @@ describe('robots.txt integration with plugin-sitemap', () => {
     app.cleanup()
   })
 
+  it('should use the latest rules when a case variant is rebuilt into an uncleaned dest', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
+    const seo = seoPlugin({ hostname: HOSTNAME })(app)
+    const v1Content = 'User-agent: *\nDisallow: /v1/\n'
+    const v2Content = 'User-agent: *\nDisallow: /v2/\n'
+
+    await fs.ensureDir(app.dir.public())
+    await fs.writeFile(app.dir.public('Robots.txt'), v1Content, 'utf-8')
+    await fs.ensureDir(app.dir.dest())
+    await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    await fs.writeFile(app.dir.public('Robots.txt'), v2Content, 'utf-8')
+    await fs.copy(app.dir.public('Robots.txt'), app.dir.dest('Robots.txt'))
+
+    await sitemap.onGenerated?.(app)
+    await seo.onGenerated?.(app)
+
+    await expect(
+      fs.readFile(app.dir.dest('robots.txt'), 'utf-8'),
+    ).resolves.toBe(`${v2Content}\n${sitemapDeclaration}`)
+
+    app.cleanup()
+  })
+
   it('should not duplicate the default rule when seo runs first without a public file', async () => {
     const app = await createTestApp({ files: { 'README.md': '# Home' } })
     const sitemap = sitemapPlugin({ hostname: HOSTNAME })(app)
