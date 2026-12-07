@@ -67,6 +67,17 @@ const cloneValue = (value: unknown): unknown => {
 }
 
 /**
+ * Copy a viewer config
+ *
+ * 复制查看器配置
+ *
+ * @param config - Config to copy / 待复制的配置
+ * @returns The copy / 副本
+ */
+const cloneConfig = (config: PDFViewerConfig): PDFViewerConfig =>
+  cloneValue(config) as PDFViewerConfig
+
+/**
  * Whether two config values have the same content
  *
  * 两个配置值的内容是否相同
@@ -206,12 +217,22 @@ export const PDFViewer = defineComponent({
     // language change, including a change of a nested option
     const viewerConfig = computed(getConfig)
 
-    // Snapshot of the config content that the current viewer was created with
-    let appliedConfig: unknown
+    /**
+     * Config that the current viewer was created with
+     *
+     * The viewer receives a copy instead of the reactive objects of the parent,
+     * so the EmbedPDF viewer can normalize its own config without mutating the
+     * parent state and retriggering the watcher.
+     *
+     * 当前查看器创建时使用的配置
+     *
+     * 查看器接收的是副本而非父组件的响应式对象，因此 EmbedPDF 查看器可以规范化自身配置，而不会修改父组件状态并再次触发监听。
+     */
+    const appliedConfig = shallowRef<PDFViewerConfig>()
 
     onMounted(async () => {
       // The config is only resolved on the client, where the viewer is loaded
-      appliedConfig = cloneValue(viewerConfig.value)
+      appliedConfig.value = cloneConfig(viewerConfig.value)
 
       watch(
         viewerConfig,
@@ -221,16 +242,16 @@ export const PDFViewer = defineComponent({
           // Before the viewer is loaded the first mount already uses the latest
           // config
           if (!loaded.value) {
-            appliedConfig = cloneValue(nextConfig)
+            appliedConfig.value = cloneConfig(nextConfig)
 
             return
           }
 
           // A parent may pass a new config object with the same content on
           // every render, which must not rebuild the viewer and reset its state
-          if (isSameValue(appliedConfig, nextConfig)) return
+          if (isSameValue(appliedConfig.value, nextConfig)) return
 
-          appliedConfig = cloneValue(nextConfig)
+          appliedConfig.value = cloneConfig(nextConfig)
           viewerKey.value += 1
         },
         { deep: true },
@@ -263,7 +284,7 @@ export const PDFViewer = defineComponent({
             ? [
                 h(viewer, {
                   key: viewerKey.value,
-                  config: viewerConfig.value,
+                  config: appliedConfig.value ?? {},
                   style: {
                     width: width.value,
                     height: height.value,

@@ -23,6 +23,20 @@ import { defineComponent, h, onUnmounted, reactive } from 'vue'
  */
 const configList: Record<string, unknown>[] = []
 
+/** Configs that the stub EmbedPDF viewer received, by reference, in mount order */
+const receivedConfigs: Record<string, unknown>[] = []
+
+/**
+ * Mutate the config that the next stub viewer receives
+ *
+ * It simulates the real viewer normalizing its own options during init.
+ *
+ * 修改下一个桩查看器收到的配置
+ *
+ * 用于模拟真实查看器在初始化时规范化自身选项。
+ */
+let normalizeConfig: ((config: Record<string, unknown>) => void) | null = null
+
 /** Number of stub viewers that are currently mounted */
 // oxlint-disable-next-line vitest/require-hook -- the stub resets the counter with the mounted viewers, not in a hook
 let activeViewers = 0
@@ -48,12 +62,24 @@ const FakePDFViewer = defineComponent({
   },
 
   setup(props) {
+    const config = props.config as Record<string, unknown>
+
+    receivedConfigs.push(config)
+
+    // The stub plays the viewer, which may normalize the config it receives
+    if (normalizeConfig) {
+      const normalize = normalizeConfig
+
+      normalizeConfig = null
+      normalize(config)
+    }
+
     // The real viewer reads the config once, so the stub keeps a snapshot of
     // what the instance received, which later mutations must not change
     configList.push(
       // The config may hold reactive proxies, which `structuredClone()` rejects
       // oxlint-disable-next-line unicorn/prefer-structured-clone
-      JSON.parse(JSON.stringify(props.config)) as Record<string, unknown>,
+      JSON.parse(JSON.stringify(config)) as Record<string, unknown>,
     )
     activeViewers += 1
 
@@ -112,6 +138,8 @@ describe('pdf viewer', () => {
 
   beforeEach(() => {
     configList.length = 0
+    receivedConfigs.length = 0
+    normalizeConfig = null
     activeViewers = 0
   })
 
@@ -209,6 +237,31 @@ describe('pdf viewer', () => {
     await vi.waitFor(() => expect(configList).toHaveLength(2))
 
     expect(configList[1].theme).toStrictEqual({ preference: 'dark' })
+  })
+
+  it('should give the viewer a copy of the config of the parent', async () => {
+    const props = reactive<FixtureProps>({
+      src: '/files/a.pdf',
+      config: { theme: { preference: 'light' } },
+    })
+
+    // The viewer normalizes its own options during init
+    normalizeConfig = (config): void => {
+      ;(config.theme as { preference: string }).preference = 'dark'
+    }
+
+    await mountPDFViewer(props)
+    await vi.waitFor(() => expect(configList).toHaveLength(1))
+    await flushPromises()
+
+    // The viewer received a copy instead of the objects of the parent
+    expect(receivedConfigs[0]).not.toBe(props.config)
+    expect(receivedConfigs[0].theme).not.toBe(props.config!.theme)
+
+    // The change of the viewer stays in its copy: the parent state is intact
+    // and the viewer is not rebuilt
+    expect(props.config!.theme).toStrictEqual({ preference: 'light' })
+    expect(configList).toHaveLength(1)
   })
 
   it('should remove the viewer when it is unmounted', async () => {
