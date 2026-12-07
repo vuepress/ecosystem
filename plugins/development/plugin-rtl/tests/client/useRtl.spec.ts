@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { runInNewContext } from 'node:vm'
+
 import { flushPromises } from '@vue/test-utils'
 import { useRtl } from '@vuepress/plugin-rtl/client'
 import {
@@ -7,17 +9,20 @@ import {
   createTestApp,
   stubClientDefines,
 } from '@vuepress/test-utils'
+import type { TestClient } from '@vuepress/test-utils/client'
 import {
   createTestClient,
   mountVuePress,
   renderVuePress,
 } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
-import type { Component, VNode } from 'vue'
+import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
+import type { ClientConfig } from 'vuepress/client'
 
 import rtlClientConfig from '../../src/client/config.js'
 import { getElement } from '../../src/client/utils/index.js'
+import { getRtlScript } from '../../src/node/getRtlScript.js'
 import { rtlPlugin } from '../../src/node/index.js'
 
 const site = {
@@ -28,23 +33,44 @@ const site = {
   },
 }
 
-const createRtlProbe = (
+// The plugin registers the composable once in the client config, so that its
+// state survives route changes. The tests do the same.
+const createRtlConfig = (
   locales: string[],
   selector?: Record<string, Record<string, string>>,
-): Component =>
-  defineComponent({
-    name: 'RtlProbe',
-    setup() {
-      useRtl(locales, selector)
+): ClientConfig => ({
+  setup: () => useRtl(locales, selector),
+})
 
-      return (): VNode => h('div', { class: 'probe' }, 'probe')
+const pageComponent: Component = defineComponent({
+  name: 'TestPage',
+  setup: () => () => h('div', { class: 'probe' }, 'probe'),
+})
+
+const createRtlClient = (
+  locales: string[],
+  selector?: Record<string, Record<string, string>>,
+): Promise<TestClient> =>
+  createTestClient({
+    clientConfigs: [createRtlConfig(locales, selector)],
+    content: pageComponent,
+    page: { path: '/ar/' },
+    routes: {
+      '/en/': {
+        component: pageComponent,
+        pageData: { path: '/en/' },
+      },
     },
+    site,
   })
 
 const resetDocument = (): void => {
   document.documentElement.removeAttribute('dir')
+  delete document.documentElement.dataset.direction
   document.documentElement.style.removeProperty('direction')
+  delete document.body.dataset.direction
   document.body.className = ''
+  delete (window as unknown as Record<string, unknown>).__VP_RTL_ORIGINALS__
 }
 
 describe(useRtl, () => {
@@ -52,7 +78,8 @@ describe(useRtl, () => {
     resetDocument()
 
     await mountVuePress({
-      content: createRtlProbe(['/ar/']),
+      clientConfigs: [createRtlConfig(['/ar/'])],
+      content: pageComponent,
       page: { path: '/ar/' },
       site,
     })
@@ -63,16 +90,17 @@ describe(useRtl, () => {
     )
   })
 
-  it('should not apply the rtl direction for a non-rtl locale', async () => {
+  it('should apply the ltr direction for a non-rtl locale', async () => {
     resetDocument()
 
     await mountVuePress({
-      content: createRtlProbe(['/ar/']),
+      clientConfigs: [createRtlConfig(['/ar/'])],
+      content: pageComponent,
       page: { path: '/en/' },
       site,
     })
 
-    expect(document.documentElement.hasAttribute('dir')).toBe(false)
+    expect(document.documentElement.getAttribute('dir')).toBe('ltr')
     expect(document.documentElement.style.getPropertyValue('direction')).toBe(
       '',
     )
@@ -82,7 +110,10 @@ describe(useRtl, () => {
     resetDocument()
 
     await mountVuePress({
-      content: createRtlProbe(['/ar/'], { body: { class: 'rtl-layout' } }),
+      clientConfigs: [
+        createRtlConfig(['/ar/'], { body: { class: 'rtl-layout' } }),
+      ],
+      content: pageComponent,
       page: { path: '/ar/' },
       site,
     })
@@ -94,7 +125,10 @@ describe(useRtl, () => {
     resetDocument()
 
     await mountVuePress({
-      content: createRtlProbe(['/ar/'], { body: { class: 'rtl-layout' } }),
+      clientConfigs: [
+        createRtlConfig(['/ar/'], { body: { class: 'rtl-layout' } }),
+      ],
+      content: pageComponent,
       page: { path: '/en/' },
       site,
     })
@@ -102,21 +136,26 @@ describe(useRtl, () => {
     expect(document.body.classList.contains('rtl-layout')).toBe(false)
   })
 
-  it('should flip the direction when navigating to another locale', async () => {
+  it('should keep a class that existed before the plugin ran', async () => {
     resetDocument()
+    document.body.classList.add('rtl-layout')
 
-    const client = await createTestClient({
-      content: createRtlProbe(['/ar/']),
-      page: { path: '/ar/' },
-      routes: {
-        '/en/': {
-          component: createRtlProbe(['/ar/']),
-          pageData: { path: '/en/' },
-        },
-      },
+    await mountVuePress({
+      clientConfigs: [
+        createRtlConfig(['/ar/'], { body: { class: 'rtl-layout' } }),
+      ],
+      content: pageComponent,
+      page: { path: '/en/' },
       site,
     })
 
+    expect(document.body.classList.contains('rtl-layout')).toBe(true)
+  })
+
+  it('should flip the direction when navigating to another locale', async () => {
+    resetDocument()
+
+    const client = await createRtlClient(['/ar/'])
     const wrapper = await client.mount()
 
     expect(document.documentElement.getAttribute('dir')).toBe('rtl')
@@ -124,7 +163,181 @@ describe(useRtl, () => {
     await client.router.push('/en/')
     await flushPromises()
 
-    expect(document.documentElement.hasAttribute('dir')).toBe(false)
+    expect(document.documentElement.getAttribute('dir')).toBe('ltr')
+    expect(document.documentElement.style.getPropertyValue('direction')).toBe(
+      '',
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should restore the dir attribute that existed before the plugin ran', async () => {
+    resetDocument()
+    document.documentElement.setAttribute('dir', 'auto')
+
+    const client = await createRtlClient(['/ar/'])
+    const wrapper = await client.mount()
+
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl')
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.getAttribute('dir')).toBe('auto')
+
+    wrapper.unmount()
+  })
+
+  it('should restore an inline direction that existed before the plugin ran', async () => {
+    resetDocument()
+    document.documentElement.style.setProperty('direction', 'ltr')
+
+    const client = await createRtlClient(['/ar/'])
+    const wrapper = await client.mount()
+
+    expect(document.documentElement.style.getPropertyValue('direction')).toBe(
+      'rtl',
+    )
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.style.getPropertyValue('direction')).toBe(
+      'ltr',
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should restore a custom attribute that existed before the plugin ran', async () => {
+    resetDocument()
+    document.documentElement.dataset.direction = 'horizontal'
+
+    const client = await createRtlClient(['/ar/'], {
+      html: { 'data-direction': 'rtl' },
+    })
+    const wrapper = await client.mount()
+
+    expect(document.documentElement.dataset.direction).toBe('rtl')
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.dataset.direction).toBe('horizontal')
+
+    wrapper.unmount()
+  })
+
+  it('should remove a custom attribute that did not exist before the plugin ran', async () => {
+    resetDocument()
+
+    const client = await createRtlClient(['/ar/'], {
+      html: { 'data-direction': 'rtl' },
+    })
+    const wrapper = await client.mount()
+
+    expect(document.documentElement.dataset.direction).toBe('rtl')
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(Object.hasOwn(document.documentElement.dataset, 'direction')).toBe(
+      false,
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should keep an attribute of another element that equals the configured value', async () => {
+    resetDocument()
+    document.body.dataset.direction = 'rtl'
+
+    await mountVuePress({
+      clientConfigs: [
+        createRtlConfig(['/ar/'], { body: { 'data-direction': 'rtl' } }),
+      ],
+      content: pageComponent,
+      page: { path: '/en/' },
+      site,
+    })
+
+    expect(document.body.dataset.direction).toBe('rtl')
+  })
+
+  it('should restore the values recorded before hydration', async () => {
+    resetDocument()
+    document.documentElement.setAttribute('dir', 'auto')
+    document.documentElement.style.setProperty('direction', 'ltr')
+
+    // Run the script that the server renders into the head, so that the
+    // client is tested against the real recorded state rather than a stub.
+    runInNewContext(getRtlScript({ html: { dir: 'rtl' } }), {
+      document,
+      window,
+    })
+
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl')
+
+    const client = await createRtlClient(['/ar/'])
+    const wrapper = await client.mount()
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.getAttribute('dir')).toBe('auto')
+    expect(document.documentElement.style.getPropertyValue('direction')).toBe(
+      'ltr',
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should restore recorded attributes and classes', async () => {
+    resetDocument()
+    document.documentElement.dataset.direction = 'horizontal'
+
+    const selector = {
+      html: { 'data-direction': 'vertical', 'class': 'rtl-layout' },
+    }
+
+    runInNewContext(getRtlScript(selector), { document, window })
+
+    expect(document.documentElement.dataset.direction).toBe('vertical')
+    expect(document.documentElement.classList.contains('rtl-layout')).toBe(true)
+
+    const client = await createRtlClient(['/ar/'], selector)
+    const wrapper = await client.mount()
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.dataset.direction).toBe('horizontal')
+    expect(document.documentElement.classList.contains('rtl-layout')).toBe(
+      false,
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should keep toggling after repeated navigations', async () => {
+    resetDocument()
+
+    const client = await createRtlClient(['/ar/'])
+    const wrapper = await client.mount()
+    const navigate = async (path: string): Promise<string | null> => {
+      await client.router.push(path)
+      await flushPromises()
+
+      return document.documentElement.getAttribute('dir')
+    }
+
+    await expect(navigate('/en/')).resolves.toBe('ltr')
+
+    await expect(navigate('/ar/')).resolves.toBe('rtl')
+
+    await expect(navigate('/en/')).resolves.toBe('ltr')
+
+    await expect(navigate('/ar/')).resolves.toBe('rtl')
 
     wrapper.unmount()
   })
@@ -134,11 +347,14 @@ describe(useRtl, () => {
 
     await expect(
       renderVuePress({
-        content: createRtlProbe(['/ar/']),
+        clientConfigs: [createRtlConfig(['/ar/'])],
+        content: pageComponent,
         page: { path: '/ar/' },
         site,
       }),
     ).resolves.toContain('probe')
+
+    expect(document.documentElement.hasAttribute('dir')).toBe(false)
   })
 })
 
