@@ -111,8 +111,10 @@ export const gitPlugin =
 
         if (updatedTime) page.data.git.updatedTime = commits[0].time
 
+        // clone the user options, so that injecting the default transform
+        // does not mutate the object passed by the caller
         const contributorsOptions = isPlainObject(contributors)
-          ? contributors
+          ? { ...contributors }
           : {}
 
         if (frontmatter.contributors ?? contributors) {
