@@ -44,10 +44,24 @@ export const getHighLightFunction = (
 ): MarkdownItHighlight => {
   const transformers = getTransformers(options)
 
+  /**
+   * Languages that have been reported as missing.
+   *
+   * The state is scoped to this highlight function, which is created once per
+   * markdown instance (i.e. per app), so warnings do not leak across apps.
+   */
+  const warnedLangs = new Set<string>()
+
   return (content, language, attrs) =>
     handleMustache(content, (str) =>
       highlighter.codeToHtml(str, {
-        lang: getLanguage(language, options, loadLang, markdownFilePathGetter),
+        lang: getLanguage(
+          language,
+          options,
+          loadLang,
+          markdownFilePathGetter,
+          warnedLangs,
+        ),
         meta: {
           /**
            * Custom `transformers` passed by users may require `attrs`. e.g.
