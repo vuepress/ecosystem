@@ -42,6 +42,74 @@ describe('markdown container plugin', () => {
     }
   })
 
+  it('renders inline markdown in the container title', async () => {
+    const app = await createTestApp({
+      plugins: [markdownContainerPlugin({ type: 'tip' })],
+    })
+
+    try {
+      const html = app.markdown.render(
+        '::: tip A **bold** title\ncontent\n:::',
+        {},
+      )
+
+      expect(html).toContain(
+        '<p class="custom-container-title">A <strong>bold</strong> title</p>',
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('escapes special characters in the container title', async () => {
+    const app = await createTestApp({
+      plugins: [markdownContainerPlugin({ type: 'tip' })],
+    })
+
+    try {
+      const html = app.markdown.render('::: tip 1 < 2 & 3\ncontent\n:::', {})
+
+      expect(html).toContain(
+        '<p class="custom-container-title">1 &lt; 2 &amp; 3</p>',
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('escapes the type in the container class', async () => {
+    const app = await createTestApp({
+      plugins: [markdownContainerPlugin({ type: 'my"type' })],
+    })
+
+    try {
+      const html = app.markdown.render('::: my"type\ncontent\n:::', {})
+
+      expect(html).toContain('<div class="custom-container my&quot;type">')
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('escapes the default locale info as plain text', async () => {
+    const app = await createTestApp({
+      plugins: [
+        markdownContainerPlugin({
+          type: 'tip',
+          locales: { '/': { defaultInfo: '<TIP>' } },
+        }),
+      ],
+    })
+
+    try {
+      expect(app.markdown.render('::: tip\ncontent\n:::', {})).toContain(
+        '<p class="custom-container-title">&lt;TIP&gt;</p>',
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('falls back to the uppercased type when the locale has no default info', async () => {
     const app = await createTestApp({
       plugins: [

@@ -1,12 +1,21 @@
 import { container } from '@mdit/plugin-container'
 import type { Plugin, PluginObject } from 'vuepress/core'
+import type { MarkdownEnv } from 'vuepress/markdown'
 import { ensureLeadingSlash, resolveLocalePath } from 'vuepress/shared'
 import { colors, logger } from 'vuepress/utils'
 
-import type {
-  MarkdownContainerPluginOptions,
-  RenderPlaceFunction,
-} from './options.js'
+import type { MarkdownContainerPluginOptions } from './options.js'
+
+type ClearMarkdownEnv = MarkdownEnv & {
+  references?: unknown
+}
+
+const cleanMarkdownEnv = (env: ClearMarkdownEnv): ClearMarkdownEnv => ({
+  filePath: env.filePath,
+  filePathRelative: env.filePathRelative,
+  base: env.base,
+  references: env.references,
+})
 
 /**
  * Create markdown container plugin
@@ -47,70 +56,66 @@ export const markdownContainerPlugin = ({
     return plugin
   }
 
-  let render = renderOptions
+  plugin.extendsMarkdown = (md) => {
+    let render = renderOptions
 
-  // if `render` option is not specified
-  // use `before` and `after` to generate render function
-  if (!render) {
-    let renderBefore: RenderPlaceFunction
-    let renderAfter: RenderPlaceFunction
+    // if `render` option is not specified
+    // use `before` and `after` to generate render function
+    if (!render) {
+      // a custom render place function receives the raw info
+      const renderPlaceBefore =
+        before !== undefined && after !== undefined ? before : undefined
+      const renderPlaceAfter = renderPlaceBefore ? after : undefined
 
-    if (before !== undefined && after !== undefined) {
-      // user defined
-      renderBefore = before
-      renderAfter = after
-    } else {
-      // fallback
-      renderBefore = (info: string): string =>
-        `<div class="custom-container ${type}">${
-          info ? `<p class="custom-container-title">${info}</p>` : ''
-        }\n`
-      renderAfter = (): string => '</div>\n'
-    }
+      // token info stack
+      const infoStack: string[] = []
 
-    // token info stack
-    const infoStack: string[] = []
+      render = (tokens, index, _, env = {}): string => {
+        const token = tokens[index]
 
-    render = (tokens, index, _, env = {}): string => {
-      const token = tokens[index]
+        if (token.nesting === 1) {
+          // `before` tag
 
-      if (token.nesting === 1) {
-        // `before` tag
+          // resolve info (title)
+          let info = token.info.trim().slice(type.length).trim()
+          const hasExplicitInfo = Boolean(info)
 
-        // resolve info (title)
-        let info = token.info.trim().slice(type.length).trim()
+          if (!info) {
+            // locale
+            const { filePathRelative } = env
+            const relativePath = ensureLeadingSlash(filePathRelative ?? '')
 
-        if (!info) {
-          // locale
-          const { filePathRelative } = env
-          const relativePath = ensureLeadingSlash(filePathRelative ?? '')
+            const localeData = locales
+              ? (locales[resolveLocalePath(locales, relativePath)] ?? {})
+              : {}
 
-          const localeData = locales
-            ? (locales[resolveLocalePath(locales, relativePath)] ?? {})
-            : {}
+            info = localeData.defaultInfo || type.toUpperCase()
+          }
 
-          info = localeData.defaultInfo || type.toUpperCase()
+          // push the info to stack
+          infoStack.push(info)
+
+          if (renderPlaceBefore) return renderPlaceBefore(info)
+
+          const title = hasExplicitInfo
+            ? md.renderInline(info, cleanMarkdownEnv(env))
+            : md.utils.escapeHtml(info)
+
+          return `<div class="custom-container ${md.utils.escapeHtml(type)}">${
+            title ? `<p class="custom-container-title">${title}</p>` : ''
+          }\n`
         }
 
-        // push the info to stack
-        infoStack.push(info)
+        // `after` tag
 
-        // render
-        return renderBefore(info)
+        // pop the info from stack
+        const info = infoStack.pop() || ''
+
+        return renderPlaceAfter ? renderPlaceAfter(info) : '</div>\n'
       }
-
-      // `after` tag
-
-      // pop the info from stack
-      const info = infoStack.pop() || ''
-
-      // render
-      return renderAfter(info)
     }
-  }
 
-  // use @mdit/plugin-container
-  plugin.extendsMarkdown = (md) => {
+    // use @mdit/plugin-container
     md.use(container, {
       name: type,
       marker,
