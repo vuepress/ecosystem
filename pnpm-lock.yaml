@@ -669,6 +669,9 @@ importers:
 
   plugins/analytics/plugin-google-analytics:
     dependencies:
+      '@vuepress/helper':
+        specifier: workspace:*
+        version: link:../../../tools/helper
       vuepress:
         specifier: 'catalog:'
         version: 2.0.0-rc.33(478ddba103ba78ec5281586ed4d0a15e)

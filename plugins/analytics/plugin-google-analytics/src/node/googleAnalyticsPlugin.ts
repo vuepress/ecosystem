@@ -1,9 +1,14 @@
+import { Logger } from '@vuepress/helper'
 import type { Plugin, PluginObject } from 'vuepress/core'
-import { logger, path } from 'vuepress/utils'
+import { path } from 'vuepress/utils'
 
 import type { GoogleAnalyticsPluginOptions } from '../shared/index.js'
 
 const __dirname = import.meta.dirname
+
+const PLUGIN_NAME = '@vuepress/plugin-google-analytics'
+
+const logger = new Logger(PLUGIN_NAME)
 
 /**
  * Google Analytics plugin for VuePress
@@ -30,11 +35,11 @@ export const googleAnalyticsPlugin =
   (options: GoogleAnalyticsPluginOptions): Plugin =>
   (app) => {
     const plugin: PluginObject = {
-      name: '@vuepress/plugin-google-analytics',
+      name: PLUGIN_NAME,
     }
 
     if (!options.id) {
-      logger.warn(`[${plugin.name}] 'id' is required`)
+      logger.warn("'id' is required")
       return plugin
     }
 
