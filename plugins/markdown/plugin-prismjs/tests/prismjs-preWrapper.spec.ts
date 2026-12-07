@@ -365,6 +365,123 @@ ${codeFence}
 
       expect(md.render(source)).toMatchSnapshot()
     })
+
+    it('should focus lines with inline markers in diff blocks', () => {
+      const source = `\
+${codeFence}diff
+ const a = 1
+-const b = 2 // [!code focus]
++const b = 3 // [!code focus]
+ const c = 4
+${codeFence}
+`
+      const md = createMarkdown({ notationFocus: true })
+      const result = md.render(source)
+      const lineChunk = (text: string): string => {
+        const index = result.indexOf(text)
+
+        return result.slice(
+          result.lastIndexOf('<span class="line', index),
+          index,
+        )
+      }
+
+      expect(lineChunk('const a = 1')).not.toContain('has-focus')
+      // the focus class must be injected into the token spans of the line
+      expect(lineChunk('const b = 2')).toContain('has-focus token line">')
+      expect(lineChunk('const b = 3')).toContain('has-focus token line">')
+      expect(lineChunk('const c = 4')).not.toContain('has-focus')
+    })
+
+    it('should focus the line after a standalone marker in diff blocks', () => {
+      const source = `\
+${codeFence}diff
+ const a = 1
+-const b = 2
++const b = 3
+// [!code focus]
+ const c = 4
+${codeFence}
+`
+      const md = createMarkdown({ notationFocus: true })
+      const result = md.render(source)
+      const lineChunk = (text: string): string => {
+        const index = result.indexOf(text)
+
+        return result.slice(
+          result.lastIndexOf('<span class="line', index),
+          index,
+        )
+      }
+
+      expect(result).not.toContain('[!code focus]')
+      expect(lineChunk('const a = 1')).not.toContain('has-focus')
+      expect(lineChunk('const c = 4')).toContain('has-focus token line">')
+    })
+
+    it('should focus lines after a removed marker before inline markers', () => {
+      const source = `\
+${codeFence}diff
+// [!code focus]
+ const a = 1
+-const b = 2 // [!code focus]
++const b = 3 // [!code focus]
+ const c = 4
+${codeFence}
+`
+      const md = createMarkdown({ notationFocus: true })
+      const result = md.render(source)
+      const lineChunk = (text: string): string => {
+        const index = result.indexOf(text)
+
+        return result.slice(
+          result.lastIndexOf('<span class="line', index),
+          index,
+        )
+      }
+
+      expect(lineChunk('const a = 1')).toContain('has-focus token line">')
+      expect(lineChunk('const b = 2')).toContain('has-focus token line">')
+      expect(lineChunk('const b = 3')).toContain('has-focus token line">')
+      expect(lineChunk('const c = 4')).not.toContain('has-focus')
+    })
+
+    it('should not duplicate the focus class in diff blocks', () => {
+      const source = `\
+${codeFence}diff
+// [!code focus:2]
+-const b = 2 // [!code focus]
+ const c = 4
+${codeFence}
+`
+      const md = createMarkdown({ notationFocus: true })
+      const result = md.render(source)
+      const index = result.indexOf('const b = 2')
+
+      expect(result).not.toContain('has-focus has-focus')
+      expect(
+        result.slice(result.lastIndexOf('<span class="line', index), index),
+      ).toContain('has-focus token line">')
+    })
+
+    it('should focus lines containing markers of disabled notations', () => {
+      const source = `\
+${codeFence}js
+// [!code focus:2]
+// [!code highlight]
+const a = 1
+${codeFence}
+`
+      const md = createMarkdown({ notationFocus: true })
+      const result = md.render(source)
+
+      // the disabled highlight marker stays visible, and it is a line of the
+      // focus range so it must be focused as well
+      expect(result).toContain('[!code highlight]')
+      expect([
+        ...result.matchAll(/<span class="line has-focus">/gu),
+      ]).toHaveLength(2)
+    })
   })
 
   describe('render whitespace', () => {

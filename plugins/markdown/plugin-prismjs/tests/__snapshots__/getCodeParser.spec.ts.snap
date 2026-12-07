@@ -1,5 +1,37 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`@vuepress/plugin-prismjs > parser > multiple notation markers > should apply all markers of the same type 1`] = `
+"<pre class="has-highlighted"><code><span class="line highlighted">const a = 1</span>
+<span class="line highlighted">const b = 2</span>
+<span class="line">const c = 3</span></code></pre>
+"
+`;
+
+exports[`@vuepress/plugin-prismjs > parser > multiple notation markers > should apply line ranges of all markers of the same type 1`] = `
+"<pre class="has-focused-lines"><code><span class="line has-focus">const a = 1</span>
+<span class="line has-focus">const b = 2</span>
+<span class="line">const c = 3</span>
+<span class="line has-focus">const d = 4</span>
+<span class="line has-focus">const e = 5</span></code></pre>
+"
+`;
+
+exports[`@vuepress/plugin-prismjs > parser > multiple notation markers > should apply mixed marker types in the plugin order 1`] = `
+"<pre class="has-diff has-highlighted has-focused-lines"><code><span class="line diff add">const a = 1</span>
+<span class="line has-focus">const b = 2</span>
+<span class="line highlighted error">const c = 3</span>
+<span class="line highlighted">const d = 4</span>
+<span class="line">const e = 5</span></code></pre>
+"
+`;
+
+exports[`@vuepress/plugin-prismjs > parser > multiple notation markers > should count other notation lines within a range 1`] = `
+"<pre class="has-focused-lines has-highlighted"><code><span class="line has-focus">const a = 1</span>
+<span class="line highlighted">const b = 2</span>
+<span class="line">const c = 3</span></code></pre>
+"
+`;
+
 exports[`@vuepress/plugin-prismjs > parser > normal parse 1`] = `
 "<pre><code><span class="line">const a = 1</span>
 <span class="line">const b = 2</span>

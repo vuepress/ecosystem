@@ -19,11 +19,53 @@
  */
 import { escapeRegExp } from '../utils/index.js'
 import { createNotationRule } from './createNotationRule.js'
-import type { CodeParser } from './getCodeParser.js'
+import type { CodeParser, OpenTag } from './getCodeParser.js'
 import { highlightWordInLine } from './highlightWord.js'
 
 const toArray = <T>(value: T | T[]): T[] =>
   Array.isArray(value) ? value : [value]
+
+// prismjs wraps tokens in `<span>` elements, strip them before inspecting the
+// source text of a line. The line content is generated from user-provided
+// code, so use a single forward scan instead of a regular expression: a
+// `[^>]*` quantifier backtracks quadratically on a long input that contains
+// many `<span` without a closing `>`.
+const stripSpanTags = (content: string): string => {
+  const result: string[] = []
+  let cursor = 0
+
+  while (cursor < content.length) {
+    const tagStart = content.indexOf('<', cursor)
+
+    if (tagStart === -1) {
+      result.push(content.slice(cursor))
+      break
+    }
+
+    result.push(content.slice(cursor, tagStart))
+
+    if (
+      !content.startsWith('<span', tagStart) &&
+      !content.startsWith('</span', tagStart)
+    ) {
+      result.push('<')
+      cursor = tagStart + 1
+      continue
+    }
+
+    const tagEnd = content.indexOf('>', tagStart)
+
+    if (tagEnd === -1) {
+      // keep an unterminated tag as plain text
+      result.push(content.slice(tagStart))
+      break
+    }
+
+    cursor = tagEnd + 1
+  }
+
+  return result.join('')
+}
 
 export interface NotationCommentMarkerOption {
   classMap: Record<string, string[] | string>
@@ -38,6 +80,8 @@ const createNotationCommentMarkerRule = (
   const marker = Object.keys(classMap)
     .map((key) => escapeRegExp(key))
     .join('|')
+  const diffFocusLines = new Map<OpenTag, Set<string>>()
+
   createNotationRule(
     parser,
     new RegExp(
@@ -45,30 +89,51 @@ const createNotationCommentMarkerRule = (
       `\\s*(?://|/\\*|<!--|#|--)\\s+\\[!code (${marker})(:\\d+)?\\]\\s*(?:\\*/|-->)?`,
       'u',
     ),
-    ([, match, range = ':1'], index): boolean => {
+    ([fullMatch, match, range = ':1'], index): boolean => {
       const lineNum = Math.trunc(Number(range.slice(1)))
+      const classList = toArray(classMap[match])
+      // A marker written on its own line applies to the following lines, while
+      // an inline marker applies to its own line first.
+      const isStandalone = !stripSpanTags(parser.lines[index].content)
+        .replace(fullMatch, '')
+        .trim()
+      const startIndex = isStandalone ? index + 1 : index
+      const endIndex = startIndex + lineNum
 
-      parser.line((line, i) => {
-        if (i < index || i >= index + lineNum) return
+      // Apply the classes immediately: the notation lines are removed after the
+      // whole pass, so a deferred handler would see shifted indexes.
+      for (let i = startIndex; i < parser.lines.length && i < endIndex; i++) {
+        const line = parser.lines[i]
 
-        line.classList.push(...toArray(classMap[match]))
+        line.classList.push(...classList)
 
         // fix https://github.com/vuepress/ecosystem/issues/569
         // Only the focus issue within the diff code blocks has been fixed here.
         // In reality, other notations in diff code blocks have similar problems.
         // However, because prismjs does not properly handle lines when processing inserted/deleted content in diff code blocks, the performance of other notations is quite poor.
         if (parser.lang === 'diff' && notation === 'focus') {
-          line.content = line.content.replaceAll(
-            'class="',
-            `class="${toArray(classMap[match]).join(' ')} `,
-          )
+          const classNames = diffFocusLines.get(line) ?? new Set<string>()
+
+          for (const className of classList) classNames.add(className)
+          diffFocusLines.set(line, classNames)
         }
-      })
+      }
+
       if (classPre) parser.pre.classList.push(classPre)
 
       return true
     },
   )
+
+  // `createNotationRule` rewrites the content of a line again while removing the
+  // marker, so the injection has to run after the whole pass. Otherwise, the
+  // injection of an inline marker is overwritten by that rewrite.
+  for (const [line, classNames] of diffFocusLines) {
+    line.content = line.content.replaceAll(
+      'class="',
+      `class="${[...classNames].join(' ')} `,
+    )
+  }
 }
 
 /**

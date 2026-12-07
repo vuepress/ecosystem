@@ -14,6 +14,8 @@ import {
 } from '../src/node/index.js'
 
 const genCode = (code: string): string => `<pre><code>${code}</code></pre>`
+// simulate the trailing newline that markdown-it appends to a rendered fence
+const genFence = (code: string): string => `${genCode(code)}\n`
 
 describe('@vuepress/plugin-prismjs > parser', () => {
   it('normal parse', () => {
@@ -363,6 +365,140 @@ console.log(message) // prints Hello Bar\
     expect(result).toMatchSnapshot()
   })
 
+  describe('multiple notation markers', () => {
+    it('should apply all markers of the same type', () => {
+      const code = genFence(`\
+// [!code highlight]
+const a = 1
+// [!code highlight]
+const b = 2
+const c = 3`)
+
+      const parser = getCodeParser(code)
+      notationHighlight(parser)
+
+      const result = parser.stringify()
+
+      expect(parser.lines.map(({ content }) => content)).toStrictEqual([
+        'const a = 1',
+        'const b = 2',
+        'const c = 3',
+      ])
+      expect(parser.lines[0].classList).toContain('highlighted')
+      expect(parser.lines[1].classList).toContain('highlighted')
+      expect(parser.lines[2].classList).not.toContain('highlighted')
+      expect(result).not.toContain('[!code highlight]')
+
+      expect(result).toMatchSnapshot()
+    })
+
+    it('should apply line ranges of all markers of the same type', () => {
+      const code = genFence(`\
+// [!code focus:2]
+const a = 1
+const b = 2
+const c = 3
+// [!code focus:2]
+const d = 4
+const e = 5`)
+
+      const parser = getCodeParser(code)
+      notationFocus(parser)
+
+      const result = parser.stringify()
+
+      expect(parser.lines.map(({ content }) => content)).toStrictEqual([
+        'const a = 1',
+        'const b = 2',
+        'const c = 3',
+        'const d = 4',
+        'const e = 5',
+      ])
+      expect(parser.lines[0].classList).toContain('has-focus')
+      expect(parser.lines[1].classList).toContain('has-focus')
+      expect(parser.lines[2].classList).not.toContain('has-focus')
+      expect(parser.lines[3].classList).toContain('has-focus')
+      expect(parser.lines[4].classList).toContain('has-focus')
+
+      expect(result).toMatchSnapshot()
+    })
+
+    it('should count other notation lines within a range', () => {
+      const code = genFence(`\
+// [!code focus:2]
+const a = 1
+// [!code highlight]
+const b = 2
+const c = 3`)
+
+      const parser = getCodeParser(code)
+      // the plugin applies focus before highlight
+      notationFocus(parser)
+      notationHighlight(parser)
+
+      const result = parser.stringify()
+
+      expect(parser.lines.map(({ content }) => content)).toStrictEqual([
+        'const a = 1',
+        'const b = 2',
+        'const c = 3',
+      ])
+      // `:2` covers the next line and the highlight marker line, which is
+      // removed later, so only the next line stays focused
+      expect(parser.lines[0].classList).toContain('has-focus')
+      expect(parser.lines[1].classList).toContain('highlighted')
+      expect(parser.lines[1].classList).not.toContain('has-focus')
+      expect(parser.lines[2].classList).not.toContain('has-focus')
+
+      expect(result).toMatchSnapshot()
+    })
+
+    it('should apply mixed marker types in the plugin order', () => {
+      const code = genFence(`\
+// [!code ++]
+const a = 1
+// [!code focus]
+const b = 2
+// [!code error]
+const c = 3
+// [!code highlight]
+const d = 4
+const e = 5`)
+
+      const parser = getCodeParser(code)
+      notationDiff(parser)
+      notationErrorLevel(parser)
+      notationFocus(parser)
+      notationHighlight(parser)
+
+      const result = parser.stringify()
+
+      expect(parser.lines.map(({ content }) => content)).toStrictEqual([
+        'const a = 1',
+        'const b = 2',
+        'const c = 3',
+        'const d = 4',
+        'const e = 5',
+      ])
+      expect(parser.lines[0].classList).toContain('diff add')
+      expect(parser.lines[1].classList).toContain('has-focus')
+      expect(parser.lines[2].classList).toStrictEqual(
+        expect.arrayContaining(['highlighted', 'error']),
+      )
+      expect(parser.lines[3].classList).toContain('highlighted')
+      expect(parser.lines[4].classList).not.toContain('highlighted')
+      expect(parser.pre.classList).toStrictEqual(
+        expect.arrayContaining([
+          'has-diff',
+          'has-highlighted',
+          'has-focused-lines',
+        ]),
+      )
+
+      expect(result).toMatchSnapshot()
+    })
+  })
+
   it(String.raw`should not remove // [\!code xxx]`, () => {
     const code = genCode(`\
 const a = 1 // [\\!code focus]`)
@@ -391,6 +527,46 @@ const b = 2\
     expect(parser.lines).toHaveLength(2)
 
     expect(result).toMatchSnapshot()
+  })
+
+  it('should target the line after a standalone marker wrapped in token spans', () => {
+    const code = genFence(`\
+// [!code focus]
+const a = 1
+const b = 2`)
+
+    const parser = getCodeParser(code)
+    // prismjs wraps the whole comment in a token span
+    parser.lines[0].content =
+      '<span class="token comment">// [!code focus]</span>'
+
+    notationFocus(parser)
+    parser.stringify()
+
+    expect(parser.lines.map(({ content }) => content)).toStrictEqual([
+      'const a = 1',
+      'const b = 2',
+    ])
+    expect(parser.lines[0].classList).toContain('has-focus')
+    expect(parser.lines[1].classList).not.toContain('has-focus')
+  })
+
+  it('should target its own line for an inline marker wrapped in token spans', () => {
+    const code = genFence(`\
+const a = 1
+const b = 2`)
+
+    const parser = getCodeParser(code)
+    parser.lines[0].content =
+      'const a = 1 <span class="token comment">// [!code focus]</span>'
+
+    notationFocus(parser)
+    parser.stringify()
+
+    expect(parser.lines).toHaveLength(2)
+    expect(parser.lines[0].content).toBe('const a = 1 ')
+    expect(parser.lines[0].classList).toContain('has-focus')
+    expect(parser.lines[1].classList).not.toContain('has-focus')
   })
 
   describe('should work `metaWhitespace` with default `false`', () => {
