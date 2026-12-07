@@ -11,7 +11,7 @@ import { stringifyProp } from './utils.js'
  *
  * 合法的组件名称模式
  */
-const COMPONENT_NAME_PATTERN = /^[A-Za-z][\w-]*$/u
+const COMPONENT_NAME_PATTERN = /^[A-Za-z][\w.-]*$/u
 
 /**
  * Get component render function
@@ -58,7 +58,7 @@ const getComponentRender =
       }
     }
 
-    if (config && typeof config === 'object')
+    if (config && typeof config === 'object' && !Array.isArray(config))
       return `<${name} v-bind='${stringifyProp(config)}' />`
 
     logger.error(

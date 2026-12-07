@@ -124,6 +124,19 @@ text: a
     expect(result).toContain(`<VPCard v-bind='`)
   })
 
+  it('should accept namespaced component names', () => {
+    const result = md.render(
+      `
+\`\`\`component Foo.Bar
+text: a
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe(`<Foo.Bar v-bind='{"text":"a"}' />`)
+  })
+
   it('should drop component fences without a name', () => {
     const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
 
@@ -156,6 +169,25 @@ text: a
 
     expect(result).toBe('')
     expect(error).toHaveBeenCalledWith('Invalid component name "Badge<X>"')
+
+    error.mockRestore()
+  })
+
+  it('should drop component fences whose props are an array', () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
+
+    const result = md.render(
+      `
+\`\`\`component VPCard
+- a
+- b
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe('')
+    expect(error).toHaveBeenCalledWith('Invalid VPCard config:\n- a\n- b\n\n')
 
     error.mockRestore()
   })
