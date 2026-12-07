@@ -151,6 +151,72 @@ describe('catalog component', () => {
     }
   })
 
+  it('should render a unique id and a valid anchor for every item', async () => {
+    const app = await createTestApp({
+      locales: { '/': { lang: 'en-US' } },
+      plugins: [catalogPlugin()],
+    })
+
+    try {
+      const restore = stubClientDefines(await collectClientDefines(app))
+
+      try {
+        const html = await renderCatalog(
+          {},
+          {
+            metas: {
+              '/guide/a-b/': { title: 'Same Title' },
+              '/guide/a-b/x/': { title: 'Same Title' },
+              // the slug of this page collides with the slug of `/guide/a-b/`
+              '/guide/a.b/': { title: 'Other Title' },
+              // the slug of this page collides with the suffixed id of
+              // `/guide/a-b/`
+              '/guide/a-b-2/': { title: 'Same Title' },
+              '/guide/b/': { title: 'Same Title' },
+              '/guide/b/x/': { title: 'Same Title' },
+            },
+            page: { path: '/guide/', title: 'Guide' },
+            routes: {
+              '/guide/a-b/': {},
+              '/guide/a-b/x/': {},
+              '/guide/a.b/': {},
+              '/guide/a-b-2/': {},
+              '/guide/b/': {},
+              '/guide/b/x/': {},
+            },
+            site,
+          },
+        )
+
+        const ids = [...html.matchAll(/\sid="(?<id>[^"]+)"/gu)].map(
+          (match) => match[1],
+        )
+
+        // ids come from the page path, not from the title
+        expect(ids).toContain('catalog-guide-a-b')
+        expect(new Set(ids).size).toBe(ids.length)
+
+        const anchorMatches = [
+          ...html.matchAll(/<a [^>]*href="#(?<target>[^"]+)"[^>]*>/gu),
+        ]
+
+        // both the top level and the child level are anchored
+        expect(anchorMatches).toHaveLength(6)
+
+        for (const [tag = '', target = ''] of anchorMatches) {
+          // every anchor points at an existing id
+          expect(ids).toContain(target)
+          // the decorative anchor is hidden from assistive technologies
+          expect(tag).toContain('aria-hidden="true"')
+        }
+      } finally {
+        restore()
+      }
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should exclude the items of the other locales and the 404 page', async () => {
     const app = await createTestApp({
       locales: { '/': { lang: 'en-US' }, '/zh/': { lang: 'zh-CN' } },

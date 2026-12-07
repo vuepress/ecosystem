@@ -12,7 +12,7 @@ import {
   useLocale,
 } from '@vuepress/helper/client'
 import type { VNode } from 'vue'
-import { computed, defineComponent, h, shallowRef } from 'vue'
+import { computed, defineComponent, h } from 'vue'
 import { RouteLink, useData } from 'vuepress/client'
 
 import type { CatalogPluginLocaleData } from '../../shared/index.js'
@@ -65,25 +65,30 @@ const getOrderGroup = (order: number | undefined): number => {
  * Id 基于页面路径生成，因为不同页面可能有相同的标题。
  *
  * @param path - Catalog item path / 目录项路径
- * @param usedIds - Generated anchor ids, used to resolve path collisions /
- *   已生成的锚点 id，用于处理路径冲突
+ * @param usedIds - Registered anchor ids, used to avoid collisions / 已注册的锚点
+ *   id，用于避免冲突
  * @returns Anchor id / 锚点 id
  */
-const getCatalogAnchorId = (
-  path: string,
-  usedIds: Map<string, number>,
-): string => {
+const getCatalogAnchorId = (path: string, usedIds: Set<string>): string => {
   const slug = path
     .replace(/\.html$/u, '')
     .replaceAll(/[^\p{Letter}\p{Number}]+/gu, '-')
     .replaceAll(/^-+|-+$/gu, '')
 
   const baseId = `catalog-${slug || 'index'}`
-  const count = usedIds.get(baseId) ?? 0
+  let id = baseId
+  let index = 1
 
-  usedIds.set(baseId, count + 1)
+  // The suffixed id itself may collide with the slug of another path, so keep
+  // probing until an unused id is found.
+  while (usedIds.has(id)) {
+    index += 1
+    id = `${baseId}-${index}`
+  }
 
-  return count === 0 ? baseId : `${baseId}-${count + 1}`
+  usedIds.add(id)
+
+  return id
 }
 
 export default defineComponent({
@@ -160,7 +165,9 @@ export default defineComponent({
             isPlainObject(item) && isString(item.title),
         )
 
-    const catalogInfo = shallowRef(getCatalogData())
+    // The routes are replaced as a whole when they change (e.g. by HMR), so the
+    // catalog info is derived from them instead of being read once.
+    const catalogInfo = computed(getCatalogData)
 
     const catalogData = computed(() => {
       const basePath = props.base
@@ -216,32 +223,35 @@ export default defineComponent({
           },
         )
         .forEach((info) => {
-          const { base, level } = info
+          // Build the tree from a fresh copy, so the cached catalog info is
+          // never mutated and the children do not accumulate on every run.
+          const item: CatalogData = { ...info }
+          const { base, level } = item
 
           switch (level - baseDepth) {
             case 1: {
-              result.push(info)
+              result.push(item)
               break
             }
 
             case 2: {
-              const parent = result.find((item) => item.path === base)
+              const parent = result.find((entry) => entry.path === base)
 
-              if (parent) (parent.children ??= []).push(info)
+              if (parent) (parent.children ??= []).push(item)
               break
             }
 
             default: {
               const grandParent = result.find(
-                (item) => item.path === base.replace(/\/[^/]+\/?$/u, '/'),
+                (entry) => entry.path === base.replace(/\/[^/]+\/?$/u, '/'),
               )
 
               if (grandParent) {
                 const parent = grandParent.children?.find(
-                  (item) => item.path === base,
+                  (entry) => entry.path === base,
                 )
 
-                if (parent) (parent.children ??= []).push(info)
+                if (parent) (parent.children ??= []).push(item)
               }
             }
           }
@@ -252,7 +262,7 @@ export default defineComponent({
 
     return (): VNode => {
       const isDeep = catalogData.value.some((item) => item.children)
-      const usedAnchorIds = new Map<string, number>()
+      const usedAnchorIds = new Set<string>()
       const anchorIds = new Map<string, string>()
 
       const collectAnchorIds = (items: CatalogData[]): void => {
@@ -329,8 +339,9 @@ export default defineComponent({
                                         },
                                         [
                                           h('a', {
-                                            href: `#${anchorIds.get(childPath)}`,
-                                            class: 'vp-catalog-header-anchor',
+                                            'href': `#${anchorIds.get(childPath)}`,
+                                            'class': 'vp-catalog-header-anchor',
+                                            'aria-hidden': true,
                                           }),
                                           h(
                                             RouteLink,
