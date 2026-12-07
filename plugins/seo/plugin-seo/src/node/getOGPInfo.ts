@@ -35,13 +35,7 @@ export const getOGPInfo = (
 ): UnionToIntersection<SeoContent> => {
   const { base, title: siteTitle, locales } = app.siteData
   const {
-    frontmatter: {
-      author: pageAuthor,
-      time,
-      date = time,
-      tag,
-      tags = tag as string[],
-    },
+    frontmatter: { author: pageAuthor, time, date = time, tag, tags = tag },
     data: { git = {} },
   } = page
 
@@ -49,7 +43,13 @@ export const getOGPInfo = (
   const modifiedTime = git.updatedTime
     ? new Date(git.updatedTime).toISOString()
     : null
-  const articleTags = isArray(tags) ? tags : isString(tag) ? [tag] : []
+  const articleTags = isArray(tags)
+    ? tags
+    : isString(tags)
+      ? [tags]
+      : isString(tag)
+        ? [tag]
+        : []
   const articleTitle = page.title
   const publishedTime = getDate(date)?.toISOString()
 

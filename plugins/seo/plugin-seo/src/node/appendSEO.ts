@@ -80,7 +80,7 @@ export const appendSEO = (
 
       if (app.env.isDebug) {
         logger.info(`OGP of ${page.path}:`, ogpContent)
-        logger.info(`JSON-LD of ${page.path}:`, ogpContent)
+        logger.info(`JSON-LD of ${page.path}:`, jsonLDContent)
       }
 
       addOGP(head, ogpContent)

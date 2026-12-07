@@ -61,7 +61,7 @@ export default {
 | :-------------: | :--------------------------------------------------------------------: |
 |   `@context`    |                         `"https://schema.org"`                         |
 |     `@type`     | 文章为 `"Article"` 并含有 `headline`，其余为 `"WebPage"` 并含有 `name` |
-|     `image`     |                页面中的所有图片，回退到 `fallBackImage`                |
+|     `image`     |     页面中的所有图片，回退到 `fallBackImage`；没有图片时省略该字段     |
 | `datePublished` |              `page.frontmatter.date`，回退到 Git 创建时间              |
 | `dateModified`  |                      来自 `@vuepress/plugin-git`                       |
 |    `author`     |        `page.frontmatter.author` \|\| `author`，标记为 `Person`        |
