@@ -1,5 +1,5 @@
 import type { AudioPlayerElement } from '@videojs/html/audio'
-import { LoadingIcon, isString } from '@vuepress/helper/client'
+import { LoadingIcon } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
 import {
   computed,
@@ -14,20 +14,10 @@ import { usePageLang } from 'vuepress/client'
 
 import type { SpotifyEngineConfig } from '../../shared/index.js'
 import { getVideoJsLocale } from '../../shared/index.js'
+import { getSizeValue } from '../composables/index.js'
 import { loadVideoJs } from './loadVideoJs.js'
 
 import '../styles/spotify-player.scss'
-
-/**
- * Get the CSS value of a size
- *
- * 获取尺寸的 CSS 值
- *
- * @param value - Size value / 尺寸值
- * @returns CSS value / CSS 值
- */
-const getCssValue = (value?: string | number): string | undefined =>
-  value === undefined ? undefined : isString(value) ? value : `${value}px`
 
 /**
  * Spotify player
@@ -107,6 +97,10 @@ export const SpotifyPlayer = defineComponent({
      *
      * 组件宽度
      *
+     * A number or a numeric string is a pixel value.
+     *
+     * 数字与数字字符串是像素值。
+     *
      * @default '100%'
      */
     width: {
@@ -120,9 +114,9 @@ export const SpotifyPlayer = defineComponent({
      * 组件高度
      *
      * The audio skin has its own height, so the component only sets it when it
-     * is given.
+     * is given. A number or a numeric string is a pixel value.
      *
-     * 音频皮肤自带高度，因此组件仅在提供高度时才会设置它。
+     * 音频皮肤自带高度，因此组件仅在提供高度时才会设置它。数字与数字字符串是像素值。
      */
     height: [String, Number],
 
@@ -141,8 +135,8 @@ export const SpotifyPlayer = defineComponent({
   setup(props, { attrs }) {
     const lang = usePageLang()
 
-    const width = computed(() => getCssValue(props.width) ?? '100%')
-    const height = computed(() => getCssValue(props.height))
+    const width = computed(() => getSizeValue(props.width) ?? '100%')
+    const height = computed(() => getSizeValue(props.height))
 
     const el = ref<HTMLDivElement>()
 

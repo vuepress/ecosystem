@@ -29,6 +29,28 @@ const getValue = (value: number | string): string => {
   return isPlainNumber(trimmed) ? `${trimmed}px` : value
 }
 
+/**
+ * Get the CSS value of an optional size
+ *
+ * 获取可选尺寸的 CSS 值
+ *
+ * A number and a numeric string are pixel values, while a value with a unit or
+ * a CSS function is passed through unchanged.
+ *
+ * 数字与数字字符串是像素值，带单位或 CSS 函数的值则原样透传。
+ *
+ * @example
+ *   getSizeValue(640) // '640px'
+ *   getSizeValue('640') // '640px'
+ *   getSizeValue('50%') // '50%'
+ *
+ * @param value - Size value / 尺寸值
+ * @returns CSS value, or `undefined` when no value is given / CSS 值，未提供值时返回
+ *   `undefined`
+ */
+export const getSizeValue = (value?: number | string): string | undefined =>
+  value === undefined ? undefined : getValue(value)
+
 export interface SizeOptions {
   width: number | string | undefined
   height: number | string | undefined

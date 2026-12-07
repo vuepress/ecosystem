@@ -206,6 +206,8 @@ Requires `@videojs/html` to be installed. HLS streams are played by the [`hls-au
 - `height`: Component height
 - `customPlayer`: Callback to customize the Video.js player
 
+`width` and `height` accept a number, a numeric string, or a CSS size, and a number or a numeric string is a pixel value.
+
 ```md
 <AudioPlayer src="/assets/audio.mp3" />
 ```
@@ -438,6 +440,8 @@ Requires `@videojs/html` and `@videojs/spotify-audio` to be installed, which pro
 - `width`: Component width, defaults to `100%`
 - `height`: Component height
 - `customPlayer`: Callback to customize the Video.js player
+
+`width` and `height` accept a number, a numeric string, or a CSS size, and a number or a numeric string is a pixel value.
 
 Audio is played by the Spotify player and controlled by the Video.js skin, so the player UI stays the same as `AudioPlayer`.
 
