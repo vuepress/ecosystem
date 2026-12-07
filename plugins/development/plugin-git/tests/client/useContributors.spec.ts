@@ -10,7 +10,12 @@ const createProbe = (useContributors: () => { value: unknown[] }): Component =>
     setup: () => {
       const contributors = useContributors()
 
-      return () => h('div', { class: 'probe' }, contributors.value.length)
+      return () =>
+        h(
+          'div',
+          { class: 'probe' },
+          contributors.value.length === 0 ? 'empty' : 'contributors',
+        )
     },
   })
 
@@ -25,7 +30,7 @@ describe('contributors composable', () => {
           site: { lang: 'en-US', title: 'Site' },
         })
 
-        expect(html).toContain('>0</div>')
+        expect(html).toContain('empty')
       },
     )
   })

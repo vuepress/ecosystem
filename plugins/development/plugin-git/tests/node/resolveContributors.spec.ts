@@ -90,49 +90,107 @@ describe('raw contributors', () => {
     expect(contributors[0].avatar).toBe(GRAVATAR_ALICE)
   })
 
-  it('should merge a noreply contributor into the later contributor with the same name', () => {
-    // the commits are reversed, so the noreply commit is resolved first
-    const noreplyCommit = createCommit({
-      author: 'Bob',
-      email: '123456+bob@users.noreply.github.com',
-      hash: 'aaaaaa',
-      time: 1,
-    })
-    const emailCommit = createCommit({
-      author: 'Bob',
-      email: 'bob@example.com',
-      hash: 'bbbbbb',
-      time: 2,
-    })
-    const options = {
-      avatar: false,
-      info: [{ name: 'Bob', username: 'bob' }],
-    }
+  it.each([
+    'alice@users.noreply.github.com',
+    '123456+alice@users.noreply.github.com',
+  ])(
+    'should merge a noreply contributor into the contributor with the same author name for %s',
+    (email) => {
+      const noreplyCommit = createCommit({
+        author: 'Alice Smith',
+        email,
+        hash: 'aaaaaa',
+        time: 1,
+      })
+      const emailCommit = createCommit({
+        author: 'Alice Smith',
+        email: 'alice@example.com',
+        hash: 'bbbbbb',
+        time: 2,
+      })
 
-    const noreplyFirst = getRawContributors(
-      [emailCommit, noreplyCommit],
-      options,
-      'gitlab',
+      for (const commits of [
+        [emailCommit, noreplyCommit],
+        [noreplyCommit, emailCommit],
+      ]) {
+        const contributors = getRawContributors(
+          commits,
+          { avatar: true },
+          'github',
+        )
+
+        expect(contributors).toHaveLength(1)
+        expect(contributors[0]).toMatchObject({
+          avatar: 'https://avatars.githubusercontent.com/alice?v=4',
+          commits: 2,
+          email: 'alice@example.com',
+          name: 'Alice Smith',
+          url: 'https://github.com/alice',
+          username: 'alice',
+        })
+      }
+    },
+  )
+
+  it('should keep the noreply identity when merging into a contributor', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'Bob Smith',
+          email: 'bob@example.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'Bob Smith',
+          email: '123456+bob@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      { avatar: true, info: [{ name: 'Bob Smith', username: 'bob' }] },
+      'github',
     )
 
-    expect(noreplyFirst).toHaveLength(1)
-    expect(noreplyFirst[0]).toMatchObject({
+    expect(contributors).toHaveLength(1)
+    expect(contributors[0]).toMatchObject({
+      avatar: 'https://avatars.githubusercontent.com/bob?v=4',
+      commits: 2,
+      email: 'bob@example.com',
+      name: 'Bob Smith',
+      url: 'https://github.com/bob',
+      username: 'bob',
+    })
+  })
+
+  it('should prefer the noreply username over a username inferred from the author name', () => {
+    const contributors = getRawContributors(
+      [
+        createCommit({
+          author: 'Bob',
+          email: 'bob@example.com',
+          hash: 'bbbbbb',
+          time: 2,
+        }),
+        createCommit({
+          author: 'Bob',
+          email: '123456+robert@users.noreply.github.com',
+          hash: 'aaaaaa',
+          time: 1,
+        }),
+      ],
+      { avatar: true, info: [{ name: 'Bob', username: 'robert' }] },
+      'github',
+    )
+
+    expect(contributors).toHaveLength(1)
+    expect(contributors[0]).toMatchObject({
+      avatar: 'https://avatars.githubusercontent.com/robert?v=4',
       commits: 2,
       email: 'bob@example.com',
       name: 'Bob',
-    })
-
-    const emailFirst = getRawContributors(
-      [noreplyCommit, emailCommit],
-      options,
-      'gitlab',
-    )
-
-    expect(emailFirst).toHaveLength(1)
-    expect(emailFirst[0]).toMatchObject({
-      commits: 2,
-      email: 'bob@example.com',
-      name: 'Bob',
+      url: 'https://github.com/robert',
+      username: 'robert',
     })
   })
 })
