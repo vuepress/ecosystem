@@ -1,6 +1,6 @@
 declare global {
   interface Window {
-    _hmt?: [name: string, options: unknown][]
+    _hmt?: [name: string, ...options: unknown[]][]
   }
 }
 
