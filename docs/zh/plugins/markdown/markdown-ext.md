@@ -73,7 +73,7 @@ export default {
 - YAML <Badge text="推荐" type="tip" />:
 
   ````md
-  ```component 组件名称
+  ```component MyComponent
   # 组件数据
   ```
   ````
@@ -81,7 +81,7 @@ export default {
 - JSON:
 
   ````md
-  ```component 组件名称
+  ```component MyComponent
   {
     // 组件数据
   }
