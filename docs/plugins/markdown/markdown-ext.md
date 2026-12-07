@@ -104,6 +104,8 @@ type: tip
 
 :::
 
+The component name is required. It must start with a letter and may contain letters, digits, `_`, `-` and `.`. A fence whose name is missing or invalid, or whose props data is not a YAML/JSON object, is dropped and an error is logged.
+
 ### v-pre
 
 You can use any mustache syntax as raw text in `v-pre` container:
