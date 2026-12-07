@@ -48,6 +48,32 @@ ${demo}
     expect(renderResult).toMatchSnapshot()
   })
 
+  it('should escape the theme attribute', () => {
+    const renderResult = md.render(`
+@slidestart beige" onmouseover="alert(1) & <b>
+# Slide 1
+@slideend
+`)
+
+    expect(renderResult).toContain(
+      'theme="beige&quot; onmouseover=&quot;alert(1) &amp; &lt;b&gt;"',
+    )
+    expect(renderResult).not.toContain('theme="beige" onmouseover=')
+  })
+
+  it('should not inject markup through the theme attribute', () => {
+    const renderResult = md.render(`
+@slidestart "><img src=x onerror=alert(1)>
+# Slide 1
+@slideend
+`)
+
+    expect(renderResult).toContain(
+      'theme="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"',
+    )
+    expect(renderResult).not.toContain('<img')
+  })
+
   it('should not render', () => {
     const cases = [
       `

@@ -18,9 +18,9 @@ export const revealJs: PluginSimple = (md) => {
       const token = tokens[index]
       const { content, info } = token
 
-      return `<RevealJs code="${encodeData(content)}" theme="${
-        info.trim() || 'auto'
-      }"></RevealJs>`
+      return `<RevealJs code="${encodeData(content)}" theme="${md.utils.escapeHtml(
+        info.trim() || 'auto',
+      )}"></RevealJs>`
     },
   })
 }

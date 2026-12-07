@@ -22,6 +22,7 @@ import { useRevealJs } from '@temp/revealjs/index.js'
 
 import type { RevealJsTheme } from '../../shared/index.js'
 import { useRevealJsConfig } from '../helpers/index.js'
+import { normalizeScriptEndTags } from '../utils/normalizeScriptEndTags.js'
 
 import '../styles/reveal-js.scss'
 
@@ -58,8 +59,18 @@ export const RevealJs = defineComponent({
 
     const loading = ref(true)
     const presentationContainer = shallowRef<HTMLElement>()
+    const slidesContainer = shallowRef<HTMLElement>()
 
     const code = computed(() => decodeData(props.code))
+
+    // Reveal.js only escapes the lowercase `</script>` when it serializes the
+    // markdown back into a script template, so any other spelling of that end
+    // tag would terminate the template and turn the rest of the slide code
+    // into markup. Every variant is replaced with the placeholder reveal.js
+    // restores: they are displayed as a lowercase `</script>`, and a literal
+    // `__SCRIPT_END__` written in the slide code is restored to `</script>`
+    // as well.
+    const markdownSource = computed(() => normalizeScriptEndTags(code.value))
 
     let reveal: RevealApi | null = null
     let initGeneration = 0
@@ -69,6 +80,31 @@ export const RevealJs = defineComponent({
     const destroyReveal = (): void => {
       reveal?.destroy()
       reveal = null
+    }
+
+    const createMarkdownSlide = (): HTMLElement => {
+      const section = document.createElement('section')
+      section.dataset.markdown = ''
+      section.textContent = markdownSource.value
+
+      return section
+    }
+
+    // Reveal.js replaces the markdown section with the parsed slides during
+    // initialization, so the section is rebuilt before every initialization.
+    const renderSlides = (): void => {
+      const container = slidesContainer.value
+
+      // Rendering the slides without the container would leave the template
+      // rendered by Vue in place, and reveal.js would then parse it instead
+      // of the rebuilt one. Fail loudly instead of silently skipping.
+      if (!container) {
+        throw new Error(
+          '[@vuepress/plugin-revealjs] The slides container is not mounted, so the markdown slides cannot be rebuilt.',
+        )
+      }
+
+      container.replaceChildren(createMarkdownSlide())
     }
 
     const createRevealJs = (
@@ -113,6 +149,7 @@ export const RevealJs = defineComponent({
           // and destroying it here cannot remove state owned by a newer
           // instance.
           destroyReveal()
+          renderSlides()
           loading.value = true
 
           const revealJs = await useRevealJs()
@@ -180,10 +217,10 @@ export const RevealJs = defineComponent({
             'data-theme': props.theme,
             id,
           },
-          h('div', {
-            class: 'slides',
-            innerHTML: `<section data-markdown><script type="text/template">${code.value}</script></section>`,
-          }),
+          // The slides are built by `renderSlides()` on the client. The
+          // server renders an empty container, so no markdown source reaches
+          // the HTML and the client hydrates the same empty tree.
+          h('div', { ref: slidesContainer, class: 'slides' }),
         ),
         loading.value
           ? h(LoadingIcon, { class: 'reveal-loading', height: 400 })
