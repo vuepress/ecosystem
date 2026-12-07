@@ -141,6 +141,26 @@ describe(parseFileTreeContent, () => {
     expect(nodes[0]).toMatchObject({ filename: 'README.md', focus: true })
   })
 
+  it('should parse a focused file name followed directly by a comment', () => {
+    const nodes = parseFileTreeContent('- **README.md**# a README file')
+
+    expect(nodes[0]).toMatchObject({
+      filename: 'README.md',
+      focus: true,
+      comment: '# a README file',
+    })
+  })
+
+  it('should keep a `#` inside a focused file name', () => {
+    const nodes = parseFileTreeContent('- **issue#123.md** # a README file')
+
+    expect(nodes[0]).toMatchObject({
+      filename: 'issue#123.md',
+      focus: true,
+      comment: '# a README file',
+    })
+  })
+
   it('should return an empty tree for empty content', () => {
     expect(parseFileTreeContent('')).toStrictEqual([])
   })

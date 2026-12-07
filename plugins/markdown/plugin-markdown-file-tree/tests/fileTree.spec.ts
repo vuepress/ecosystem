@@ -77,6 +77,47 @@ describe(fileTree, () => {
     expect(result).toMatchSnapshot()
   })
 
+  it('should keep inline code and HTML entities in a comment', () => {
+    const content = `
+::: file-tree
+- file.js # see \`#private\` and it&#39;s fine
+:::
+`
+    const result = md.render(content)
+
+    // `#` is inert in inline Markdown, so it must reach the inline code as is
+    expect(result).toContain('<code>#private</code>')
+    expect(result).not.toContain(String.raw`\#`)
+    // the entity must be decoded once, not twice
+    expect(result).toContain("it's fine")
+    expect(result).not.toContain('&amp;#39;')
+  })
+
+  it('should parse a focused file with a comment without a space', () => {
+    const content = `
+::: file-tree
+- **file.js**# a comment
+:::
+`
+    const result = md.render(content)
+
+    expect(result).toContain('filename="file.js"')
+    expect(result).toContain('focus')
+    expect(result).toContain('<template #comment># a comment</template>')
+  })
+
+  it('should not treat a longer container name as the file tree', () => {
+    const content = `
+::: file-tree-custom
+- file.js
+:::
+`
+    const result = md.render(content)
+
+    expect(result).not.toContain('<VPFileTree')
+    expect(result).toContain('file-tree-custom')
+  })
+
   it('should handle focus', () => {
     const content = `
 ::: file-tree
