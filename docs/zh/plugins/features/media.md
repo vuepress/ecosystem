@@ -164,6 +164,14 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+查看器只在挂载时应用配置（包括 `src` 与 `config`）。要在运行时切换源，请同时更换 `key`，让查看器重新创建：
+
+```md
+<PDFViewer :src="file" :key="file" />
+```
+
+如果 `config` 也需要变化，请让 `key` 随它一起变化。重新创建查看器会重置当前页码、缩放等状态。
+
 ### VideoPlayer
 
 使用 [Video.js v10](https://videojs.org/) 播放视频。
