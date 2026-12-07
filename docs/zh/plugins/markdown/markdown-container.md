@@ -91,7 +91,7 @@ export default {
 
 如果你没有设置 [after](#after) 配置项，则该配置项也不会生效。
 
-如果同时未设置 [before](#before) 和 [after](#after)，插件会转义 `type` 并以行内 Markdown 渲染显式的 `info`，而来自 [locales](#locales) 的默认 `info` 会被转义为纯文本。
+除非同时设置 [before](#before) 和 [after](#after)，否则插件会自行渲染容器：转义 `type`、以行内 Markdown 渲染显式的 `info`，并把来自 [locales](#locales) 的默认 `info` 转义为纯文本。
 
 @`after` type=`(info: string) => string` default=`(): string => '</div>\n'`
 

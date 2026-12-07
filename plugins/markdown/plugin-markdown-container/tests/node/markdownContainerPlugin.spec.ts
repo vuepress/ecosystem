@@ -61,6 +61,26 @@ describe('markdown container plugin', () => {
     }
   })
 
+  it('resolves reference links in the container title', async () => {
+    const app = await createTestApp({
+      plugins: [markdownContainerPlugin({ type: 'tip' })],
+    })
+
+    try {
+      const html = app.markdown.render(
+        '::: tip See [the docs][docs]\ncontent\n\n[docs]: https://example.com\n:::',
+        {},
+      )
+
+      expect(html).toContain(
+        '<p class="custom-container-title">See <a href="https://example.com"',
+      )
+      expect(html).toContain('the docs</a></p>')
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('escapes special characters in the container title', async () => {
     const app = await createTestApp({
       plugins: [markdownContainerPlugin({ type: 'tip' })],
@@ -202,9 +222,10 @@ describe('markdown container plugin', () => {
     })
 
     try {
-      const html = app.markdown.render('::: tip Title\ncontent\n:::', {})
+      const html = app.markdown.render('::: tip **Title**\ncontent\n:::', {})
 
-      expect(html).toContain('<div class="my-tip" data-info="Title">')
+      // custom renderers receive the unrendered info
+      expect(html).toContain('<div class="my-tip" data-info="**Title**">')
       expect(html).toContain('<p>content</p>')
     } finally {
       app.cleanup()

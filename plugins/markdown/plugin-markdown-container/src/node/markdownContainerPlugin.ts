@@ -62,7 +62,7 @@ export const markdownContainerPlugin = ({
     // if `render` option is not specified
     // use `before` and `after` to generate render function
     if (!render) {
-      // a custom render place function receives the raw info
+      // a custom render place function receives the unrendered info
       const renderPlaceBefore =
         before !== undefined && after !== undefined ? before : undefined
       const renderPlaceAfter = renderPlaceBefore ? after : undefined
