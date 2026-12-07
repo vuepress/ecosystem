@@ -36,31 +36,300 @@ export const DESERIALIZE_FUNCTIONS = `function deserializeFunctions(value, fns) 
   return value
 }`
 
+const WHITESPACE = /^\s$/u
+const IDENTIFIER_START = /^(?:[$_]|\p{ID_Start})$/u
+const IDENTIFIER_PART = /^(?:[$_\u200C\u200D]|\p{ID_Continue})$/u
+const NUMBER_KEY_PART = /^[0-9a-zA-Z_.+-]$/u
+
+interface MethodHead {
+  isAsync: boolean
+  isGenerator: boolean
+  isNamedAsync: boolean
+  paramsIndex: number
+}
+
+/*
+ * Skip the whitespace and the comments at `start`, and return the index of the
+ * first character after them
+ *
+ * Every step moves forward, and a block comment is located with a single
+ * `indexOf`, so the whole scan is linear even on a malformed source that only
+ * contains comments.
+ */
+const skipSpaceAndComments = (source: string, start: number): number => {
+  let index = start
+
+  while (index < source.length) {
+    const char = source[index]
+
+    if (WHITESPACE.test(char)) {
+      index += 1
+    } else if (char === '/' && source[index + 1] === '/') {
+      const end = source.indexOf('\n', index + 2)
+
+      index = end === -1 ? source.length : end + 1
+    } else if (char === '/' && source[index + 1] === '*') {
+      const end = source.indexOf('*/', index + 2)
+
+      index = end === -1 ? source.length : end + 2
+    } else {
+      break
+    }
+  }
+
+  return index
+}
+
+/*
+ * Skip the string literal that starts with `quote` at `start`, and return the
+ * index of the first character after it
+ *
+ * An unterminated string literal moves to the end of the source.
+ */
+const skipString = (source: string, start: number, quote: string): number => {
+  let index = start + 1
+
+  while (index < source.length) {
+    const char = source[index]
+
+    index += 1
+
+    if (char === '\\') index += 1
+    else if (char === quote) break
+  }
+
+  return index
+}
+
+/*
+ * Read the identifier at `start`, and return the index after it, or `start`
+ * when there is no identifier
+ *
+ * The Unicode identifier characters and the `\uXXXX` escapes are accepted. A
+ * `\u{…}` escape is consumed up to its closing brace, and an unterminated one
+ * is not treated as an identifier.
+ */
+const readIdentifier = (source: string, start: number): number => {
+  let index = start
+  let isFirst = true
+
+  while (index < source.length) {
+    if (source[index] === '\\' && source[index + 1] === 'u') {
+      index += 2
+
+      if (source[index] === '{') {
+        const end = source.indexOf('}', index)
+
+        if (end === -1) return start
+
+        index = end + 1
+      } else {
+        index += 4
+      }
+
+      isFirst = false
+      continue
+    }
+
+    const char = String.fromCodePoint(source.codePointAt(index) ?? 0)
+    const isValid = (isFirst ? IDENTIFIER_START : IDENTIFIER_PART).test(char)
+
+    if (!isValid) break
+
+    isFirst = false
+    index += char.length
+  }
+
+  return isFirst ? start : index
+}
+
+/*
+ * Find the index after the bracket that matches the one at `start`, and return
+ * `-1` when it is not closed
+ *
+ * The string literals and the comments are skipped, and the scan moves
+ * forward, so it is linear.
+ */
+const findMatchingBracket = (source: string, start: number): number => {
+  let depth = 0
+  let index = start
+
+  while (index < source.length) {
+    const char = source[index]
+
+    if (char === '[') {
+      depth += 1
+      index += 1
+    } else if (char === ']') {
+      depth -= 1
+      index += 1
+
+      if (depth === 0) return index
+    } else if (char === '"' || char === "'" || char === '`') {
+      index = skipString(source, index, char)
+    } else if (
+      char === '/' &&
+      (source[index + 1] === '/' || source[index + 1] === '*')
+    ) {
+      index = skipSpaceAndComments(source, index)
+    } else {
+      index += 1
+    }
+  }
+
+  return -1
+}
+
+/*
+ * Check whether a numeric property key starts at `index`
+ */
+const isNumberKeyStart = (source: string, index: number): boolean =>
+  (source[index] >= '0' && source[index] <= '9') ||
+  (source[index] === '.' &&
+    source[index + 1] >= '0' &&
+    source[index + 1] <= '9')
+
+/*
+ * Read the numeric property key at `start`, and return the index after it
+ */
+const readNumberKey = (source: string, start: number): number => {
+  let index = start
+
+  while (index < source.length && NUMBER_KEY_PART.test(source[index]))
+    index += 1
+
+  return index
+}
+
+/*
+ * Check whether an identifier part, including a `\u` escape, starts at `index`
+ */
+const isIdentifierPartAt = (source: string, index: number): boolean =>
+  (source[index] === '\\' && source[index + 1] === 'u') ||
+  IDENTIFIER_PART.test(String.fromCodePoint(source.codePointAt(index) ?? 0))
+
+/*
+ * Read the key of an object method shorthand at `start`, and return the index
+ * after it, or `-1` when there is no key
+ *
+ * A key is an identifier, a string literal, a number or a computed expression.
+ */
+const readMethodKey = (source: string, start: number): number => {
+  if (source[start] === '[') return findMatchingBracket(source, start)
+
+  if (source[start] === '"' || source[start] === "'")
+    return skipString(source, start, source[start])
+
+  if (isNumberKeyStart(source, start)) return readNumberKey(source, start)
+
+  return readIdentifier(source, start)
+}
+
+/*
+ * Scan an object method shorthand head — the optional `async`, the optional
+ * `get` / `set`, the optional `*`, the key, and the opening parenthesis — and
+ * return its parts, or `null` when the source does not start with a method head
+ *
+ * The key is the only part that can be a string literal, a computed expression
+ * or a number, so the scan is linear, and the parameters are not scanned at
+ * all: a default value, a destructuring pattern or any other parameter is left
+ * untouched.
+ */
+const parseMethodHead = (source: string): MethodHead | null => {
+  let index = skipSpaceAndComments(source, 0)
+  let isAsync = false
+  let isGenerator = false
+
+  if (source.startsWith('async', index)) {
+    const afterAsync = skipSpaceAndComments(source, index + 5)
+
+    // `async` is a name when the parameter list follows, or when it is the
+    // beginning of a longer name; otherwise it is the modifier
+    if (!isIdentifierPartAt(source, index + 5) && source[afterAsync] !== '(') {
+      isAsync = true
+      index = afterAsync
+    }
+  }
+
+  for (const accessor of ['get', 'set']) {
+    if (!source.startsWith(accessor, index)) continue
+
+    const afterAccessor = skipSpaceAndComments(source, index + 3)
+
+    // `get(` and `set(` are methods named `get` and `set`, while a longer name
+    // is a plain method as well
+    if (
+      !isIdentifierPartAt(source, index + 3) &&
+      source[afterAccessor] !== '('
+    ) {
+      index = afterAccessor
+      break
+    }
+  }
+
+  if (source[index] === '*') {
+    isGenerator = true
+    index = skipSpaceAndComments(source, index + 1)
+  }
+
+  const keyStart = index
+  let keyEnd = readMethodKey(source, index)
+
+  // an unreadable computed key is corrected by the fallback below
+  if (keyEnd === -1) keyEnd = keyStart
+
+  if (keyEnd === keyStart && source[keyStart] !== '[') return null
+
+  index = skipSpaceAndComments(source, keyEnd)
+
+  if (source[index] !== '(') {
+    // the key of a computed name may contain a regular expression or a nested
+    // template that the scan cannot read, and a source that starts with a
+    // computed key is never an arrow function, so the first parenthesis is
+    // still the best guess for the parameter list
+    if (source[keyStart] !== '[') return null
+
+    index = source.indexOf('(', keyStart)
+
+    if (index === -1) return null
+  }
+
+  return {
+    isAsync,
+    isGenerator,
+    // `async` that is not the modifier is the method name itself
+    isNamedAsync: !isAsync && source.slice(keyStart, keyEnd) === 'async',
+    paramsIndex: index,
+  }
+}
+
 /*
  * `fn.toString()` of an object method shorthand returns `pattern(payload) { … }`,
  * which is not a valid expression, and the source is wrapped in parentheses
- * before it is emitted. Rewrite the shorthand forms — plain, `async`, generator,
- * and the computed or quoted keys — into a function expression, and leave the
- * sources that are already valid expressions untouched.
+ * before it is emitted. Rewrite a source whose head is positively a method
+ * shorthand — plain, `async`, generator, accessor, and the computed, quoted or
+ * numeric keys — into a function expression, and leave every other source
+ * untouched, so an arrow function is never broken by a head that the scan does
+ * not fully understand.
  */
 const toFunctionExpression = (source: string): string => {
-  if (
-    source.includes('=>') ||
-    /^(?:async\s+)?function\b/u.test(source) ||
-    source.startsWith('class ')
-  )
+  if (/^(?:async\s+)?function\b/u.test(source) || source.startsWith('class '))
     return source
 
-  const paramsIndex = source.indexOf('(')
+  const head = parseMethodHead(source)
 
-  if (paramsIndex < 1) return source
+  if (!head) return source
 
-  const isAsync = /^async\s/u.test(source)
-  const isGenerator = /^(?:async\s+)?\*/u.test(source)
+  // `async (…) { … }` is a method named `async`, while `async (…) => …` is an
+  // arrow function. Distinguishing them requires reading the parameter list,
+  // which a character scan cannot do reliably when the parameters contain a
+  // regular expression or a nested template. The arrow wins: a source starting
+  // with `async` and containing an arrow token keeps its shorthand form.
+  if (head.isNamedAsync && source.includes('=>')) return source
 
-  return `${isAsync ? 'async ' : ''}function${
-    isGenerator ? '*' : ''
-  }${source.slice(paramsIndex)}`
+  return `${head.isAsync ? 'async ' : ''}function${
+    head.isGenerator ? '*' : ''
+  }${source.slice(head.paramsIndex)}`
 }
 
 /**
