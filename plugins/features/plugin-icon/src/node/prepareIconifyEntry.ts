@@ -9,8 +9,7 @@ import {
   isIconifySetInstalled,
   parseIconifyIcon,
 } from './getIconifyOffline.js'
-import { getScannedIcons } from './getScannedIcons.js'
-import { getUsedIcons } from './getUsedIcons.js'
+import { getIconsToBundle } from './getIconsToBundle.js'
 import type { IconPluginOptions } from './options.js'
 import { logger, resolveModule } from './utils.js'
 
@@ -30,9 +29,9 @@ import { logger, resolveModule } from './utils.js'
  */
 export const prepareIconifyEntry = async (
   app: App,
-  { component = 'VPIcon', prefix, scan }: IconPluginOptions,
+  options: IconPluginOptions,
 ): Promise<string> => {
-  const defaultPrefix = prefix?.replace(/:+$/u, '')
+  const defaultPrefix = options.prefix?.replace(/:+$/u, '')
 
   if (!isIconifyInstalled()) {
     throw new Error(
@@ -40,10 +39,7 @@ export const prepareIconifyEntry = async (
     )
   }
 
-  const icons = [
-    ...getUsedIcons(app, component),
-    ...(await getScannedIcons(app, scan)),
-  ]
+  const icons = await getIconsToBundle(app, options)
   const sets = new Map<string, Set<string>>()
   const unresolvedIcons = new Set<string>()
 
