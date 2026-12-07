@@ -226,12 +226,16 @@ const resolveRoot = (
  *
  * 会解析符号链接，从而可以检测到指向源目录之外的目录。
  *
- * @param app - VuePress app instance / VuePress 应用实例
  * @param root - Absolute path of the directory / 目录的绝对路径
+ * @param getSourceDir - Getter of the real path of the source directory /
+ *   源目录真实路径的获取函数
  * @returns Real path of the directory, or `null` when the directory is not
  *   usable / 目录的真实路径，不可用时返回 `null`
  */
-const resolveRealRoot = (app: App, root: string): string | null => {
+const resolveRealRoot = (
+  root: string,
+  getSourceDir: () => string,
+): string | null => {
   if (!fs.existsSync(root)) {
     logger.warn(`code_tree_embed: ${root} does not exist`)
 
@@ -246,7 +250,7 @@ const resolveRealRoot = (app: App, root: string): string | null => {
 
   const realRoot = fs.realpathSync(root)
 
-  if (!isChildPath(realRoot, fs.realpathSync(app.dir.source()))) {
+  if (!isChildPath(realRoot, getSourceDir())) {
     logger.warn(
       `code_tree_embed: ${root} is outside of the source directory, and is skipped`,
     )
@@ -365,6 +369,13 @@ export const embedCodeTree = (
 ): void => {
   installActiveCodeBlockRenderer(md)
 
+  // The real path of the source directory does not change during a build, and
+  // resolving it is a synchronous file system call, so resolve it at most once
+  // for all the code trees of the page.
+  let realSourceDir: string | undefined
+  const getRealSourceDir = (): string =>
+    (realSourceDir ??= fs.realpathSync(app.dir.source()))
+
   const NAME = 'code_tree_embed'
   const SYNTAX_PATTERN =
     /^@\[code-tree(?: (?<info>[^\]]*))?\]\((?<dir>[^)]*)\)$/u
@@ -427,15 +438,11 @@ export const embedCodeTree = (
       return ''
     }
 
-    const realRoot = resolveRealRoot(app, root)
+    const realRoot = resolveRealRoot(root, getRealSourceDir)
 
     if (!realRoot) return ''
 
-    const files = collectCodeFiles(
-      realRoot,
-      fs.realpathSync(app.dir.source()),
-      ignoreFiles,
-    )
+    const files = collectCodeFiles(realRoot, getRealSourceDir(), ignoreFiles)
 
     if (files.length === 0) {
       logger.warn(`${NAME}: no code file is found in ${dir}`)

@@ -1,3 +1,8 @@
+// The patterns only depend on the attribute name or the marker, so compile each
+// of them once instead of on every rendered code fence.
+const attrPatterns = new Map<string, RegExp>()
+const markerPatterns = new Map<string, RegExp>()
+
 /**
  * Resolve an attribute value from an info string
  *
@@ -12,8 +17,17 @@
  * @returns Resolved attribute value or `null` / 解析出的属性值或 `null`
  */
 export const resolveAttrs = (info: string, name: string): string | null => {
-  const pattern = `\\b${name}\\s*=\\s*(?<quote>["'])(?<content>.*?)\\k<quote>(\\s|$)`
-  const match = new RegExp(pattern, 'iu').exec(info)
+  let pattern = attrPatterns.get(name)
+
+  if (!pattern) {
+    pattern = new RegExp(
+      `\\b${name}\\s*=\\s*(?<quote>["'])(?<content>.*?)\\k<quote>(\\s|$)`,
+      'iu',
+    )
+    attrPatterns.set(name, pattern)
+  }
+
+  const match = pattern.exec(info)
 
   return match?.groups?.content ?? null
 }
@@ -30,8 +44,16 @@ export const resolveAttrs = (info: string, name: string): string | null => {
  * @param marker - Marker to check / 要检查的标记
  * @returns Whether the marker exists / 标记是否存在
  */
-export const hasMarker = (info: string, marker: string): boolean =>
-  new RegExp(`(^|\\s)${marker}(\\s|$)`, 'u').test(info)
+export const hasMarker = (info: string, marker: string): boolean => {
+  let pattern = markerPatterns.get(marker)
+
+  if (!pattern) {
+    pattern = new RegExp(`(^|\\s)${marker}(\\s|$)`, 'u')
+    markerPatterns.set(marker, pattern)
+  }
+
+  return pattern.test(info)
+}
 
 /**
  * Encode a character as a percent escape
