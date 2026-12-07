@@ -1,7 +1,9 @@
 import markdownIt from 'markdown-it'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { component } from '../../src/node/markdown-it-plugins/component.js'
+import { stringifyProp } from '../../src/node/markdown-it-plugins/utils.js'
+import { logger } from '../../src/node/utils.js'
 
 describe(component, () => {
   const md = markdownIt({ linkify: true }).use(component)
@@ -91,5 +93,96 @@ const a = 1;
 
     expect(result).toMatch(/<pre.*>[\s\S]*<\/pre>/u)
     expect(result).toMatchSnapshot()
+  })
+
+  it('should escape ampersands and single quotes in props', () => {
+    const result = md.render(
+      `
+\`\`\`component VPCard
+title: "a & b"
+desc: "it's"
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe(
+      `<VPCard v-bind='{"title":"a &#38; b","desc":"it&#39;s"}' />`,
+    )
+  })
+
+  it('should accept whitespace between fence name and component name', () => {
+    const result = md.render(
+      `
+\`\`\`component   VPCard
+text: a
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toContain(`<VPCard v-bind='`)
+  })
+
+  it('should drop component fences without a name', () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
+
+    const result = md.render(
+      `
+\`\`\`component
+text: a
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe('')
+    expect(error).toHaveBeenCalledWith('Invalid component name ""')
+
+    error.mockRestore()
+  })
+
+  it('should drop component fences with an invalid name', () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
+
+    const result = md.render(
+      `
+\`\`\`component Badge<X>
+text: a
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe('')
+    expect(error).toHaveBeenCalledWith('Invalid component name "Badge<X>"')
+
+    error.mockRestore()
+  })
+
+  it('should drop component fences whose props are not an object', () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => {})
+
+    const result = md.render(
+      `
+\`\`\`component VPCard
+hello
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toBe('')
+    expect(error).toHaveBeenCalledWith('Invalid VPCard config:\nhello\n\n')
+
+    error.mockRestore()
+  })
+})
+
+describe(stringifyProp, () => {
+  it('should escape ampersands before single quotes', () => {
+    expect(stringifyProp({ text: "'5 & '6" })).toBe(
+      '{"text":"&#39;5 &#38; &#39;6"}',
+    )
   })
 })

@@ -7,6 +7,13 @@ import { logger } from '../utils.js'
 import { stringifyProp } from './utils.js'
 
 /**
+ * Valid component name pattern
+ *
+ * 合法的组件名称模式
+ */
+const COMPONENT_NAME_PATTERN = /^[A-Za-z][\w-]*$/u
+
+/**
  * Get component render function
  *
  * 获取组件渲染函数
@@ -22,6 +29,16 @@ const getComponentRender =
     _options: MarkdownItOptions,
     { filePathRelative }: MarkdownEnv = {},
   ): string => {
+    if (!COMPONENT_NAME_PATTERN.test(name)) {
+      logger.error(
+        `Invalid component name "${name}"${
+          filePathRelative ? ` found in ${filePathRelative}` : ''
+        }`,
+      )
+
+      return ''
+    }
+
     const token = tokens[index]
     const { content } = token
 
@@ -41,7 +58,8 @@ const getComponentRender =
       }
     }
 
-    if (config) return `<${name} v-bind='${stringifyProp(config)}' />`
+    if (config && typeof config === 'object')
+      return `<${name} v-bind='${stringifyProp(config)}' />`
 
     logger.error(
       `Invalid ${name} config${
@@ -69,7 +87,7 @@ export const component: PluginSimple = (md) => {
     const [tokens, index] = args
     const { info } = tokens[index]
 
-    const [fenceName, componentName] = info.split(' ', 2)
+    const [fenceName, componentName = ''] = info.trim().split(/\s+/u, 2)
 
     if (fenceName === 'component') {
       const render = getComponentRender(componentName)
