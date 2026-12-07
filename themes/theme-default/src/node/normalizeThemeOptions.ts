@@ -6,11 +6,7 @@ import {
   resolveGroupScope,
   resolveScopedLink,
 } from '@vuepress/theme-helper/shared'
-import {
-  isLinkHttp,
-  removeEndingSlash,
-  removeLeadingSlash,
-} from 'vuepress/shared'
+import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
 
 import type {
   AppearanceOptions,
@@ -562,20 +558,39 @@ const resolveLogo = (config: ThemeConfigInput): ThemeableImage | undefined => {
 const expandEditLinkPattern = (
   pattern: string,
   docsRepo: string,
-  docsBranch?: string,
-  docsDir?: string,
+  docsBranch?: string | null,
+  docsDir?: string | null,
 ): string => {
   const repoLink = isLinkHttp(docsRepo)
     ? removeEndingSlash(docsRepo)
     : `https://github.com/${removeEndingSlash(docsRepo)}`
-  const normalizedDir = isNonEmptyString(docsDir)
-    ? `${removeEndingSlash(removeLeadingSlash(docsDir))}/`
-    : ''
+  // the classic theme treats an empty branch as unset and normalizes the
+  // directory, so `''`, `'/'` and `'docs/'` all produce a valid path prefix
+  const branch = isNonEmptyString(docsBranch) ? docsBranch : 'main'
+  const dir = (docsDir ?? '').replaceAll(/^\/+|\/+$/gu, '')
 
   return pattern
     .replaceAll(':repo', repoLink)
-    .replaceAll(':branch', docsBranch ?? 'main')
-    .replaceAll(':path', `${normalizedDir}:path`)
+    .replaceAll(':branch', branch)
+    .replaceAll(':path', dir ? `${dir}/:path` : ':path')
+}
+
+/**
+ * The classic edit link options inherited from the root theme config
+ *
+ * The locale config of the classic theme is merged with the root config at
+ * runtime, so the edit link placeholders of a locale can be expanded with the
+ * repository options of the root config.
+ *
+ * 从根主题配置继承的 classic 编辑链接配置
+ *
+ * Classic 主题的语言配置会在运行时与根配置合并，因此语言配置中的编辑链接占位符可以用根配置的仓库配置展开。
+ */
+interface InheritedEditLinkOptions {
+  docsBranch?: string | null
+  docsDir?: string | null
+  docsRepo?: string | null
+  repo?: string | null
 }
 
 /**
@@ -589,20 +604,21 @@ const expandEditLinkPattern = (
  * Classic 主题会根据仓库配置生成编辑链接，归一化后的选项使用静态模式保持相同结果。
  *
  * @param config - The theme config / 主题配置
+ * @param inherited - The classic edit link options inherited from the root
+ *   config / 从根配置继承的 classic 编辑链接配置
  * @returns The edit link option / 编辑链接选项
  */
 const resolveEditLink = (
   config: ThemeConfigInput,
+  inherited?: InheritedEditLinkOptions,
 ): EditLink | boolean | undefined => {
-  const {
-    editLink,
-    editLinkPattern,
-    editLinkText,
-    docsBranch,
-    docsDir,
-    docsRepo,
-    repo,
-  } = config
+  const { editLink, editLinkPattern, editLinkText } = config
+  // the classic theme reads these options from the merged locale data, so the
+  // values of the root config are used when the locale does not define them
+  const docsBranch = config.docsBranch ?? inherited?.docsBranch
+  const docsDir = config.docsDir ?? inherited?.docsDir
+  const docsRepo = config.docsRepo ?? inherited?.docsRepo
+  const repo = config.repo ?? inherited?.repo
   const editRepo = docsRepo ?? repo
   // the classic `editLinkPattern` contains the repository placeholders, which
   // the client cannot expand, so they are expanded here at build time
@@ -834,11 +850,14 @@ const resolveThemePlugins = (
  * @param config - The theme config / 主题配置
  * @param scope - The route scope of the config, the locale path by default /
  *   配置的路由范围，默认为语言路径
+ * @param inheritedEditLinkOptions - The classic edit link options inherited
+ *   from the root config / 从根配置继承的 classic 编辑链接配置
  * @returns The normalized theme config / 归一化后的主题配置
  */
 export const normalizeThemeConfig = (
   config: ThemeConfigInput,
   scope = '/',
+  inheritedEditLinkOptions?: InheritedEditLinkOptions,
 ): ThemeConfig => {
   const {
     backToHome,
@@ -1027,16 +1046,19 @@ export const normalizeThemeConfig = (
     logoAlt,
     logoDark,
   })
-  const editLink = resolveEditLink({
-    ...rest,
-    editLink: editLinkInput,
-    docsBranch,
-    docsDir,
-    docsRepo,
-    editLinkPattern,
-    editLinkText,
-    repo,
-  })
+  const editLink = resolveEditLink(
+    {
+      ...rest,
+      editLink: editLinkInput,
+      docsBranch,
+      docsDir,
+      docsRepo,
+      editLinkPattern,
+      editLinkText,
+      repo,
+    },
+    inheritedEditLinkOptions,
+  )
   const notFound = resolveNotFound({ ...rest, backToHome, home })
   const logoLink = rest.logoLink ?? (isNonEmptyString(home) ? home : undefined)
   const lastUpdated = resolveLastUpdated({ ...rest, lastUpdatedText })
@@ -1096,7 +1118,12 @@ export const normalizeThemeConfig = (
           locales: Object.fromEntries(
             Object.entries(locales).map(([key, value]) => [
               key,
-              normalizeThemeConfig(stripSiteWideOptions(value, key), key),
+              normalizeThemeConfig(stripSiteWideOptions(value, key), key, {
+                docsBranch,
+                docsDir,
+                docsRepo,
+                repo,
+              }),
             ]),
           ),
         }),

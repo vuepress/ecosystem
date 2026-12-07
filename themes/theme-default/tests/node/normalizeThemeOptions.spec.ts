@@ -272,6 +272,57 @@ describe(normalizeThemeConfig, () => {
       )
     })
 
+    it('should normalize the docs branch and directory when expanding the classic edit link pattern', () => {
+      const pattern = ':repo/edit/:branch/:path'
+
+      expect(
+        normalize({
+          docsBranch: '',
+          docsDir: '/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      })
+      expect(
+        normalize({
+          docsDir: 'docs/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      })
+      expect(
+        normalize({
+          docsDir: '/docs/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      })
+    })
+
+    it('should expand the classic edit link pattern of a locale with the root repository options', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': {
+            docsDir: 'docs/zh',
+            editLinkPattern: ':repo/edit/:branch/:path',
+          },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      expect(normalized.locales?.['/zh/']?.editLink).toStrictEqual({
+        pattern:
+          'https://github.com/vuepress/ecosystem/edit/main/docs/zh/:path',
+      })
+    })
+
     it('should keep the classic edit link pattern without a repository', () => {
       expect(
         normalize({ editLinkPattern: ':repo/edit/:branch/:path' }).editLink,
