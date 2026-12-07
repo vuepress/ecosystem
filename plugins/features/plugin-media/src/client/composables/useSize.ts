@@ -77,8 +77,8 @@ export const useSize = <El extends HTMLElement>(
   onMounted(() => {
     updateHeight()
     if (isRef(extraHeight)) watch(extraHeight, updateHeight)
-    useEventListener('orientationchange', updateHeight)
-    useEventListener('resize', updateHeight)
+    useEventListener('orientationchange', updateHeight, { passive: true })
+    useEventListener('resize', updateHeight, { passive: true })
   })
 
   return {

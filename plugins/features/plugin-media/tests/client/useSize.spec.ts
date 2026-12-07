@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mountVuePress } from '@vuepress/test-utils/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import { useSize } from '../../src/client/composables/useSize.js'
@@ -94,5 +94,23 @@ describe(useSize, () => {
 
     expect(el.style.width).toBe('640px')
     expect(el.style.height).toBe('360px')
+  })
+
+  it('should register passive listeners', async () => {
+    const spy = vi.spyOn(window, 'addEventListener')
+
+    await mountSize(640, 360)
+
+    const getListenerOptions = (type: string): unknown =>
+      spy.mock.calls.find(([event]) => event === type)?.[2]
+
+    expect(getListenerOptions('resize')).toStrictEqual(
+      expect.objectContaining({ passive: true }),
+    )
+    expect(getListenerOptions('orientationchange')).toStrictEqual(
+      expect.objectContaining({ passive: true }),
+    )
+
+    spy.mockRestore()
   })
 })
