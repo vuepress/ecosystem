@@ -102,6 +102,8 @@ The link becomes the `src` of the component, except `bilibili`, whose link is th
 
 The `src` and `poster` of the components below are resolved against the site base, so give them as paths relative to the site, e.g. `assets/video.mp4` or `/assets/video.mp4`. Do not include the base prefix yourself. URLs that start with `http://`, `https://` or `//` are used as they are.
 
+The `ratio` of the components that have one accepts a number, a numeric string, or a `<width>:<height>` or `<width>/<height>` string. An invalid or non-positive ratio falls back to `16 / 9`.
+
 ### ArtPlayer
 
 Play videos with [ArtPlayer](https://artplayer.org/).
