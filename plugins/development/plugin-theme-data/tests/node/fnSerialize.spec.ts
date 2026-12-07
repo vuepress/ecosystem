@@ -32,6 +32,27 @@ const evaluateFunction = (source: string): AnyFunction =>
   new Function(`return ${source}`)() as AnyFunction
 
 /**
+ * Create a function whose source is the given text
+ *
+ * The runner drops the comments of the test file, so a synthetic source is the
+ * only way to test the forms that `fn.toString()` would keep.
+ *
+ * 创建一个源码为给定文本的函数
+ *
+ * 测试运行器会丢弃测试文件的注释，因此只能用合成源码测试 `fn.toString()` 会保留的形式。
+ *
+ * @param source - The source of the function / 函数的源码
+ * @returns The function with the source / 带该源码的函数
+ */
+const createSourceFunction = (source: string): AnyFunction => {
+  const fn = (): void => {}
+
+  fn.toString = (): string => source
+
+  return fn
+}
+
+/**
  * Evaluate the deserializer inlined into the generated module
  *
  * 求值内联进生成模块的反序列化器
@@ -145,6 +166,43 @@ describe(serializeFunctions, () => {
     ).toStrictEqual(page)
     expect(evaluateFunction(fns[1])(page)).toBe('computed/guide/')
     expect(evaluateFunction(fns[2])(page)).toBe('quoted/guide/')
+  })
+
+  it('should rewrite the method whose computed key cannot be scanned', () => {
+    const fns: string[] = []
+    const page = { path: '/guide/' }
+    // the regex in the computed key contains `]`, which ends the key scan early
+    const method = new Function(
+      'return ({ [/]/](payload) { return payload.path } })["/]/"]',
+    )() as AnyFunction
+
+    const result = serializeFunctions({ method }, fns)
+
+    expect(result).toStrictEqual({ method: '_vp-fn_0' })
+    expect(fns[0]).toMatch(/^\(function\b/u)
+    expect(evaluateFunction(fns[0])(page)).toBe('/guide/')
+  })
+
+  it('should rewrite the modifier followed directly by a key', async () => {
+    const fns: string[] = []
+    const asyncMethod = new Function(
+      "return ({ async'key'(a) { return a + 1 } })['key']",
+    )() as AnyFunction
+    const getter = new Function(
+      "return Object.getOwnPropertyDescriptor({ get['key']() { return 7 } }, 'key').get",
+    )() as AnyFunction
+
+    const result = serializeFunctions({ asyncMethod, getter }, fns)
+
+    expect(result).toStrictEqual({
+      asyncMethod: '_vp-fn_0',
+      getter: '_vp-fn_1',
+    })
+    expect(fns[0]).toMatch(/^\(async function\b/u)
+    expect(fns[1]).toMatch(/^\(function\b/u)
+
+    await expect(evaluateFunction(fns[0])(1)).resolves.toBe(2)
+    expect(evaluateFunction(fns[1])()).toBe(7)
   })
 
   it('should rewrite the shorthand method whose body contains an arrow function', () => {
@@ -266,6 +324,50 @@ describe(serializeFunctions, () => {
     return expect(evaluateFunction(fns[0])(page)).resolves.toBe('/guide/')
   })
 
+  it('should keep the arrow function whose parameters contain a literal', async () => {
+    const fns: string[] = []
+    // a parenthesis inside a regular expression or a nested template must not
+    // end the parameter list
+    const withRegex = new Function(
+      String.raw`return async (a = /\)/) => a`,
+    )() as AnyFunction
+    // oxlint-disable-next-line no-template-curly-in-string -- the placeholder is part of the tested source
+    const withTemplateSource = 'return async (a = `${`)`}`) => a'
+    const withTemplate = new Function(withTemplateSource)() as AnyFunction
+
+    const result = serializeFunctions({ withRegex, withTemplate }, fns)
+
+    expect(result).toStrictEqual({
+      withRegex: '_vp-fn_0',
+      withTemplate: '_vp-fn_1',
+    })
+    expect(fns[0]).toBe(`(${withRegex.toString()})`)
+    expect(fns[1]).toBe(`(${withTemplate.toString()})`)
+
+    await expect(evaluateFunction(fns[0])()).resolves.toBeInstanceOf(RegExp)
+    await expect(evaluateFunction(fns[1])()).resolves.toBe(')')
+  })
+
+  it('should rewrite the method named async into a synchronous function', () => {
+    const fns: string[] = []
+    const method = new Function(
+      'return ({ async (a) { return a + 1 } }).async',
+    )() as AnyFunction
+    // the name starts with `async`, and only the escape continues it
+    const escaped = new Function(
+      String.raw`return ({ async\u0061() { return 1 } }).asynca`,
+    )() as AnyFunction
+
+    const result = serializeFunctions({ escaped, method }, fns)
+
+    expect(result).toStrictEqual({ escaped: '_vp-fn_0', method: '_vp-fn_1' })
+    expect(fns[0]).toMatch(/^\(function\b/u)
+    expect(fns[1]).toMatch(/^\(function\b/u)
+    // the methods are synchronous, so the results must not be promises
+    expect(evaluateFunction(fns[0])()).toBe(1)
+    expect(evaluateFunction(fns[1])(1)).toBe(2)
+  })
+
   it('should keep the parenthesless arrow function untouched', () => {
     const fns: string[] = []
     const double = new Function('return value => value * 2')() as AnyFunction
@@ -282,6 +384,44 @@ describe(serializeFunctions, () => {
     expect(fns[1]).not.toContain('function')
     expect(evaluateFunction(fns[0])(3)).toBe(6)
     expect(evaluateFunction(fns[1])(' text ')).toBe('text')
+  })
+
+  it('should keep the arrow function with an escaped parameter name untouched', () => {
+    const fns: string[] = []
+    const tripled = new Function(
+      String.raw`return \u0061 => \u0061 * 3`,
+    )() as AnyFunction
+
+    const result = serializeFunctions({ tripled }, fns)
+
+    expect(result).toStrictEqual({ tripled: '_vp-fn_0' })
+    expect(fns[0]).not.toContain('function')
+    expect(evaluateFunction(fns[0])(2)).toBe(6)
+  })
+
+  it('should scan a pathological source linearly', () => {
+    const fns: string[] = []
+    // 50 000 characters each, with no arrow function to find
+    const longComment = `async${'/**/'.repeat(12_500)}`
+    const longParen = `async ${'('.repeat(50_000)}`
+
+    const result = serializeFunctions(
+      {
+        longComment: createSourceFunction(longComment),
+        longParen: createSourceFunction(longParen),
+      },
+      fns,
+    )
+
+    expect(result).toStrictEqual({
+      longComment: '_vp-fn_0',
+      longParen: '_vp-fn_1',
+    })
+    // neither source is an arrow function; the unclosed head is not cut at a parenthesis
+    expect(fns).toStrictEqual([
+      `(${longComment})`,
+      `(function${'('.repeat(50_000)})`,
+    ])
   })
 
   it('should serialize a Date as an ISO string', () => {
