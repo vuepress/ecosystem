@@ -4,6 +4,7 @@ import type { SlideData } from 'photoswipe'
 
 import type { PhotoSwipeOptions } from '../helpers/index.js'
 import type { PhotoSwipeBehaviorOptions } from '../typings.js'
+import { destroyPhotoSwipe } from './destroyPhotoSwipe.js'
 import { createErrorPlaceholder } from './errorPlaceholder.js'
 import { resolveImageInfoFromLink } from './images.js'
 import { LOADING_ICON } from './loadingIcon.js'
@@ -18,7 +19,11 @@ export interface PhotoSwipeState {
   /**
    * Open PhotoSwipe at specific index
    *
+   * A previously opened instance is destroyed first.
+   *
    * 在指定索引打开 PhotoSwipe
+   *
+   * 之前打开的实例会先被销毁。
    *
    * @param index - Image index / 图片索引
    */
@@ -41,7 +46,8 @@ export interface PhotoSwipeState {
 
 const getDataSource = (
   imageLinks: string[],
-  photoswipe: PhotoSwipe | null = null,
+  photoswipe: PhotoSwipe,
+  isCurrent: () => boolean,
 ): SlideData[] => {
   const dataSource = imageLinks.map<SlideData>((link) => ({
     html: LOADING_ICON,
@@ -53,18 +59,23 @@ const getDataSource = (
       try {
         const data = await resolveImageInfoFromLink(link)
 
+        // the instance may have been replaced while the image was resolving
+        if (!isCurrent()) return
+
         dataSource.splice(index, 1, data)
-        photoswipe?.refreshSlideContent(index)
+        photoswipe.refreshSlideContent(index)
       } catch (err) {
         // oxlint-disable-next-line no-console
         console.warn(`[photo-swipe]: ${String(err)}`)
 
+        if (!isCurrent()) return
+
         dataSource.splice(
           index,
           1,
-          createErrorPlaceholder(photoswipe?.options.errorMsg),
+          createErrorPlaceholder(photoswipe.options.errorMsg),
         )
-        photoswipe?.refreshSlideContent(index)
+        photoswipe.refreshSlideContent(index)
       }
     })()
   })
@@ -116,7 +127,11 @@ export const createPhotoSwipe = async (
 
   return {
     open: (index: number): void => {
-      currentPhotoSwipe = new PhotoSwipe({
+      // a previous instance would otherwise stay alive and keep its listeners
+      if (currentPhotoSwipe) destroyPhotoSwipe(currentPhotoSwipe)
+      currentPhotoSwipe = null
+
+      const photoSwipe = new PhotoSwipe({
         preloaderDelay: 0,
         showHideAnimationType: 'zoom',
         ...photoSwipeOptions,
@@ -126,15 +141,25 @@ export const createPhotoSwipe = async (
           : {}),
       })
 
-      setupPhotoSwipe(currentPhotoSwipe, { download, fullscreen })
+      currentPhotoSwipe = photoSwipe
 
-      currentPhotoSwipe.options.dataSource = getDataSource(
+      setupPhotoSwipe(photoSwipe, { download, fullscreen })
+
+      photoSwipe.options.dataSource = getDataSource(
         images,
-        currentPhotoSwipe,
+        photoSwipe,
+        () => currentPhotoSwipe === photoSwipe,
       )
 
       // photoSwipe.addFilter('placeholderSrc', () => images[index])
-      currentPhotoSwipe.init()
+      photoSwipe.init()
+
+      photoSwipe.on('destroy', () => {
+        // a newer instance may already have replaced this one
+        if (currentPhotoSwipe !== photoSwipe) return
+
+        currentPhotoSwipe = null
+      })
     },
 
     close: (): void => {
@@ -142,7 +167,7 @@ export const createPhotoSwipe = async (
     },
 
     destroy: (): void => {
-      currentPhotoSwipe?.destroy()
+      if (currentPhotoSwipe) destroyPhotoSwipe(currentPhotoSwipe)
       currentPhotoSwipe = null
       stopScrollListener()
     },

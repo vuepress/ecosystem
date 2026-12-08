@@ -81,12 +81,12 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     // Every node has an icon, and a folder uses another icon than a file
     await expect(
       codeTree.locator(
-        '.vp-file-tree-info.folder > .vp-file-tree-icon[icon*="folder"]',
+        '.vp-file-tree-info.folder .vp-file-tree-icon[icon*="folder"]',
       ),
     ).toHaveCount(2)
     await expect(
       codeTree.locator(
-        '.vp-file-tree-info.file > .vp-file-tree-icon[icon*="file"]',
+        '.vp-file-tree-info.file .vp-file-tree-icon[icon*="file"]',
       ),
     ).toHaveCount(4)
     await expect(

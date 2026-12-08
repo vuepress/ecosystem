@@ -130,6 +130,8 @@ Solid icons can be used directly. if you want to use regular or brand icons, you
 ::brands:apple:: <!-- fab fa-apple -->
 ```
 
+The colon form does not accept spaces. Write `solid:house` or `brands:github`; a spaced form such as `solid: house` is not supported.
+
 Besides, a three letter prefix, first letter or full class name are also supported:
 
 ```md
@@ -144,6 +146,13 @@ Besides, a three letter prefix, first letter or full class name are also support
 ::r:heart:: <!-- far fa-heart -->
 ::far:heart:: <!-- far fa-heart -->
 ::fa-regular:heart:: <!-- fa-regular fa-heart -->
+```
+
+The style can also be given as a class, in any position, where the `fa-` prefix is optional as well. The solid style is only added when the icon does not declare one:
+
+```md
+::fab fa-github:: <!-- fab fa-github -->
+::fa-heart fa-regular:: <!-- fa-regular fa-heart -->
 ```
 
 You can add other classes that fontawesome supports after the icon name and split them with a space, where `fa-` prefix is optional:

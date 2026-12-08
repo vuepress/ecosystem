@@ -58,11 +58,11 @@ Specify the name of the TOC component.
 
 @`headersOptions` type=GetHeadersOptions default=`{}`
 
-Override the default values of the component [headersOptions](#headersoptions-1) prop.
+The default value of the component [headersOptions](#headersoptions-1) prop. The keys you pass to the prop override this default.
 
 @`renderOptions` type=TocRenderOptions default=`{}`
 
-Override the default values of the component [renderOptions](#renderoptions-1) prop.
+The default value of the component [renderOptions](#renderoptions-1) prop. The keys you pass to the prop override this default.
 
 :::
 
@@ -105,11 +105,11 @@ The children headers.
 
 Customize header extracting behavior.
 
-See [GetHeadersOptions](../../tools/helper/client.md#getheaders) for the available options. It can be overridden by the [headersOptions](#headersoptions) option in plugin options.
+See [GetHeadersOptions](../../tools/helper/client.md#getheaders) for the available options. The keys you pass to this prop override the [headersOptions](#headersoptions) plugin option, and the keys you do not pass keep its value.
 
 @`renderOptions` type=TocRenderOptions
 
-Customize TOC component render behavior. It can be overridden by the [renderOptions](#renderoptions) option in plugin options.
+Customize TOC component render behavior. The keys you pass to this prop override the [renderOptions](#renderoptions) plugin option, and the keys you do not pass keep its value.
 
 The rendered TOC component with default options looks like:
 

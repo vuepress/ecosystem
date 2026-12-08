@@ -52,12 +52,12 @@ test.describe('plugin-markdown-file-tree: file tree', () => {
     ).toHaveCount(12)
     await expect(
       fileTree.locator(
-        '.vp-file-tree-info.folder > .vp-file-tree-icon[icon*="folder"]',
+        '.vp-file-tree-info.folder .vp-file-tree-icon[icon*="folder"]',
       ),
     ).toHaveCount(6)
     await expect(
       fileTree.locator(
-        '.vp-file-tree-info.file > .vp-file-tree-icon[icon*="file"]',
+        '.vp-file-tree-info.file .vp-file-tree-icon[icon*="file"]',
       ),
     ).toHaveCount(6)
     // An ellipsis placeholder has no icon

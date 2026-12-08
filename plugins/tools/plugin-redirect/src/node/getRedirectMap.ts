@@ -3,6 +3,7 @@ import {
   fromEntries,
   isArray,
   isFunction,
+  isLinkWithProtocol,
   isPlainObject,
   normalizePath,
 } from '@vuepress/helper'
@@ -41,7 +42,7 @@ export const getRedirectMap = (
     ...fromEntries(
       entries(config).map(([from, to]) => [
         normalizePath(from, true),
-        normalizePath(to),
+        isLinkWithProtocol(to) ? to : normalizePath(to),
       ]),
     ),
   }

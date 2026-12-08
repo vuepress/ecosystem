@@ -100,7 +100,9 @@ The link becomes the `src` of the component, except `bilibili`, whose link is th
 
 ## Components
 
-The `src` and `poster` of the components below are resolved against the site base, so give them as paths relative to the site, e.g. `assets/video.mp4` or `/assets/video.mp4`. Do not include the base prefix yourself. URLs that start with `http://`, `https://` or `//` are used as they are.
+The `src` and `poster` of the components below are resolved against the site base, so give them as paths relative to the site, e.g. `assets/video.mp4` or `/assets/video.mp4`. Do not include the base prefix yourself. URLs that start with `http://`, `https://` or `//` are used as they are. A static `height` takes precedence over `ratio`, and changing `width`, `height`, or `ratio` updates the component size.
+
+The `ratio` of the components that have one accepts a number, a numeric string, or a `<width>:<height>` or `<width>/<height>` string. An invalid or non-positive ratio falls back to `16 / 9`.
 
 ### ArtPlayer
 
@@ -162,6 +164,14 @@ Requires `@embedpdf/vue-pdf-viewer` to be installed.
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+The viewer applies its configuration, including `src` and `config`, only when it is mounted. To switch the source at runtime, change the `key` as well so that the viewer is recreated:
+
+```md
+<PDFViewer :src="file" :key="file" />
+```
+
+If `config` also changes, make the `key` change with it. Recreating the viewer resets its state, such as the current page and the zoom level.
+
 ### VideoPlayer
 
 Play videos with [Video.js v10](https://videojs.org/).
@@ -205,6 +215,8 @@ Requires `@videojs/html` to be installed. HLS streams are played by the [`hls-au
 - `width`: Component width, defaults to `100%`
 - `height`: Component height
 - `customPlayer`: Callback to customize the Video.js player
+
+`width` and `height` accept a number, a numeric string, or a CSS size, and a number or a numeric string is a pixel value.
 
 ```md
 <AudioPlayer src="/assets/audio.mp3" />
@@ -438,6 +450,8 @@ Requires `@videojs/html` and `@videojs/spotify-audio` to be installed, which pro
 - `width`: Component width, defaults to `100%`
 - `height`: Component height
 - `customPlayer`: Callback to customize the Video.js player
+
+`width` and `height` accept a number, a numeric string, or a CSS size, and a number or a numeric string is a pixel value.
 
 Audio is played by the Spotify player and controlled by the Video.js skin, so the player UI stays the same as `AudioPlayer`.
 

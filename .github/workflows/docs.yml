@@ -53,11 +53,29 @@ jobs:
       - name: Check whether `main` has moved on
         id: tip
         run: |
-          tip=$(git ls-remote origin refs/heads/main | cut -f1) || true
-          if [ -z "$tip" ] || [ "$tip" = "$GITHUB_SHA" ]; then
+          set -euo pipefail
+          # An unreadable tip is not a match: a transient `git ls-remote` failure
+          # must never let a stale commit overwrite `gh-pages`. Retry it instead
+          # of trusting the empty result.
+          tip=""
+          for attempt in 1 2 3; do
+            tip=$(git ls-remote origin refs/heads/main | cut -f1) || tip=""
+            if [ -n "$tip" ]; then
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Could not read refs/heads/main from origin (attempt $attempt of 3), retrying."
+              sleep 5
+            fi
+          done
+          if [ -z "$tip" ]; then
+            echo "Skipping the deployment: refs/heads/main cannot be read from origin, so the tip of main cannot be verified."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "$tip" = "$GITHUB_SHA" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "Skipping the deployment: main has moved to $tip."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Deploy docs

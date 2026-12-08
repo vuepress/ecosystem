@@ -122,7 +122,7 @@ The pattern for commit URLs.
 
 @@`changelog.issueUrlPattern` type=string default=`':repo/issues/:issue'`
 
-The pattern for issue URLs. Issue references (`#123`) in the commit message are linked with it, while the text and the URL of an existing link are left untouched.
+The pattern for issue URLs. Issue references (`#123`) in the commit message are linked with it, while the text and the URL of an existing link, and the content of inline code, are left untouched.
 
 - `:repo` - The URL of the Git repository
 - `:issue` - The ID of the issue

@@ -177,9 +177,10 @@ export interface PwaPluginOptions {
   locales?: LocaleConfig<PwaPluginLocaleData>
 
   /**
-   * Whether append base to all absolute links in options
+   * Whether to append the base to the absolute links in the supported option
+   * fields
    *
-   * 是否为选项中所有绝对链接添加 base
+   * 是否为受支持的选项字段中的绝对链接添加 base
    *
    * @default false
    */

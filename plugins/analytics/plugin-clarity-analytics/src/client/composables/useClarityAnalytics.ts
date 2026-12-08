@@ -1,4 +1,6 @@
 import type { ClarityOptions } from '../../shared/index.js'
+// oxlint-disable-next-line import/no-unassigned-import
+import './declare.js'
 
 /**
  * Initialize Clarity Analytics tracking
@@ -17,6 +19,8 @@ export const useClarityAnalytics = ({
   id,
   crossOrigin,
 }: ClarityOptions): void => {
+  if (__VUEPRESS_SSR__) return
+
   // avoid duplicated import
   if ('clarity' in window) return
 

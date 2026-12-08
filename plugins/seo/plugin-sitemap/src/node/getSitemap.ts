@@ -5,15 +5,19 @@ import { removeLeadingSlash } from 'vuepress/shared'
 import type { SitemapPluginOptions } from '../typings/index.js'
 import { getSitemapInfos } from './getInfo.js'
 
+export const getSitemapFilename = (options: SitemapPluginOptions): string =>
+  options.sitemapFilename
+    ? removeLeadingSlash(options.sitemapFilename)
+    : 'sitemap.xml'
+
 export const getSiteMap = async (
   app: App,
   options: SitemapPluginOptions,
   hostname: string,
+  reportedLocales: string[] = [],
 ): Promise<[path: string, content: string]> => {
   const { extraUrls = [], xmlNameSpace: xmlns } = options
-  const sitemapFilename = options.sitemapFilename
-    ? removeLeadingSlash(options.sitemapFilename)
-    : 'sitemap.xml'
+  const sitemapFilename = getSitemapFilename(options)
   const sitemapXSLFilename = options.sitemapXSLFilename
     ? removeLeadingSlash(options.sitemapXSLFilename)
     : 'sitemap.xsl'
@@ -22,7 +26,7 @@ export const getSiteMap = async (
     options: { base },
   } = app
 
-  const sitemapInfos = getSitemapInfos(app, options)
+  const sitemapInfos = getSitemapInfos(app, options, reportedLocales)
 
   const sitemapStream = new SitemapStream({
     hostname,

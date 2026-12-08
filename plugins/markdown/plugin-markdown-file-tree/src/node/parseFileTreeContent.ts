@@ -2,7 +2,8 @@ import { removeEndingSlash } from 'vuepress/shared'
 
 import type { FileTreeNode, FileTreeNodeProps } from './types.js'
 
-const FOCUS_RE = /^\*\*(?<filename>.*)\*\*(?:$|\s+)/u
+// The file name may be followed by the end of the line, a comment, or whitespace.
+const FOCUS_RE = /^\*\*(?<filename>.*)\*\*(?=$|#|\s)/u
 // An unordered list item, with any of the three Markdown markers. The marker
 // must be followed by whitespace or the end of the line, so that bold text such
 // as `**README.md**` is not mistaken for a list item. The lookahead keeps the

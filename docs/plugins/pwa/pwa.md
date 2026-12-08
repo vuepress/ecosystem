@@ -108,7 +108,16 @@ Some manifest fields have a fallback when you do not set them:
 
 It is recommended to set [`favicon`](#favicon) for your site.
 
-The plugin does not process anything in the manifest by default, but outputs them as-is. This means that if you plan to deploy to a subdirectory, you should append the URL prefix to manifest URLs yourself. If everything you need is all under the `base` directory, you can set [`appendBase`](#appendbase) to `true` to let the plugin append `base` to any links in the manifest.
+The plugin does not process anything in the manifest by default, but outputs them as-is. This means that if you plan to deploy to a subdirectory, you should append the URL prefix to manifest URLs yourself. If everything you need is all under the `base` directory, you can set [`appendBase`](#appendbase) to `true`. The plugin then prefixes `base` to the absolute links in these option fields:
+
+- `favicon`
+- `apple.icon`, `apple.maskIcon`
+- `manifest.start_url`, `manifest.scope`
+- `manifest.icons[].src`, `manifest.screenshots[].src`
+- `manifest.shortcuts[].url`, `manifest.shortcuts[].icons[].src`
+- `manifest.related_applications[].url`
+
+External links (`https://`, `http://`, `//`) and relative links are kept as-is, and a link that already starts with `base` is not prefixed again. Other URL members such as `manifest.id` are left untouched. Links in a manifest file placed in `public/` are not prefixed, although its fields are used as manifest fallbacks.
 
 ### Cache Control
 
@@ -295,7 +304,7 @@ See also: [Popups](#popups).
 
 @`appendBase` type=boolean default=`false`
 
-Whether to append `base` to all absolute links in options.
+Whether to append `base` to the absolute links in the supported option fields.
 
 See also: [Web App Manifests](#web-app-manifests).
 
@@ -352,6 +361,10 @@ Update hint text.
 @@`locales.<localePath>.update` type=string
 
 Update available text.
+
+@@`locales.<localePath>.gotIt` type=string
+
+Acknowledgement button text.
 
 :::
 

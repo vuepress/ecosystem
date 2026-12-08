@@ -57,14 +57,14 @@ Only the tags with a value are injected, so `og:updated_time`, `article:tag` and
 
 ### Default JSON-LD Generation
 
-|  Property Name  |                                    Value                                    |
-| :-------------: | :-------------------------------------------------------------------------: |
-|   `@context`    |                           `"https://schema.org"`                            |
-|     `@type`     | `"Article"` with `headline` for articles, `"WebPage"` with `name` otherwise |
-|     `image`     |           All images in the page, falling back to `fallBackImage`           |
-| `datePublished` |       `page.frontmatter.date`, falling back to the git creation time        |
-| `dateModified`  |                         from `@vuepress/plugin-git`                         |
-|    `author`     |         `page.frontmatter.author` \|\| `author`, marked as `Person`         |
+|  Property Name  |                                          Value                                          |
+| :-------------: | :-------------------------------------------------------------------------------------: |
+|   `@context`    |                                 `"https://schema.org"`                                  |
+|     `@type`     |       `"Article"` with `headline` for articles, `"WebPage"` with `name` otherwise       |
+|     `image`     | All images in the page, falling back to `fallBackImage`; omitted when there is no image |
+| `datePublished` |             `page.frontmatter.date`, falling back to the git creation time              |
+| `dateModified`  |                               from `@vuepress/plugin-git`                               |
+|    `author`     |               `page.frontmatter.author` \|\| `author`, marked as `Person`               |
 
 ### Article Type
 
@@ -92,6 +92,10 @@ seoPlugin({
 If the same content is available under different URLs, you may need the [canonical](#canonical) option to declare the preferred one. It accepts a prefix that is prepended to the page link, or a function to return the link.
 
 For example, if your site is deployed under the `docs` directory of `example.com` and available at `http://example.com/docs/xxx`, `https://example.com/docs/xxx`, `http://www.example.com/docs/xxx` and `https://www.example.com/docs/xxx` which is preferred, set `canonical` to `https://www.example.com/docs/` so that search engines know which URL to index.
+
+### robots.txt
+
+The plugin writes a `robots.txt` file to the output directory. The existing `robots.txt` in the public directory is kept, including the `Sitemap:` declaration added by [@vuepress/plugin-sitemap](./sitemap.md), and the default `User-agent: *` / `Disallow:` rule is only added when the file does not declare any `user-agent` rule yet.
 
 ### Head Tags
 

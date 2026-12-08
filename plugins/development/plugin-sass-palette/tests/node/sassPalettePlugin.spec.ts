@@ -152,6 +152,9 @@ describe(prepareInjectSass, () => {
     await prepareInjectSass(app, 'hope')
 
     expect(writes['sass-palette/hope-inject.scss']).toContain(
+      '@use "@sass-palette/hope-config";',
+    )
+    expect(writes['sass-palette/hope-inject.scss']).toContain(
       '@debug "hope config variables:',
     )
     expect(writes['sass-palette/hope-inject.scss']).toContain(

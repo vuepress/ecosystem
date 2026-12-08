@@ -1,35 +1,11 @@
-import {
-  appendFontawesomePrefix,
-  FONTAWESOME_FAMILIES_AND_STYLES,
-} from '@mdit/plugin-icon'
+import { FONTAWESOME_FAMILIES_AND_STYLES } from '@mdit/plugin-icon'
 import { isLinkAbsolute, isLinkHttp } from '@vuepress/helper'
 
+import {
+  getFontAwesomeClassStyle,
+  getFontAwesomeFamilyStyle,
+} from '../shared/index.js'
 import type { FontAwesomeStyle } from './options.js'
-
-/** Styles provided by the FontAwesome free packages */
-const FAMILY_STYLES: Record<string, FontAwesomeStyle | undefined> = {
-  'fab': 'brands',
-  'fa-brands': 'brands',
-  'far': 'regular',
-  'fa-regular': 'regular',
-  'fas': 'solid',
-  'fa-solid': 'solid',
-}
-
-/**
- * Get the style of a FontAwesome family class
- *
- * 获取 FontAwesome 样式类的样式
- *
- * @param family - Family class, e.g. `fas` or `fa-solid` / 样式类，例如 `fas` 或
- *   `fa-solid`
- * @returns Style, `undefined` when the family is not a free style / 样式，当样式类
- *   不是免费样式时为 `undefined`
- */
-const getStyle = (family: string): FontAwesomeStyle | undefined =>
-  FAMILY_STYLES[
-    family.length === 1 ? `fa${family}` : appendFontawesomePrefix(family)
-  ]
 
 /**
  * Result of parsing an icon written in markdown syntax
@@ -104,7 +80,7 @@ export const parseFontAwesomeIcon = (
   let style: FontAwesomeStyle | undefined
 
   if (family) {
-    style = getStyle(family)
+    style = getFontAwesomeFamilyStyle(family)
 
     // icons of the FontAwesome pro styles and of other icon libraries
     if (!style) return { type: 'unsupported' }
@@ -116,7 +92,7 @@ export const parseFontAwesomeIcon = (
     // `fa` is the prefix of the legacy syntax, e.g. `fa fa-house`
     if (!token || token === 'fa') continue
 
-    const tokenStyle = getStyle(token)
+    const tokenStyle = getFontAwesomeClassStyle(token)
 
     // the style may also be given as a class, e.g. `home fa-regular`
     if (tokenStyle) {

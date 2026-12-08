@@ -131,10 +131,6 @@ export const getRssFeed = (feedStore: FeedStore): string => {
       title: { _text: entry.title },
       link: { _text: entry.link },
       guid: getRSSGuid(entry),
-      source: {
-        _attributes: { url: links.rss },
-        _text: entry.title,
-      },
     }
 
     if (entry.description) {
@@ -188,7 +184,6 @@ export const getRssFeed = (feedStore: FeedStore): string => {
   if (hasContent) {
     content.rss._attributes['xmlns:content'] =
       'http://purl.org/rss/1.0/modules/content/'
-    content.rss._attributes['xmlns:dc'] = 'http://purl.org/dc/elements/1.1/'
   }
 
   return serializeXML(content)

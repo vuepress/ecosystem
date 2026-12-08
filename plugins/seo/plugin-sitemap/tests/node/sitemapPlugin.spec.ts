@@ -1,10 +1,23 @@
+import type { ServerResponse } from 'node:http'
 import path from 'node:path'
 
+import { customizeDevServer } from '@vuepress/helper'
 import { createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { Page } from 'vuepress/core'
 import { fs } from 'vuepress/utils'
 
+import { logger } from '../../src/node/logger.js'
 import { sitemapPlugin } from '../../src/node/sitemapPlugin.js'
+
+vi.mock(import('@vuepress/helper'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    customizeDevServer: vi.fn<typeof actual.customizeDevServer>(),
+  }
+})
 
 describe(sitemapPlugin, () => {
   it('should not register any hook when `hostname` is missing', async () => {
@@ -87,10 +100,8 @@ describe(sitemapPlugin, () => {
 
     const robots = await fs.readFile(app.dir.dest('robots.txt'), 'utf-8')
 
-    // the declaration ends with a newline, so the replaced line keeps an extra
-    // blank line before the following content
     expect(robots).toBe(
-      'User-agent: *\nSitemap: https://example.com/sitemap.xml\n\nDisallow:\n',
+      'User-agent: *\nSitemap: https://example.com/sitemap.xml\nDisallow:\n',
     )
 
     app.cleanup()
@@ -116,6 +127,103 @@ describe(sitemapPlugin, () => {
     )
 
     app.cleanup()
+  })
+
+  it('should create the parent directories of the sitemap files', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const plugin = sitemapPlugin({
+      hostname: 'https://example.com',
+      sitemapFilename: 'maps/sitemap.xml',
+      sitemapXSLFilename: 'maps/sitemap.xsl',
+    })(app)
+
+    await plugin.onGenerated?.(app)
+
+    await expect(fs.pathExists(app.dir.dest('maps/sitemap.xml'))).resolves.toBe(
+      true,
+    )
+    await expect(fs.pathExists(app.dir.dest('maps/sitemap.xsl'))).resolves.toBe(
+      true,
+    )
+
+    app.cleanup()
+  })
+
+  it('should serve an up-to-date sitemap with the xml content type in dev', async () => {
+    const app = await createTestApp({ files: { 'README.md': '# Home' } })
+    const plugin = sitemapPlugin({
+      hostname: 'https://example.com',
+      devServer: true,
+    })(app)
+
+    await plugin.extendsBundlerOptions?.({}, app)
+
+    const mockedCustomizeDevServer = vi.mocked(customizeDevServer)
+    const sitemapCall = mockedCustomizeDevServer.mock.calls.find(
+      (call) => call[2].path === 'sitemap.xml',
+    )
+    const request = {} as never
+    const response = {
+      setHeader: vi.fn<ServerResponse['setHeader']>(),
+    } as unknown as ServerResponse
+
+    expect(sitemapCall).toBeDefined()
+    await expect(
+      sitemapCall![2].response(request, response),
+    ).resolves.toContain('<loc>https://example.com/</loc>')
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Content-Type',
+      'application/xml',
+    )
+
+    app.pages.push({
+      path: '/new.html',
+      pathLocale: '/',
+      frontmatter: {},
+      data: {},
+    } as Page)
+
+    await expect(
+      sitemapCall![2].response(request, response),
+    ).resolves.toContain('https://example.com/new.html')
+
+    app.cleanup()
+  })
+
+  it('should report a missing locale lang for each app instance', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const createApp = (): Promise<Awaited<ReturnType<typeof createTestApp>>> =>
+      createTestApp({
+        debug: true,
+        locales: {
+          '/': { lang: 'en' },
+          '/zh/': { lang: '' },
+        },
+        files: {
+          'README.md': '# Home',
+          'zh/README.md': '# 首页',
+        },
+      })
+
+    const app1 = await createApp()
+    await fs.ensureDir(app1.dir.dest())
+    await sitemapPlugin({ hostname: 'https://example.com' })(
+      app1,
+    ).onGenerated?.(app1)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+
+    const app2 = await createApp()
+    await fs.ensureDir(app2.dir.dest())
+    await sitemapPlugin({ hostname: 'https://example.com' })(
+      app2,
+    ).onGenerated?.(app2)
+
+    expect(warn).toHaveBeenCalledTimes(2)
+
+    app1.cleanup()
+    app2.cleanup()
+    warn.mockRestore()
   })
 
   it('should expose the plugin hooks', async () => {

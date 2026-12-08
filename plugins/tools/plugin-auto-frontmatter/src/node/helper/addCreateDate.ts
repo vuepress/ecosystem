@@ -1,9 +1,18 @@
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
+import { promisify } from 'node:util'
 
 import type { AutoFrontmatterContext, AutoFrontmatterData } from '../types.js'
+
+/*
+ * `execFile` returns a `ChildProcess`, but `promisify` resolves through its
+ * custom promisified form, which rejects on a failure and resolves with
+ * `{ stdout, stderr }`.
+ */
+// oxlint-disable-next-line typescript/strict-void-return
+const execFileAsync = promisify(execFile)
 
 const padZero = (num: number, length = 2): string =>
   num.toString().padStart(length, '0')
@@ -54,7 +63,27 @@ const getTimeString = (date: Date): string =>
 const getFullDateString = (date: Date): string =>
   `${getDateString(date)} ${getTimeString(date)}`
 
-const getGitCreateDate = (filepath: string): Date | undefined => {
+/**
+ * Parse the `%at` output of `git log` into the valid commit timestamps it
+ * contains.
+ *
+ * 将 `git log` 的 `%at` 输出解析为其中有效的提交时间戳。
+ *
+ * @param output - Standard output of `git log --format=%at` / `git log
+ *   --format=%at` 的标准输出
+ * @returns Valid timestamps in seconds, in output order / 以秒为单位的有效时间戳，按输出顺序
+ */
+const parseGitTimestamps = (output: string): number[] =>
+  output
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => /^\d+$/u.test(line))
+    .map(Number)
+    .filter((seconds) => Number.isSafeInteger(seconds) && seconds > 0)
+
+const getGitCreateDate = async (
+  filepath: string,
+): Promise<Date | undefined> => {
   try {
     const cwd = process.cwd()
 
@@ -67,11 +96,16 @@ const getGitCreateDate = (filepath: string): Date | undefined => {
     // - `--` stops a name that starts with `-` from being read as an option;
     // - `--literal-pathspecs` stops a name such as `:(exclude)*` from being
     //   read as pathspec magic;
-    // - only a positive integer is accepted afterwards, so whatever git prints
-    //   cannot end up in the generated frontmatter;
-    // - stdout is the only stream that is read, so a git failure cannot leak
-    //   the environment into the build log.
-    const output = execFileSync(
+    // - only positive integer timestamps are accepted afterwards, so whatever
+    //   git prints cannot end up in the generated frontmatter;
+    // - `execFile` always pipes stderr to collect it, and the rejection that
+    //   carries it is swallowed below, so a git failure cannot leak the
+    //   environment into the build log.
+    //
+    // The call is asynchronous on purpose: the caller runs inside a concurrency
+    // pool, so a blocking `execFileSync` would stall the event loop instead of
+    // letting the git processes of the other files run in parallel.
+    const { stdout } = await execFileAsync(
       'git',
       [
         '--no-pager',
@@ -87,21 +121,21 @@ const getGitCreateDate = (filepath: string): Date | undefined => {
         cwd,
         encoding: 'utf-8',
         timeout: 5000,
-        stdio: ['pipe', 'pipe', 'ignore'],
       },
     )
-    const timestamp = output.trim()
+    // `git log` prints one timestamp per add commit, newest first, so a path
+    // that was removed and added again yields several lines and the creation
+    // date is the earliest one. Blank lines are dropped, and any line that is
+    // not a positive integer number of seconds is ignored, because it must
+    // never end up in the generated frontmatter.
+    const timestamps = parseGitTimestamps(stdout)
 
     // An untracked file yields empty output, and `Number('')` is `0`, which
-    // would silently turn into 1970-01-01. Only a positive integer number of
-    // seconds is a valid git timestamp.
-    if (!/^\d+$/u.test(timestamp)) return undefined
+    // would silently turn into 1970-01-01, so no valid timestamp means no git
+    // creation date at all.
+    if (timestamps.length === 0) return undefined
 
-    const seconds = Number(timestamp)
-
-    if (!Number.isSafeInteger(seconds) || seconds <= 0) return undefined
-
-    const date = new Date(seconds * 1000)
+    const date = new Date(Math.min(...timestamps) * 1000)
 
     return Number.isNaN(date.getTime()) ? undefined : date
   } catch {
@@ -137,18 +171,25 @@ export interface AddCreateDateOptions {
 /**
  * Add create date to frontmatter
  *
+ * The creation date is read from `git` asynchronously, and falls back to the
+ * file system stats when git has no record of the file.
+ *
+ * 添加创建日期到 frontmatter
+ *
+ * 创建日期通过异步方式从 `git` 记录中读取，当 git 中没有该文件的记录时回退到文件系统状态。
+ *
  * @example
  *   ;({
- *     handle(data, context) {
- *       addCreateDate(data, context)
+ *     async handle(data, context) {
+ *       await addCreateDate(data, context)
  *       // => data.date = '2022-01-01'
  *       return data
  *     },
  *   })
  *
  *   ;({
- *     handle(data, context) {
- *       addCreateDate(data, context, { format: 'full' })
+ *     async handle(data, context) {
+ *       await addCreateDate(data, context, { format: 'full' })
  *       // => data.date = '2022-01-01 00:00:00'
  *       return data
  *     },
@@ -160,17 +201,20 @@ export interface AddCreateDateOptions {
  * @param option.key - Frontmatter key to use when add date / 添加时间时使用的
  *   frontmatter 键名
  * @param option.format - Format of the date value when add date / 添加时间时使用的日期格式
+ * @returns A promise that resolves once the date has been added, or immediately
+ *   when the key already holds a value / 添加日期完成后兑现的 Promise，键已有值时立即兑现
  */
-export const addCreateDate = (
+export const addCreateDate = async (
   data: AutoFrontmatterData,
   context: AutoFrontmatterContext,
   options: AddCreateDateOptions = {},
-): void => {
+): Promise<void> => {
   const { key = 'date', format = 'date' } = options
   if (data[key]) return
 
   const date =
-    getGitCreateDate(context.filepath) ?? getFileCreateDate(context.filepath)
+    (await getGitCreateDate(context.filepath)) ??
+    getFileCreateDate(context.filepath)
   data[key] =
     format === 'time'
       ? getTimeString(date)

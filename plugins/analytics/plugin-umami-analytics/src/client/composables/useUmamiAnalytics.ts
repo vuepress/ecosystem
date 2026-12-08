@@ -1,4 +1,6 @@
 import type { UmamiOptions } from '../../shared/index.js'
+// oxlint-disable-next-line import/no-unassigned-import
+import './declare.js'
 
 /**
  * Initialize Umami Analytics tracking
@@ -21,8 +23,19 @@ export const useUmamiAnalytics = ({
   autoTrack,
   hostUrl,
 }: UmamiOptions): void => {
-  // avoid duplicated import
-  if ('umami' in window) return
+  if (__VUEPRESS_SSR__) return
+
+  // avoid duplicated import: `window.umami` is only set after the script is
+  // executed, so the injected script tags have to be checked as well
+  const injectedScripts = document.querySelectorAll<HTMLScriptElement>(
+    'script[data-website-id]',
+  )
+
+  if (
+    window.umami ||
+    [...injectedScripts].some(({ dataset }) => dataset.websiteId === id)
+  )
+    return
 
   const script = document.createElement('script')
   script.src = link!

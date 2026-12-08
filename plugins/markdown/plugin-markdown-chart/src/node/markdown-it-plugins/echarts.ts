@@ -6,7 +6,11 @@ import { colors } from 'vuepress/utils'
 
 const echartsRender = (tokens: Token[], index: number): string => {
   const { content, info } = tokens[index]
-  const [, title] = info.trim().split(':', 2)
+  const rawInfo = info.trim()
+  // `info` is `echarts:title`, and the title itself may contain colons, so
+  // only split the first one off
+  const titleIndex = rawInfo.indexOf(':')
+  const title = titleIndex === -1 ? '' : rawInfo.slice(titleIndex + 1).trim()
 
   return `<ECharts config="${encodeData(content)}"${
     title ? ` title="${encodeURIComponent(title)}"` : ''
@@ -56,6 +60,10 @@ export const echarts: PluginWithOptions<EChartsPluginOptions> = (
 ) => {
   const { allowScripts, allowAll, allowList = new Set() } = options ?? {}
 
+  const isScriptAllowed = (filePathRelative: string): boolean =>
+    Boolean(allowScripts) &&
+    (allowAll === true || allowList.has(filePathRelative))
+
   // Handle ```echarts blocks
   const { fence } = md.renderer.rules
 
@@ -87,39 +95,46 @@ export const echarts: PluginWithOptions<EChartsPluginOptions> = (
 
       const filePathRelative: string = env?.filePathRelative ?? ''
 
-      for (let i = index; i < tokens.length; i++) {
+      let nestedDepth = 0
+
+      for (let i = index + 1; i < tokens.length; i++) {
         const { type, content, info } = tokens[i]
 
-        if (type === 'container_echarts_close') {
-          if (isJavaScript && !isInAllowList) {
-            // oxlint-disable-next-line no-console
-            console.warn(
-              `\
+        if (type === 'container_echarts_open') {
+          // A same-name container nested in this container belongs to the
+          // ignored body of the outer chart.
+          nestedDepth += 1
+        } else if (type === 'container_echarts_close') {
+          if (nestedDepth > 0) {
+            nestedDepth -= 1
+          } else {
+            if (isJavaScript && !isInAllowList) {
+              // oxlint-disable-next-line no-console
+              console.warn(
+                `\
 ${colors.magenta('[echarts]')}: JavaScript in echarts block is found in ${colors.cyan(filePathRelative)}, ${colors.red('it is ignored for security reasons')}.
 To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/echarts.html#with-scripts for details.
 `,
-            )
-            tokens[i].hidden = true
+              )
+              tokens[i].hidden = true
+            }
+            break
           }
-          break
-        }
-
-        if (!content) continue
-        if (type === 'fence') {
+        } else if (type === 'fence' && nestedDepth === 0) {
           if (info === 'json') {
             config = content
           } else if (info === 'js' || info === 'javascript') {
             config = content
             isJavaScript = true
 
-            if (allowScripts && (allowAll || allowList.has(filePathRelative)))
-              isInAllowList = true
+            isInAllowList = isScriptAllowed(filePathRelative)
           }
         }
 
-        // Set to an unknown token type
+        // Hide every token of the container body. Tokens such as the
+        // paragraph markers around plain text have no content, but they must
+        // be hidden as well, otherwise they render as empty <p> tags.
         tokens[i].type = 'echarts_empty'
-        // Hide token
         tokens[i].hidden = true
       }
 

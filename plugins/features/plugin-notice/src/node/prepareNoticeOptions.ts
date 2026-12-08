@@ -32,8 +32,8 @@ const readFile = async (filepath: string): Promise<string> => {
   }
 }
 
-// [filepath]: NoticeOptions
-const noticeCache = new Map<string, NoticeOptions>()
+// [filepath]: rendered content
+const noticeCache = new Map<string, string>()
 
 const resolveNoticeItem = async (
   app: App,
@@ -44,23 +44,28 @@ const resolveNoticeItem = async (
   if (contentFile) {
     contentFile = path.resolve(contentFile)
 
-    if (noticeCache.has(contentFile)) return noticeCache.get(contentFile)!
+    let rendered = noticeCache.get(contentFile)
 
-    contentType = contentFile.endsWith('.md') ? 'markdown' : 'html'
-    content = await readFile(contentFile)
-  }
+    if (rendered === undefined) {
+      const fileContent = await readFile(contentFile)
 
-  if (contentType === 'markdown') {
+      rendered = contentFile.endsWith('.md')
+        ? app.markdown.render(fileContent, {
+            filePath: contentFile,
+          })
+        : fileContent
+
+      noticeCache.set(contentFile, rendered)
+    }
+
+    content = rendered
+  } else if (contentType === 'markdown') {
     content = app.markdown.render(content, {
       filePath: contentFile,
     })
   }
 
-  const resolved: NoticeOptions = { content, ...item }
-
-  if (contentFile) noticeCache.set(contentFile, resolved)
-
-  return resolved
+  return { ...item, content }
 }
 
 export const prepareNoticeOptions = async (
@@ -95,18 +100,16 @@ export const watchNoticeOptions = (
 
   const onChange = async (file: string): Promise<void> => {
     const filepath = path.resolve(file)
-    const cached = noticeCache.get(filepath)
+    const fileContent = await readFile(filepath)
 
-    if (cached) {
-      const contentType = filepath.endsWith('.md') ? 'markdown' : 'html'
-      const content = await readFile(filepath)
-      cached.content =
-        contentType === 'markdown'
-          ? app.markdown.render(content, {
-              filePath: filepath,
-            })
-          : content
-    }
+    noticeCache.set(
+      filepath,
+      filepath.endsWith('.md')
+        ? app.markdown.render(fileContent, {
+            filePath: filepath,
+          })
+        : fileContent,
+    )
 
     await prepareNoticeOptions(app, options)
   }

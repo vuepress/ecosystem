@@ -1,9 +1,12 @@
 import { collectClientDefines, createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { fs } from 'vuepress/utils'
 
+import { generateRedirectFiles } from '../../src/node/generate/generateRedirectFiles.js'
 import { getRedirectMap } from '../../src/node/getRedirectMap.js'
 import { handleRedirectTo } from '../../src/node/handleRedirectTo.js'
 import { redirectPlugin } from '../../src/node/index.js'
+import { logger } from '../../src/node/logger.js'
 import type { RedirectPluginLocaleData } from '../../src/shared/index.js'
 
 const locales = {
@@ -205,6 +208,54 @@ describe('redirect map', () => {
     }
   })
 
+  it('keeps external config targets untouched', async () => {
+    const app = await createTestApp({
+      files: { 'a.md': '# A' },
+      prepare: true,
+    })
+
+    try {
+      expect(
+        getRedirectMap(app, {
+          config: {
+            '/go.html': 'https://example.com/landing',
+            '/protocol-relative.html': '//example.com/baz',
+            '/mail.html': 'mailto:foo@example.com',
+          },
+        }),
+      ).toStrictEqual({
+        '/go.html': 'https://example.com/landing',
+        '/protocol-relative.html': '//example.com/baz',
+        '/mail.html': 'mailto:foo@example.com',
+      })
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('writes an external config target without altering it', async () => {
+    const app = await createTestApp({
+      files: { 'a.md': '# A' },
+      prepare: true,
+    })
+
+    try {
+      await generateRedirectFiles(
+        app,
+        getRedirectMap(app, {
+          config: { '/go.html': 'https://example.com/landing' },
+        }),
+      )
+
+      const html = await fs.readFile(app.dir.dest('go.html'), 'utf-8')
+
+      expect(html).toContain('content="0; url=https://example.com/landing"')
+      expect(html).toContain('href="https://example.com/landing"')
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('injects the redirect script for the redirectTo frontmatter', async () => {
     const app = await createTestApp({
       files: { 'a.md': '---\nredirectTo: /target/\n---\n# A' },
@@ -221,6 +272,39 @@ describe('redirect map', () => {
       ])
     } finally {
       app.cleanup()
+    }
+  })
+
+  it('skips out-of-bounds sources and still generates the others on generated', async () => {
+    const app = await createTestApp()
+    const plugin = redirectPlugin({
+      config: {
+        '/old/': '/new/',
+        '/../outside.html': '/new/index.html',
+      },
+    })(app)
+    const outsideFile = app.dir.dest('../outside.html')
+
+    vi.spyOn(logger, 'load').mockReturnValue({
+      succeed: () => undefined,
+      fail: () => undefined,
+    } as unknown as ReturnType<typeof logger.load>)
+    const warn = vi.spyOn(logger, 'warn').mockReturnValue(undefined)
+
+    try {
+      await fs.ensureDir(app.dir.dest())
+      await plugin.onInitialized?.(app)
+
+      await expect(plugin.onGenerated?.(app)).resolves.toBeUndefined()
+
+      await expect(fs.pathExists(outsideFile)).resolves.toBe(false)
+      await expect(fs.pathExists(app.dir.dest('old/index.html'))).resolves.toBe(
+        true,
+      )
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      app.cleanup()
+      vi.restoreAllMocks()
     }
   })
 })

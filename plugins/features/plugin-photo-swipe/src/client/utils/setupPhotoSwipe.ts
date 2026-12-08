@@ -30,9 +30,10 @@ export const setupPhotoSwipe = (
         }
 
         photoSwipe.on('change', () => {
-          if (prevIndex >= 0) bullets[prevIndex].classList.remove('active')
+          if (prevIndex >= 0) bullets[prevIndex]?.classList.remove('active')
 
-          bullets[photoSwipe.currIndex].classList.add('active')
+          // the image collection may be empty, e.g. before a slide is loaded
+          bullets[photoSwipe.currIndex]?.classList.add('active')
           prevIndex = photoSwipe.currIndex
         })
       },

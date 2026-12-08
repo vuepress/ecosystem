@@ -96,7 +96,8 @@
   }
 
   &.active::after,
-  &:not(.diff):hover::after {
+  &:not(.diff):hover::after,
+  &:focus-within::after {
     background-color: var(--vp-file-tree-c-bg-hover);
   }
 
@@ -179,6 +180,37 @@
 
   &:not(.focus).folder .vp-file-tree-name:hover {
     color: var(--vp-file-tree-c-text-hover);
+  }
+}
+
+.vp-file-tree-button,
+.vp-file-tree-label {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 8px;
+  align-items: center;
+
+  min-width: 0;
+}
+
+.vp-file-tree-button {
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  background: none;
+  color: inherit;
+
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+
+  cursor: pointer;
+
+  &:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--vp-file-tree-c-active-text);
+    outline-offset: 2px;
   }
 }
 

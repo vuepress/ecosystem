@@ -86,6 +86,70 @@ Whether it's enabled
     expect(result).not.toContain('<code>Determined by the theme</code>')
   })
 
+  it('should render a plain default value as inline markdown without double escaping', () => {
+    const result = createMarkdownIt().render(`::: fields
+@\`timeout\` type=number default="**a & b** <c> and \`x < y\`"
+:::
+`)
+
+    expect(result).toContain(
+      '<span class="vp-field-default-label">Default</span>\n<strong>a &amp; b</strong> &lt;c&gt; and <code>x &lt; y</code>',
+    )
+    expect(result).not.toContain('&amp;amp;')
+    expect(result).not.toContain('&amp;lt;')
+  })
+
+  it('should render a plain default value with inline code and the markdown env', () => {
+    const md = createMarkdownIt()
+    let linkEnv: unknown
+
+    md.renderer.rules.link_open = (
+      _tokens,
+      _index,
+      _options,
+      env,
+      _self,
+    ): string => {
+      linkEnv = env
+
+      return '<a>'
+    }
+
+    const result = md.render(
+      `::: fields
+@\`link\` type=string default="See \`a < b\` and [target](./target.md)"
+:::
+`,
+      { filePathRelative: 'guide/a.md' },
+    )
+
+    expect(result).toContain('<code>a &lt; b</code>')
+    expect(result).toContain('<a>target</a>')
+    expect(linkEnv).toMatchObject({ filePathRelative: 'guide/a.md' })
+  })
+
+  it('should render a boolean attribute without a value as a name badge', () => {
+    const result = createMarkdownIt().render(`::: fields
+@\`theme\` gfm
+:::
+`)
+
+    expect(result).toContain('<span class="vp-field-attr">gfm</span>')
+    expect(result).not.toContain('gfm:')
+  })
+
+  it('should escape custom attribute values in badges', () => {
+    const result = createMarkdownIt().render(`::: fields
+@\`theme\` label="a&b"
+:::
+`)
+
+    expect(result).toContain(
+      '<span class="vp-field-attr">label: a&amp;b</span>',
+    )
+    expect(result).not.toContain('&amp;amp;')
+  })
+
   it('should mark deprecated fields', () => {
     const md = createMarkdownIt()
 

@@ -27,6 +27,29 @@ export const resolveLanguage = (info: string): string =>
     .toLowerCase() ?? ''
 
 /**
+ * Resolve the `:v-pre` / `:no-v-pre` marker from a code fence info string
+ *
+ * The marker resolution mirrors the unexported core `vPrePlugin` from
+ * `@vuepress/markdown`: `:v-pre` takes precedence over `:no-v-pre`. Keep this
+ * in sync with the core implementation if the markers change.
+ *
+ * 从代码围栏信息字符串中解析 `:v-pre` / `:no-v-pre` 标记
+ *
+ * 该标记解析与 `@vuepress/markdown` 中未导出的核心 `vPrePlugin` 保持一致：`:v-pre` 优先于
+ * `:no-v-pre`。若核心实现中的标记发生变化，需同步更新此处。
+ *
+ * @param info - Code fence info string / 代码围栏信息字符串
+ * @returns `true` for `:v-pre`, `false` for `:no-v-pre`, `null` otherwise /
+ *   `:v-pre` 返回 `true`，`:no-v-pre` 返回 `false`，否则返回 `null`
+ */
+export const resolveVPre = (info: string): boolean | null => {
+  if (/:v-pre\b/u.test(info)) return true
+  if (/:no-v-pre\b/u.test(info)) return false
+
+  return null
+}
+
+/**
  * Convert attributes to line options
  *
  * 将属性转换为行选项

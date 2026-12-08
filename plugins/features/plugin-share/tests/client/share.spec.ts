@@ -225,6 +225,31 @@ describe('share component', () => {
     open.mockRestore()
   })
 
+  it('should use the Open Graph meta tags as a fallback', async () => {
+    const open = vi
+      .spyOn(window, 'open')
+      .mockReturnValue({ focus: vi.fn<() => void>() } as unknown as Window)
+    const initialHead = document.head.innerHTML
+    const wrapper = await mountShare({ services: 'qq' })
+
+    document.head.innerHTML = [
+      '<meta property="og:description" content="Open Graph description" />',
+      '<meta property="og:image" content="https://example.com/og-image.png" />',
+    ].join('')
+
+    try {
+      await wrapper.find('.vp-share-button').trigger('click')
+
+      expect(open.mock.calls[0][0]).toContain('desc=Open%20Graph%20description')
+      expect(open.mock.calls[0][0]).toContain(
+        'pics=https%3A%2F%2Fexample.com%2Fog-image.png',
+      )
+    } finally {
+      document.head.innerHTML = initialHead
+      open.mockRestore()
+    }
+  })
+
   it('should open the share link without a window opener', async () => {
     const open = vi
       .spyOn(window, 'open')

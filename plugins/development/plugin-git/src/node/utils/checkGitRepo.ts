@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 
 /**
  * Check if the directory is likely a valid Git repository root or subdirectory
@@ -11,12 +11,17 @@ import { execSync } from 'node:child_process'
  */
 export const checkGitRepo = (cwd: string): boolean => {
   try {
-    execSync('git status', {
+    // Only read the repository metadata. `git status` would additionally scan
+    // the whole worktree and refresh the index, which is expensive and
+    // unnecessary here.
+    const output = execFileSync('git', ['rev-parse', '--is-inside-work-tree'], {
       cwd,
-      stdio: 'ignore',
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 5000, // prevent hanging
     })
-    return true
+
+    return output.trim() === 'true'
   } catch {
     return false
   }

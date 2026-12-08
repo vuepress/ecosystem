@@ -413,12 +413,12 @@ _建议：为每个页面编写清晰、简洁的描述，帮助 LLM 理解链�
 </llm-only>
 ```
 
-也可以在单行中使用 `<llm-only>` 标签，但请注意单行时仅能包含一个 `<llm-only>` 标签，否则会导致解析错误。
+也可以在单行中使用 `<llm-only>` 标签，支持同一行包含多个标签。内联使用时，请将开始与结束标签放在同一行。
 
 ```md
 查看插件API指南，了解创建插件的相关文档。
 
-<llm-only>仅限 LLM 阅读</llm-only>
+<llm-only>仅限 LLM 阅读</llm-only> <llm-only>另一条给 LLM 的备注</llm-only>
 ```
 
 ### `<llm-exclude>`
@@ -435,12 +435,12 @@ _建议：为每个页面编写清晰、简洁的描述，帮助 LLM 理解链�
 </llm-exclude>
 ```
 
-也可以在单行中使用 `<llm-exclude>` 标签，但请注意单行时仅能包含一个 `<llm-only>` 标签，否则会导致解析错误。
+也可以在单行中使用 `<llm-exclude>` 标签，支持同一行包含多个标签。内联使用时，请将开始与结束标签放在同一行。
 
 ```md
 查看插件API指南，了解创建插件的相关文档。
 
-<llm-exclude>仅限人类阅读</llm-exclude>
+<llm-exclude>仅限人类阅读</llm-exclude> <llm-exclude>另一条给人类的备注</llm-exclude>
 ```
 
 ## 其他 (Others) {#others}

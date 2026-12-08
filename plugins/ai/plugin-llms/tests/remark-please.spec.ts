@@ -30,6 +30,44 @@ describe('@vuepress/plugin-llms > remarkPlease > unwrap', () => {
       'First block\n\nRegular content\n\nSecond block\n',
     )
   })
+
+  it('should keep the text surrounding a single HTML node', () => {
+    expect(
+      instance
+        .processSync('<llm-only>\nSpecial text\n</llm-only>\nvisible')
+        .toString(),
+    ).toBe('Special text\n\nvisible\n')
+  })
+
+  it('should unwrap multiple tags inside the same HTML node', () => {
+    expect(
+      instance
+        .processSync(
+          '<llm-only>\nFirst\n</llm-only>\n<llm-only>\nSecond\n</llm-only>',
+        )
+        .toString(),
+    ).toBe('First\n\nSecond\n')
+  })
+
+  it('should remove an empty tag', () => {
+    expect(instance.processSync('<llm-only></llm-only>').toString()).toBe('')
+  })
+
+  it('should keep the text absorbed by a separate closing tag', () => {
+    expect(
+      instance
+        .processSync('<llm-only>\n\n## For LLMs\n\n</llm-only>\nvisible')
+        .toString(),
+    ).toBe('## For LLMs\n\nvisible\n')
+  })
+
+  it('should keep the content absorbed by a separate opening tag', () => {
+    expect(
+      instance
+        .processSync('<llm-only>\nContent line\n\nMore\n\n</llm-only>\nafter')
+        .toString(),
+    ).toBe('Content line\n\nMore\n\nafter\n')
+  })
 })
 
 describe('@vuepress/plugin-llms > remarkPlease > remove', () => {
@@ -52,5 +90,41 @@ describe('@vuepress/plugin-llms > remarkPlease > remove', () => {
       '<llm-exclude>First block to remove</llm-exclude>\n\nKeep this content\n\n<llm-exclude>Second block to remove</llm-exclude>\n\n<llm-exclude>Third block to remove</llm-exclude>'
 
     expect(instance.processSync(content).toString()).toBe('Keep this content\n')
+  })
+
+  it('should keep the text surrounding a single HTML node', () => {
+    expect(
+      instance
+        .processSync('<llm-exclude>\nHidden\n</llm-exclude>\nvisible')
+        .toString(),
+    ).toBe('visible\n')
+  })
+
+  it('should keep the text outside a separate closing tag', () => {
+    expect(
+      instance
+        .processSync('<llm-exclude>\n\nHidden\n\n</llm-exclude>\nvisible')
+        .toString(),
+    ).toBe('visible\n')
+  })
+
+  it('should keep the text after a separate closing tag when the opening tag absorbs content', () => {
+    expect(
+      instance
+        .processSync(
+          '<llm-exclude>\nContent line\n\nMore\n\n</llm-exclude>\nafter',
+        )
+        .toString(),
+    ).toBe('after\n')
+  })
+
+  it('should remove multiple tags inside the same HTML node', () => {
+    expect(
+      instance
+        .processSync(
+          '<llm-exclude>\nFirst\n</llm-exclude> keep <llm-exclude>Second</llm-exclude>',
+        )
+        .toString(),
+    ).toBe('keep\n')
   })
 })

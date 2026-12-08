@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import type { GitPluginOptions } from '../../src/node/index.js'
+import type { GitChangelogInfo } from '../../src/shared/index.js'
 import type { GitClient } from './withGitClient.js'
 import { withGitClient } from './withGitClient.js'
 
@@ -36,9 +37,12 @@ const changelog = [
   },
 ]
 
-const renderChangelog = async (client: GitClient): Promise<VueWrapper> =>
+const renderChangelog = async (
+  client: GitClient,
+  items: GitChangelogInfo[] = changelog,
+): Promise<VueWrapper> =>
   client.mountVuePress({
-    page: { data: { git: { changelog } }, path: '/', title: 'Home' },
+    page: { data: { git: { changelog: items } }, path: '/', title: 'Home' },
     rootComponent: client.components.GitChangelog,
     site: { lang: 'en-US', title: 'Site' },
   })
@@ -100,6 +104,29 @@ describe('git changelog issue links', () => {
         )
         expect(message.html()).toContain(
           `close <a href="${REPO_URL}/issues/456" target="_blank" rel="noopener noreferrer">#456</a>`,
+        )
+      },
+    )
+  })
+
+  it('should keep an issue reference inside inline code untouched', async () => {
+    await withGitClient(
+      { changelog: CHANGELOG_OPTIONS, contributors: false },
+      async (client) => {
+        const wrapper = await renderChangelog(client, [
+          {
+            author: 'Alice',
+            email: 'alice@example.com',
+            hash: 'abcdef1234567890',
+            message: 'revert <code>#789</code>, see #456',
+            time: 1_600_000_000_000,
+          },
+        ])
+        const message = wrapper.find('.vp-changelog-message')
+
+        expect(message.html()).toContain('revert <code>#789</code>')
+        expect(message.html()).toContain(
+          `see <a href="${REPO_URL}/issues/456" target="_blank" rel="noopener noreferrer">#456</a>`,
         )
       },
     )

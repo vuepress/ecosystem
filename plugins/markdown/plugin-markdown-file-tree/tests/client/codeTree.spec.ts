@@ -100,6 +100,33 @@ describe('code tree', () => {
     )
   })
 
+  it('should restore the focus to the toggle when a file is selected', async () => {
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      rootComponent: defineComponent({
+        name: 'FocusRestoreMount',
+        setup: (): (() => VNode) => () =>
+          h(CodeTreeHost, { withFileTree: true }),
+      }),
+    })
+    const toggle = wrapper.find('.vp-code-tree-toggle')
+
+    await toggle.trigger('click')
+
+    // The first file is already active, select the second one
+    const [, fileButton] = wrapper.findAll('.vp-file-tree-button')
+
+    ;(fileButton.element as HTMLElement).focus()
+
+    await fileButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.vp-code-tree').classes()).not.toContain(
+      'file-tree-expanded',
+    )
+    expect(document.activeElement).toBe(toggle.element)
+  })
+
   it('should mark the code block of the entry file as active', async () => {
     const wrapper = await mountCodeTree({ entry: 'src/b.ts' })
     const blocks = wrapper.findAll('.code-block-with-title')

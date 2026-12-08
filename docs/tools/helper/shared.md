@@ -97,6 +97,14 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 Return `false` if `a` is not a string.
 
+## HTML Related
+
+- `escapeHtmlText(x)`: Escape the characters that are meaningful in HTML text content.
+- `escapeHtmlAttribute(x)`: Escape `x` for use inside a double-quoted HTML attribute.
+- `escapeJsonForScript(x)`: Escape a serialized JSON string for being embedded in an inline `<script>`.
+- `serializeScriptString(x)`: Serialize `x` into a JavaScript string literal that is safe to embed in an inline `<script>`.
+- `stringifyVueProp(x)`: Serialize `x` into a JSON string that is safe inside a single-quoted HTML attribute of a Vue component.
+
 ## Object Related
 
 - `keys(x)`: Return an array of keys of object `x`.
@@ -145,7 +153,7 @@ Return `false` if `a` is not a string.
 
 ## Date Related
 
-- `getDate(x)`: Convert input `x` to a date. It can support `Date`, timestamp, and date string. The support range of date string depends on the `Date.parse` support range of the environment. Return `null` when it cannot be converted to a date.
+- `getDate(x)`: Convert input `x` to a date. It can support `Date`, timestamp, and date string. The support range of date string depends on the `Date.parse` support range of the environment. Return `null` when it cannot be converted to a date, including timestamps outside the range a `Date` can represent.
 
   ::: details Example
 
@@ -156,7 +164,7 @@ Return `false` if `a` is not a string.
   getDate('2021/01/01') // a Date object represents 2021-01-01 (might be null in some browsers)
   getDate('invalid date') // null
   getDate(undefined) // null
-  getDate(-32) // null
+  getDate(8.64e15 + 1) // null
   ```
 
   :::
@@ -173,7 +181,7 @@ Return `false` if `a` is not a string.
     '2023/01/01',
     'invalid date',
     undefined,
-    -32,
+    8.64e15 + 1,
   ]
 
   arr.sort(dateSorter)
@@ -183,8 +191,8 @@ Return `false` if `a` is not a string.
   //   1609459200000,
   //   '2020-01-01',
   //   'invalid date',
+  //   8.64e15 + 1,
   //   undefined,
-  //   -32,
   // ]
   ```
 

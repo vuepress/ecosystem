@@ -73,7 +73,7 @@ export default {
 - YAML <Badge text="推荐" type="tip" />:
 
   ````md
-  ```component 组件名称
+  ```component MyComponent
   # 组件数据
   ```
   ````
@@ -81,7 +81,7 @@ export default {
 - JSON:
 
   ````md
-  ```component 组件名称
+  ```component MyComponent
   {
     // 组件数据
   }
@@ -103,6 +103,8 @@ type: tip
 ```
 
 :::
+
+组件名称是必填的。名称必须以字母开头，且只能包含字母、数字、`_`、`-` 和 `.`。名称缺失或非法，或者属性数据不是 YAML/JSON 对象的代码块会被丢弃，并记录错误日志。
 
 ### v-pre
 

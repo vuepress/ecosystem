@@ -102,7 +102,9 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 
 ## 组件 {#components}
 
-下方组件的 `src` 与 `poster` 会按站点 base 解析，请写成相对站点的路径，例如 `assets/video.mp4` 或 `/assets/video.mp4`，不要自行添加 base 前缀。以 `http://`、`https://` 或 `//` 开头的地址会原样使用。
+下方组件的 `src` 与 `poster` 会按站点 base 解析，请写成相对站点的路径，例如 `assets/video.mp4` 或 `/assets/video.mp4`，不要自行添加 base 前缀。以 `http://`、`https://` 或 `//` 开头的地址会原样使用。提供静态 `height` 时会替代 `ratio`，修改 `width`、`height` 或 `ratio` 会更新组件尺寸。
+
+包含 `ratio` 的组件中，`ratio` 接受数字、数字字符串或 `<width>:<height>`、`<width>/<height>` 字符串。无效或非正的长宽比会回退到 `16 / 9`。
 
 ### ArtPlayer
 
@@ -164,6 +166,14 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 <PDFViewer src="/assets/document.pdf" />
 ```
 
+查看器只在挂载时应用配置（包括 `src` 与 `config`）。要在运行时切换源，请同时更换 `key`，让查看器重新创建：
+
+```md
+<PDFViewer :src="file" :key="file" />
+```
+
+如果 `config` 也需要变化，请让 `key` 随它一起变化。重新创建查看器会重置当前页码、缩放等状态。
+
 ### VideoPlayer
 
 使用 [Video.js v10](https://videojs.org/) 播放视频。
@@ -207,6 +217,8 @@ props 会作为属性传给组件，因此只能是字符串或标志，不带�
 - `width`：组件宽度，默认为 `100%`
 - `height`：组件高度
 - `customPlayer`：对 Video.js 播放器进行自定义的回调
+
+`width` 与 `height` 接受数字、数字字符串或 CSS 尺寸，数字与数字字符串按像素处理。
 
 ```md
 <AudioPlayer src="/assets/audio.mp3" />
@@ -440,6 +452,8 @@ Twitch 在链接未表态时会自动播放，而浏览器会阻止这种自动�
 - `width`：组件宽度，默认为 `100%`
 - `height`：组件高度
 - `customPlayer`：对 Video.js 播放器进行自定义的回调
+
+`width` 与 `height` 接受数字、数字字符串或 CSS 尺寸，数字与数字字符串按像素处理。
 
 音频由 Spotify 播放器播放，并由 Video.js 皮肤控制，因此播放器界面与 `AudioPlayer` 完全一致。
 

@@ -16,6 +16,7 @@ import type {
   GitContributors,
   VPHeader,
 } from '../../src/client/components/index.js'
+import type { useContributors } from '../../src/client/composables/useContributors.js'
 import type { LastUpdated } from '../../src/client/composables/useLastUpdated.js'
 import type { GitPluginOptions } from '../../src/node/index.js'
 import { gitPlugin } from '../../src/node/index.js'
@@ -27,6 +28,7 @@ export interface GitClient {
     VPHeader: typeof VPHeader
   }
   composables: {
+    useContributors: typeof useContributors
     useLastUpdated: () => ComputedRef<LastUpdated | null>
   }
   mountVuePress: (options?: MountVuePressOptions) => Promise<VueWrapper>

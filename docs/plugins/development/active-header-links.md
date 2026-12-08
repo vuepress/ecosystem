@@ -53,6 +53,6 @@ The delay in milliseconds of the debounced scroll event listener.
 
 The offset in pixels when a _header anchor_ is determined as active.
 
-Even if you click the link of the _header anchor_ directly, the `scrollTop` might not be exactly equal to `offsetTop` of the _header anchor_, so we add an offset to avoid the error.
+Even if you click the link of the _header anchor_ directly, the scroll position might not be exactly equal to the position of the _header anchor_, so we add an offset to avoid the error.
 
 :::

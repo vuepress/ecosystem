@@ -4,10 +4,15 @@ import {
   createTestApp,
   stubClientDefines,
 } from '@vuepress/test-utils'
-import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
+import {
+  mountVuePress,
+  renderVuePress,
+  setSsr,
+} from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 
 import clarityClientConfig from '../../src/client/config.js'
+import { useClarityAnalytics } from '../../src/client/index.js'
 import { clarityAnalyticsPlugin } from '../../src/node/index.js'
 
 const CLARITY_ID = 'abcdefghij'
@@ -143,5 +148,23 @@ describe('clarity analytics client config', () => {
         expect(calls).toStrictEqual([])
       },
     )
+  })
+})
+
+describe('clarity analytics composable', () => {
+  it('should not touch the DOM when called during SSR', () => {
+    document.head.innerHTML = ''
+    setSsr(true)
+
+    try {
+      useClarityAnalytics({ id: CLARITY_ID })
+
+      expect(window.clarity).toBeUndefined()
+      expect(document.head.querySelector(scriptSelector)).toBeNull()
+    } finally {
+      setSsr(false)
+      delete window.clarity
+      document.head.innerHTML = ''
+    }
   })
 })

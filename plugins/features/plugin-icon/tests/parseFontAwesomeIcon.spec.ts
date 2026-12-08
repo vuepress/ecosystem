@@ -101,6 +101,42 @@ describe(parseFontAwesomeIcon, () => {
     })
   })
 
+  it('should keep a single letter icon name', () => {
+    expect(parseFontAwesomeIcon('b')).toStrictEqual({
+      type: 'icon',
+      candidates: ['b'],
+      style: 'solid',
+    })
+    expect(parseFontAwesomeIcon('r')).toStrictEqual({
+      type: 'icon',
+      candidates: ['r'],
+      style: 'solid',
+    })
+    expect(parseFontAwesomeIcon('s')).toStrictEqual({
+      type: 'icon',
+      candidates: ['s'],
+      style: 'solid',
+    })
+    expect(parseFontAwesomeIcon('house b')).toStrictEqual({
+      type: 'icon',
+      candidates: ['house', 'b'],
+      style: 'solid',
+    })
+  })
+
+  it('should support a single letter family before the icon name', () => {
+    expect(parseFontAwesomeIcon('s:house')).toStrictEqual({
+      type: 'icon',
+      candidates: ['house'],
+      style: 'solid',
+    })
+    expect(parseFontAwesomeIcon('b:apple')).toStrictEqual({
+      type: 'icon',
+      candidates: ['apple'],
+      style: 'brands',
+    })
+  })
+
   it('should detect image icons', () => {
     expect(parseFontAwesomeIcon('https://example.com/icon.png')).toStrictEqual({
       type: 'image',

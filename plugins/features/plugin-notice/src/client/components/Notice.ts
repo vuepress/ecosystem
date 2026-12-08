@@ -41,6 +41,37 @@ const isElementVisible = (
   element: HTMLElement & { checkVisibility?: () => boolean },
 ): boolean => element.checkVisibility?.() ?? true
 
+// The storage itself may throw when it is accessed, e.g. when the browser
+// blocks the site data or when the site runs in a private mode.
+const getNoticeStorage = (showOnce = false): Storage | null => {
+  try {
+    return showOnce ? localStorage : sessionStorage
+  } catch {
+    return null
+  }
+}
+
+// A notice is hidden when its state cannot be read, so that a notice which
+// may have been closed before is never shown again.
+const isNoticeClosed = (key: string, showOnce?: boolean): boolean => {
+  try {
+    const storage = getNoticeStorage(showOnce)
+
+    return storage ? storage.getItem(key) != null : true
+  } catch {
+    return true
+  }
+}
+
+const rememberNoticeClosed = (key: string, showOnce?: boolean): void => {
+  try {
+    getNoticeStorage(showOnce)?.setItem(key, 'true')
+  } catch {
+    // The notice is still closed for the current page, it just cannot be
+    // remembered for the next visit.
+  }
+}
+
 export const Notice = defineComponent({
   name: 'Notice',
 
@@ -93,9 +124,9 @@ export const Notice = defineComponent({
       isVisible.value = false
 
       if (matchedConfig.value) {
-        ;(matchedConfig.value.showOnce ? localStorage : sessionStorage).setItem(
+        rememberNoticeClosed(
           matchedConfig.value.key,
-          'true',
+          matchedConfig.value.showOnce,
         )
       }
     }
@@ -194,13 +225,12 @@ export const Notice = defineComponent({
       document.addEventListener('keydown', onKeydown)
 
       watchImmediate(matchedConfig, () => {
-        if (matchedConfig.value) {
-          const hasBeenClosed = (
-            matchedConfig.value.showOnce ? localStorage : sessionStorage
-          ).getItem(matchedConfig.value.key)
-
-          isVisible.value = !hasBeenClosed
-        }
+        isVisible.value = matchedConfig.value
+          ? !isNoticeClosed(
+              matchedConfig.value.key,
+              matchedConfig.value.showOnce,
+            )
+          : false
       })
     })
 

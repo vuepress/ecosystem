@@ -8,7 +8,7 @@ import type {
   WebPageSchema,
 } from '../typings/index.js'
 import type { SeoPluginOptions } from './options.js'
-import { getCover, getImages, getSEOAuthor } from './utils/index.js'
+import { getSEOAuthor } from './utils/index.js'
 
 export const getJSONLDInfo = (
   page: ExtendPage,
@@ -17,12 +17,14 @@ export const getJSONLDInfo = (
     isArticle,
     author: globalAuthor,
     fallBackImage,
-    hostname,
+    cover,
+    images,
   }: {
     isArticle: Exclude<SeoPluginOptions['isArticle'], undefined>
     author?: SeoPluginOptions['author']
-    hostname: SeoPluginOptions['hostname']
     fallBackImage: Exclude<SeoPluginOptions['fallBackImage'], undefined>
+    cover: string | null
+    images: string[]
   },
 ): ArticleSchema | BlogPostingSchema | WebPageSchema => {
   const {
@@ -36,15 +38,18 @@ export const getJSONLDInfo = (
   const dateModified = git.updatedTime
     ? new Date(git.updatedTime).toISOString()
     : null
-  const cover = getCover(page, app, hostname)
-  const images = getImages(page, app, hostname)
+  const jsonLDImages = images.length
+    ? images
+    : [cover || fallBackImage].filter((image): image is string =>
+        Boolean(image),
+      )
 
   return isArticle(page)
     ? {
         '@context': 'https://schema.org',
         '@type': 'Article',
         'headline': title,
-        'image': images.length ? images : [cover || fallBackImage],
+        ...(jsonLDImages.length ? { image: jsonLDImages } : {}),
         datePublished,
         dateModified,
         'author': author.map((item) =>

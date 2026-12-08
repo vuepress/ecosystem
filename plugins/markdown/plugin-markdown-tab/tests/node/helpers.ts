@@ -37,3 +37,34 @@ export const extractTabsData = (
 
   return { raw, data: JSON.parse(decodePropAttribute(raw)) as TabsData[] }
 }
+
+/**
+ * Decode the HTML entities emitted by `escapeHtml` in a single pass.
+ *
+ * `&amp;` is decoded last, so a decoded `&` is not re-interpreted as the start
+ * of another entity.
+ *
+ * @param raw - The raw attribute value / 原始属性值
+ * @returns The decoded attribute value / 解码后的属性值
+ */
+export const decodeHtmlAttribute = (raw: string): string =>
+  raw
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+
+/**
+ * Extract and decode the `tab-id` attribute of a rendered tabs component.
+ *
+ * @param output - The rendered markdown / 渲染后的 Markdown
+ * @returns The decoded tab group id / 解码后的标签页组 id
+ */
+export const extractTabId = (output: string): string => {
+  const match = /tab-id="(?<id>[^"]*)"/u.exec(output)
+
+  if (!match?.groups) throw new Error('Missing tab-id attribute')
+
+  return decodeHtmlAttribute(match.groups.id)
+}

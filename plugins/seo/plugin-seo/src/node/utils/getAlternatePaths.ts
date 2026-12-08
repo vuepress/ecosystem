@@ -8,7 +8,8 @@ export interface AlternatePath {
 
 export const getAlternatePaths = (
   { lang, path, pathLocale }: Page,
-  { pages, siteData }: App,
+  { siteData }: App,
+  pagePaths: Set<string>,
 ): AlternatePath[] =>
   entries(siteData.locales)
     .map(([localePath, { lang: siteLang }]) => ({
@@ -17,7 +18,5 @@ export const getAlternatePaths = (
     }))
     .filter(
       (item): item is AlternatePath =>
-        isString(item.lang) &&
-        item.lang !== lang &&
-        pages.some(({ path: pagePath }) => pagePath === item.path),
+        isString(item.lang) && item.lang !== lang && pagePaths.has(item.path),
     )

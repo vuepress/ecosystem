@@ -123,19 +123,32 @@ export const VPFileTreeNode = defineComponent({
         activeFile.value === props.filepath,
     )
 
-    const toggle = (event: MouseEvent): void => {
+    const isInteractive = computed(
+      () => !isOmit.value && (isFolder.value || props.filepath !== ''),
+    )
+
+    const toggle = (event: Event): void => {
       if (isOmit.value) return
 
-      if (isFolder.value) {
-        // Clicks on the comment are ignored, so that a comment stays interactive
-        const el = event.target as HTMLElement
+      // Events from the comment are ignored, so that a comment stays
+      // interactive and a link in it does not change the active node
+      const el = event.target as HTMLElement | null
 
-        if (el.matches('.vp-file-tree-comment, .vp-file-tree-comment *')) return
+      if (el?.closest('.vp-file-tree-comment')) return
 
-        active.value = !active.value
-      } else if (props.filepath !== '') {
-        activeFile.value = props.filepath
-      }
+      if (isFolder.value) active.value = !active.value
+      else if (props.filepath !== '') activeFile.value = props.filepath
+    }
+
+    const onKeydown = (event: KeyboardEvent): void => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+        return
+
+      if (event.key !== 'Enter' && event.key !== ' ') return
+
+      event.preventDefault()
+
+      toggle(event)
     }
 
     /**
@@ -187,17 +200,39 @@ export const VPFileTreeNode = defineComponent({
             onClick: toggle,
           },
           [
-            isOmit.value ? null : renderIcon(),
+            // The focusable button only wraps the icon and the filename, so
+            // that links rendered in the comment are not nested in it.
             h(
-              'span',
+              isInteractive.value ? 'button' : 'span',
               {
-                class: [
-                  'vp-file-tree-name',
-                  props.type,
-                  isOmit.value ? 'omit' : '',
-                ],
+                'type': isInteractive.value ? 'button' : undefined,
+                'class': isInteractive.value
+                  ? 'vp-file-tree-button'
+                  : 'vp-file-tree-label',
+                'aria-expanded':
+                  isInteractive.value && isFolder.value
+                    ? String(active.value)
+                    : undefined,
+                'aria-pressed':
+                  isInteractive.value && !isFolder.value
+                    ? String(isActive.value)
+                    : undefined,
+                'onKeydown': isInteractive.value ? onKeydown : undefined,
               },
-              props.filename,
+              [
+                isOmit.value ? null : renderIcon(),
+                h(
+                  'span',
+                  {
+                    class: [
+                      'vp-file-tree-name',
+                      props.type,
+                      isOmit.value ? 'omit' : '',
+                    ],
+                  },
+                  props.filename,
+                ),
+              ],
             ),
             slots.comment
               ? h('span', { class: 'vp-file-tree-comment' }, slots.comment())

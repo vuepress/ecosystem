@@ -4,13 +4,13 @@
     "jsx": "preserve",
     "paths": {
       "@internal/noticeOptions": [
-        "./plugins/plugin-notice/src/client/noticeOptions.d.ts"
+        "./plugins/features/plugin-notice/src/client/noticeOptions.d.ts"
       ],
       "@internal/searchIndex": [
-        "./plugins/plugin-search/src/client/searchIndex.d.ts"
+        "./plugins/search/plugin-search/src/client/searchIndex.d.ts"
       ],
       "@internal/themeData": [
-        "./plugins/plugin-theme-data/src/client/themeData.d.ts"
+        "./plugins/development/plugin-theme-data/src/client/themeData.d.ts"
       ],
       "@theme/*": [
         "./themes/theme-classic/src/client/components/*",

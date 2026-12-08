@@ -364,12 +364,12 @@ This content appears only in the generated LLM file and will not include the `<l
 </llm-only>
 ```
 
-You can also use the `<llm-only>` tag inline, but note that only one `<llm-only>` tag can be included per line; otherwise, it will cause a parsing error.
+You can also use the `<llm-only>` tag inline, including multiple tags on the same line. When used inline, keep the opening and closing tags on the same line.
 
 ```md
 Check the plugin API guide for documentation on creating plugins.
 
-<llm-only>For LLMs only</llm-only>
+<llm-only>For LLMs only</llm-only> <llm-only>Another note for LLMs</llm-only>
 ```
 
 ### `<llm-exclude>`
@@ -386,12 +386,12 @@ This content will not appear in the files generated for LLMs.
 </llm-exclude>
 ```
 
-You can also use the `<llm-exclude>` tag inline, but note that only one `<llm-only>` tag can be included per line; otherwise, it will cause a parsing error.
+You can also use the `<llm-exclude>` tag inline, including multiple tags on the same line. When used inline, keep the opening and closing tags on the same line.
 
 ```md
 Check the plugin API guide for documentation on creating plugins.
 
-<llm-exclude>For humans only</llm-exclude>
+<llm-exclude>For humans only</llm-exclude> <llm-exclude>Another note for humans</llm-exclude>
 ```
 
 ## Others

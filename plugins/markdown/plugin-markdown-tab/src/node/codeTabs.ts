@@ -1,7 +1,6 @@
 import type { PluginSimple } from '@mdit/helper'
 import { tab } from '@mdit/plugin-tab'
-
-import { stringifyProp } from './utils.js'
+import { stringifyVueProp as stringifyProp } from '@vuepress/helper'
 
 /**
  * Markdown-it plugin for code tabs
@@ -27,7 +26,7 @@ export const codeTabs: PluginSimple = (md) => {
 
       return `<VPCodeTabs :data='${stringifyProp(tabsData)}'${
         active === -1 ? '' : ` :active="${active}"`
-      }${meta.id ? ` tab-id="${meta.id as string}"` : ''}>
+      }${meta.id ? ` tab-id="${md.utils.escapeHtml(meta.id as string)}"` : ''}>
 ${titles
   .map(
     (title, titleIndex) => `\

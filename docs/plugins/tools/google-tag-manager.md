@@ -53,7 +53,9 @@ If you want Google Tag Manager to work properly when javascript is disabled, you
 ::: fields
 @`id` type=string required
 
-The container ID of Google Tag Manager, which should start with `'GTM-'`.
+The container ID of Google Tag Manager, which must match `GTM-[A-Z0-9]+`.
+
+If the ID is invalid, the plugin logs a warning and does not inject the script.
 
 You can add your container and [find its ID](https://tagmanager.google.com/#/home).
 

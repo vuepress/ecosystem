@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-import { useWindowScroll } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 
-import { useLayout, useThemeI18n } from '../composables/index.js'
+import {
+  useLayout,
+  useThemeI18n,
+  useWindowScrollY,
+} from '../composables/index.js'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
 
 const i18n = useThemeI18n()
@@ -13,7 +16,7 @@ defineProps<{
 
 defineEmits<(e: 'open-menu') => void>()
 const { isHome, hasSidebar, headers, hasLocalNav } = useLayout()
-const { y } = useWindowScroll()
+const y = useWindowScrollY()
 const navHeight = ref(0)
 
 onMounted(() => {

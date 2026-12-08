@@ -5,7 +5,11 @@ import {
   createTestApp,
   stubClientDefines,
 } from '@vuepress/test-utils'
-import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
+import {
+  createTestClient,
+  mountVuePress,
+  renderVuePress,
+} from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { Ref } from 'vue'
 
@@ -161,6 +165,96 @@ describe('notice component', () => {
     expect(sessionStorage.getItem('notice:Notice TitleNotice Content')).toBe(
       'true',
     )
+  })
+
+  it('should close the notice even when the storage cannot be written', async () => {
+    const wrapper = await mountNotice([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const setItem = vi
+      .spyOn(sessionStorage, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('storage is not accessible')
+      })
+
+    try {
+      await wrapper.find('.vp-notice-close').trigger('click')
+      await flushPromises()
+
+      expect(setItem).toHaveBeenCalledWith(
+        'notice:Notice TitleNotice Content',
+        'true',
+      )
+      expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
+      expect(consoleWarn).not.toHaveBeenCalled()
+    } finally {
+      setItem.mockRestore()
+      consoleWarn.mockRestore()
+    }
+  })
+
+  it('should hide the notice when the storage cannot be read', async () => {
+    await setup()
+
+    mountedWrapper?.unmount()
+    resetStorage()
+
+    state.value = getNoticeOptions([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    const client = await createTestClient({
+      rootComponent: Notice,
+      route: '/',
+      routes: { '/guide/': { pageData: { path: '/guide/' } } },
+    })
+
+    mountedWrapper = await client.mount()
+
+    expect(mountedWrapper.find('.vp-notice-wrapper').exists()).toBe(true)
+
+    const getItem = vi
+      .spyOn(sessionStorage, 'getItem')
+      .mockImplementation(() => {
+        throw new Error('storage is not accessible')
+      })
+
+    try {
+      await client.router.push('/guide/')
+      await flushPromises()
+
+      expect(getItem).toHaveBeenCalledWith('notice:Notice TitleNotice Content')
+      expect(mountedWrapper.find('.vp-notice-wrapper').exists()).toBe(false)
+    } finally {
+      getItem.mockRestore()
+    }
+  })
+
+  it('should not show the notice when the storage is not accessible', async () => {
+    await setup()
+
+    mountedWrapper?.unmount()
+    resetStorage()
+
+    state.value = getNoticeOptions([
+      { path: '/', title: 'Notice Title', content: 'Notice Content' },
+    ])
+
+    const storage = vi
+      .spyOn(window, 'sessionStorage', 'get')
+      .mockImplementation(() => {
+        throw new Error('storage is not accessible')
+      })
+
+    try {
+      mountedWrapper = await mountVuePress({ rootComponent: Notice })
+
+      expect(mountedWrapper.find('.vp-notice-wrapper').exists()).toBe(false)
+    } finally {
+      storage.mockRestore()
+    }
   })
 
   it('should not render a notice that has been closed before', async () => {

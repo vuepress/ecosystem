@@ -39,18 +39,29 @@ export const resolveHighlighter = (language: string): Highlighter | null => {
   const languageName = languageInfo.name
 
   // get the languages that need to be loaded
-  const lang = languageNameMap[languageName] || languageName
+  const lang = Object.hasOwn(languageNameMap, languageName)
+    ? languageNameMap[languageName]
+    : languageName
   const langsToLoad = [lang]
 
   // doc language of current language
-  if (docLangMap[lang]) langsToLoad.push(docLangMap[lang])
+  if (Object.hasOwn(docLangMap, lang)) langsToLoad.push(docLangMap[lang])
 
   // try to load languages
   loadLanguages(langsToLoad)
 
   // return null if current language could not be loaded
   // the doc language is not required so we don't check it here
-  if (!(lang in Prism.languages)) return null
+  const grammar = Prism.languages[lang]
 
-  return (code) => Prism.highlight(code, Prism.languages[lang], lang)
+  // `Prism.languages` also exposes helpers (e.g. `extend`) as own properties,
+  // only a grammar object can be used for highlighting
+  if (
+    !Object.hasOwn(Prism.languages, lang) ||
+    typeof grammar !== 'object' ||
+    grammar == null
+  )
+    return null
+
+  return (code) => Prism.highlight(code, grammar, lang)
 }

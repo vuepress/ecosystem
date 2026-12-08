@@ -432,7 +432,7 @@ The heading levels of the outline.
 
 The title of the outline.
 
-Set `outline` to `false` to remove the outline and the aside entirely. It can be overridden per page in the frontmatter.
+Set `outline` to `false` to hide the outline. The aside itself is controlled by `aside`; set `aside: false` to hide it.
 
 @`aside` type=`boolean | 'left'`
 

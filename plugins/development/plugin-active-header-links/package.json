@@ -44,6 +44,7 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
+    "@vuepress/helper": "workspace:*",
     "@vueuse/core": "catalog:",
     "vue": "catalog:"
   },

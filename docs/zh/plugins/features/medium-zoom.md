@@ -37,6 +37,8 @@ export default {
 
 默认情况下，该插件会使 `<a>` 标签以外的所有图片都支持缩放。
 
+将其设置为空字符串即可禁用该插件。
+
 @`zoomOptions` type=`ZoomOptions`
 
 medium-zoom 的配置项，参见 [medium-zoom > Options](https://github.com/francoischalifour/medium-zoom#options)。

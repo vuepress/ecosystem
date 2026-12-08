@@ -37,7 +37,7 @@ export default {
 ```
 
 - `type` 是必需的，应通过 [type](#type) 配置项来指定。
-- `info` 是可选的，其默认值可以通过 [locales](#locales) 的 `defaultInfo` 配置项来指定。
+- `info` 是可选的，支持行内 Markdown，其默认值可以通过 [locales](#locales) 的 `defaultInfo` 配置项来指定。
 - `content` 可以是任何合法的 Markdown 内容。
 
 ::: tip
@@ -91,12 +91,7 @@ export default {
 
 如果你没有设置 [after](#after) 配置项，则该配置项也不会生效。
 
-它的默认值为：
-
-```ts
-;(info: string): string =>
-  `<div class="custom-container ${type}">${info ? `<p class="custom-container-title">${info}</p>` : ''}\n`
-```
+除非同时设置 [before](#before) 和 [after](#after)，否则插件会自行渲染容器：转义 `type`、以行内 Markdown 渲染显式的 `info`，并把来自 [locales](#locales) 的默认 `info` 转义为纯文本。
 
 @`after` type=`(info: string) => string` default=`(): string => '</div>\n'`
 

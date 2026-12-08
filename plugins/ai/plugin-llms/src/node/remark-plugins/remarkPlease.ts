@@ -1,10 +1,196 @@
 // fork from https://github.com/okineadev/vitepress-plugin-llms/blob/main/src/markdown/remark-plugins/remark-please.ts
 
-import type { Paragraph, Parent, Root } from 'mdast'
+import type { Html, Parent, Root, RootContent } from 'mdast'
+import { fromMarkdown } from 'mdast-util-from-markdown'
 import type { BuildVisitor } from 'unist-util-visit'
 import { visit } from 'unist-util-visit'
 
 import { fullTagRegex, tagRegex } from '../constants.js'
+
+interface ReplaceFullTagNodeOptions {
+  intent: 'remove' | 'unwrap'
+  fullTagRegExp: RegExp
+}
+
+/**
+ * Parse the content that surrounds removed tags back into markdown nodes
+ *
+ * @param residual - Content around the removed tags
+ * @param parent - Parent of the html node
+ * @returns Parsed nodes, or an empty array when nothing is left
+ */
+const parseResidual = (residual: string, parent: Parent): RootContent[] => {
+  if (!residual.trim()) return []
+
+  const parsed = fromMarkdown(residual)
+  const [firstChild] = parsed.children
+
+  if (parent.type === 'paragraph') {
+    return firstChild?.type === 'paragraph'
+      ? firstChild.children
+      : [{ type: 'text', value: residual }]
+  }
+
+  return parsed.children
+}
+
+/**
+ * Replace one html node containing complete tags with its parsed content
+ *
+ * @param node - HTML node containing complete tags
+ * @param parent - Parent of the html node
+ * @param index - Index of the html node in its parent
+ * @param options - Whether to remove the tag content or unwrap it
+ */
+const replaceFullTagNode = (
+  node: Html,
+  parent: Parent,
+  index: number,
+  { intent, fullTagRegExp }: ReplaceFullTagNodeOptions,
+): void => {
+  const residual = node.value.replace(
+    fullTagRegExp,
+    (_matched, content: string) => (intent === 'remove' ? '' : content),
+  )
+
+  parent.children.splice(index, 1, ...parseResidual(residual, parent))
+}
+
+/**
+ * Replace an html node with the content that surrounds its tag
+ *
+ * @param node - HTML node containing a stray tag
+ * @param parent - Parent of the html node
+ * @param index - Index of the html node in its parent
+ * @param residual - Node content without the tag
+ */
+const replaceNodeResidual = (
+  node: Html,
+  parent: Parent,
+  index: number,
+  residual: string,
+): void => {
+  parent.children.splice(index, 1, ...parseResidual(residual, parent))
+}
+
+/**
+ * Find the HTML node containing the closing tag of a separate tag pair
+ *
+ * @param parent - Parent of the opening tag node
+ * @param startIndex - Index of the opening tag node
+ * @param closeTagRegex - Regex matching the closing tag
+ * @returns Closing node and its index, if found
+ */
+const findClosingNode = (
+  parent: Parent,
+  startIndex: number,
+  closeTagRegex: RegExp,
+): { index: number; node: Html } | null => {
+  let closeIndex = startIndex + 1
+
+  while (closeIndex < parent.children.length) {
+    const closeNode = parent.children[closeIndex]
+
+    if (closeNode?.type === 'html' && closeTagRegex.test(closeNode.value))
+      return { index: closeIndex, node: closeNode }
+
+    closeIndex += 1
+  }
+
+  return null
+}
+
+interface SeparateTagOptions {
+  intent: 'remove' | 'unwrap'
+  parent: Parent
+  index: number
+  closeIndex: number
+  closeNode: Html
+  openTagRegex: RegExp
+  closeTagRegex: RegExp
+  openMatch: RegExpMatchArray
+  closeMatch: RegExpMatchArray
+}
+
+/**
+ * Replace a pair of separate opening and closing tag nodes
+ *
+ * @param node - Opening tag node
+ * @param options - Intent, parent, indices and tag matches
+ */
+const replaceSeparateTagNodes = (
+  node: Html,
+  {
+    intent,
+    parent,
+    index,
+    closeIndex,
+    closeNode,
+    openTagRegex,
+    closeTagRegex,
+    openMatch,
+    closeMatch,
+  }: SeparateTagOptions,
+): void => {
+  if (intent === 'remove') {
+    // Keep only the content before the opening tag and after the closing tag,
+    // the content between the tags is removed.
+    const beforeOpeningTag = parseResidual(
+      node.value.slice(0, openMatch.index),
+      parent,
+    )
+    const afterClosingTag = parseResidual(
+      closeNode.value.slice(closeMatch.index! + closeMatch[0].length),
+      parent,
+    )
+
+    parent.children.splice(
+      index,
+      closeIndex - index + 1,
+      ...beforeOpeningTag,
+      ...afterClosingTag,
+    )
+    return
+  }
+
+  // Remove the tag nodes only, keeping the content around them and the nodes
+  // between the tags.
+  parent.children.splice(
+    closeIndex,
+    1,
+    ...parseResidual(closeNode.value.replace(closeTagRegex, ''), parent),
+  )
+  parent.children.splice(
+    index,
+    1,
+    ...parseResidual(node.value.replace(openTagRegex, ''), parent),
+  )
+}
+
+/**
+ * Strip a tag that has no counterpart, keeping its content
+ *
+ * @param node - HTML node containing a stray tag
+ * @param parent - Parent of the html node
+ * @param openTagRegex - Regex matching the opening tag
+ * @param closeTagRegex - Regex matching the closing tag
+ */
+const stripLeftoverTag = (
+  node: Html,
+  parent: Parent,
+  openTagRegex: RegExp,
+  closeTagRegex: RegExp,
+): void => {
+  const residual = node.value
+    .replace(openTagRegex, '')
+    .replace(closeTagRegex, '')
+
+  if (residual === node.value) return
+
+  const index = parent.children.indexOf(node)
+
+  if (index !== -1) replaceNodeResidual(node, parent, index, residual)
+}
 
 /**
  * Creates a remark plugin that either removes or unwraps specified HTML tags
@@ -18,9 +204,11 @@ import { fullTagRegex, tagRegex } from '../constants.js'
 export const remarkPlease =
   (intent: 'remove' | 'unwrap', tag: string) =>
   () =>
-  // oxlint-disable-next-line max-statements
   (tree: Root): Root => {
     const ourFullTagRegex = fullTagRegex(tag)
+    const ourFullTagRegexGlobal = fullTagRegex(tag, 'gu')
+    const openTagRegex = tagRegex(tag, 'open')
+    const closeTagRegex = tagRegex(tag, 'closed')
 
     // First pass: collect all HTML nodes to process
     const nodesToProcess: NotUndefined<
@@ -31,71 +219,60 @@ export const remarkPlease =
       nodesToProcess.push([node, index, parent])
     })
 
-    // Track which paragraph nodes become empty
-    const emptyParagraphs = new Set<{ node: Paragraph; parent: Parent }>()
+    // Second pass: process nodes in reverse order. Complete tags and pairs of
+    // separate tags are handled first, so a leftover pass can strip the tags
+    // that have no counterpart.
+    for (const [node, , parent] of nodesToProcess.reverse()) {
+      const index = parent.children.indexOf(node)
 
-    // Second pass: process nodes in reverse order
-    for (const [node, index, parent] of nodesToProcess.reverse()) {
-      // Case 1: The entire content is in one HTML node
+      if (index === -1) continue
+
+      // Case 1: complete tags are contained in one HTML node
       if (ourFullTagRegex.test(node.value)) {
-        if (intent === 'remove') {
-          parent.children.splice(index, 1)
-          if (parent.type === 'paragraph' && parent.children.length === 0)
-            emptyParagraphs.add({ node: parent, parent })
-
-          continue
-        }
-        const match = node.value.match(ourFullTagRegex)
-        if (match?.[1]) {
-          // Replace the node with its inner content
-          node.value = match[1].trim()
-        }
+        replaceFullTagNode(node, parent, index, {
+          intent,
+          fullTagRegExp: ourFullTagRegexGlobal,
+        })
         continue
       }
 
-      // Case 2: Opening and closing tags are separate nodes
-      if (tagRegex(tag, 'open').test(node.value)) {
-        // Find the closing tag
-        let closeIndex = index + 1
-        while (closeIndex < parent.children.length) {
-          const closeNode = parent.children[closeIndex]
-          if (
-            closeNode?.type === 'html' &&
-            tagRegex(tag, 'closed').test(closeNode.value)
-          )
-            break
+      const openMatch = node.value.match(openTagRegex)
 
-          closeIndex += 1
-        }
+      if (!openMatch) continue
 
-        if (closeIndex < parent.children.length) {
-          if (intent === 'remove') {
-            // Remove all nodes from opening to closing tag (inclusive)
-            parent.children.splice(index, closeIndex - index + 1)
-            // oxlint-disable-next-line max-depth
-            if (parent.type === 'paragraph' && parent.children.length === 0)
-              emptyParagraphs.add({ node: parent, parent })
-          } else {
-            // Keep the content between tags, remove only the HTML tag nodes
-            parent.children.splice(closeIndex, 1) // Remove closing tag
-            parent.children.splice(index, 1) // Remove opening tag
-          }
-        }
-      }
+      // Case 2: opening and closing tags are separate HTML nodes, which may
+      // also absorb the content next to them
+      const closingNode = findClosingNode(parent, index, closeTagRegex)
+
+      if (!closingNode) continue
+
+      replaceSeparateTagNodes(node, {
+        intent,
+        parent,
+        index,
+        closeIndex: closingNode.index,
+        closeNode: closingNode.node,
+        openTagRegex,
+        closeTagRegex,
+        openMatch,
+        closeMatch: closingNode.node.value.match(closeTagRegex)!,
+      })
     }
 
-    // Warning: Vibe-coded, be careful.
+    // Third pass: strip tags that have no counterpart, keeping their content
+    const leftoverNodes: [Html, Parent][] = []
+
+    visit(tree, 'html', (node, index, parent) => {
+      if (!parent || typeof index !== 'number') return
+      leftoverNodes.push([node, parent])
+    })
+
+    for (const [node, parent] of leftoverNodes.reverse())
+      stripLeftoverTag(node, parent, openTagRegex, closeTagRegex)
 
     // Final pass: collect and remove empty paragraph nodes
     const paragraphsToRemove: { index: number; parent: Parent }[] = []
 
-    // First mark paragraphs that were emptied during tag removal
-    for (const { node, parent } of emptyParagraphs) {
-      const index = parent.children.indexOf(node)
-      if (index !== -1) paragraphsToRemove.push({ index, parent })
-    }
-
-    // Then check for any other empty paragraphs (only whitespace or no children)
     visit(tree, 'paragraph', (node, index, parent) => {
       if (!parent || typeof index !== 'number') return
 

@@ -1,5 +1,8 @@
 import { entries } from '@vuepress/helper'
 
+const escapeRegExp = (value: string): string =>
+  value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
+
 /**
  * Create regex to match template variable in format `{key}`
  *
@@ -51,9 +54,29 @@ export const expandTemplate = (
   template: string,
   variables: Record<string, string | undefined>,
 ): string => {
-  let res = template
-  for (const [key, value] of entries(variables))
-    res = replaceTemplateVariable(res, key, value)
+  const templateVariables = entries(variables)
 
-  return res
+  if (templateVariables.length === 0) return template
+
+  const values = new Map(
+    templateVariables.map(([key, value]) => [key.toLowerCase(), value]),
+  )
+  const pattern = new RegExp(
+    `(\\n\\s*\\n)?\\{(${templateVariables
+      .map(([key]) => escapeRegExp(key))
+      .join('|')})\\}`,
+    'giu',
+  )
+
+  // Replace in a single pass, so placeholders inside the substituted values are
+  // kept as is instead of being expanded again.
+  return template.replaceAll(
+    pattern,
+    (_matched, prefix: string | undefined, key: string) => {
+      const value = values.get(key.toLowerCase())
+      const replaced = value?.length ? value : ''
+
+      return replaced ? `${prefix ? '\n\n' : ''}${replaced}` : ''
+    },
+  )
 }

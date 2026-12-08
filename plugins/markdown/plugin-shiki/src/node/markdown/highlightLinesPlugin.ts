@@ -37,7 +37,7 @@ export const highlightLinePlugin = (md: Markdown): void => {
     if (!lines) {
       ;[lines] = attr!
 
-      if (!lines || !/[\d,-]+/u.test(lines)) return fence(...args)
+      if (!lines || !/^[\d,-]+$/u.test(lines)) return fence(...args)
     }
 
     token.info += ` ${lines}`

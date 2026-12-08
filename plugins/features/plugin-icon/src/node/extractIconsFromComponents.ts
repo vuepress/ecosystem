@@ -1,7 +1,6 @@
-import { cheerio } from '@vuepress/helper'
-import type { App } from 'vuepress/core'
-
 import { extractIconsFromFields } from './extractIconsFromFields.js'
+import { getComponentTagNames } from './getComponentTagNames.js'
+import type { HtmlElement, PageElements } from './getPageElements.js'
 import { logger } from './utils.js'
 
 /**
@@ -91,55 +90,6 @@ const parseBoundValue = (value: string): unknown => {
 }
 
 /**
- * Element of a parsed HTML content
- *
- * 解析后的 HTML 内容中的元素
- */
-interface HtmlElement {
-  /** Node type / 节点类型 */
-  type: string
-  /** Tag name, lowercased / 标签名，已转为小写 */
-  tagName: string
-  /** Attributes / 属性 */
-  attribs: Record<string, string>
-  /** Child nodes / 子节点 */
-  children?: HtmlElement[]
-}
-
-/**
- * Get the elements of a parsed HTML content
- *
- * 获取解析后的 HTML 内容中的元素
- *
- * The nodes are traversed here instead of using a Cheerio selector, as every
- * attribute of an element is read, which the selector API does not expose.
- *
- * 这里遍历节点而非使用 Cheerio 选择器，因为需要读取元素的全部属性，而选择器 API 不提供 该能力。
- *
- * @param content - HTML content / HTML 内容
- * @returns Elements / 元素
- */
-const getElements = (content: string): HtmlElement[] => {
-  const elements: HtmlElement[] = []
-
-  const walk = (nodes: unknown[]): void => {
-    for (const node of nodes) {
-      const element = node as Partial<HtmlElement>
-
-      if (element.type !== 'tag' || !element.tagName) continue
-
-      elements.push(element as HtmlElement)
-
-      if (element.children) walk(element.children)
-    }
-  }
-
-  walk(cheerio.parseHTML(content))
-
-  return elements
-}
-
-/**
  * Get the props of an element
  *
  * 获取元素的属性
@@ -184,31 +134,24 @@ const getElementProps = (
 }
 
 /**
- * Get the icons of the component props of a content
+ * Get the icons of the component props of the elements of a content
  *
- * 获取某个内容中组件属性里的图标
+ * 获取某个内容元素中组件属性里的图标
  *
- * @param content - HTML content / HTML 内容
+ * @param elements - Elements of an HTML content / HTML 内容中的元素
  * @param fields - Component fields / 组件属性
  * @returns Icons in the props and the unresolved bound props / 属性中的图标与无法解析的
  *   绑定属性
  */
 const getContentIcons = (
-  content: string,
+  elements: HtmlElement[],
   fields: ComponentField[],
 ): { icons: string[]; unresolved: string[] } => {
-  const elements = getElements(content)
   const icons: string[] = []
   const unresolved: string[] = []
 
   for (const { component, field } of fields) {
-    // the tag names are lowercased when the content is parsed as HTML
-    const names = new Set([
-      component.toLowerCase(),
-      component
-        .replaceAll(/\p{Lu}/gu, (char) => `-${char.toLowerCase()}`)
-        .replace(/^-/u, ''),
-    ])
+    const names = getComponentTagNames(component)
 
     for (const element of elements) {
       if (!names.has(element.tagName)) continue
@@ -244,19 +187,19 @@ const getContentIcons = (
  *
  * 用 `:prop` 或 `v-bind` 绑定的属性在值无法解析为 JSON 时会给出警告，因为此时该属性的 图标无法被打包。
  *
- * @param app - VuePress app / VuePress 应用
+ * @param pages - Elements of the pages / 页面的元素
  * @param fields - Component fields, e.g. `['VPCustom.icon']` / 组件属性，例如
  *   `['VPCustom.icon']`
  * @returns Icons in the props / 属性中的图标
  */
 export const extractIconsFromComponents = (
-  app: App,
+  pages: PageElements[],
   fields: ComponentField[],
 ): string[] => {
-  const results = app.pages.flatMap((page) =>
-    [page.contentRendered, page.sfcBlocks.template?.content ?? '']
-      .filter(Boolean)
-      .map((content) => getContentIcons(content, fields)),
+  const results = pages.flatMap((page) =>
+    [page.contentRendered, page.template].map((elements) =>
+      getContentIcons(elements, fields),
+    ),
   )
   const icons = results.flatMap(({ icons: contentIcons }) => contentIcons)
   const unresolved = new Set(

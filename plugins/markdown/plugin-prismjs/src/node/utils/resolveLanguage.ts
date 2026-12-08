@@ -20,13 +20,10 @@ let languagesMap: LanguagesMap | null = null
  * @returns Languages map
  */
 const getLanguagesMap = (): LanguagesMap =>
-  (languagesMap ??= Object.values(languages).reduce<LanguagesMap>(
-    (result, item) =>
-      Object.assign(
-        result,
-        Object.fromEntries(item.aliases.map((alias) => [alias, item])),
-      ),
-    {},
+  (languagesMap ??= Object.fromEntries(
+    Object.values(languages).flatMap((item) =>
+      item.aliases.map((alias) => [alias, item]),
+    ),
   ))
 
 /**
@@ -49,11 +46,14 @@ export const resolveLanguage = (info: string): HighlightLanguage => {
 
   // if the alias does not have a match in the map
   // fallback to the alias itself
-  return (
-    getLanguagesMap()[alias] ?? {
-      name: alias,
-      ext: alias,
-      aliases: [alias],
-    }
-  )
+  const languagesLookup = getLanguagesMap()
+
+  // only own keys are valid aliases
+  return Object.hasOwn(languagesLookup, alias)
+    ? languagesLookup[alias]
+    : {
+        name: alias,
+        ext: alias,
+        aliases: [alias],
+      }
 }

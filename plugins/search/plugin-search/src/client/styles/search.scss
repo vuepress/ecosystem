@@ -2,7 +2,7 @@
 
 $search-icon: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="13"><g fill="none" stroke="#aaa" stroke-width="2"><path d="m11.29 11.71-4-4"/><circle cx="5" cy="5" r="4"/></g></svg>';
 
-.search-box {
+.vp-search-bar {
   position: relative;
   display: inline-block;
   margin-inline-start: 1rem;
@@ -59,7 +59,7 @@ $search-icon: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="13"><g
     }
   }
 
-  .suggestions {
+  .vp-search-bar-suggestions {
     position: absolute;
     inset-inline-end: 0;
     top: 2rem;
@@ -78,7 +78,7 @@ $search-icon: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="13"><g
     }
   }
 
-  .suggestion {
+  .vp-search-bar-suggestion {
     padding: 0.4rem 0.6rem;
     border-radius: 4px;
     line-height: 1.4;
@@ -97,11 +97,11 @@ $search-icon: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="13"><g
       }
     }
 
-    .page-title {
+    .vp-search-bar-page-title {
       font-weight: 600;
     }
 
-    .page-header {
+    .vp-search-bar-page-header {
       margin-inline-start: 0.25em;
       font-size: 0.9em;
     }

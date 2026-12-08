@@ -46,7 +46,8 @@
   },
   "dependencies": {
     "@vuepress/helper": "workspace:*",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

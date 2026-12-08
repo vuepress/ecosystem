@@ -189,6 +189,54 @@ describe('reveal.js initialization', () => {
     ])
   })
 
+  it('should rebuild the slides when the code changes after reveal.js parsed them', async () => {
+    const parsedMarkdown: (string | undefined)[] = []
+
+    loadRevealJs = (): unknown[] => [
+      class {
+        initialized = false
+
+        constructor(private readonly container: HTMLElement) {}
+
+        async initialize(): Promise<void> {
+          // reveal.js reads the inline markdown and replaces the section
+          const markdownSection = this.container.querySelector(
+            'section[data-markdown]',
+          )
+          parsedMarkdown.push(markdownSection?.textContent)
+
+          const section = this.container.querySelector('section[data-markdown]')
+          const parsed = document.createElement('section')
+          parsed.dataset.markdownParsed = ''
+          parsed.textContent = 'parsed slides'
+          section?.replaceWith(parsed)
+          this.initialized = true
+
+          await Promise.resolve()
+        }
+
+        destroy(): void {
+          this.initialized = false
+        }
+      },
+    ]
+
+    const code = ref(encodeData('# Slide 1'))
+    await mountHost(code)
+
+    expect(parsedMarkdown[0]).toContain('Slide 1')
+
+    code.value = encodeData('# Slide 2')
+
+    await flushPromises()
+
+    // the previous instance replaced the section with the parsed slides, so
+    // the markdown template must be rendered again before the next parse
+    expect(parsedMarkdown).toHaveLength(2)
+    expect(parsedMarkdown[1]).toContain('Slide 2')
+    expect(parsedMarkdown[1]).not.toContain('Slide 1')
+  })
+
   it('should serialize initializations and destroy a stale instance before starting the next', async () => {
     const events: string[] = []
     const resolveInitializations: (() => void)[] = []

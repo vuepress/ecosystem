@@ -45,7 +45,6 @@ export const umamiAnalyticsPlugin =
       return plugin
     }
 
-    // returns an empty plugin in dev mode when debug mode is not enabled
     if (app.env.isDev) return plugin
 
     return {

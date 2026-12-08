@@ -78,6 +78,7 @@ export const BackToTop = defineComponent({
                       },
                       h(
                         'svg',
+                        { 'aria-hidden': 'true' },
                         h('circle', {
                           'cx': '26',
                           'cy': '26',
@@ -92,7 +93,7 @@ export const BackToTop = defineComponent({
                       ),
                     )
                   : null,
-                h('div', { class: 'back-to-top-icon' }),
+                h('div', { class: 'vp-back-to-top-icon' }),
               ],
             )
           : null,
