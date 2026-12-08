@@ -149,7 +149,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 ## 日期相关 {#date-related}
 
-- `getDate(x)`: 将输入 x 转换为日期，可以支持 Date，时间戳，日期字符串。日期字符串的支持度以环境的 `Date.parse` 支持度为准。当不能转换为日期时返回 `null`
+- `getDate(x)`: 将输入 x 转换为日期，可以支持 Date，时间戳，日期字符串。日期字符串的支持度以环境的 `Date.parse` 支持度为准。当不能转换为日期时返回 `null`，包括超出 `Date` 可表示范围的时间戳。
 
   ::: details 示例
 
@@ -160,7 +160,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
   getDate('2021/01/01') // a Date object represents 2021-01-01 (might be null in some browsers)
   getDate('invalid date') // null
   getDate(undefined) // null
-  getDate(-32) // null
+  getDate(8.64e15 + 1) // null
   ```
 
   :::
@@ -177,7 +177,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
     '2023/01/01',
     'invalid date',
     undefined,
-    -32,
+    8.64e15 + 1,
   ]
 
   arr.sort(dateSorter)
@@ -187,8 +187,8 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
   //   1609459200000,
   //   '2020-01-01',
   //   'invalid date',
+  //   8.64e15 + 1,
   //   undefined,
-  //   -32,
   // ]
   ```
 

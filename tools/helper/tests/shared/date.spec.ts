@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { dateSorter, getDate } from '../../src/shared/date.js'
 
+// The maximum time value a Date can represent, in milliseconds
+const MAX_TIME = 8.64e15
+
 describe(getDate, () => {
   it('get date object', () => {
     expect(getDate('2020-01-01')).toBeInstanceOf(Date)
@@ -25,6 +28,21 @@ describe(getDate, () => {
     expect(getDate(Number.NaN)).toBeNull()
     expect(getDate(Infinity)).toBeNull()
     expect(getDate(-Infinity)).toBeNull()
+  })
+
+  it('reject timestamps outside the representable range', () => {
+    expect(getDate(MAX_TIME + 1)).toBeNull()
+    expect(getDate(-MAX_TIME - 1)).toBeNull()
+    expect(getDate(Number.MAX_SAFE_INTEGER)).toBeNull()
+  })
+
+  it('keep timestamps at the representable range boundaries', () => {
+    expect(getDate(MAX_TIME)?.getTime()).toBe(MAX_TIME)
+    expect(getDate(-MAX_TIME)?.getTime()).toBe(-MAX_TIME)
+  })
+
+  it('truncate fractional timestamps within the representable range', () => {
+    expect(getDate(1679494007123.9)?.getTime()).toBe(1679494007123)
   })
 
   it('keep the milliseconds of Date instances', () => {
@@ -89,6 +107,16 @@ describe(dateSorter, () => {
     expect([undefined, undefined].sort(dateSorter)).toStrictEqual([
       undefined,
       undefined,
+    ])
+  })
+
+  it('put out-of-range timestamps at the end', () => {
+    const outOfRange = MAX_TIME + 1
+
+    expect(dateSorter(outOfRange, MAX_TIME)).toBe(1)
+    expect([outOfRange, MAX_TIME].sort(dateSorter)).toStrictEqual([
+      MAX_TIME,
+      outOfRange,
     ])
   })
 })
