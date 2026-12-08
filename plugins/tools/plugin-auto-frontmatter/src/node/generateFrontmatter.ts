@@ -19,8 +19,28 @@ import type {
 } from './types.js'
 import { logger } from './utils.js'
 
+interface MarkdownInfo {
+  /** Frontmatter data / frontmatter 数据 */
+  data: AutoFrontmatterData
+  /** Raw frontmatter text without delimiters / 不含分隔符的原始 frontmatter 文本 */
+  matter: string
+  /** Content of the file without frontmatter / 不含 frontmatter 的文件内容 */
+  content: string
+  /** Context passed to the handler / 传给处理器的上下文 */
+  context: AutoFrontmatterContext
+}
+
 /**
- * Get markdown info
+ * Parsed Markdown files of a single run, keyed by relative path
+ *
+ * 单次运行中已解析的 Markdown 文件，以相对路径为键
+ */
+type MarkdownInfoCache = Map<string, Promise<MarkdownInfo>>
+
+/**
+ * Read and parse a Markdown file
+ *
+ * 读取并解析 Markdown 文件
  *
  * @param relativePath - Relative path of the markdown file / Markdown 文件的相对路径
  * @param cwd - Current working directory / 当前工作目录
@@ -30,12 +50,7 @@ import { logger } from './utils.js'
 const getMarkdownInfo = async (
   relativePath: string,
   cwd: string,
-): Promise<{
-  data: AutoFrontmatterData
-  matter: string
-  content: string
-  context: AutoFrontmatterContext
-}> => {
+): Promise<MarkdownInfo> => {
   const filepath = path.join(cwd, relativePath)
   const raw = await fs.promises.readFile(filepath, 'utf-8')
   /*
@@ -283,17 +298,22 @@ export const findRule = (
 }
 
 /**
- * Generate frontmatter for a single Markdown file
+ * Generate frontmatter for a single Markdown file, reusing the parsed result of
+ * the current run when it is available
+ *
+ * 为单个 Markdown 文件生成 frontmatter，在可用时复用本次运行已解析的结果
  *
  * @param filepath - File path of the Markdown file / Markdown 文件的路径
  * @param cwd - Current working directory / 当前工作目录
  * @param handle - Function to handle frontmatter data and context / 处理
  *   frontmatter 数据和上下文的函数
+ * @param cache - Parsed files of the current run / 本次运行已解析的文件
  */
-export const generateFileFrontmatter = async (
+const generateFileFrontmatterWithCache = async (
   filepath: string,
   cwd: string,
   handle: AutoFrontmatterHandle,
+  cache?: MarkdownInfoCache,
 ): Promise<void> => {
   try {
     const {
@@ -301,7 +321,7 @@ export const generateFileFrontmatter = async (
       matter: matterText,
       content,
       context,
-    } = await getMarkdownInfo(filepath, cwd)
+    } = await (cache?.get(filepath) ?? getMarkdownInfo(filepath, cwd))
     // the handler mutates `data` in place, keep a copy to know what changed
     const before = cloneData(data)
     const beforeHash = getHash(data)
@@ -325,6 +345,22 @@ export const generateFileFrontmatter = async (
 }
 
 /**
+ * Generate frontmatter for a single Markdown file
+ *
+ * @param filepath - File path of the Markdown file / Markdown 文件的路径
+ * @param cwd - Current working directory / 当前工作目录
+ * @param handle - Function to handle frontmatter data and context / 处理
+ *   frontmatter 数据和上下文的函数
+ * @returns A promise resolved when the frontmatter is generated / frontmatter
+ *   生成完成后 resolve 的 Promise
+ */
+export const generateFileFrontmatter = (
+  filepath: string,
+  cwd: string,
+  handle: AutoFrontmatterHandle,
+): Promise<void> => generateFileFrontmatterWithCache(filepath, cwd, handle)
+
+/**
  * Reserve the permalinks that are already written in the frontmatter, so that
  * generated permalinks never conflict with them
  *
@@ -333,11 +369,16 @@ export const generateFileFrontmatter = async (
  * @param fileList - List of Markdown file paths / Markdown 文件路径列表
  * @param cwd - Current working directory / 当前工作目录
  * @param rules - List of auto frontmatter rules / 自动 frontmatter 规则列表
+ * @param cache - Parsed files of the current run / 本次运行已解析的文件
+ * @param filesToGenerate - Files that are generated afterwards, its parsed
+ *   result is kept in `cache` / 稍后要生成的文件，其解析结果会保留在 `cache` 中
  */
 const reservePermalinks = async (
   fileList: string[],
   cwd: string,
   rules: AutoFrontmatterRule[],
+  cache: MarkdownInfoCache,
+  filesToGenerate: ReadonlySet<string>,
 ): Promise<void> => {
   const handles = new Set<PermalinkHandle>()
 
@@ -353,7 +394,20 @@ const reservePermalinks = async (
     fileList,
     async (relativePath) => {
       try {
-        const { data } = await getMarkdownInfo(relativePath, cwd)
+        const info = getMarkdownInfo(relativePath, cwd)
+
+        /*
+         * Only keep the files that are generated afterwards. The content of
+         * every other file would stay in memory for nothing. A failed read is
+         * dropped from the cache, so that the generation phase reads the file
+         * again instead of reusing an error.
+         */
+        if (filesToGenerate.has(relativePath)) {
+          cache.set(relativePath, info)
+          void info.catch(() => cache.delete(relativePath))
+        }
+
+        const { data } = await info
 
         if (typeof data.permalink === 'string' && data.permalink !== '')
           permalinks.push(data.permalink)
@@ -393,12 +447,21 @@ export const generateFileListFrontmatter = async (
 
   if (tasks.length === 0) return
 
-  await reservePermalinks(fileList, cwd, rules)
+  /*
+   * The files are read once to reserve the existing permalinks, and the parsed
+   * result is reused when the frontmatter is generated afterwards. Nothing
+   * writes to the files in between, so the cached content is the one on disk.
+   */
+  const cache: MarkdownInfoCache = new Map()
+  const filesToGenerate = new Set(tasks.map(([filepath]) => filepath))
+
+  await reservePermalinks(fileList, cwd, rules, cache, filesToGenerate)
 
   // Limit the number of concurrent tasks
   await pMap(
     tasks,
-    ([filepath, handle]) => generateFileFrontmatter(filepath, cwd, handle),
+    ([filepath, handle]) =>
+      generateFileFrontmatterWithCache(filepath, cwd, handle, cache),
     { concurrency: 64 },
   )
 }
