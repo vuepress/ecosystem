@@ -28,6 +28,16 @@ const locale: PwaPluginLocaleData = {
 
 const locales = { '/': locale }
 
+const createRegistration = (): ServiceWorkerRegistration =>
+  ({
+    active: {},
+    installing: null,
+    waiting: null,
+  }) as unknown as ServiceWorkerRegistration
+
+const countListeners = (event: PwaEvent, type: 'updated'): number =>
+  event.all.get(type)?.length ?? 0
+
 const createPopupProbe = (
   event: PwaEvent,
 ): ReturnType<typeof defineComponent> =>
@@ -63,5 +73,45 @@ describe('the ready update popup', () => {
     expect(button.exists()).toBe(true)
     expect(button.text()).toContain(locale.update)
     expect(button.find('.vp-pwa-popup-icon').exists()).toBe(true)
+  })
+
+  it('stops listening for updates when unmounted', async () => {
+    const event: PwaEvent = mitt()
+
+    const wrapper = await mountVuePress({
+      rootComponent: createPopupProbe(event),
+    })
+
+    expect(countListeners(event, 'updated')).toBe(1)
+
+    wrapper.unmount()
+
+    expect(countListeners(event, 'updated')).toBe(0)
+
+    // the unmounted component must not be reached by later updates
+    expect(() => {
+      event.emit('updated', createRegistration())
+    }).not.toThrow()
+    expect(countListeners(event, 'updated')).toBe(0)
+  })
+
+  it('does not accumulate listeners across mounts', async () => {
+    const event: PwaEvent = mitt()
+
+    // each cycle has to finish before the next one mounts, so that the
+    // listener of every instance is observed on its own
+    /* oxlint-disable no-await-in-loop */
+    for (let index = 0; index < 3; index++) {
+      const wrapper = await mountVuePress({
+        rootComponent: createPopupProbe(event),
+      })
+
+      expect(countListeners(event, 'updated')).toBe(1)
+
+      wrapper.unmount()
+
+      expect(countListeners(event, 'updated')).toBe(0)
+    }
+    /* oxlint-enable no-await-in-loop */
   })
 })

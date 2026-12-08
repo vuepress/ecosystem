@@ -1,7 +1,15 @@
 import type { Slot } from '@vuepress/helper/client'
 import { useLocale } from '@vuepress/helper/client'
 import type { PropType, SlotsType, VNode } from 'vue'
-import { Transition, defineComponent, h, onMounted, ref, shallowRef } from 'vue'
+import {
+  Transition,
+  defineComponent,
+  h,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import { usePwaEvent } from '../composables/index.js'
 import type { PwaPluginLocaleConfig } from '../types.js'
@@ -39,21 +47,31 @@ export const PwaFoundPopup = defineComponent({
       registration.value = undefined
     }
 
+    const handleUpdateFound = (): void => {
+      void navigator.serviceWorker.getRegistration().then((reg) => {
+        // Check whether a valid service worker is active
+        if (reg?.active) {
+          registration.value = reg
+          found.value = true
+        }
+      })
+    }
+
+    const handleUpdated = (): void => {
+      found.value = false
+    }
+
     onMounted(() => {
+      // the event emitter is only provided in the browser, so it is resolved
+      // on mount to keep the component renderable on the server
       const event = usePwaEvent()
 
-      event.on('updatefound', () => {
-        void navigator.serviceWorker.getRegistration().then((reg) => {
-          // Check whether a valid service worker is active
-          if (reg?.active) {
-            registration.value = reg
-            found.value = true
-          }
-        })
-      })
+      event.on('updatefound', handleUpdateFound)
+      event.on('updated', handleUpdated)
 
-      event.on('updated', () => {
-        found.value = false
+      onUnmounted(() => {
+        event.off('updatefound', handleUpdateFound)
+        event.off('updated', handleUpdated)
       })
     })
 
