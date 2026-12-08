@@ -4,9 +4,7 @@ icon: globe
 
 # 语言配置 {#locale-config}
 
-站点可以通过主题的 `locales` 配置项进行翻译。每个语言都带有自己的主题配置项，因此一种语言的导航栏、侧边栏、标签和文案会放在一起配置。
-
-VuePress 本身也有[站点级 `locales`](https://vuepress.vuejs.org/zh/guide/i18n.html) 配置项，用于声明站点的语言并决定路由所属的语言。主题的语言配置只携带一种语言的主题配置项，因此请在两处声明相同的语言路径。
+VuePress 有两级 locales，它们的键是同一组路由语言路径。VuePress 的[站点级 `locales`](https://vuepress.vuejs.org/zh/guide/i18n.html) 声明站点的语言，并决定路由所属的语言。主题的 `locales` 配置项只提供每种语言的主题配置和文案，因此它的键必须与站点 `locales` 中的路由语言路径一致（`/`、`/zh/` 等）。语言菜单由这些路径生成，并从站点 `locales` 中读取每种语言的 `lang` 与 `hreflang`。
 
 <NpmBadge package="@vuepress/theme-default" />
 
@@ -16,11 +14,14 @@ import { defineUserConfig } from 'vuepress'
 
 export default defineUserConfig({
   lang: 'en-US',
+  locales: {
+    '/': { lang: 'en-US' },
+    '/zh/': { lang: 'zh-CN' },
+  },
   theme: defaultTheme({
     locales: {
       '/': {
         label: 'English',
-        lang: 'en-US',
         navbar: [{ text: 'Guide', link: '/guide/' }],
         sidebar: ['/guide/'],
         editLink: {
@@ -29,7 +30,6 @@ export default defineUserConfig({
       },
       '/zh/': {
         label: '简体中文',
-        lang: 'zh-CN',
         navbar: [{ text: '指南', link: '/zh/guide/' }],
         sidebar: ['/zh/guide/'],
         editLink: {
@@ -55,14 +55,14 @@ export default defineUserConfig({
 })
 ```
 
-语言配置中的 `lang` 供文档使用，而 `label` 是语言菜单显示的内容。
+页面的语言由站点 `locales` 声明，而 `label` 是语言菜单显示的内容。
 
 ## 语言配置 {#locale-options}
 
 ::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-每种语言的主题配置项，以语言路径为键。每个值接受下文中语言配置的字段，以及任意其他[主题配置项](./config.md)，后者会为该语言的页面覆盖站点配置中的同名配置项。
+每种语言的主题配置项，以路由语言路径为键。每个值接受下文中语言配置的字段，以及任意其他[主题配置项](./config.md)，后者会为该语言的页面覆盖站点配置中的同名配置项。
 
 站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）与 `defaultTheme()` 的 `hostname` 只从根配置读取：写在语言配置里会被忽略并给出警告。
 
@@ -70,20 +70,13 @@ export default defineUserConfig({
 
 语言菜单中显示的语言名称，使用该语言自身的写法。它会回退到语言路径。
 
-@@`locales.<localePath>.lang` type=string
-
-语言的 BCP 47 标签，例如 `'en-US'` 或 `'zh-CN'`。它会回退到站点的语言。
-
 @@`locales.<localePath>.dir` type=`'ltr' | 'rtl' | 'auto'` default=`'ltr'`
 
 语言的文字方向。它会被应用到语言菜单中的备选语言链接。页面本身的方向由 `@vuepress/plugin-rtl` 设置。
 
-@@`locales.<localePath>.link` type=string
-
-语言的链接。它默认为语言路径。当该语言所在的 URL 不是由语言键推导而来时，请设置它。
 :::
 
-键是语言的路径前缀。`/` 和 `/zh/` 都会被规范化为带尾部斜杠的形式，因此 `zh` 和 `/zh/` 是同一个语言。
+键是语言的路由语言路径，必须是站点级 [`locales`](https://vuepress.vuejs.org/guide/i18n.html) 声明的语言路径之一。`root` 和 `/` 都表示默认语言，`/zh-CN/` 表示中文语言为 `zh-CN` 的站点中的该语言。`zh` 和 `/zh/` 都会被规范化为带尾部斜杠的形式，因此它们是同一个语言。之前用 `link` 设置路由路径的站点需要改用该路径作为键。
 
 ::: tip
 语言会继承根语言（即直接在主题上配置的那个语言）的所有配置项，并且只覆盖它自己设置的配置项。值为对象或数组的配置项会被整体替换，而不是合并。
@@ -229,4 +222,4 @@ defaultTheme({
 
 当目标语言中还没有该页面的译文时，菜单会链接到该语言的首页，而不是一个不存在的路由，因此部分翻译的站点不会从菜单跳到 404 页面。
 
-语言配置中的 `label`、`lang` 和 `dir` 会被该菜单使用。语言数据的其余部分由该语言的页面使用。
+语言菜单使用语言配置中的 `label`、`dir`，以及站点 `locales` 中声明的 `lang`。语言数据的其余部分由该语言的页面使用。
