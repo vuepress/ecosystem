@@ -141,6 +141,18 @@ export default defineConfig({
     coverage: {
       provider: 'istanbul',
       reporter: ['clover', 'json', 'lcov', 'text'],
+      // Keep the thresholds slightly below the current coverage, so that a
+      // regression fails the run while small refactors do not. Raise them as
+      // the coverage improves
+      //
+      // 阈值略低于当前覆盖率，覆盖率回退时会让运行失败，小幅重构不会。
+      // 覆盖率提升后应同步上调。
+      thresholds: {
+        branches: 64,
+        functions: 74,
+        lines: 80,
+        statements: 78,
+      },
     },
     environmentOptions: {
       happyDOM: {
