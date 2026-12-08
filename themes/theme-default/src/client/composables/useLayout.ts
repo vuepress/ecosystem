@@ -115,13 +115,11 @@ export const registerWatchers = ({ closeSidebar }: RegisterWatchersOptions) => {
 
   watch([sidebarConfig, routePath, () => page.value.title], updateSidebar, {
     immediate: true,
-    deep: true,
     flush: 'sync',
   })
 
   onContentUpdated(() => {
     headers.value = getHeaders(frontmatter.value.outline ?? theme.value.outline)
-    updateSidebar()
   })
   const route = useRoute()
   watch(() => route.path, closeSidebar)
