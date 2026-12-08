@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-theme-data:** serialize method shorthand that contains an arrow function ([#1467](https://github.com/vuepress/ecosystem/issues/1467)) ([32102b6](https://github.com/vuepress/ecosystem/commit/32102b69b27911f0a134e5803534c01791cf5ddd))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

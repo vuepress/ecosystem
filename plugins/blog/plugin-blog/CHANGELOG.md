@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-blog:** merge categories that resolve to the same path ([#1519](https://github.com/vuepress/ecosystem/issues/1519)) ([ac95a60](https://github.com/vuepress/ecosystem/commit/ac95a602b1f3c203e67c5834643747db5741cde6))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

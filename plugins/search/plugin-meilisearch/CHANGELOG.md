@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-meilisearch:** escape the search button template ([#1528](https://github.com/vuepress/ecosystem/issues/1528)) ([c0506b3](https://github.com/vuepress/ecosystem/commit/c0506b3b441761a9db62287228c8314bc3b6e7b1))
+- **plugin-meilisearch:** guard the docsearch lifecycle ([#1532](https://github.com/vuepress/ecosystem/issues/1532)) ([8ec55db](https://github.com/vuepress/ecosystem/commit/8ec55db798d1d56e65c8252547c51dbac9b91ed4))
+
+### Code Refactoring
+
+- **plugin-meilisearch:** reuse the helper escaping utilities ([#1557](https://github.com/vuepress/ecosystem/issues/1557)) ([668dffe](https://github.com/vuepress/ecosystem/commit/668dffe598c7813265c33f737576865607c70eae))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

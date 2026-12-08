@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-ext:** escape component props and reject invalid fences ([#1448](https://github.com/vuepress/ecosystem/issues/1448)) ([6a228b7](https://github.com/vuepress/ecosystem/commit/6a228b73cac8ae8dd26637d4165ffceb4637a5bd))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Miscellaneous Chores

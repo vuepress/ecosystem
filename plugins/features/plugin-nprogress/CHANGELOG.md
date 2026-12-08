@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-nprogress:** keep the bar of a new navigation during a fade-out ([#1413](https://github.com/vuepress/ecosystem/issues/1413)) ([0eb3b78](https://github.com/vuepress/ecosystem/commit/0eb3b78e82d12e542e80ae74fc98bdfe724abd6e))
+- **plugin-nprogress:** record loaded pages on success only ([#1457](https://github.com/vuepress/ecosystem/issues/1457)) ([e18f3f6](https://github.com/vuepress/ecosystem/commit/e18f3f6e48287b0f5542b5b1af1e1aa2b12904ac))
+- **plugin-nprogress:** skip superseded navigations in afterEach ([#1483](https://github.com/vuepress/ecosystem/issues/1483)) ([7747d92](https://github.com/vuepress/ecosystem/commit/7747d92913f50eb84413fc1ac568f94d9dee721d))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

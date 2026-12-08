@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-sass-palette:** detect scss module usages precisely ([#1466](https://github.com/vuepress/ecosystem/issues/1466)) ([53b3874](https://github.com/vuepress/ecosystem/commit/53b3874b12208b69fddc26651ebfa9e5668aa647))
+- **plugin-sass-palette:** remove the palette plugin at its real index ([#1453](https://github.com/vuepress/ecosystem/issues/1453)) ([0d983bb](https://github.com/vuepress/ecosystem/commit/0d983bb682ca2cefdd56821b8a6e81008b904479))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System

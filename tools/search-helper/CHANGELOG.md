@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ✨ Features
+
+- **search-helper:** add idle timeout for the shared search worker ([#1398](https://github.com/vuepress/ecosystem/issues/1398)) ([5fb346c](https://github.com/vuepress/ecosystem/commit/5fb346c006a7e876be4f1c3f4d9b7a5bb602d22b))
+
+### 🐛 Bug Fixes
+
+- **search-helper:** add the uk-UA search locale ([#1345](https://github.com/vuepress/ecosystem/issues/1345)) ([0a70316](https://github.com/vuepress/ecosystem/commit/0a70316bf3f7384fc634cae649032676a3c09546))
+- **search-helper:** create history storages lazily ([#1407](https://github.com/vuepress/ecosystem/issues/1407)) ([4fa1d5a](https://github.com/vuepress/ecosystem/commit/4fa1d5abad1cae10a3019fc2a03f74ee626c979b))
+- **search-helper:** fix the search modal styles and result list a11y ([#1325](https://github.com/vuepress/ecosystem/issues/1325)) ([ba7b26f](https://github.com/vuepress/ecosystem/commit/ba7b26f085f3d23d5cd1903c09645f62e4b9644d))
+- **search-helper:** restore the search modal scroll lock ([#1319](https://github.com/vuepress/ecosystem/issues/1319)) ([4f3d2f3](https://github.com/vuepress/ecosystem/commit/4f3d2f34495ca13d371751dd27ddeb4ebc1d6866))
+- **search-helper:** skip custom field items without matched content ([#1336](https://github.com/vuepress/ecosystem/issues/1336)) ([9e27e08](https://github.com/vuepress/ecosystem/commit/9e27e0826d54f4b885d2ab42a1b4217f4cc8e937))
+
+### 🚀 Performance Improvements
+
+- **search-helper:** lazily share a single search worker ([#1352](https://github.com/vuepress/ecosystem/issues/1352)) ([31f2508](https://github.com/vuepress/ecosystem/commit/31f25087bbfd00ed8e6caab52de504cc19f694c2))
+
+### Tests
+
+- **search-helper:** drop source-text stylesheet assertions ([#1333](https://github.com/vuepress/ecosystem/issues/1333)) ([b0c2a33](https://github.com/vuepress/ecosystem/commit/b0c2a33ac2bf9f976b0846891b8d9fac14855c97))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

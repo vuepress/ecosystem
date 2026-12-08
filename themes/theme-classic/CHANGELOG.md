@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **theme-helper:** `decodePath` is renamed to `tryDecodePath` in `@vuepress/theme-helper/shared`, with no deprecated alias.
+
+### 🐛 Bug Fixes
+
+- prefix plugin CSS classes with vp- ([#1535](https://github.com/vuepress/ecosystem/issues/1535)) ([51e58d1](https://github.com/vuepress/ecosystem/commit/51e58d1785594ec13535ec3f94fc218a434c73f5))
+- **theme-classic:** apply the color mode before the first paint ([#1387](https://github.com/vuepress/ecosystem/issues/1387)) ([e8898ef](https://github.com/vuepress/ecosystem/commit/e8898efb8640a309ea7bb44ea78c43d01fa19aaa))
+- **theme-classic:** decode sidebar paths safely ([#1400](https://github.com/vuepress/ecosystem/issues/1400)) ([9af686c](https://github.com/vuepress/ecosystem/commit/9af686cae1af96403bf8af6ebe6f1bbdda815f96))
+- **theme-classic:** handle site-wide options in locale configs ([#1394](https://github.com/vuepress/ecosystem/issues/1394)) ([5086b3f](https://github.com/vuepress/ecosystem/commit/5086b3f1f0125bab8eec3b94fdcdc93f85792a7d))
+- **theme-classic:** honor root-level hint container titles ([#1406](https://github.com/vuepress/ecosystem/issues/1406)) ([c3a0923](https://github.com/vuepress/ecosystem/commit/c3a09239125d8181065d7c11042eb1ccb9a563a3))
+- **theme-classic:** honor the expanded state of sidebar groups ([#1404](https://github.com/vuepress/ecosystem/issues/1404)) ([d09b472](https://github.com/vuepress/ecosystem/commit/d09b47254bb49e8ece9d1684dd728421eb73fe09))
+- **theme-classic:** match the sidebar auto-scroll target safely ([#1408](https://github.com/vuepress/ecosystem/issues/1408)) ([a3c5114](https://github.com/vuepress/ecosystem/commit/a3c51145e4abf16a5952aa8ab9667ba5ab73fe08))
+- **theme-classic:** render an accessible toggle sidebar button ([#1383](https://github.com/vuepress/ecosystem/issues/1383)) ([c694fd8](https://github.com/vuepress/ecosystem/commit/c694fd842a049a5365597e63e6b97a955081644c))
+- **theme-default:** track theme icon changes reactively ([#1389](https://github.com/vuepress/ecosystem/issues/1389)) ([a073418](https://github.com/vuepress/ecosystem/commit/a0734180b11a2a07de1a453a2ab3e8d8a75e2695))
+
+### Documentation
+
+- **theme-default:** complete JSDoc of exported helpers ([#1499](https://github.com/vuepress/ecosystem/issues/1499)) ([86f4761](https://github.com/vuepress/ecosystem/commit/86f476103921bfb47dac2d5ac6875e50187cf277))
+
+### Miscellaneous Chores
+
+- **theme-default:** remove unused code and duplicate declarations ([#1386](https://github.com/vuepress/ecosystem/issues/1386)) ([dce4af5](https://github.com/vuepress/ecosystem/commit/dce4af5a5f1977fbd100096445f61d44a3962ecb))
+
+### Code Refactoring
+
+- **theme-helper:** rename decodePath to tryDecodePath ([#1414](https://github.com/vuepress/ecosystem/issues/1414)) ([f0c7a9d](https://github.com/vuepress/ecosystem/commit/f0c7a9d2c3eac6620d54f6bda699da74b8a38881))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES

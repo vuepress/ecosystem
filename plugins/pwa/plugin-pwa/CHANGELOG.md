@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-pwa:** apply the base to every manifest url ([#1555](https://github.com/vuepress/ecosystem/issues/1555)) ([8bc9dd4](https://github.com/vuepress/ecosystem/commit/8bc9dd484bdf31bca6426eaa8c4ea01d9a0fc9de))
+- **plugin-pwa:** harden the install modal manifest cache ([#1537](https://github.com/vuepress/ecosystem/issues/1537)) ([b1c6f5f](https://github.com/vuepress/ecosystem/commit/b1c6f5f244406b329c92d294478cb0a76180c842))
+- **plugin-pwa:** remove the popup event listeners on unmount ([#1539](https://github.com/vuepress/ecosystem/issues/1539)) ([4cf8e3c](https://github.com/vuepress/ecosystem/commit/4cf8e3c3743d13e85323baa298cf21992c81fc36))
+- prefix plugin CSS classes with vp- ([#1535](https://github.com/vuepress/ecosystem/issues/1535)) ([51e58d1](https://github.com/vuepress/ecosystem/commit/51e58d1785594ec13535ec3f94fc218a434c73f5))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

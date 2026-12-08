@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-sitemap:** refresh dev sitemap and create output directories ([#1428](https://github.com/vuepress/ecosystem/issues/1428)) ([5d1fd7b](https://github.com/vuepress/ecosystem/commit/5d1fd7b31eb3414d0477f5ec09251d6f4dbb8a55))
+- **plugin-sitemap:** scope missing locale warnings to each app ([#1432](https://github.com/vuepress/ecosystem/issues/1432)) ([dabccce](https://github.com/vuepress/ecosystem/commit/dabcccea4ff37cf8a5c93959dc799a77fc831a1c))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

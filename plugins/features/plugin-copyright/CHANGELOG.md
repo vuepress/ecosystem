@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-copyright:** honor canonical, clearable getters and escaped clipboard text ([#1403](https://github.com/vuepress/ecosystem/issues/1403)) ([1cf0c6a](https://github.com/vuepress/ecosystem/commit/1cf0c6abca6fb2d0f83d6b6fbd1300a282fc5fcb))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-copyright

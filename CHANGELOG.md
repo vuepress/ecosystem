@@ -2,6 +2,267 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **theme-helper:** `decodePath` is renamed to `tryDecodePath` in `@vuepress/theme-helper/shared`, with no deprecated alias.
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369))
+- **theme-default:** the deprecated `lang` option of the theme `locales` is removed. Declare the language in the `locales` of the VuePress site instead.
+
+  - docs(theme-default): document the site locale language source
+
+  - docs(theme-default): format the updated docs tables
+
+  - chore(theme-default): fix the merged locale changes
+
+  - fix(theme-default): warn about the deprecated locale options
+  * drop a deprecated `lang` of a locale with a warning, like `link`
+  * close the `fields` container of the locale docs and restore the key paragraph
+  * cover the locale key normalization and the deprecated types in tests
+  - fix(theme-default): warn about the default locale link
+
+  resolveThemeData pre-normalizes each locale config before the outer pass, so the deprecated link of the default locale was dropped silently; pass the locale flag when pre-normalizing and cover it with a test.
+
+### ✨ Features
+
+- **helper:** add tolerant decode helpers ([#1411](https://github.com/vuepress/ecosystem/issues/1411)) ([fd67936](https://github.com/vuepress/ecosystem/commit/fd67936f67b9162aacf90ea5d54bedf1d57b01fe))
+- **search-helper:** add idle timeout for the shared search worker ([#1398](https://github.com/vuepress/ecosystem/issues/1398)) ([5fb346c](https://github.com/vuepress/ecosystem/commit/5fb346c006a7e876be4f1c3f4d9b7a5bb602d22b))
+
+### 🐛 Bug Fixes
+
+- **create-vuepress:** accept multi-digit prerelease versions ([#1324](https://github.com/vuepress/ecosystem/issues/1324)) ([ac6eddf](https://github.com/vuepress/ecosystem/commit/ac6eddfd1981908746f7f7f1d8d4fa329077df43))
+- **create-vuepress:** resolve pnpm protocols of the templated versions ([#1322](https://github.com/vuepress/ecosystem/issues/1322)) ([3a9df94](https://github.com/vuepress/ecosystem/commit/3a9df94a262b1426b349172c35d69e7131da457a))
+- **helper:** add a path containment check that survives windows volumes ([#1551](https://github.com/vuepress/ecosystem/issues/1551)) ([e441448](https://github.com/vuepress/ecosystem/commit/e441448decda5baaeb5338502f639e46fd41d8c0))
+- **helper:** cache a negative package manager detection ([#1321](https://github.com/vuepress/ecosystem/issues/1321)) ([da64b28](https://github.com/vuepress/ecosystem/commit/da64b28bc6e18664ea01972b2104ef6e66f37543))
+- **helper:** collapse horizontal transitions along the width ([#1335](https://github.com/vuepress/ecosystem/issues/1335)) ([c19bb01](https://github.com/vuepress/ecosystem/commit/c19bb014be5061992423e160152faaacb2ed01b4))
+- **helper:** deep clone new objects in deepAssign ([#1327](https://github.com/vuepress/ecosystem/issues/1327)) ([1e9f3af](https://github.com/vuepress/ecosystem/commit/1e9f3afc0e19007bf80d368a86c3d78574e980fb))
+- **helper:** detect editable regions in isFocusingTextControl ([#1342](https://github.com/vuepress/ecosystem/issues/1342)) ([047b730](https://github.com/vuepress/ecosystem/commit/047b7303353dabfa68427604d30d9df320a767eb))
+- **helper:** detect the Bun text lock file as well ([#1323](https://github.com/vuepress/ecosystem/issues/1323)) ([225d58c](https://github.com/vuepress/ecosystem/commit/225d58c9faa00e095e88ea0009c154d015129dbc))
+- **helper:** handle date boundaries in getDate and dateSorter ([#1328](https://github.com/vuepress/ecosystem/issues/1328)) ([733ab23](https://github.com/vuepress/ecosystem/commit/733ab2325d0be5a9447f4921274c6779abc3cac7))
+- **helper:** keep query and hash in normalizePath ([#1330](https://github.com/vuepress/ecosystem/issues/1330)) ([9a7e6e4](https://github.com/vuepress/ecosystem/commit/9a7e6e473573791a7071c7e19bbd62413d2da339))
+- **helper:** observe dark mode lazily with consumers ([#1368](https://github.com/vuepress/ecosystem/issues/1368)) ([ed1b953](https://github.com/vuepress/ecosystem/commit/ed1b953441aa6be9f9c2afd9715c28d8c3b6bbcd))
+- **helper:** prefer maintained package managers when detecting from lock files ([#1395](https://github.com/vuepress/ecosystem/issues/1395)) ([bb00349](https://github.com/vuepress/ecosystem/commit/bb00349fdf3479abd3b6f9048614109dc081ab76))
+- **helper:** preserve heading content and strip code fence markers in excerpts ([#1326](https://github.com/vuepress/ecosystem/issues/1326)) ([c11ca5f](https://github.com/vuepress/ecosystem/commit/c11ca5f008ef8a1dc836eeefe60b87c81d9e456d))
+- **helper:** reject out-of-range dates instead of returning invalid ones ([#1553](https://github.com/vuepress/ecosystem/issues/1553)) ([827e1b9](https://github.com/vuepress/ecosystem/commit/827e1b99b2f65bde17be784c43af0c0dd673d27c))
+- **helper:** remove messages without a close animation ([#1354](https://github.com/vuepress/ecosystem/issues/1354)) ([712bc41](https://github.com/vuepress/ecosystem/commit/712bc41a0d7e74cd3f984f786f415966f5dae7aa))
+- **helper:** treat an empty module name as unavailable ([#1341](https://github.com/vuepress/ecosystem/issues/1341)) ([95ef4a6](https://github.com/vuepress/ecosystem/commit/95ef4a6e2827824f629dcb6fd0cf7421ede1cf67))
+- **helper:** use the config returned by bundler hooks ([#1343](https://github.com/vuepress/ecosystem/issues/1343)) ([d5970a4](https://github.com/vuepress/ecosystem/commit/d5970a43fb71529ee5ac48fb4e11ebc2e4204d9b))
+- **highlighter-helper:** locate rendered code lines by element ([#1344](https://github.com/vuepress/ecosystem/issues/1344)) ([335992e](https://github.com/vuepress/ecosystem/commit/335992e1a798f24715aceddd6ddf1eeec45f80d8))
+- **highlighter-helper:** make collapsed lines toggle keyboard accessible ([#1337](https://github.com/vuepress/ecosystem/issues/1337)) ([c46f676](https://github.com/vuepress/ecosystem/commit/c46f676c3310e8e3f5fa683c12d11c7562038e5b))
+- **highlighter-helper:** match attr names literally ([#1338](https://github.com/vuepress/ecosystem/issues/1338)) ([7bd529b](https://github.com/vuepress/ecosystem/commit/7bd529bafd4e98a4e4c77c2c9f5210b8645ede2b))
+- **highlighter-helper:** use logical properties for rtl ([#1340](https://github.com/vuepress/ecosystem/issues/1340)) ([fe9ff8a](https://github.com/vuepress/ecosystem/commit/fe9ff8a0797d8306645adf357db7b8181890cf75))
+- keep code content LTR on RTL pages ([#1353](https://github.com/vuepress/ecosystem/issues/1353)) ([df64585](https://github.com/vuepress/ecosystem/commit/df64585448f62ade3231819c095c8803b309f48c))
+- **plugin-active-header-links:** make the scroll tracking robust ([#1461](https://github.com/vuepress/ecosystem/issues/1461)) ([ce4e5c0](https://github.com/vuepress/ecosystem/commit/ce4e5c0415ee090ce2637f5f4f10d2019461f633))
+- **plugin-append-date:** preserve CRLF when adding a new frontmatter block ([#1437](https://github.com/vuepress/ecosystem/issues/1437)) ([41a99a9](https://github.com/vuepress/ecosystem/commit/41a99a90b63119aa746c306e24ed08d4d8cbdc08))
+- **plugin-auto-frontmatter:** match watcher paths relative to the source directory ([#1543](https://github.com/vuepress/ecosystem/issues/1543)) ([4fbe526](https://github.com/vuepress/ecosystem/commit/4fbe5265823dfd17cf82f09fb83afd19c610cf9d))
+- **plugin-auto-frontmatter:** read the git creation date from multi-line output ([#1523](https://github.com/vuepress/ecosystem/issues/1523)) ([90b6d76](https://github.com/vuepress/ecosystem/commit/90b6d7647659ecc3318d2313d78f0cfb31188dfa))
+- **plugin-back-to-top:** clamp the scroll progress to 0-100 ([#1415](https://github.com/vuepress/ecosystem/issues/1415)) ([8d4ed55](https://github.com/vuepress/ecosystem/commit/8d4ed55b7a2b1e1f10d23cac8bff63320cd65f94))
+- **plugin-back-to-top:** log through the plugin logger ([#1486](https://github.com/vuepress/ecosystem/issues/1486)) ([1c9b366](https://github.com/vuepress/ecosystem/commit/1c9b366cde1039109116a65655eeff68aad296a5))
+- **plugin-back-to-top:** prefix the icon class and hide the decorative ring ([#1458](https://github.com/vuepress/ecosystem/issues/1458)) ([8c1abb5](https://github.com/vuepress/ecosystem/commit/8c1abb5b5622c51a46f914060f072a195106185c))
+- **plugin-blog:** merge categories that resolve to the same path ([#1519](https://github.com/vuepress/ecosystem/issues/1519)) ([ac95a60](https://github.com/vuepress/ecosystem/commit/ac95a602b1f3c203e67c5834643747db5741cde6))
+- **plugin-cache:** key highlighted code by structured arguments ([#1527](https://github.com/vuepress/ecosystem/issues/1527)) ([3a88c09](https://github.com/vuepress/ecosystem/commit/3a88c090eb03e6e60ab9ca6e2ffc5aa7188534ce))
+- **plugin-cache:** snapshot the markdown env before writing to disk ([#1524](https://github.com/vuepress/ecosystem/issues/1524)) ([bf6dec7](https://github.com/vuepress/ecosystem/commit/bf6dec7805fad2bbf82ed871fff62d8c37e4a8e1))
+- **plugin-catalog:** keep catalog data stable and make anchors unique ([#1473](https://github.com/vuepress/ecosystem/issues/1473)) ([4227d08](https://github.com/vuepress/ecosystem/commit/4227d080305c509f8d2589cc903de25fae00071d))
+- **plugin-catalog:** stop catalog generation from looping on locale paths ([#1482](https://github.com/vuepress/ecosystem/issues/1482)) ([a8f34c5](https://github.com/vuepress/ecosystem/commit/a8f34c51dff3db617bdb50310925f554dbb51457))
+- **plugin-comment:** give each comment provider a unique element id ([#1538](https://github.com/vuepress/ecosystem/issues/1538)) ([e39b7a2](https://github.com/vuepress/ecosystem/commit/e39b7a2dff65fe5373f699e8e595b3ef8f5168cb))
+- **plugin-comment:** guard async init against unmount and races ([#1516](https://github.com/vuepress/ecosystem/issues/1516)) ([c263986](https://github.com/vuepress/ecosystem/commit/c263986205d7993e0fdfd4db7e1728f86723551d))
+- **plugin-comment:** keep waline mounted across re-renders ([#1517](https://github.com/vuepress/ecosystem/issues/1517)) ([8ea10f2](https://github.com/vuepress/ecosystem/commit/8ea10f296bbe8f7d59a53666de33c30a4296f5b8))
+- **plugin-comment:** map Chinese language variants for Giscus and Twikoo ([#1536](https://github.com/vuepress/ecosystem/issues/1536)) ([6df8d54](https://github.com/vuepress/ecosystem/commit/6df8d54cb78157e9ea010cb48f7add004c710612))
+- **plugin-copy-code:** disable the inline copied hint when duration is 0 ([#1410](https://github.com/vuepress/ecosystem/issues/1410)) ([01c41d9](https://github.com/vuepress/ecosystem/commit/01c41d9f00ccb916ad9ff4514f8d779be64d5639))
+- **plugin-copyright:** honor canonical, clearable getters and escaped clipboard text ([#1403](https://github.com/vuepress/ecosystem/issues/1403)) ([1cf0c6a](https://github.com/vuepress/ecosystem/commit/1cf0c6abca6fb2d0f83d6b6fbd1300a282fc5fcb))
+- **plugin-feed:** derive copyright from a string channel author ([#1522](https://github.com/vuepress/ecosystem/issues/1522)) ([116efaf](https://github.com/vuepress/ecosystem/commit/116efaf8fd784d2518ebed9380d8f7941c85c51e))
+- **plugin-feed:** derive enclosure type from the image url ([#1534](https://github.com/vuepress/ecosystem/issues/1534)) ([70ebe08](https://github.com/vuepress/ecosystem/commit/70ebe08c311888d0e65e2f29dfecc465577470c0))
+- **plugin-feed:** drop the self-referential RSS source element ([#1518](https://github.com/vuepress/ecosystem/issues/1518)) ([155e703](https://github.com/vuepress/ecosystem/commit/155e703b7a4bd7a6ff2bdf08c8f2cd46e3543cc1))
+- **plugin-feed:** generate dev server feeds on request ([#1514](https://github.com/vuepress/ecosystem/issues/1514)) ([aeb5487](https://github.com/vuepress/ecosystem/commit/aeb5487cedcec007bc75d1a69e230a637833a2dc))
+- **plugin-feed:** parse frontmatter dates in feed items ([#1526](https://github.com/vuepress/ecosystem/issues/1526)) ([41b8726](https://github.com/vuepress/ecosystem/commit/41b8726cdae4fccfab13e48a6d71f39496138864))
+- **plugin-git:** align changelog item icons with the text direction ([#1470](https://github.com/vuepress/ecosystem/issues/1470)) ([8eff8ca](https://github.com/vuepress/ecosystem/commit/8eff8ca3be6d11567dac4e4f85eb11793e352c35))
+- **plugin-git:** avoid mutating the contributors options ([#1475](https://github.com/vuepress/ecosystem/issues/1475)) ([a8d8caf](https://github.com/vuepress/ecosystem/commit/a8d8cafeabf2ad7ced4595c5ffe589251c1513fd))
+- **plugin-git:** correct contributor resolution and noreply merging ([#1476](https://github.com/vuepress/ecosystem/issues/1476)) ([38c4c6e](https://github.com/vuepress/ecosystem/commit/38c4c6ed7a54499a88f921ac59c1674a5962a578))
+- **plugin-git:** keep code spans out of issue links ([#1471](https://github.com/vuepress/ecosystem/issues/1471)) ([a4eb253](https://github.com/vuepress/ecosystem/commit/a4eb253139521083bb62319fad770d87fc293547))
+- **plugin-git:** use the md5 gravatar hash of the email ([#1490](https://github.com/vuepress/ecosystem/issues/1490)) ([3e26858](https://github.com/vuepress/ecosystem/commit/3e268587b76d5ed8a50e09cf9d132e91835125b7))
+- **plugin-google-tag-manager:** validate container id before injecting script ([#1510](https://github.com/vuepress/ecosystem/issues/1510)) ([e9a20cc](https://github.com/vuepress/ecosystem/commit/e9a20ccdb7acf72aaedca4ea8413af026ae2a60e))
+- **plugin-icon:** keep single letter icons in the node parser ([#1487](https://github.com/vuepress/ecosystem/issues/1487)) ([911db60](https://github.com/vuepress/ecosystem/commit/911db603776859ad42a9d6f0f0e8c707f1279d03))
+- **plugin-icon:** parse fontawesome icon classes ([#1468](https://github.com/vuepress/ecosystem/issues/1468)) ([4695e70](https://github.com/vuepress/ecosystem/commit/4695e70a397086d1367cf40ad0f63f5668f4d57e))
+- **plugin-icon:** set a valid aria-hidden on image icons ([#1484](https://github.com/vuepress/ecosystem/issues/1484)) ([8dfba76](https://github.com/vuepress/ecosystem/commit/8dfba76d3969fc7b02a02f0e454a7875380a759f))
+- **plugin-links-check:** avoid throwing on malformed URI sequences ([#1436](https://github.com/vuepress/ecosystem/issues/1436)) ([1ec66ab](https://github.com/vuepress/ecosystem/commit/1ec66ab7928b302919efa3a60b80ea044544fd2c))
+- **plugin-llms:** expand every block directive in a paragraph ([#1429](https://github.com/vuepress/ecosystem/issues/1429)) ([75d254a](https://github.com/vuepress/ecosystem/commit/75d254a2a2bf5af41477334b13e3b46f24d06388))
+- **plugin-llms:** keep llm-only content from being stripped ([#1424](https://github.com/vuepress/ecosystem/issues/1424)) ([af537e4](https://github.com/vuepress/ecosystem/commit/af537e49e5fae93a1ba72d1cd3758bcdcecb6191))
+- **plugin-llms:** remove LLM-only tags from human-facing pages ([#1431](https://github.com/vuepress/ecosystem/issues/1431)) ([e1c59dc](https://github.com/vuepress/ecosystem/commit/e1c59dc8e6663c22ae33f8d8d982678c86774e26))
+- **plugin-llms:** resolve relative links from the page directory ([#1419](https://github.com/vuepress/ecosystem/issues/1419)) ([aad837a](https://github.com/vuepress/ecosystem/commit/aad837a981c7355494149e188a3758913c78409a))
+- **plugin-markdown-chart:** guard flowchart and mermaid renders ([#1435](https://github.com/vuepress/ecosystem/issues/1435)) ([d2e0b23](https://github.com/vuepress/ecosystem/commit/d2e0b238b0d7789d645ac90b5f45221b5c2d93f1))
+- **plugin-markdown-chart:** hide chart container body tokens ([#1491](https://github.com/vuepress/ecosystem/issues/1491)) ([5ecd594](https://github.com/vuepress/ecosystem/commit/5ecd5948396a844ba1abe4269fff609f160380ec))
+- **plugin-markdown-chart:** keep colons in the echarts fence title ([#1494](https://github.com/vuepress/ecosystem/issues/1494)) ([5cf4959](https://github.com/vuepress/ecosystem/commit/5cf4959f0c3e9852b1a101f5a9049fe905a8036c))
+- **plugin-markdown-chart:** quote mermaid titles in the diagram frontmatter ([#1438](https://github.com/vuepress/ecosystem/issues/1438)) ([b7cab71](https://github.com/vuepress/ecosystem/commit/b7cab71c2aa8d18cc802cd9ebdc7f9b95c6d431b))
+- **plugin-markdown-chart:** run the echarts setup once per config ([#1441](https://github.com/vuepress/ecosystem/issues/1441)) ([5077c01](https://github.com/vuepress/ecosystem/commit/5077c01092b4982beb09a77e788fc474f9ef41ee))
+- **plugin-markdown-container:** escape container type and render titles as inline markdown ([#1440](https://github.com/vuepress/ecosystem/issues/1440)) ([629f342](https://github.com/vuepress/ecosystem/commit/629f3426d790cbeabcdd49e81e9b2ca103af4293))
+- **plugin-markdown-ext:** escape component props and reject invalid fences ([#1448](https://github.com/vuepress/ecosystem/issues/1448)) ([6a228b7](https://github.com/vuepress/ecosystem/commit/6a228b73cac8ae8dd26637d4165ffceb4637a5bd))
+- **plugin-markdown-field:** render default values as inline markdown ([#1444](https://github.com/vuepress/ecosystem/issues/1444)) ([6e4e5ec](https://github.com/vuepress/ecosystem/commit/6e4e5ec2053df51b8605171e642a8f9a44a0143b))
+- **plugin-markdown-file-tree:** keep comments and container names intact ([#1446](https://github.com/vuepress/ecosystem/issues/1446)) ([5c5f034](https://github.com/vuepress/ecosystem/commit/5c5f034603a312d19f4c19103f5a8d412a2cbff5))
+- **plugin-markdown-file-tree:** make file tree nodes keyboard accessible ([#1450](https://github.com/vuepress/ecosystem/issues/1450)) ([64aa5bd](https://github.com/vuepress/ecosystem/commit/64aa5bde2c3af5e1d5a1a0c9e5f7db4ce4e17b92))
+- **plugin-markdown-tab:** escape tab group ids in the tab-id attribute ([#1439](https://github.com/vuepress/ecosystem/issues/1439)) ([4581748](https://github.com/vuepress/ecosystem/commit/458174899a4ef73cc32e1883e2bc5b3cdc3d3379))
+- **plugin-markdown-tab:** only persist handled keys and focus the active tab ([#1488](https://github.com/vuepress/ecosystem/issues/1488)) ([049daba](https://github.com/vuepress/ecosystem/commit/049daba313dced7d12438415bc7dbb198292c903))
+- **plugin-media:** make useSize reactive with a static height ([#1495](https://github.com/vuepress/ecosystem/issues/1495)) ([290ede7](https://github.com/vuepress/ecosystem/commit/290ede761214a1354e497d970512f10f4fac7805))
+- **plugin-media:** mark resize listeners as passive ([#1492](https://github.com/vuepress/ecosystem/issues/1492)) ([d4016a5](https://github.com/vuepress/ecosystem/commit/d4016a51416e9156e1a7d4758f9c5bf91b143736))
+- **plugin-media:** parse numeric player sizes as pixels ([#1460](https://github.com/vuepress/ecosystem/issues/1460)) ([1bd6986](https://github.com/vuepress/ecosystem/commit/1bd698687e84c4b5546f97b8cee35219a69a96f3))
+- **plugin-media:** parse string ratios in useSize ([#1493](https://github.com/vuepress/ecosystem/issues/1493)) ([8e7911d](https://github.com/vuepress/ecosystem/commit/8e7911d943707fca9e97dbcb11002c23658342f9))
+- **plugin-media:** wrap BiliBiliEmbed in a container ([#1451](https://github.com/vuepress/ecosystem/issues/1451)) ([57894f8](https://github.com/vuepress/ecosystem/commit/57894f8b781d8b6fe35c156040e10a0d0fc3ef5b))
+- **plugin-medium-zoom:** skip client setup when the selector is empty ([#1455](https://github.com/vuepress/ecosystem/issues/1455)) ([c8ab571](https://github.com/vuepress/ecosystem/commit/c8ab571dfdc7a1d82262b1c2e07a6b2e1b35017a))
+- **plugin-meilisearch:** escape the search button template ([#1528](https://github.com/vuepress/ecosystem/issues/1528)) ([c0506b3](https://github.com/vuepress/ecosystem/commit/c0506b3b441761a9db62287228c8314bc3b6e7b1))
+- **plugin-meilisearch:** guard the docsearch lifecycle ([#1532](https://github.com/vuepress/ecosystem/issues/1532)) ([8ec55db](https://github.com/vuepress/ecosystem/commit/8ec55db798d1d56e65c8252547c51dbac9b91ed4))
+- **plugin-notice:** cache only the rendered content file ([#1469](https://github.com/vuepress/ecosystem/issues/1469)) ([1b57ea8](https://github.com/vuepress/ecosystem/commit/1b57ea80d5f12b2aa7e76341600e4a84fb9b1436))
+- **plugin-notice:** guard the client storage access ([#1485](https://github.com/vuepress/ecosystem/issues/1485)) ([f092563](https://github.com/vuepress/ecosystem/commit/f0925636e59dc61afb08b072351d14e163fcbfa1))
+- **plugin-nprogress:** keep the bar of a new navigation during a fade-out ([#1413](https://github.com/vuepress/ecosystem/issues/1413)) ([0eb3b78](https://github.com/vuepress/ecosystem/commit/0eb3b78e82d12e542e80ae74fc98bdfe724abd6e))
+- **plugin-nprogress:** record loaded pages on success only ([#1457](https://github.com/vuepress/ecosystem/issues/1457)) ([e18f3f6](https://github.com/vuepress/ecosystem/commit/e18f3f6e48287b0f5542b5b1af1e1aa2b12904ac))
+- **plugin-nprogress:** skip superseded navigations in afterEach ([#1483](https://github.com/vuepress/ecosystem/issues/1483)) ([7747d92](https://github.com/vuepress/ecosystem/commit/7747d92913f50eb84413fc1ac568f94d9dee721d))
+- **plugin-photo-swipe:** clean up and dedupe PhotoSwipe instances ([#1478](https://github.com/vuepress/ecosystem/issues/1478)) ([9393b12](https://github.com/vuepress/ecosystem/commit/9393b127f88612aa6d9e690b53381d738f949203))
+- **plugin-prismjs:** ignore inherited properties when resolving languages ([#1421](https://github.com/vuepress/ecosystem/issues/1421)) ([ebd6566](https://github.com/vuepress/ecosystem/commit/ebd65669a98440d3ae9a432d798afe1d834e2e1d))
+- **plugin-prismjs:** only treat ASCII spaces and tabs as whitespace ([#1420](https://github.com/vuepress/ecosystem/issues/1420)) ([ad0cce4](https://github.com/vuepress/ecosystem/commit/ad0cce4ae32e73f9e85a2ce8e94165b8da18962e))
+- **plugin-prismjs:** target correct lines for multiple notation markers ([#1427](https://github.com/vuepress/ecosystem/issues/1427)) ([98bb7f0](https://github.com/vuepress/ecosystem/commit/98bb7f0feb986c5015d711ee4c274ae63128def7))
+- **plugin-pwa:** apply the base to every manifest url ([#1555](https://github.com/vuepress/ecosystem/issues/1555)) ([8bc9dd4](https://github.com/vuepress/ecosystem/commit/8bc9dd484bdf31bca6426eaa8c4ea01d9a0fc9de))
+- **plugin-pwa:** harden the install modal manifest cache ([#1537](https://github.com/vuepress/ecosystem/issues/1537)) ([b1c6f5f](https://github.com/vuepress/ecosystem/commit/b1c6f5f244406b329c92d294478cb0a76180c842))
+- **plugin-pwa:** remove the popup event listeners on unmount ([#1539](https://github.com/vuepress/ecosystem/issues/1539)) ([4cf8e3c](https://github.com/vuepress/ecosystem/commit/4cf8e3c3743d13e85323baa298cf21992c81fc36))
+- **plugin-redirect:** clear the popup timers on unmount ([#1541](https://github.com/vuepress/ecosystem/issues/1541)) ([6785a1d](https://github.com/vuepress/ecosystem/commit/6785a1d77ab7dfafec452524a3cacb1ebbb83e88))
+- **plugin-redirect:** contain redirect file paths ([#1512](https://github.com/vuepress/ecosystem/issues/1512)) ([9c6f3fe](https://github.com/vuepress/ecosystem/commit/9c6f3fe1a323566ae884d4e0da04dcac508614e7))
+- **plugin-redirect:** correct dev server locale redirect ([#1513](https://github.com/vuepress/ecosystem/issues/1513)) ([8112ba4](https://github.com/vuepress/ecosystem/commit/8112ba40f243251be4d1a664383876892141ed8b))
+- **plugin-redirect:** escape redirect targets in generated HTML ([#1511](https://github.com/vuepress/ecosystem/issues/1511)) ([211dfdb](https://github.com/vuepress/ecosystem/commit/211dfdb5dd608856eb2ca984d3acfb21a25b099b))
+- **plugin-redirect:** keep query string in auto locale redirect ([#1506](https://github.com/vuepress/ecosystem/issues/1506)) ([ff2bee1](https://github.com/vuepress/ecosystem/commit/ff2bee199da4b791c54e42f632f039e45d2cbdf9))
+- **plugin-redirect:** serialize locale redirect values safely ([#1525](https://github.com/vuepress/ecosystem/issues/1525)) ([e5557ce](https://github.com/vuepress/ecosystem/commit/e5557ce748f3bcdf9ffdb4d1d8a1d3ad257ed519))
+- **plugin-redirect:** validate the target locale on every redirect path ([#1554](https://github.com/vuepress/ecosystem/issues/1554)) ([4e92eaf](https://github.com/vuepress/ecosystem/commit/4e92eaf585350f6c1914577c5d7eee98fbcf9da0))
+- **plugin-remove-pwa:** create the parent directory of the service worker ([#1515](https://github.com/vuepress/ecosystem/issues/1515)) ([cbfa77a](https://github.com/vuepress/ecosystem/commit/cbfa77ae383710feb57512ffdf1d5c84801e9bb4))
+- **plugin-replace-assets:** scope the url cache by rules ([#1520](https://github.com/vuepress/ecosystem/issues/1520)) ([59a3fca](https://github.com/vuepress/ecosystem/commit/59a3fcab7d401b5a8435dfc529f5626599bd4f01))
+- **plugin-replace-assets:** stop global regexes from skipping matches ([#1531](https://github.com/vuepress/ecosystem/issues/1531)) ([09dd906](https://github.com/vuepress/ecosystem/commit/09dd90638dd582460c496be63d89aff94e651553))
+- **plugin-revealjs:** escape the markdown template and theme attribute ([#1443](https://github.com/vuepress/ecosystem/issues/1443)) ([8e7e1fd](https://github.com/vuepress/ecosystem/commit/8e7e1fd27f5fe3c83721909a07a506eac4ebda47))
+- **plugin-rtl:** keep the original dir and apply RTL before paint ([#1480](https://github.com/vuepress/ecosystem/issues/1480)) ([0b13fc0](https://github.com/vuepress/ecosystem/commit/0b13fc0d1e15bdc0eb7b61a893f4aa760d0d9928))
+- **plugin-sass-palette:** detect scss module usages precisely ([#1466](https://github.com/vuepress/ecosystem/issues/1466)) ([53b3874](https://github.com/vuepress/ecosystem/commit/53b3874b12208b69fddc26651ebfa9e5668aa647))
+- **plugin-sass-palette:** remove the palette plugin at its real index ([#1453](https://github.com/vuepress/ecosystem/issues/1453)) ([0d983bb](https://github.com/vuepress/ecosystem/commit/0d983bb682ca2cefdd56821b8a6e81008b904479))
+- **plugin-search:** expose the suggestion list to assistive tech ([#1540](https://github.com/vuepress/ecosystem/issues/1540)) ([f6c1389](https://github.com/vuepress/ecosystem/commit/f6c13893ccd55e142f7f10f9ab6fb7ff3d0cd98e))
+- **plugin-seo:** correct generated SEO metadata ([#1433](https://github.com/vuepress/ecosystem/issues/1433)) ([e2170e8](https://github.com/vuepress/ecosystem/commit/e2170e8ccb509f00afb38214b3935bd305bf2559))
+- **plugin-seo:** keep existing robots.txt rules when generating ([#1434](https://github.com/vuepress/ecosystem/issues/1434)) ([13e9c6e](https://github.com/vuepress/ecosystem/commit/13e9c6ef3a65fff36eb176a16151595792263bad))
+- **plugin-share:** read Open Graph meta tags from the property attribute ([#1456](https://github.com/vuepress/ecosystem/issues/1456)) ([d5b0e6f](https://github.com/vuepress/ecosystem/commit/d5b0e6f21f6be49a1b3b6438aaab61b861f9cb57))
+- **plugin-shiki:** anchor line number attribute detection ([#1422](https://github.com/vuepress/ecosystem/issues/1422)) ([a3f9d53](https://github.com/vuepress/ecosystem/commit/a3f9d538ac47b3ad8fe018d63df8c2f686284744))
+- **plugin-shiki:** dedupe style import and fix twoslash cleanup transformer ([#1402](https://github.com/vuepress/ecosystem/issues/1402)) ([23162b6](https://github.com/vuepress/ecosystem/commit/23162b61262567d7b1a6b8271fd6595e94dc7ed0))
+- **plugin-shiki:** escape mustache in code blocks ([#1425](https://github.com/vuepress/ecosystem/issues/1425)) ([7bee081](https://github.com/vuepress/ecosystem/commit/7bee0814187212e5906e688ffa9406d809e35057))
+- **plugin-shiki:** scope warned languages per markdown instance ([#1423](https://github.com/vuepress/ecosystem/issues/1423)) ([3e18aa7](https://github.com/vuepress/ecosystem/commit/3e18aa75bc7c4648b272b1389dee0c2bf99e2c85))
+- **plugin-sitemap:** refresh dev sitemap and create output directories ([#1428](https://github.com/vuepress/ecosystem/issues/1428)) ([5d1fd7b](https://github.com/vuepress/ecosystem/commit/5d1fd7b31eb3414d0477f5ec09251d6f4dbb8a55))
+- **plugin-sitemap:** scope missing locale warnings to each app ([#1432](https://github.com/vuepress/ecosystem/issues/1432)) ([dabccce](https://github.com/vuepress/ecosystem/commit/dabcccea4ff37cf8a5c93959dc799a77fc831a1c))
+- **plugin-theme-data:** serialize method shorthand that contains an arrow function ([#1467](https://github.com/vuepress/ecosystem/issues/1467)) ([32102b6](https://github.com/vuepress/ecosystem/commit/32102b69b27911f0a134e5803534c01791cf5ddd))
+- **plugin-toc:** declare props of the registered TOC component ([#1472](https://github.com/vuepress/ecosystem/issues/1472)) ([e838eef](https://github.com/vuepress/ecosystem/commit/e838eef3167ab96bafd74d4b6cb6b48f3d73962f))
+- **plugin-umami-analytics:** harden the analytics composables ([#1459](https://github.com/vuepress/ecosystem/issues/1459)) ([147d78c](https://github.com/vuepress/ecosystem/commit/147d78c93b44a421e90ae40dfbc0d4b0c95b0288))
+- **plugin-watermark:** destroy the layer on dispose and keep protocol-relative urls ([#1412](https://github.com/vuepress/ecosystem/issues/1412)) ([7ea3c9e](https://github.com/vuepress/ecosystem/commit/7ea3c9e5d2326d6e442c33a70c766f52216dfcbc))
+- prefix plugin CSS classes with vp- ([#1535](https://github.com/vuepress/ecosystem/issues/1535)) ([51e58d1](https://github.com/vuepress/ecosystem/commit/51e58d1785594ec13535ec3f94fc218a434c73f5))
+- **search-helper:** add the uk-UA search locale ([#1345](https://github.com/vuepress/ecosystem/issues/1345)) ([0a70316](https://github.com/vuepress/ecosystem/commit/0a70316bf3f7384fc634cae649032676a3c09546))
+- **search-helper:** create history storages lazily ([#1407](https://github.com/vuepress/ecosystem/issues/1407)) ([4fa1d5a](https://github.com/vuepress/ecosystem/commit/4fa1d5abad1cae10a3019fc2a03f74ee626c979b))
+- **search-helper:** fix the search modal styles and result list a11y ([#1325](https://github.com/vuepress/ecosystem/issues/1325)) ([ba7b26f](https://github.com/vuepress/ecosystem/commit/ba7b26f085f3d23d5cd1903c09645f62e4b9644d))
+- **search-helper:** restore the search modal scroll lock ([#1319](https://github.com/vuepress/ecosystem/issues/1319)) ([4f3d2f3](https://github.com/vuepress/ecosystem/commit/4f3d2f34495ca13d371751dd27ddeb4ebc1d6866))
+- **search-helper:** skip custom field items without matched content ([#1336](https://github.com/vuepress/ecosystem/issues/1336)) ([9e27e08](https://github.com/vuepress/ecosystem/commit/9e27e0826d54f4b885d2ab42a1b4217f4cc8e937))
+- **shiki-twoslash:** key types cache by language and options ([#1331](https://github.com/vuepress/ecosystem/issues/1331)) ([1b0bdad](https://github.com/vuepress/ecosystem/commit/1b0bdaded3e0baf2ad838150da85e4f64ec99a55))
+- **shiki-twoslash:** let user paths override tsconfig paths ([#1329](https://github.com/vuepress/ecosystem/issues/1329)) ([8863ef0](https://github.com/vuepress/ecosystem/commit/8863ef03ea45ea2244699a69fe7233880ef94561))
+- **shiki-twoslash:** support jsonc and extends in tsconfig ([#1334](https://github.com/vuepress/ecosystem/issues/1334)) ([64402ae](https://github.com/vuepress/ecosystem/commit/64402ae748ce8ed4e33bfc6bdc04bfafb872b824))
+- **theme-classic:** apply the color mode before the first paint ([#1387](https://github.com/vuepress/ecosystem/issues/1387)) ([e8898ef](https://github.com/vuepress/ecosystem/commit/e8898efb8640a309ea7bb44ea78c43d01fa19aaa))
+- **theme-classic:** decode sidebar paths safely ([#1400](https://github.com/vuepress/ecosystem/issues/1400)) ([9af686c](https://github.com/vuepress/ecosystem/commit/9af686cae1af96403bf8af6ebe6f1bbdda815f96))
+- **theme-classic:** handle site-wide options in locale configs ([#1394](https://github.com/vuepress/ecosystem/issues/1394)) ([5086b3f](https://github.com/vuepress/ecosystem/commit/5086b3f1f0125bab8eec3b94fdcdc93f85792a7d))
+- **theme-classic:** honor root-level hint container titles ([#1406](https://github.com/vuepress/ecosystem/issues/1406)) ([c3a0923](https://github.com/vuepress/ecosystem/commit/c3a09239125d8181065d7c11042eb1ccb9a563a3))
+- **theme-classic:** honor the expanded state of sidebar groups ([#1404](https://github.com/vuepress/ecosystem/issues/1404)) ([d09b472](https://github.com/vuepress/ecosystem/commit/d09b47254bb49e8ece9d1684dd728421eb73fe09))
+- **theme-classic:** match the sidebar auto-scroll target safely ([#1408](https://github.com/vuepress/ecosystem/issues/1408)) ([a3c5114](https://github.com/vuepress/ecosystem/commit/a3c51145e4abf16a5952aa8ab9667ba5ab73fe08))
+- **theme-classic:** render an accessible toggle sidebar button ([#1383](https://github.com/vuepress/ecosystem/issues/1383)) ([c694fd8](https://github.com/vuepress/ecosystem/commit/c694fd842a049a5365597e63e6b97a955081644c))
+- **theme-default:** derive the locale page link from the route ([#1381](https://github.com/vuepress/ecosystem/issues/1381)) ([f467e7d](https://github.com/vuepress/ecosystem/commit/f467e7dab4ecc5c9d37019eac30c8131a81e4975))
+- **theme-default:** derive the locale route path and language from the site locales ([#1375](https://github.com/vuepress/ecosystem/issues/1375)) ([fb16eb4](https://github.com/vuepress/ecosystem/commit/fb16eb4a737e474537b8a7bf149c807993f8474b))
+- **theme-default:** expand classic edit link pattern at build time ([#1500](https://github.com/vuepress/ecosystem/issues/1500)) ([056e56d](https://github.com/vuepress/ecosystem/commit/056e56dd78f25b60fb4d3f37475206ac81db5bfa))
+- **theme-default:** expand the active sidebar group on the server ([#1373](https://github.com/vuepress/ecosystem/issues/1373)) ([2328020](https://github.com/vuepress/ecosystem/commit/2328020d3816bc9848b7c2872cd64effa4d53509))
+- **theme-default:** follow the page sidebar in the pager ([#1384](https://github.com/vuepress/ecosystem/issues/1384)) ([e25f6b7](https://github.com/vuepress/ecosystem/commit/e25f6b772b93ae2611801c472724cf0c932b4a5f))
+- **theme-default:** forward link attributes of the routed links ([#1378](https://github.com/vuepress/ecosystem/issues/1378)) ([5429c74](https://github.com/vuepress/ecosystem/commit/5429c74ff2127e3f7390624dd5b2a5703ee3fb57))
+- **theme-default:** hide the closed mobile sidebar from focus ([#1374](https://github.com/vuepress/ecosystem/issues/1374)) ([1e1988a](https://github.com/vuepress/ecosystem/commit/1e1988a668920233a35664be0624f6081f1844bb))
+- **theme-default:** keep a registered Badge component ([#1388](https://github.com/vuepress/ecosystem/issues/1388)) ([51e5ced](https://github.com/vuepress/ecosystem/commit/51e5ced7f9c0b7aa859cbb846cc28f69d963cc71))
+- **theme-default:** keep menu and sponsor lists semantically valid ([#1377](https://github.com/vuepress/ecosystem/issues/1377)) ([bbba3cf](https://github.com/vuepress/ecosystem/commit/bbba3cf1a41568cffca578ddb7f79f34db32af00))
+- **theme-default:** keep the dark focused line opacity ([#1391](https://github.com/vuepress/ecosystem/issues/1391)) ([85f814f](https://github.com/vuepress/ecosystem/commit/85f814f69b0faf90ddcf4d84121b7ba4743b0cce))
+- **theme-default:** match the outline link of the active hash exactly ([#1372](https://github.com/vuepress/ecosystem/issues/1372)) ([8c124ee](https://github.com/vuepress/ecosystem/commit/8c124ee5c95a8c9a300640f44bc8a8971f8ba0e6))
+- **theme-default:** name icon-only controls for screen readers ([#1385](https://github.com/vuepress/ecosystem/issues/1385)) ([60d3581](https://github.com/vuepress/ecosystem/commit/60d3581ea8724fb610ceb972c1ca53eefda72dc7))
+- **theme-default:** narrow the page outline type and correct the outline docs ([#1382](https://github.com/vuepress/ecosystem/issues/1382)) ([43496c6](https://github.com/vuepress/ecosystem/commit/43496c68afec0f298c115006cf4d620d52e8f5f9))
+- **theme-default:** remove the blocking Google Fonts import ([#1370](https://github.com/vuepress/ecosystem/issues/1370)) ([5104635](https://github.com/vuepress/ecosystem/commit/510463509f39ab2c16e541cd099f8dfe69bafc21))
+- **theme-default:** render each sidebar child as its own list item ([#1371](https://github.com/vuepress/ecosystem/issues/1371)) ([2417b7f](https://github.com/vuepress/ecosystem/commit/2417b7fd5e50facd4d61e662b1aae28b1fdd18db))
+- **theme-default:** render the appearance switch title on the server ([#1379](https://github.com/vuepress/ecosystem/issues/1379)) ([481c6cf](https://github.com/vuepress/ecosystem/commit/481c6cfdc5d7903a5cc03617d0f415d9fca6187b))
+- **theme-default:** scope the menu group separator ([#1390](https://github.com/vuepress/ecosystem/issues/1390)) ([db3d8a4](https://github.com/vuepress/ecosystem/commit/db3d8a41987a317f614e752a529d8667a384e35e))
+- **theme-default:** stop VPImage leaking wrap and dropping image attributes ([#1501](https://github.com/vuepress/ecosystem/issues/1501)) ([ae7f8c6](https://github.com/vuepress/ecosystem/commit/ae7f8c60df9c77aa38b2321945677b1f2f5f5767))
+- **theme-default:** track theme icon changes reactively ([#1389](https://github.com/vuepress/ecosystem/issues/1389)) ([a073418](https://github.com/vuepress/ecosystem/commit/a0734180b11a2a07de1a453a2ab3e8d8a75e2695))
+- **theme-default:** use the sidebar shadow variable ([#1392](https://github.com/vuepress/ecosystem/issues/1392)) ([d8bc842](https://github.com/vuepress/ecosystem/commit/d8bc842c234fa22f01b886e1d64cb6556ef098a0))
+- **theme-helper:** match active links on a path segment boundary ([#1348](https://github.com/vuepress/ecosystem/issues/1348)) ([2e3c6b2](https://github.com/vuepress/ecosystem/commit/2e3c6b2624f18a7423cdda04d23e426e5881472c))
+- **theme-helper:** normalize the trailing slash of the edit link repo ([#1350](https://github.com/vuepress/ecosystem/issues/1350)) ([322d706](https://github.com/vuepress/ecosystem/commit/322d7065e92abcd306ad9d76dbf54d36ccbfab2f))
+- **vp-update:** fall back when the next registry tag is missing ([#1318](https://github.com/vuepress/ecosystem/issues/1318)) ([b23d26e](https://github.com/vuepress/ecosystem/commit/b23d26ee3eeec4d6fca7c15b7eef1131d7fd9374))
+- **vp-update:** request registry versions with a timeout ([#1339](https://github.com/vuepress/ecosystem/issues/1339)) ([0a6599c](https://github.com/vuepress/ecosystem/commit/0a6599c2def5d5f7026081052a02b1fae8735c16))
+
+### 🚀 Performance Improvements
+
+- **plugin-auto-frontmatter:** parse each file once ([#1550](https://github.com/vuepress/ecosystem/issues/1550)) ([26ce131](https://github.com/vuepress/ecosystem/commit/26ce1314d110ee280a6b4c83236cb183e4691c65))
+- **plugin-auto-frontmatter:** read the git date asynchronously ([#1548](https://github.com/vuepress/ecosystem/issues/1548)) ([4892f90](https://github.com/vuepress/ecosystem/commit/4892f904457f2039a3a27ab0348db8c72d9f4d4e))
+- **plugin-cache:** compute the config fingerprint once ([#1545](https://github.com/vuepress/ecosystem/issues/1545)) ([49a6727](https://github.com/vuepress/ecosystem/commit/49a67271b81de482bfaabac3797f8be8407829ca))
+- **plugin-feed:** memoize the derived item fields ([#1542](https://github.com/vuepress/ecosystem/issues/1542)) ([d48ee1f](https://github.com/vuepress/ecosystem/commit/d48ee1f51482e3e864138ab919dff4ca5d0c3cb2))
+- **plugin-git:** reduce git process overhead during build ([#1474](https://github.com/vuepress/ecosystem/issues/1474)) ([190993e](https://github.com/vuepress/ecosystem/commit/190993e01c9a86c3428a81366ef7912b5757736f))
+- **plugin-icon:** parse each page content once in the offline mode ([#1465](https://github.com/vuepress/ecosystem/issues/1465)) ([fbe0378](https://github.com/vuepress/ecosystem/commit/fbe037885f752eed6e3eaa698d7a834a9c4a5140))
+- **plugin-links-check:** reuse page index across link checks ([#1445](https://github.com/vuepress/ecosystem/issues/1445)) ([a5974fd](https://github.com/vuepress/ecosystem/commit/a5974fd802035a865c587ebdc2222b4457f16046))
+- **plugin-llms:** resolve pages once for all locales ([#1426](https://github.com/vuepress/ecosystem/issues/1426)) ([d5d2838](https://github.com/vuepress/ecosystem/commit/d5d2838891b038ca37558c76417bef57c12183b7))
+- **plugin-markdown-file-tree:** avoid repeated path resolution and regex compilation ([#1447](https://github.com/vuepress/ecosystem/issues/1447)) ([3580d29](https://github.com/vuepress/ecosystem/commit/3580d295030d6dd95a1e6a70bed3f63b747c1429))
+- **plugin-replace-assets:** only build a magic string when replacing ([#1544](https://github.com/vuepress/ecosystem/issues/1544)) ([417247f](https://github.com/vuepress/ecosystem/commit/417247fc07e55a0c7be5cb759749f99cff177155))
+- **plugin-seo:** compute per-page SEO inputs only once ([#1430](https://github.com/vuepress/ecosystem/issues/1430)) ([f463252](https://github.com/vuepress/ecosystem/commit/f4632521cea99f17a3795b660581c002ab1f7b08))
+- **search-helper:** lazily share a single search worker ([#1352](https://github.com/vuepress/ecosystem/issues/1352)) ([31f2508](https://github.com/vuepress/ecosystem/commit/31f25087bbfd00ed8e6caab52de504cc19f694c2))
+- **theme-default:** avoid sidebar rebuild and per-item hash rechecks ([#1502](https://github.com/vuepress/ecosystem/issues/1502)) ([ddf1b7d](https://github.com/vuepress/ecosystem/commit/ddf1b7de395ca6df0b82bd9c4d60c3b0b752f00a))
+- **theme-default:** share media query and window scroll listeners ([#1503](https://github.com/vuepress/ecosystem/issues/1503)) ([c978713](https://github.com/vuepress/ecosystem/commit/c978713cc65fe7956de5dc280dd83b9952dc0add))
+- **theme-helper:** cache the sidebar page map for the whole site ([#1351](https://github.com/vuepress/ecosystem/issues/1351)) ([5a5429f](https://github.com/vuepress/ecosystem/commit/5a5429fb19ae91d452e76fe22a334a1cd81681c2))
+- **vp-update:** memoize the registry probe ([#1320](https://github.com/vuepress/ecosystem/issues/1320)) ([543036f](https://github.com/vuepress/ecosystem/commit/543036fd54c58c99bd84f6738c68ca3e561f51eb))
+
+### Documentation
+
+- correct the theme slot descriptions ([#1552](https://github.com/vuepress/ecosystem/issues/1552)) ([62b7cb0](https://github.com/vuepress/ecosystem/commit/62b7cb0c64e14fd0dc708a6d9f1261a22559d9d3))
+- **plugin-media:** document PDF viewer mount-time config ([#1498](https://github.com/vuepress/ecosystem/issues/1498)) ([b434bf1](https://github.com/vuepress/ecosystem/commit/b434bf195048de3afe14e4993196b046348ce07f))
+- **plugin-toc:** correct prop and plugin option precedence ([#1477](https://github.com/vuepress/ecosystem/issues/1477)) ([427f0dd](https://github.com/vuepress/ecosystem/commit/427f0dd55e87ff2c793339d677cb9b69a7a70d85))
+- render the comment service on doc pages ([#1509](https://github.com/vuepress/ecosystem/issues/1509)) ([afd212a](https://github.com/vuepress/ecosystem/commit/afd212abd9774296ccaadb0aa67f984cbbc519fe))
+- **theme-default:** complete JSDoc of exported helpers ([#1499](https://github.com/vuepress/ecosystem/issues/1499)) ([86f4761](https://github.com/vuepress/ecosystem/commit/86f476103921bfb47dac2d5ac6875e50187cf277))
+- **theme-helper:** align the default theme sidebar item fields ([#1349](https://github.com/vuepress/ecosystem/issues/1349)) ([cd28285](https://github.com/vuepress/ecosystem/commit/cd282855cee8342fec9dc564aefd7256aa401b6d))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+- **deps:** update dependency @playwright/test to v1.65.2 ([#1358](https://github.com/vuepress/ecosystem/issues/1358)) ([edc2278](https://github.com/vuepress/ecosystem/commit/edc227876bfa2626e53f2decc08d54ce0085eb81))
+- **deps:** update dependency cssnano to v10 ([#1367](https://github.com/vuepress/ecosystem/issues/1367)) ([bf10917](https://github.com/vuepress/ecosystem/commit/bf10917f7b4dfe42260fd9fb06f382dbf0b0d5de))
+- **deps:** update dependency stylelint to v18.2.0 ([#1365](https://github.com/vuepress/ecosystem/issues/1365)) ([4515b30](https://github.com/vuepress/ecosystem/commit/4515b30c1da5fd52e6ebb143fa66fa889ac3c391))
+- **deps:** update lockfile ([#1418](https://github.com/vuepress/ecosystem/issues/1418)) ([49d17ab](https://github.com/vuepress/ecosystem/commit/49d17ab12284480a4efe30ee2f5b76c2afd6a0e1))
+- **deps:** update pnpm to v12.26.0 ([#1366](https://github.com/vuepress/ecosystem/issues/1366)) ([0b186b7](https://github.com/vuepress/ecosystem/commit/0b186b7b518ed958650fdb016963259fb135e4d7))
+- **docs:** drop the unused theme-classic aliases ([#1533](https://github.com/vuepress/ecosystem/issues/1533)) ([7792dc5](https://github.com/vuepress/ecosystem/commit/7792dc59d8fd938cfe706b204d8423a616888a8e))
+- **helper:** bump lodash in package manager fixtures ([#1417](https://github.com/vuepress/ecosystem/issues/1417)) ([22ce17e](https://github.com/vuepress/ecosystem/commit/22ce17e48926b53e59daa3cd192ad3a7c739c08e))
+- **plugin-notice:** correct the package description ([#1401](https://github.com/vuepress/ecosystem/issues/1401)) ([0ab1a15](https://github.com/vuepress/ecosystem/commit/0ab1a15e69cf1f5173f60f40b0dd121083441709))
+- **shiki-twoslash:** remove duplicate vue dev dependency ([#1347](https://github.com/vuepress/ecosystem/issues/1347)) ([e78b3e7](https://github.com/vuepress/ecosystem/commit/e78b3e792a664214a8a3734e4a276c683c98aae2))
+- **theme-default:** add the Inter font subset generator ([#1396](https://github.com/vuepress/ecosystem/issues/1396)) ([fd60723](https://github.com/vuepress/ecosystem/commit/fd60723320466ac3119ff59ded2fbb343195f878))
+- **theme-default:** remove unused code and duplicate declarations ([#1386](https://github.com/vuepress/ecosystem/issues/1386)) ([dce4af5](https://github.com/vuepress/ecosystem/commit/dce4af5a5f1977fbd100096445f61d44a3962ecb))
+
+### Code Refactoring
+
+- **helper:** deduplicate package manager utilities ([#1355](https://github.com/vuepress/ecosystem/issues/1355)) ([cfc38c0](https://github.com/vuepress/ecosystem/commit/cfc38c0533df6d212eb555077e1c2d73a9dd8a7a))
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369)) ([55dc9ca](https://github.com/vuepress/ecosystem/commit/55dc9cae4e797ca899ae225f577d6ee3d4bc4de1))
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+- **plugin-google-analytics:** use Logger from @vuepress/helper ([#1462](https://github.com/vuepress/ecosystem/issues/1462)) ([9dba9ca](https://github.com/vuepress/ecosystem/commit/9dba9ca56451fe5788bc7b0fb08fabfb7a1b24ad))
+- **plugin-markdown-chart:** extract the async render lifecycle ([#1464](https://github.com/vuepress/ecosystem/issues/1464)) ([0add67b](https://github.com/vuepress/ecosystem/commit/0add67b25ee0c4e23913b8c9670fc5a0fd7447fa))
+- **plugin-markdown-tab:** share the tabs component implementation ([#1489](https://github.com/vuepress/ecosystem/issues/1489)) ([8bd24df](https://github.com/vuepress/ecosystem/commit/8bd24df8ea5c8bce6a89dbc06aab84e4413d49bd))
+- **plugin-meilisearch:** reuse the helper escaping utilities ([#1557](https://github.com/vuepress/ecosystem/issues/1557)) ([668dffe](https://github.com/vuepress/ecosystem/commit/668dffe598c7813265c33f737576865607c70eae))
+- **theme-helper:** rename decodePath to tryDecodePath ([#1414](https://github.com/vuepress/ecosystem/issues/1414)) ([f0c7a9d](https://github.com/vuepress/ecosystem/commit/f0c7a9d2c3eac6620d54f6bda699da74b8a38881))
+
+### Tests
+
+- **create-vuepress:** drop literal-string assertions ([#1332](https://github.com/vuepress/ecosystem/issues/1332)) ([20e5951](https://github.com/vuepress/ecosystem/commit/20e59513fc4d489380a63d7051747c7f734da9a8))
+- **plugin-feed:** update the RSS snapshot ([#1559](https://github.com/vuepress/ecosystem/issues/1559)) ([520c360](https://github.com/vuepress/ecosystem/commit/520c360f04d732c81d7dec762050e34fd87f55d0))
+- **plugin-redirect:** use the prefixed popup class in assertions ([#1556](https://github.com/vuepress/ecosystem/issues/1556)) ([6ca7c80](https://github.com/vuepress/ecosystem/commit/6ca7c805355871473eddc5bdc87468fb55b68cda))
+- **search-helper:** drop source-text stylesheet assertions ([#1333](https://github.com/vuepress/ecosystem/issues/1333)) ([b0c2a33](https://github.com/vuepress/ecosystem/commit/b0c2a33ac2bf9f976b0846891b8d9fac14855c97))
+
+### Build System
+
+- fix stale [@internal](https://github.com/internal) path mappings in root tsconfig ([#1508](https://github.com/vuepress/ecosystem/issues/1508)) ([cab2a6f](https://github.com/vuepress/ecosystem/commit/cab2a6f50eed0e366fda8a275166126c4cc15ace))
+
+### Continuous Integration
+
+- enforce coverage thresholds ([#1549](https://github.com/vuepress/ecosystem/issues/1549)) ([76cd365](https://github.com/vuepress/ecosystem/commit/76cd36575e6a97b5eb71e3fa3d9ddb6fd231bd4c))
+- **release:** guard docs deployment and publish-only branch ([#1507](https://github.com/vuepress/ecosystem/issues/1507)) ([d1ef7f2](https://github.com/vuepress/ecosystem/commit/d1ef7f2ae5d6c77d5e481816452243ffb580a7c7))
+- run the unit tests with coverage in the check workflow ([#1558](https://github.com/vuepress/ecosystem/issues/1558)) ([f8f5d82](https://github.com/vuepress/ecosystem/commit/f8f5d82feab58467b031197361cf53eef798d631))
+- skip docs deployment when the main tip cannot be verified ([#1505](https://github.com/vuepress/ecosystem/issues/1505)) ([c4fe48d](https://github.com/vuepress/ecosystem/commit/c4fe48d44f169a1b75e1b62be298b6a8c2423da6))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES

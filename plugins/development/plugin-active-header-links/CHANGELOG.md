@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-active-header-links:** make the scroll tracking robust ([#1461](https://github.com/vuepress/ecosystem/issues/1461)) ([ce4e5c0](https://github.com/vuepress/ecosystem/commit/ce4e5c0415ee090ce2637f5f4f10d2019461f633))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### 🐛 Bug Fixes

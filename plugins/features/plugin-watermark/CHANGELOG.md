@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-watermark:** destroy the layer on dispose and keep protocol-relative urls ([#1412](https://github.com/vuepress/ecosystem/issues/1412)) ([7ea3c9e](https://github.com/vuepress/ecosystem/commit/7ea3c9e5d2326d6e442c33a70c766f52216dfcbc))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

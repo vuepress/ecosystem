@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-chart:** guard flowchart and mermaid renders ([#1435](https://github.com/vuepress/ecosystem/issues/1435)) ([d2e0b23](https://github.com/vuepress/ecosystem/commit/d2e0b238b0d7789d645ac90b5f45221b5c2d93f1))
+- **plugin-markdown-chart:** hide chart container body tokens ([#1491](https://github.com/vuepress/ecosystem/issues/1491)) ([5ecd594](https://github.com/vuepress/ecosystem/commit/5ecd5948396a844ba1abe4269fff609f160380ec))
+- **plugin-markdown-chart:** keep colons in the echarts fence title ([#1494](https://github.com/vuepress/ecosystem/issues/1494)) ([5cf4959](https://github.com/vuepress/ecosystem/commit/5cf4959f0c3e9852b1a101f5a9049fe905a8036c))
+- **plugin-markdown-chart:** quote mermaid titles in the diagram frontmatter ([#1438](https://github.com/vuepress/ecosystem/issues/1438)) ([b7cab71](https://github.com/vuepress/ecosystem/commit/b7cab71c2aa8d18cc802cd9ebdc7f9b95c6d431b))
+- **plugin-markdown-chart:** run the echarts setup once per config ([#1441](https://github.com/vuepress/ecosystem/issues/1441)) ([5077c01](https://github.com/vuepress/ecosystem/commit/5077c01092b4982beb09a77e788fc474f9ef41ee))
+
+### Code Refactoring
+
+- **plugin-markdown-chart:** extract the async render lifecycle ([#1464](https://github.com/vuepress/ecosystem/issues/1464)) ([0add67b](https://github.com/vuepress/ecosystem/commit/0add67b25ee0c4e23913b8c9670fc5a0fd7447fa))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

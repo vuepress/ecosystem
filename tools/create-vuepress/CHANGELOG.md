@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **create-vuepress:** accept multi-digit prerelease versions ([#1324](https://github.com/vuepress/ecosystem/issues/1324)) ([ac6eddf](https://github.com/vuepress/ecosystem/commit/ac6eddfd1981908746f7f7f1d8d4fa329077df43))
+- **create-vuepress:** resolve pnpm protocols of the templated versions ([#1322](https://github.com/vuepress/ecosystem/issues/1322)) ([3a9df94](https://github.com/vuepress/ecosystem/commit/3a9df94a262b1426b349172c35d69e7131da457a))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+
+### Tests
+
+- **create-vuepress:** drop literal-string assertions ([#1332](https://github.com/vuepress/ecosystem/issues/1332)) ([20e5951](https://github.com/vuepress/ecosystem/commit/20e59513fc4d489380a63d7051747c7f734da9a8))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ✨ Features

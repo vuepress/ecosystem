@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper:** locate rendered code lines by element ([#1344](https://github.com/vuepress/ecosystem/issues/1344)) ([335992e](https://github.com/vuepress/ecosystem/commit/335992e1a798f24715aceddd6ddf1eeec45f80d8))
+- **highlighter-helper:** make collapsed lines toggle keyboard accessible ([#1337](https://github.com/vuepress/ecosystem/issues/1337)) ([c46f676](https://github.com/vuepress/ecosystem/commit/c46f676c3310e8e3f5fa683c12d11c7562038e5b))
+- **plugin-prismjs:** ignore inherited properties when resolving languages ([#1421](https://github.com/vuepress/ecosystem/issues/1421)) ([ebd6566](https://github.com/vuepress/ecosystem/commit/ebd65669a98440d3ae9a432d798afe1d834e2e1d))
+- **plugin-prismjs:** only treat ASCII spaces and tabs as whitespace ([#1420](https://github.com/vuepress/ecosystem/issues/1420)) ([ad0cce4](https://github.com/vuepress/ecosystem/commit/ad0cce4ae32e73f9e85a2ce8e94165b8da18962e))
+- **plugin-prismjs:** target correct lines for multiple notation markers ([#1427](https://github.com/vuepress/ecosystem/issues/1427)) ([98bb7f0](https://github.com/vuepress/ecosystem/commit/98bb7f0feb986c5015d711ee4c274ae63128def7))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

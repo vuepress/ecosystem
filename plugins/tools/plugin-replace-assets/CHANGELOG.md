@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-replace-assets:** scope the url cache by rules ([#1520](https://github.com/vuepress/ecosystem/issues/1520)) ([59a3fca](https://github.com/vuepress/ecosystem/commit/59a3fcab7d401b5a8435dfc529f5626599bd4f01))
+- **plugin-replace-assets:** stop global regexes from skipping matches ([#1531](https://github.com/vuepress/ecosystem/issues/1531)) ([09dd906](https://github.com/vuepress/ecosystem/commit/09dd90638dd582460c496be63d89aff94e651553))
+
+### 🚀 Performance Improvements
+
+- **plugin-replace-assets:** only build a magic string when replacing ([#1544](https://github.com/vuepress/ecosystem/issues/1544)) ([417247f](https://github.com/vuepress/ecosystem/commit/417247fc07e55a0c7be5cb759749f99cff177155))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System

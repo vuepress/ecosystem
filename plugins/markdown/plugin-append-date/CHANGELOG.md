@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-append-date:** preserve CRLF when adding a new frontmatter block ([#1437](https://github.com/vuepress/ecosystem/issues/1437)) ([41a99a9](https://github.com/vuepress/ecosystem/commit/41a99a90b63119aa746c306e24ed08d4d8cbdc08))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

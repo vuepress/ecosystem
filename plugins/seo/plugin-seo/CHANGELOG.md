@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369))
+
+### 🐛 Bug Fixes
+
+- **plugin-seo:** correct generated SEO metadata ([#1433](https://github.com/vuepress/ecosystem/issues/1433)) ([e2170e8](https://github.com/vuepress/ecosystem/commit/e2170e8ccb509f00afb38214b3935bd305bf2559))
+- **plugin-seo:** keep existing robots.txt rules when generating ([#1434](https://github.com/vuepress/ecosystem/issues/1434)) ([13e9c6e](https://github.com/vuepress/ecosystem/commit/13e9c6ef3a65fff36eb176a16151595792263bad))
+
+### 🚀 Performance Improvements
+
+- **plugin-seo:** compute per-page SEO inputs only once ([#1430](https://github.com/vuepress/ecosystem/issues/1430)) ([f463252](https://github.com/vuepress/ecosystem/commit/f4632521cea99f17a3795b660581c002ab1f7b08))
+
+### Code Refactoring
+
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369)) ([55dc9ca](https://github.com/vuepress/ecosystem/commit/55dc9cae4e797ca899ae225f577d6ee3d4bc4de1))
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **theme-helper:** `decodePath` is renamed to `tryDecodePath` in `@vuepress/theme-helper/shared`, with no deprecated alias.
+
+### 🐛 Bug Fixes
+
+- **theme-helper:** match active links on a path segment boundary ([#1348](https://github.com/vuepress/ecosystem/issues/1348)) ([2e3c6b2](https://github.com/vuepress/ecosystem/commit/2e3c6b2624f18a7423cdda04d23e426e5881472c))
+- **theme-helper:** normalize the trailing slash of the edit link repo ([#1350](https://github.com/vuepress/ecosystem/issues/1350)) ([322d706](https://github.com/vuepress/ecosystem/commit/322d7065e92abcd306ad9d76dbf54d36ccbfab2f))
+
+### 🚀 Performance Improvements
+
+- **theme-helper:** cache the sidebar page map for the whole site ([#1351](https://github.com/vuepress/ecosystem/issues/1351)) ([5a5429f](https://github.com/vuepress/ecosystem/commit/5a5429fb19ae91d452e76fe22a334a1cd81681c2))
+
+### Code Refactoring
+
+- **theme-helper:** rename decodePath to tryDecodePath ([#1414](https://github.com/vuepress/ecosystem/issues/1414)) ([f0c7a9d](https://github.com/vuepress/ecosystem/commit/f0c7a9d2c3eac6620d54f6bda699da74b8a38881))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES

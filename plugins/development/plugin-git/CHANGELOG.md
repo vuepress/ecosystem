@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-git:** align changelog item icons with the text direction ([#1470](https://github.com/vuepress/ecosystem/issues/1470)) ([8eff8ca](https://github.com/vuepress/ecosystem/commit/8eff8ca3be6d11567dac4e4f85eb11793e352c35))
+- **plugin-git:** avoid mutating the contributors options ([#1475](https://github.com/vuepress/ecosystem/issues/1475)) ([a8d8caf](https://github.com/vuepress/ecosystem/commit/a8d8cafeabf2ad7ced4595c5ffe589251c1513fd))
+- **plugin-git:** correct contributor resolution and noreply merging ([#1476](https://github.com/vuepress/ecosystem/issues/1476)) ([38c4c6e](https://github.com/vuepress/ecosystem/commit/38c4c6ed7a54499a88f921ac59c1674a5962a578))
+- **plugin-git:** keep code spans out of issue links ([#1471](https://github.com/vuepress/ecosystem/issues/1471)) ([a4eb253](https://github.com/vuepress/ecosystem/commit/a4eb253139521083bb62319fad770d87fc293547))
+- **plugin-git:** use the md5 gravatar hash of the email ([#1490](https://github.com/vuepress/ecosystem/issues/1490)) ([3e26858](https://github.com/vuepress/ecosystem/commit/3e268587b76d5ed8a50e09cf9d132e91835125b7))
+
+### 🚀 Performance Improvements
+
+- **plugin-git:** reduce git process overhead during build ([#1474](https://github.com/vuepress/ecosystem/issues/1474)) ([190993e](https://github.com/vuepress/ecosystem/commit/190993e01c9a86c3428a81366ef7912b5757736f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

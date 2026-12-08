@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-share:** read Open Graph meta tags from the property attribute ([#1456](https://github.com/vuepress/ecosystem/issues/1456)) ([d5b0e6f](https://github.com/vuepress/ecosystem/commit/d5b0e6f21f6be49a1b3b6438aaab61b861f9cb57))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-back-to-top:** clamp the scroll progress to 0-100 ([#1415](https://github.com/vuepress/ecosystem/issues/1415)) ([8d4ed55](https://github.com/vuepress/ecosystem/commit/8d4ed55b7a2b1e1f10d23cac8bff63320cd65f94))
+- **plugin-back-to-top:** log through the plugin logger ([#1486](https://github.com/vuepress/ecosystem/issues/1486)) ([1c9b366](https://github.com/vuepress/ecosystem/commit/1c9b366cde1039109116a65655eeff68aad296a5))
+- **plugin-back-to-top:** prefix the icon class and hide the decorative ring ([#1458](https://github.com/vuepress/ecosystem/issues/1458)) ([8c1abb5](https://github.com/vuepress/ecosystem/commit/8c1abb5b5622c51a46f914060f072a195106185c))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System

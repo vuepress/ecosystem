@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-umami-analytics:** harden the analytics composables ([#1459](https://github.com/vuepress/ecosystem/issues/1459)) ([147d78c](https://github.com/vuepress/ecosystem/commit/147d78c93b44a421e90ae40dfbc0d4b0c95b0288))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-umami-analytics

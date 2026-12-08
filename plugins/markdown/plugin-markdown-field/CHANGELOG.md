@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-field:** render default values as inline markdown ([#1444](https://github.com/vuepress/ecosystem/issues/1444)) ([6e4e5ec](https://github.com/vuepress/ecosystem/commit/6e4e5ec2053df51b8605171e642a8f9a44a0143b))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-field

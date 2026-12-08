@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369))
+
+### 🐛 Bug Fixes
+
+- **plugin-feed:** derive copyright from a string channel author ([#1522](https://github.com/vuepress/ecosystem/issues/1522)) ([116efaf](https://github.com/vuepress/ecosystem/commit/116efaf8fd784d2518ebed9380d8f7941c85c51e))
+- **plugin-feed:** derive enclosure type from the image url ([#1534](https://github.com/vuepress/ecosystem/issues/1534)) ([70ebe08](https://github.com/vuepress/ecosystem/commit/70ebe08c311888d0e65e2f29dfecc465577470c0))
+- **plugin-feed:** drop the self-referential RSS source element ([#1518](https://github.com/vuepress/ecosystem/issues/1518)) ([155e703](https://github.com/vuepress/ecosystem/commit/155e703b7a4bd7a6ff2bdf08c8f2cd46e3543cc1))
+- **plugin-feed:** generate dev server feeds on request ([#1514](https://github.com/vuepress/ecosystem/issues/1514)) ([aeb5487](https://github.com/vuepress/ecosystem/commit/aeb5487cedcec007bc75d1a69e230a637833a2dc))
+- **plugin-feed:** parse frontmatter dates in feed items ([#1526](https://github.com/vuepress/ecosystem/issues/1526)) ([41b8726](https://github.com/vuepress/ecosystem/commit/41b8726cdae4fccfab13e48a6d71f39496138864))
+
+### 🚀 Performance Improvements
+
+- **plugin-feed:** memoize the derived item fields ([#1542](https://github.com/vuepress/ecosystem/issues/1542)) ([d48ee1f](https://github.com/vuepress/ecosystem/commit/d48ee1f51482e3e864138ab919dff4ca5d0c3cb2))
+
+### Code Refactoring
+
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369)) ([55dc9ca](https://github.com/vuepress/ecosystem/commit/55dc9cae4e797ca899ae225f577d6ee3d4bc4de1))
+
+### Tests
+
+- **plugin-feed:** update the RSS snapshot ([#1559](https://github.com/vuepress/ecosystem/issues/1559)) ([520c360](https://github.com/vuepress/ecosystem/commit/520c360f04d732c81d7dec762050e34fd87f55d0))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

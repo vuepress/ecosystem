@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-auto-frontmatter:** match watcher paths relative to the source directory ([#1543](https://github.com/vuepress/ecosystem/issues/1543)) ([4fbe526](https://github.com/vuepress/ecosystem/commit/4fbe5265823dfd17cf82f09fb83afd19c610cf9d))
+- **plugin-auto-frontmatter:** read the git creation date from multi-line output ([#1523](https://github.com/vuepress/ecosystem/issues/1523)) ([90b6d76](https://github.com/vuepress/ecosystem/commit/90b6d7647659ecc3318d2313d78f0cfb31188dfa))
+
+### 🚀 Performance Improvements
+
+- **plugin-auto-frontmatter:** parse each file once ([#1550](https://github.com/vuepress/ecosystem/issues/1550)) ([26ce131](https://github.com/vuepress/ecosystem/commit/26ce1314d110ee280a6b4c83236cb183e4691c65))
+- **plugin-auto-frontmatter:** read the git date asynchronously ([#1548](https://github.com/vuepress/ecosystem/issues/1548)) ([4892f90](https://github.com/vuepress/ecosystem/commit/4892f904457f2039a3a27ab0348db8c72d9f4d4e))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

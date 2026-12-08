@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper:** make collapsed lines toggle keyboard accessible ([#1337](https://github.com/vuepress/ecosystem/issues/1337)) ([c46f676](https://github.com/vuepress/ecosystem/commit/c46f676c3310e8e3f5fa683c12d11c7562038e5b))
+- **plugin-shiki:** anchor line number attribute detection ([#1422](https://github.com/vuepress/ecosystem/issues/1422)) ([a3f9d53](https://github.com/vuepress/ecosystem/commit/a3f9d538ac47b3ad8fe018d63df8c2f686284744))
+- **plugin-shiki:** dedupe style import and fix twoslash cleanup transformer ([#1402](https://github.com/vuepress/ecosystem/issues/1402)) ([23162b6](https://github.com/vuepress/ecosystem/commit/23162b61262567d7b1a6b8271fd6595e94dc7ed0))
+- **plugin-shiki:** escape mustache in code blocks ([#1425](https://github.com/vuepress/ecosystem/issues/1425)) ([7bee081](https://github.com/vuepress/ecosystem/commit/7bee0814187212e5906e688ffa9406d809e35057))
+- **plugin-shiki:** scope warned languages per markdown instance ([#1423](https://github.com/vuepress/ecosystem/issues/1423)) ([3e18aa7](https://github.com/vuepress/ecosystem/commit/3e18aa75bc7c4648b272b1389dee0c2bf99e2c85))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

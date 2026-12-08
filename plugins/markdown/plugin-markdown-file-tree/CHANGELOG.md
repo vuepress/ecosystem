@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **helper:** add a path containment check that survives windows volumes ([#1551](https://github.com/vuepress/ecosystem/issues/1551)) ([e441448](https://github.com/vuepress/ecosystem/commit/e441448decda5baaeb5338502f639e46fd41d8c0))
+- **plugin-markdown-file-tree:** keep comments and container names intact ([#1446](https://github.com/vuepress/ecosystem/issues/1446)) ([5c5f034](https://github.com/vuepress/ecosystem/commit/5c5f034603a312d19f4c19103f5a8d412a2cbff5))
+- **plugin-markdown-file-tree:** make file tree nodes keyboard accessible ([#1450](https://github.com/vuepress/ecosystem/issues/1450)) ([64aa5bd](https://github.com/vuepress/ecosystem/commit/64aa5bde2c3af5e1d5a1a0c9e5f7db4ce4e17b92))
+
+### 🚀 Performance Improvements
+
+- **plugin-markdown-file-tree:** avoid repeated path resolution and regex compilation ([#1447](https://github.com/vuepress/ecosystem/issues/1447)) ([3580d29](https://github.com/vuepress/ecosystem/commit/3580d295030d6dd95a1e6a70bed3f63b747c1429))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ✨ Features

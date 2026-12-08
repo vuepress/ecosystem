@@ -6,9 +6,9 @@
  * 模板所需依赖的版本
  */
 export const devDependencies: Record<string, string> = {
-  '@vuepress/plugin-blog': '2.0.0-rc.143',
-  '@vuepress/theme-classic': '2.0.0-rc.143',
-  '@vuepress/theme-default': '2.0.0-rc.143',
+  '@vuepress/plugin-blog': '2.0.0-rc.144',
+  '@vuepress/theme-classic': '2.0.0-rc.144',
+  '@vuepress/theme-default': '2.0.0-rc.144',
   'sass-embedded': '^1.108.2',
   'sass-loader': '^17.1.1',
   'vue': '^3.5.47',

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-medium-zoom:** skip client setup when the selector is empty ([#1455](https://github.com/vuepress/ecosystem/issues/1455)) ([c8ab571](https://github.com/vuepress/ecosystem/commit/c8ab571dfdc7a1d82262b1c2e07a6b2e1b35017a))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Miscellaneous Chores

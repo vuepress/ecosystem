@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-tab:** escape tab group ids in the tab-id attribute ([#1439](https://github.com/vuepress/ecosystem/issues/1439)) ([4581748](https://github.com/vuepress/ecosystem/commit/458174899a4ef73cc32e1883e2bc5b3cdc3d3379))
+- **plugin-markdown-tab:** only persist handled keys and focus the active tab ([#1488](https://github.com/vuepress/ecosystem/issues/1488)) ([049daba](https://github.com/vuepress/ecosystem/commit/049daba313dced7d12438415bc7dbb198292c903))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+- **plugin-markdown-tab:** share the tabs component implementation ([#1489](https://github.com/vuepress/ecosystem/issues/1489)) ([8bd24df](https://github.com/vuepress/ecosystem/commit/8bd24df8ea5c8bce6a89dbc06aab84e4413d49bd))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

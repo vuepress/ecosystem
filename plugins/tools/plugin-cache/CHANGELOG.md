@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-cache:** key highlighted code by structured arguments ([#1527](https://github.com/vuepress/ecosystem/issues/1527)) ([3a88c09](https://github.com/vuepress/ecosystem/commit/3a88c090eb03e6e60ab9ca6e2ffc5aa7188534ce))
+- **plugin-cache:** snapshot the markdown env before writing to disk ([#1524](https://github.com/vuepress/ecosystem/issues/1524)) ([bf6dec7](https://github.com/vuepress/ecosystem/commit/bf6dec7805fad2bbf82ed871fff62d8c37e4a8e1))
+
+### 🚀 Performance Improvements
+
+- **plugin-cache:** compute the config fingerprint once ([#1545](https://github.com/vuepress/ecosystem/issues/1545)) ([49a6727](https://github.com/vuepress/ecosystem/commit/49a67271b81de482bfaabac3797f8be8407829ca))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

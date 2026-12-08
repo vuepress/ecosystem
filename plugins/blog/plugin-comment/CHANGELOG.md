@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-comment:** give each comment provider a unique element id ([#1538](https://github.com/vuepress/ecosystem/issues/1538)) ([e39b7a2](https://github.com/vuepress/ecosystem/commit/e39b7a2dff65fe5373f699e8e595b3ef8f5168cb))
+- **plugin-comment:** guard async init against unmount and races ([#1516](https://github.com/vuepress/ecosystem/issues/1516)) ([c263986](https://github.com/vuepress/ecosystem/commit/c263986205d7993e0fdfd4db7e1728f86723551d))
+- **plugin-comment:** keep waline mounted across re-renders ([#1517](https://github.com/vuepress/ecosystem/issues/1517)) ([8ea10f2](https://github.com/vuepress/ecosystem/commit/8ea10f296bbe8f7d59a53666de33c30a4296f5b8))
+- **plugin-comment:** map Chinese language variants for Giscus and Twikoo ([#1536](https://github.com/vuepress/ecosystem/issues/1536)) ([6df8d54](https://github.com/vuepress/ecosystem/commit/6df8d54cb78157e9ea010cb48f7add004c710612))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

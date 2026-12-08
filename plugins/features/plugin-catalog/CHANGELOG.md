@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-catalog:** keep catalog data stable and make anchors unique ([#1473](https://github.com/vuepress/ecosystem/issues/1473)) ([4227d08](https://github.com/vuepress/ecosystem/commit/4227d080305c509f8d2589cc903de25fae00071d))
+- **plugin-catalog:** stop catalog generation from looping on locale paths ([#1482](https://github.com/vuepress/ecosystem/issues/1482)) ([a8f34c5](https://github.com/vuepress/ecosystem/commit/a8f34c51dff3db617bdb50310925f554dbb51457))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

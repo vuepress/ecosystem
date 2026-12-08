@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-links-check:** avoid throwing on malformed URI sequences ([#1436](https://github.com/vuepress/ecosystem/issues/1436)) ([1ec66ab](https://github.com/vuepress/ecosystem/commit/1ec66ab7928b302919efa3a60b80ea044544fd2c))
+
+### 🚀 Performance Improvements
+
+- **plugin-links-check:** reuse page index across link checks ([#1445](https://github.com/vuepress/ecosystem/issues/1445)) ([a5974fd](https://github.com/vuepress/ecosystem/commit/a5974fd802035a865c587ebdc2222b4457f16046))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-feed",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.144",
   "description": "Feed plugin for vuepress-theme-hope",
   "keywords": [
     "feed",

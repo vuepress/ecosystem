@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-google-tag-manager:** validate container id before injecting script ([#1510](https://github.com/vuepress/ecosystem/issues/1510)) ([e9a20cc](https://github.com/vuepress/ecosystem/commit/e9a20ccdb7acf72aaedca4ea8413af026ae2a60e))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-google-tag-manager

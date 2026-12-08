@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-icon:** keep single letter icons in the node parser ([#1487](https://github.com/vuepress/ecosystem/issues/1487)) ([911db60](https://github.com/vuepress/ecosystem/commit/911db603776859ad42a9d6f0f0e8c707f1279d03))
+- **plugin-icon:** parse fontawesome icon classes ([#1468](https://github.com/vuepress/ecosystem/issues/1468)) ([4695e70](https://github.com/vuepress/ecosystem/commit/4695e70a397086d1367cf40ad0f63f5668f4d57e))
+- **plugin-icon:** set a valid aria-hidden on image icons ([#1484](https://github.com/vuepress/ecosystem/issues/1484)) ([8dfba76](https://github.com/vuepress/ecosystem/commit/8dfba76d3969fc7b02a02f0e454a7875380a759f))
+
+### 🚀 Performance Improvements
+
+- **plugin-icon:** parse each page content once in the offline mode ([#1465](https://github.com/vuepress/ecosystem/issues/1465)) ([fbe0378](https://github.com/vuepress/ecosystem/commit/fbe037885f752eed6e3eaa698d7a834a9c4a5140))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System
