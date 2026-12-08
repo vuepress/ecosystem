@@ -98,7 +98,7 @@ const CACHE_FILE = '_cache.json'
  * Version of the cache key format. Bump it to invalidate every cache written by
  * an older version of the plugin.
  */
-const CACHE_FORMAT_VERSION = 2
+const CACHE_FORMAT_VERSION = 3
 
 /**
  * Env fields that are resolved from the current build rather than from the
@@ -168,33 +168,85 @@ const stringifyMarkdownOptions = (app: App): string => {
   }
 }
 
+let hasWarnedConfigFingerprint = false
+
 /*
- * The render result depends on more than the file content: the page
- * frontmatter, the site base, the markdown options, the build mode and the
- * markdown plugins all take part in it. The key combines all of them.
+ * Fingerprint the configuration shared by every page: the site base, the build
+ * mode, the markdown options and the markdown plugins. The built-in plugins
+ * resolve their markdown options in their factory, before `extendsMarkdown`,
+ * and none of these values changes while the pages are rendered, so the
+ * fingerprint is computed once per cache instead of on every render.
+ *
+ * A configuration that cannot be serialized disables the cache, because a key
+ * that silently ignores part of it would let a hit survive every later change
+ * of that part.
  */
-const getCacheKey = (
-  input: string,
-  env: MarkdownEnv,
-  app: App,
-): string | null => {
+const getConfigFingerprint = (app: App): string | null => {
   try {
     return hash(
       JSON.stringify(
         [
           CACHE_FORMAT_VERSION,
-          hash(input),
-          env.frontmatter ?? {},
           app.options.base,
           app.env.isDev,
           app.env.isBuild,
           stringifyMarkdownOptions(app),
           // The order of the plugins decides the order the markdown rules are
-          // registered in, so it takes part in the key as it is. The names are
-          // kept as an array, joining them would let `['a,b', 'c']` and
-          // `['a', 'b,c']` produce the same key.
+          // registered in, so it takes part in the fingerprint as it is. The
+          // names are kept as an array, joining them would let `['a,b', 'c']`
+          // and `['a', 'b,c']` produce the same fingerprint.
           app.pluginApi.plugins.map(({ name }) => name),
         ],
+        createKeyReplacer(),
+      ),
+    )
+  } catch (err) {
+    if (!hasWarnedConfigFingerprint) {
+      hasWarnedConfigFingerprint = true
+      // oxlint-disable-next-line no-console
+      console.warn(
+        `[@vuepress/plugin-cache] Failed to fingerprint the app configuration, the render cache is disabled: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      )
+    }
+
+    return null
+  }
+}
+
+/*
+ * Resolve the fingerprint on the first render and keep it: the configuration
+ * no longer changes by then, and the lazy read also covers a plugin that is
+ * registered after this one and changes the options in `extendsMarkdown`.
+ */
+const createConfigFingerprintResolver = (app: App): (() => string | null) => {
+  let fingerprint: string | null | undefined
+
+  return (): string | null => {
+    if (fingerprint === undefined) fingerprint = getConfigFingerprint(app)
+
+    return fingerprint
+  }
+}
+
+/*
+ * The render result depends on more than the file content: the page
+ * frontmatter and the app configuration take part in it. The key combines the
+ * shared configuration fingerprint with the page specific values.
+ */
+const getCacheKey = (
+  input: string,
+  env: MarkdownEnv,
+  configFingerprint: string | null,
+): string | null => {
+  // the configuration has already been reported when it cannot be fingerprinted
+  if (configFingerprint == null) return null
+
+  try {
+    return hash(
+      JSON.stringify(
+        [configFingerprint, hash(input), env.frontmatter ?? {}],
         createKeyReplacer(),
       ),
     )
@@ -296,6 +348,8 @@ export const renderCacheWithMemory = async (
 
   if (app.env.isBuild && !(await fs.pathExists(cacheDir))) return null
 
+  const resolveConfigFingerprint = createConfigFingerprintResolver(app)
+
   const metaFilepath = `${cacheDir}/${META_FILE}`
   const cacheFilepath = `${cacheDir}/${CACHE_FILE}`
 
@@ -358,7 +412,7 @@ export const renderCacheWithMemory = async (
 
     if (!filepath) return rawRender(input, env)
 
-    const key = getCacheKey(input, env, app)
+    const key = getCacheKey(input, env, resolveConfigFingerprint())
 
     if (!key) return rawRender(input, env)
 
@@ -403,6 +457,8 @@ export const renderCacheWithFilesystem = async (
   app: App,
 ): Promise<RenderCacheController | null> => {
   if (app.env.isBuild && !fs.existsSync(app.dir.cache(CACHE_DIR))) return null
+
+  const resolveConfigFingerprint = createConfigFingerprintResolver(app)
 
   const cacheDir = app.dir.cache(CACHE_DIR)
 
@@ -513,7 +569,7 @@ export const renderCacheWithFilesystem = async (
 
     if (!filepath) return rawRender(input, env)
 
-    const key = getCacheKey(input, env, app)
+    const key = getCacheKey(input, env, resolveConfigFingerprint())
 
     if (!key) return rawRender(input, env)
 
