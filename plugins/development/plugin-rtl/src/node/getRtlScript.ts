@@ -57,7 +57,7 @@ export const getRtlScript = (
     .map((call) => `${call};`)
     .join(' ')
 
-  return `(() => { const R = document.documentElement, T = JSON.parse(R.dataset.${RTL_ORIGINALS_KEY} ?? '{"attrs":{},"classes":{}}'), L = (u, g, i, n) => { if (!(i in (u[g] ??= {}))) u[g][i] = n() };
-const p = (u, g, i) => { const n = document.querySelector(u); if (!n) return; L(T.attrs, u, g, () => n.getAttribute(g)); n.setAttribute(g, i) }, l = (u, g) => { const n = document.querySelector(u); if (!n) return; L(T.classes, u, g, () => n.classList.contains(g)); n.classList.add(g) }; ${calls}
-if (!('direction' in T)) T.direction = R.style.getPropertyValue('direction'); R.style.setProperty('direction', ${toScriptString(RTL_DIRECTION)}); R.dataset.${RTL_ORIGINALS_KEY} = JSON.stringify(T) })()`
+  return `((R, T, L) => { const p = (u, g, i) => { const n = document.querySelector(u); if (!n) return; L(T.attrs, u, g, () => n.getAttribute(g)); n.setAttribute(g, i) }, l = (u, g) => { const n = document.querySelector(u); if (!n) return; L(T.classes, u, g, () => n.classList.contains(g)); n.classList.add(g) };
+${calls} if (!('direction' in T)) T.direction = R.style.getPropertyValue('direction'); R.style.setProperty('direction', ${toScriptString(RTL_DIRECTION)}); R.dataset.${RTL_ORIGINALS_KEY} = JSON.stringify(T)
+})(document.documentElement, JSON.parse(document.documentElement.dataset.${RTL_ORIGINALS_KEY} ?? '{"attrs":{},"classes":{}}'), (u, g, i, n) => { if (!(i in (u[g] ??= {}))) u[g][i] = n() })`
 }
