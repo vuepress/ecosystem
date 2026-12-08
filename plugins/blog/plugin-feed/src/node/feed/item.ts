@@ -1,4 +1,5 @@
 import {
+  getDate,
   getPageExcerpt,
   getPageText,
   isArray,
@@ -29,6 +30,30 @@ import {
   getImageMineType,
   getUrl,
 } from '../utils/index.js'
+
+/**
+ * Parse a date value, rejecting values that produce an invalid date
+ *
+ * 解析日期值，拒绝无法得到有效日期的值
+ *
+ * @param value - The value to parse / 要解析的值
+ * @returns A valid Date or null / 有效的日期对象或 null
+ */
+const parseDate = (value: unknown): Date | null => {
+  const date = getDate(value)
+
+  return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+const TIME_OF_DAY_LIMIT = 24 * 60 * 60
+
+// YAML parses an unquoted time of day such as `12:34:56` into a number of
+// seconds, which must not be read as a timestamp
+const isTimeOfDay = (value: unknown): boolean =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value < TIME_OF_DAY_LIMIT
 
 /**
  * Feed item class for generating feed entries
@@ -145,15 +170,15 @@ export class FeedItem {
     if (isFunction(this.getter.publishDate))
       return this.getter.publishDate(this.page, this.app)
 
-    const { time, date = time } = this.page.frontmatter
+    const { time, date } = this.page.frontmatter
 
     const { createdTime } = this.page.data.git ?? {}
 
-    return date && date instanceof Date
-      ? date
-      : createdTime
-        ? new Date(createdTime)
-        : null
+    const value = date ?? time
+
+    return (
+      parseDate(isTimeOfDay(value) ? null : value) ?? parseDate(createdTime)
+    )
   }
 
   /** Indicates when feed item was updated. */

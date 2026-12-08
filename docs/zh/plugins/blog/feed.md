@@ -351,9 +351,13 @@ interface FeedContributor {
 
 页面的描述。
 
-@`date` type=Date
+@`date` type=`Date | string | number`
 
-页面的发布日期，会被默认的 Feed 条目排序器使用。
+页面的发布日期，会用作 Feed 条目的发布日期；[@vuepress/plugin-git](../development/git.md) 的创建时间不可用时，默认的 Feed 条目排序器也会使用它。数字会被视为毫秒时间戳，而未加引号的 `12:34:56` 这类一天中的时间不会被用作发布日期，但排序器仍会把它当作时间戳。没有可用的日期时回退到该创建时间。
+
+@`time` type=`Date | string | number`
+
+页面的发布日期，在未设置 `date` 时使用，不影响默认的排序器。取值解析方式与 `date` 相同，数字会被视为毫秒时间戳。
 
 @`author` type=`AuthorInfo | AuthorInfo[] | string | string[]`
 
