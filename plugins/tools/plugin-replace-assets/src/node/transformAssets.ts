@@ -1,4 +1,5 @@
 import { MagicString } from 'magic-string'
+import type { SourceMap } from 'magic-string'
 
 import type { ReplacementRule } from './types.js'
 import { normalizeUrl } from './utils.js'
@@ -73,15 +74,28 @@ export const replacementAssetWithRules = (
 
 const ESCAPED_DOUBLE_QUOTE = String.raw`\"`
 
+/**
+ * Replace assets in code with replacement rules
+ *
+ * 使用替换规则替换代码中的资源
+ *
+ * @param code - The source code / 源代码
+ * @param pattern - The asset pattern to match / 匹配资源的正则表达式
+ * @param options - The replacement rules and the base path / 替换规则与 base 路径
+ * @param source - The name of the source file used in the source map / 用于
+ *   source map 的源文件名
+ * @returns The replaced code and its source map, or the original code when
+ *   nothing is replaced / 替换后的代码及其 source map；没有发生替换时返回原代码
+ */
 export const transformAssets = (
   code: string,
   pattern: RegExp,
   { rules, base }: { rules: ReplacementRule[]; base: string },
-): string => {
-  const str = new MagicString(code)
+  source?: string,
+): string | { code: string; map: SourceMap } => {
+  let str: MagicString | undefined
+  let basePattern: RegExp | undefined
   let matched: RegExpExecArray | null
-  let hasMatched = false
-  const basePattern = new RegExp(`^${base}`, 'u')
 
   while ((matched = pattern.exec(code))) {
     const assetUrl =
@@ -99,17 +113,25 @@ export const transformAssets = (
 
     const start = matched.index
     const end = start + matched[0].length
+    basePattern ??= new RegExp(`^${base}`, 'u')
     const resolved = replacementAssetWithRules(
       rules,
       assetUrl.replace(basePattern, '/'),
     )
     if (resolved) {
-      hasMatched = true
+      str ??= new MagicString(code)
       str.update(start, end, `${left}${resolved}${right}`)
     }
   }
 
-  if (!hasMatched) return code
-
-  return str.toString()
+  return str
+    ? {
+        code: str.toString(),
+        map: str.generateMap({
+          hires: true,
+          source,
+          includeContent: Boolean(source),
+        }),
+      }
+    : code
 }
