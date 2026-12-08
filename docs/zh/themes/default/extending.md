@@ -49,14 +49,14 @@ const isDarkMode = useDarkMode()
 
 <template>
   <ParentLayout>
-    <template #page-bottom>
+    <template #doc-after>
       <CommentService :darkmode="isDarkMode" />
     </template>
   </ParentLayout>
 </template>
 ```
 
-包装组件会继承主题的页面类型、侧边栏、导航栏和暗色模式，因此 `page-bottom` 会在每个渲染它的页面类型中被填充。
+包装组件会继承主题的页面类型、侧边栏、导航栏和暗色模式，因此插槽会在该页面类型渲染它的位置被填充。`doc-after` 在 `type: doc` 页面上渲染；用于 `type: page` 页面的布局则应填充 `page-bottom`。
 
 主题的布局与组件也以子路径导出，因此布局可以只引入需要的文件，而不必经过客户端入口：
 

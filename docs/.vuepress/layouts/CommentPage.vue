@@ -7,7 +7,7 @@ const isDarkMode = useDarkMode()
 
 <template>
   <ParentLayout>
-    <template #page-bottom>
+    <template #doc-after>
       <!-- oxlint-disable-next-line vue/no-undef-components -->
       <CommentService :darkmode="isDarkMode" />
     </template>
