@@ -71,7 +71,7 @@ export const PwaFoundPopup = defineComponent({
                 'button',
                 {
                   type: 'button',
-                  class: 'sw-hint-popup',
+                  class: 'vp-pwa-hint-popup',
                   tabindex: 0,
                   onClick: () => {
                     refresh()
@@ -79,7 +79,7 @@ export const PwaFoundPopup = defineComponent({
                 },
                 [
                   locale.value.hint,
-                  h('span', { class: 'icon-wrapper' }, h(UpdateIcon)),
+                  h('span', { class: 'vp-pwa-popup-icon' }, h(UpdateIcon)),
                 ],
               )
             : null),

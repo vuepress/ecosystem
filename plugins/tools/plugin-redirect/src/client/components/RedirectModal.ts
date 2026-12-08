@@ -39,20 +39,20 @@ export default defineComponent({
         showComponent.value
           ? h(
               'div',
-              { key: 'mask', class: 'redirect-modal-mask' },
+              { key: 'mask', class: 'vp-redirect-modal-mask' },
               h(
                 'div',
                 {
                   key: 'popup',
-                  class: 'redirect-modal-wrapper',
+                  class: 'vp-redirect-modal-wrapper',
                 },
                 [
                   h(
                     'div',
-                    { class: 'redirect-modal-content' },
+                    { class: 'vp-redirect-modal-content' },
                     locale.value?.hint.map((text) => h('p', text)),
                   ),
-                  h('div', { class: 'redirect-modal-hint' }, [
+                  h('div', { class: 'vp-redirect-modal-hint' }, [
                     h('input', {
                       id: 'remember-redirect',
                       type: 'checkbox',
@@ -67,12 +67,12 @@ export default defineComponent({
                       locale.value?.remember,
                     ),
                   ]),
-                  h('div', { class: 'redirect-modal-actions' }, [
+                  h('div', { class: 'vp-redirect-modal-actions' }, [
                     h(
                       'button',
                       {
                         type: 'button',
-                        class: 'redirect-modal-action primary',
+                        class: 'vp-redirect-modal-action primary',
                         onClick: () => {
                           redirect()
                         },
@@ -83,7 +83,7 @@ export default defineComponent({
                       'button',
                       {
                         type: 'button',
-                        class: 'redirect-modal-action',
+                        class: 'vp-redirect-modal-action',
                         onClick: () => {
                           persistUserAction()
                         },

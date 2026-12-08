@@ -16,7 +16,7 @@ const SVGWrapper: FunctionalComponent<
     'svg',
     {
       'xmlns': 'http://www.w3.org/2000/svg',
-      'class': ['icon', `${name}-icon`],
+      'class': ['vp-pwa-icon', `vp-pwa-${name}-icon`],
       'viewBox': '0 0 1024 1024',
       'fill': color,
       'aria-label': `${name} icon`,
