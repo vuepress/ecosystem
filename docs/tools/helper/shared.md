@@ -97,6 +97,14 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 Return `false` if `a` is not a string.
 
+## HTML Related
+
+- `escapeHtmlText(x)`: Escape the characters that are meaningful in HTML text content.
+- `escapeHtmlAttribute(x)`: Escape `x` for use inside a double-quoted HTML attribute.
+- `escapeJsonForScript(x)`: Escape a serialized JSON string for being embedded in an inline `<script>`.
+- `serializeScriptString(x)`: Serialize `x` into a JavaScript string literal that is safe to embed in an inline `<script>`.
+- `stringifyVueProp(x)`: Serialize `x` into a JSON string that is safe inside a single-quoted HTML attribute of a Vue component.
+
 ## Object Related
 
 - `keys(x)`: Return an array of keys of object `x`.
