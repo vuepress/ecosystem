@@ -91,6 +91,22 @@ export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
   themePlugins?: ClassicThemePluginsOptions
 }
 
+/**
+ * Create the classic theme, the former default theme of VuePress
+ *
+ * 创建经典主题，它是 VuePress 之前的默认主题
+ *
+ * @example
+ *   import { classicTheme } from '@vuepress/theme-classic'
+ *   import { defineUserConfig } from 'vuepress'
+ *
+ *   export default defineUserConfig({
+ *     theme: classicTheme({}),
+ *   })
+ *
+ * @param options - Theme options / 主题配置项
+ * @returns The theme plugin / 主题插件
+ */
 export const classicTheme = ({
   hostname,
   themePlugins = {},

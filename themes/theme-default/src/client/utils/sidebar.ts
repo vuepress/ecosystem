@@ -29,10 +29,23 @@ const resolveStructureSidebar = (scope: string): SidebarItem[] =>
   getSidebarStructure<SidebarItem>(scope)
 
 /**
- * Get the `Sidebar` from sidebar option. This method will ensure to get correct
- * sidebar config from `MultiSideBarConfig` with various path combinations such
- * as matching `guide/` and `/guide/`. If no matching config was found, it will
- * return empty array.
+ * Get the resolved sidebar items from the sidebar option
+ *
+ * The method resolves the `'structure'` sidebar and the structure items from
+ * the route locale or the matched directory scope. For a multi sidebar config,
+ * it matches the config key against the route path with both `guide/` and
+ * `/guide/` forms, and returns an empty array when nothing matches.
+ *
+ * 从侧边栏配置中获取解析后的侧边栏条目
+ *
+ * 该方法会根据路由语言或匹配到的目录范围解析 `'structure'` 侧边栏与结构条目。对于多侧边栏配置，它会用 `guide/` 与
+ * `/guide/` 两种形式将配置键与路由路径匹配，未匹配到时返回空数组。
+ *
+ * @default '/'
+ * @param _sidebar - The sidebar option / 侧边栏配置
+ * @param path - The current route path / 当前路由路径
+ * @param routeLocale - The route locale path / 路由语言路径
+ * @returns The resolved sidebar items / 解析后的侧边栏条目
  */
 export const getSidebar = (
   _sidebar: Sidebar | false | undefined,
@@ -75,7 +88,21 @@ export const getSidebar = (
   return resolveStructureItems(sidebar.items, itemScope)
 }
 
-/** Get or generate sidebar group from the given sidebar items. */
+/**
+ * Get the sidebar groups from the given sidebar items
+ *
+ * A top-level item with children becomes a group, while the consecutive
+ * top-level links are collected into a generated group without a text. The
+ * links are never merged into a preceding group, so every run of consecutive
+ * links outside a group gets its own anonymous group.
+ *
+ * 从给定的侧边栏条目中获取侧边栏分组
+ *
+ * 带子项的顶层条目会成为一个分组，而连续的顶层链接会被收集到一个没有文本的生成分组中。链接不会被并入前面的分组，因此每组位于分组之外的连续链接都会得到一个独立的匿名分组。
+ *
+ * @param sidebar - The sidebar items / 侧边栏条目
+ * @returns The sidebar groups / 侧边栏分组
+ */
 export const getSidebarGroups = (sidebar: SidebarItem[]): SidebarItem[] => {
   const groups: SidebarItem[] = []
   let lastGroupIndex: number = 0
@@ -98,6 +125,20 @@ export const getSidebarGroups = (sidebar: SidebarItem[]): SidebarItem[] => {
   return groups
 }
 
+/**
+ * Get all links of the given sidebar items as a flat list
+ *
+ * The links of the nested items are collected recursively. An item is included
+ * only when it defines both the text and the link, so the items that are
+ * missing either of them are skipped.
+ *
+ * 将给定侧边栏条目中的所有链接展平为列表
+ *
+ * 嵌套条目的链接会被递归收集。只有同时定义了文本与链接的条目会被包含，缺少文本或链接的条目会被跳过。
+ *
+ * @param sidebar - The sidebar items / 侧边栏条目
+ * @returns The flat list of the sidebar links / 展平后的侧边栏链接列表
+ */
 export const getFlatSideBarLinks = (sidebar: SidebarItem[]): SidebarLink[] => {
   const links: SidebarLink[] = []
 
