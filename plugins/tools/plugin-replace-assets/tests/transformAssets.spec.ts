@@ -107,6 +107,24 @@ describe('plugin-replace-assets > isMatchUrl', () => {
     for (const [url, expected] of expects)
       expect(isMatchUrl(find, url)).toBe(expected)
   })
+
+  it('should match consecutive urls with a global regexp', () => {
+    const find = /^\/images\/regex-state-.*\.(?:png|jpg)$/gu
+
+    expect(isMatchUrl(find, '/images/regex-state-a.png')).toBe(true)
+    expect(isMatchUrl(find, '/images/regex-state-b.jpg')).toBe(true)
+    expect(isMatchUrl(find, '/medias/regex-state-c.mp4')).toBe(false)
+    expect(isMatchUrl(find, '/images/regex-state-a.png')).toBe(true)
+  })
+
+  it('should match consecutive urls with a sticky regexp', () => {
+    const find = /^\/images\/regex-state-/uy
+
+    expect(isMatchUrl(find, '/images/regex-state-a.png')).toBe(true)
+    expect(isMatchUrl(find, '/images/regex-state-b.jpg')).toBe(true)
+    expect(isMatchUrl(find, '/medias/regex-state-c.mp4')).toBe(false)
+    expect(isMatchUrl(find, '/images/regex-state-a.png')).toBe(true)
+  })
 })
 
 describe('plugin-replace-assets > replacementAssetWithRules', () => {
@@ -209,6 +227,26 @@ describe('plugin-replace-assets > replacementAssetWithRules', () => {
       expect(replacementFn).toHaveBeenCalledTimes(expects.length - 3)
     }
   })
+
+  it('should replace every url matched by a global regexp', () => {
+    const rules = [
+      {
+        find: /\/images\/regex-state-\d\.png$/gu,
+        replacement: 'https://example.com/assets',
+      },
+    ]
+    const expects = [
+      '/images/regex-state-1.png',
+      '/images/regex-state-2.png',
+      '/images/regex-state-3.png',
+    ]
+
+    for (const url of expects) {
+      expect(replacementAssetWithRules(rules, url)).toBe(
+        `https://example.com/assets${url}`,
+      )
+    }
+  })
 })
 
 describe('plugin-replace-assets > replacementAssetWithRules cache', () => {
@@ -286,6 +324,9 @@ describe('plugin-replace-assets > transformAssets', () => {
   const resetConstructions = (): void => {
     magicStringConstructions.count = 0
   }
+
+  const unwrap = (result: ReturnType<typeof transformAssets>): string =>
+    typeof result === 'string' ? result : result.code
 
   it('should work with like html', () => {
     const source = `\
@@ -424,6 +465,103 @@ const b = "https://example.com/assets/images/foo.png"
       originalLine: 0,
       originalColumn: originalFirstLine.indexOf('tail'),
     })
+  })
+
+  it('should keep matching root-relative assets with root base', () => {
+    const source = '<img src="/images/base-root.png" />'
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '/' }))).toBe(
+      '<img src="https://example.com/assets/images/base-root.png" />',
+    )
+  })
+
+  it('should strip a sub path base before matching', () => {
+    const source = `\
+<img src="/docs/images/base-sub.png" />
+<img src="/images/base-no-sub.png" />
+`
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '/docs/' })))
+      .toBe(`\
+<img src="https://example.com/assets/images/base-sub.png" />
+<img src="https://example.com/assets/images/base-no-sub.png" />
+`)
+  })
+
+  it('should treat regexp metacharacters in base as literals', () => {
+    const source = `\
+<img src="/docs.v1/images/base-dot.png" />
+<img src="/docsXv1/images/base-fake-dot.png" />
+<img src="/a+b/images/base-plus.png" />
+<img src="/aab/images/base-fake-plus.png" />
+<img src="/a(b)/images/base-paren.png" />
+<img src="/ab/images/base-fake-paren.png" />
+`
+
+    expect(
+      unwrap(transformAssets(source, pattern, { rules, base: '/docs.v1/' })),
+    ).toBe(`\
+<img src="https://example.com/assets/images/base-dot.png" />
+<img src="/docsXv1/images/base-fake-dot.png" />
+<img src="/a+b/images/base-plus.png" />
+<img src="/aab/images/base-fake-plus.png" />
+<img src="/a(b)/images/base-paren.png" />
+<img src="/ab/images/base-fake-paren.png" />
+`)
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '/a+b/' })))
+      .toBe(`\
+<img src="/docs.v1/images/base-dot.png" />
+<img src="/docsXv1/images/base-fake-dot.png" />
+<img src="https://example.com/assets/images/base-plus.png" />
+<img src="/aab/images/base-fake-plus.png" />
+<img src="/a(b)/images/base-paren.png" />
+<img src="/ab/images/base-fake-paren.png" />
+`)
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '/a(b)/' })))
+      .toBe(`\
+<img src="/docs.v1/images/base-dot.png" />
+<img src="/docsXv1/images/base-fake-dot.png" />
+<img src="/a+b/images/base-plus.png" />
+<img src="/aab/images/base-fake-plus.png" />
+<img src="https://example.com/assets/images/base-paren.png" />
+<img src="/ab/images/base-fake-paren.png" />
+`)
+  })
+
+  it('should not throw when base contains an invalid regexp sequence', () => {
+    const source = '<img src="/c++/images/base-cxx.png" />'
+
+    expect(
+      unwrap(transformAssets(source, pattern, { rules, base: '/c++/' })),
+    ).toBe('<img src="https://example.com/assets/images/base-cxx.png" />')
+  })
+
+  it('should not affect root-relative assets with an empty base', () => {
+    const source = '<img src="/images/base-empty.png" />'
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '' }))).toBe(
+      '<img src="https://example.com/assets/images/base-empty.png" />',
+    )
+  })
+
+  it('should not strip protocol-relative urls with root base', () => {
+    const source = '<img src="//cdn.example.com/images/base-protocol.png" />'
+
+    expect(
+      unwrap(
+        transformAssets(source, createAssetPattern('//'), {
+          rules: [
+            {
+              find: '/cdn.example.com/',
+              replacement: 'https://wrong.example.com',
+            },
+          ],
+          base: '/',
+        }),
+      ),
+    ).toBe(source)
   })
 })
 

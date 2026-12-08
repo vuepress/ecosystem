@@ -30,7 +30,31 @@ export const isMatchUrl = (find: RegExp | string, url: string): boolean => {
     return url.endsWith(find) || url.startsWith(find)
   }
 
-  return find.test(url)
+  // Only global and sticky regexes keep state in `lastIndex`
+  if (!find.global && !find.sticky) return find.test(url)
+
+  // `test` advances `lastIndex` on global and sticky regexes, which makes the
+  // result depend on previous calls. Start from the beginning and restore the
+  // original state afterwards.
+  const { lastIndex } = find
+  find.lastIndex = 0
+  const isMatched = find.test(url)
+  find.lastIndex = lastIndex
+
+  return isMatched
+}
+
+/**
+ * Remove the site base from a URL
+ *
+ * @param url - The URL to strip the base from
+ * @param base - The site base
+ * @returns The URL relative to the site root
+ */
+const removeBase = (url: string, base: string): string => {
+  if (!base || !url.startsWith(base)) return url
+
+  return `/${url.slice(base.length)}`
 }
 
 /**
@@ -120,7 +144,6 @@ export const transformAssets = (
   source?: string,
 ): string | { code: string; map: SourceMap } => {
   let str: MagicString | undefined
-  let basePattern: RegExp | undefined
   let matched: RegExpExecArray | null
 
   while ((matched = pattern.exec(code))) {
@@ -139,10 +162,9 @@ export const transformAssets = (
 
     const start = matched.index
     const end = start + matched[0].length
-    basePattern ??= new RegExp(`^${base}`, 'u')
     const resolved = replacementAssetWithRules(
       rules,
-      assetUrl.replace(basePattern, '/'),
+      removeBase(assetUrl, base),
     )
     if (resolved) {
       str ??= new MagicString(code)

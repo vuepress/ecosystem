@@ -1,6 +1,9 @@
-import { removeEndingSlash } from '@vuepress/helper'
+import { escapeJsonForScript, removeEndingSlash } from '@vuepress/helper'
 
 import type { RedirectBehaviorConfig } from '../../shared/index.js'
+
+const serializeScriptValue = (value: unknown): string =>
+  escapeJsonForScript(JSON.stringify(value))
 
 export const getLocaleRedirectHTML = (
   {
@@ -11,7 +14,10 @@ export const getLocaleRedirectHTML = (
   }: RedirectBehaviorConfig,
   availableLocales: string[],
   base: string,
-): string => `<!doctype html>
+): string => {
+  const basePath = removeEndingSlash(base)
+
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -20,19 +26,20 @@ export const getLocaleRedirectHTML = (
   <script>
     const { hash, origin, pathname, search } = window.location;
     const routePath = pathname.slice(${base.length});
+    const basePath = ${serializeScriptValue(basePath)};
     const { languages } = window.navigator;
     const anchor = hash.slice(1);
     // normalize a lone "?" to an empty query (browsers already report "")
     const query = search === "?" ? "" : search;
 
-    const config = ${JSON.stringify(config)};
-    const availableLocales = ${JSON.stringify(availableLocales)};
+    const config = ${serializeScriptValue(config)};
+    const availableLocales = ${serializeScriptValue(availableLocales)};
     const defaultLocale = ${
       availableLocales.includes(defaultLocale)
-        ? JSON.stringify(defaultLocale)
+        ? serializeScriptValue(defaultLocale)
         : 'availableLocales[0]'
     };
-    const defaultBehavior = ${JSON.stringify(defaultBehavior)}
+    const defaultBehavior = ${serializeScriptValue(defaultBehavior)}
 
     let matchedLocalePath = null;
 
@@ -54,15 +61,11 @@ ${
           }
 
     // default link
-    const defaultLink = defaultLocale? \`\${origin}${removeEndingSlash(
-      base,
-    )}\${defaultLocale}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`: null;
+    const defaultLink = defaultLocale? \`\${origin}\${basePath}\${defaultLocale}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`: null;
 
     // a locale matches
     if (matchedLocalePath) {
-      const localeLink = \`\${origin}${removeEndingSlash(
-        base,
-      )}\${matchedLocalePath}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`;
+      const localeLink = \`\${origin}\${basePath}\${matchedLocalePath}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`;
 
       if (availableLocales.includes(matchedLocalePath)) {
         location.href = localeLink;
@@ -71,9 +74,7 @@ ${
       else {
         // locale homepage
         if (defaultBehavior === "homepage") {
-          location.href = \`\${origin}${removeEndingSlash(
-            base,
-          )}\${matchedLocalePath}\`;
+          location.href = \`\${origin}\${basePath}\${matchedLocalePath}\`;
         }
         // default locale page
         else if (defaultBehavior === "defaultLocale" && defaultLink) {
@@ -90,7 +91,7 @@ ${
       location.href = defaultLink;
     }
     else {
-      location.href = \`\${origin}${removeEndingSlash(base)}/404.html\`;
+      location.href = \`\${origin}\${basePath}/404.html\`;
     }
   </script>
 </head>
@@ -99,3 +100,4 @@ ${
 </body>
 </html>
 `
+}

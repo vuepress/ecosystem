@@ -11,6 +11,7 @@ import {
   h,
   nextTick,
   onMounted,
+  onUnmounted,
 } from 'vue'
 import { ClientOnly, useData } from 'vuepress/client'
 
@@ -52,6 +53,8 @@ export default defineComponent({
     const walineLocale = useLocale(walineLocales)
 
     let abort: (() => void) | null = null
+    let initId = 0
+    let isUnmounted = false
     const enableWaline = computed(() => Boolean(walineOptions.value.serverURL))
 
     const enablePageViews = computed(
@@ -77,12 +80,21 @@ export default defineComponent({
           enablePageViews.value,
         ],
         async () => {
+          initId += 1
+
+          const id = initId
+
           abort?.()
           abort = null
 
           if (enablePageViews.value) {
             await nextTick()
+
+            if (isUnmounted || id !== initId) return
+
             await wait(walineOptions.value.delay ?? 800)
+
+            if (isUnmounted || id !== initId) return
 
             abort = pageviewCount({
               serverURL: walineOptions.value.serverURL,
@@ -94,26 +106,34 @@ export default defineComponent({
       )
     })
 
+    onUnmounted(() => {
+      isUnmounted = true
+      initId += 1
+      abort?.()
+      abort = null
+    })
+
+    // The async component definition must be created once, otherwise every
+    // re-render produces a new component identity and remounts the waline
+    // instance, dropping whatever the user has typed.
+    const AsyncWaline = defineAsyncComponent({
+      loader: async () => {
+        const { Waline } = await import(
+          /* webpackChunkName: "waline" */ '@waline/client/component'
+        )
+
+        return (): VNode =>
+          h(ClientOnly, () => h(Waline, walineProps.value as WalineProps))
+      },
+      loadingComponent: LoadingIcon,
+    })
+
     return (): VNode | null =>
       enableWaline.value
         ? h(
             'div',
             { id: 'vp-comment-waline', class: 'waline-wrapper' },
-            h(
-              defineAsyncComponent({
-                loader: async () => {
-                  const { Waline } = await import(
-                    /* webpackChunkName: "waline" */ '@waline/client/component'
-                  )
-
-                  return (): VNode =>
-                    h(ClientOnly, () =>
-                      h(Waline, walineProps.value as WalineProps),
-                    )
-                },
-                loadingComponent: LoadingIcon,
-              }),
-            ),
+            h(AsyncWaline),
           )
         : null
   },
