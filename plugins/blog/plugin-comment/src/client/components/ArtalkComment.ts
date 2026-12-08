@@ -49,21 +49,34 @@ export default defineComponent({
     const artalkContainer = shallowRef<HTMLDivElement>()
 
     let artalk: Artalk | null = null
+    let initId = 0
+    let isUnmounted = false
 
     const enableArtalk = computed(() => isString(artalkOptions.value.server))
 
     const initArtalk = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return
 
+      initId += 1
+
+      const id = initId
+
+      artalk?.destroy()
+      artalk = null
+
       const [{ default: Artalk }] = await Promise.all([
         import(/* webpackChunkName: "artalk" */ 'artalk/dist/Artalk.mjs'),
         wait(artalkOptions.value.delay ?? 800),
       ])
 
+      if (isUnmounted || id !== initId) return
+
       loaded.value = true
       await nextTick()
 
-      artalk = Artalk.init({
+      if (isUnmounted || id !== initId) return
+
+      const instance = Artalk.init({
         preferRemoteConf: false,
         site: site.value.title,
         pageTitle: page.value.title,
@@ -73,9 +86,13 @@ export default defineComponent({
         darkMode: props.darkmode,
       })
 
+      artalk = instance
+
       if (artalkOptions.value.preferRemoteConf) {
-        artalk.on('mounted', () => {
-          artalk!.setDarkMode(props.darkmode)
+        instance.on('mounted', () => {
+          if (isUnmounted) return
+
+          instance.setDarkMode(props.darkmode)
         })
       }
     }
@@ -84,7 +101,6 @@ export default defineComponent({
       watchImmediate(
         () => artalkOptions.value,
         () => {
-          artalk?.destroy()
           void initArtalk()
         },
         { flush: 'post' },
@@ -113,7 +129,10 @@ export default defineComponent({
     })
 
     onUnmounted(() => {
+      isUnmounted = true
+      initId += 1
       artalk?.destroy()
+      artalk = null
     })
 
     return (): VNode | null =>

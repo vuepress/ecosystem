@@ -11,6 +11,7 @@ import {
   h,
   nextTick,
   onMounted,
+  onUnmounted,
 } from 'vue'
 import { ClientOnly, useData } from 'vuepress/client'
 
@@ -52,6 +53,8 @@ export default defineComponent({
     const walineLocale = useLocale(walineLocales)
 
     let abort: (() => void) | null = null
+    let initId = 0
+    let isUnmounted = false
     const enableWaline = computed(() => Boolean(walineOptions.value.serverURL))
 
     const enablePageViews = computed(
@@ -77,12 +80,21 @@ export default defineComponent({
           enablePageViews.value,
         ],
         async () => {
+          initId += 1
+
+          const id = initId
+
           abort?.()
           abort = null
 
           if (enablePageViews.value) {
             await nextTick()
+
+            if (isUnmounted || id !== initId) return
+
             await wait(walineOptions.value.delay ?? 800)
+
+            if (isUnmounted || id !== initId) return
 
             abort = pageviewCount({
               serverURL: walineOptions.value.serverURL,
@@ -92,6 +104,13 @@ export default defineComponent({
         },
         { flush: 'post' },
       )
+    })
+
+    onUnmounted(() => {
+      isUnmounted = true
+      initId += 1
+      abort?.()
+      abort = null
     })
 
     return (): VNode | null =>
