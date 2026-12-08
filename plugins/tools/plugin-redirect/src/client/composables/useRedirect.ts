@@ -113,6 +113,13 @@ export const useRedirect = (props: Props): Redirect => {
       showComponent.value = false
     })
 
+    // A language change can resolve to a locale that is not defined, in which
+    // case the target disappears. Hide the component immediately instead of
+    // leaving an empty shell until the auto close timer fires.
+    watch(redirectTarget, (target) => {
+      if (!target) showComponent.value = false
+    })
+
     if (
       redirectTarget.value &&
       !statusSessionStorage.value[routeLocale.value] &&

@@ -157,7 +157,7 @@ redirect({
 })
 ```
 
-Every key must be a locale path defined in the site's `locales` option. When the language switch prompt is enabled, a language mapped to an undefined path is skipped with a warning logged instead of switching.
+Every key must be a locale path defined in the site's `locales` option. When a language maps to an undefined path, the redirect is skipped with a warning logged instead.
 
 ### Redirecting Sites
 
