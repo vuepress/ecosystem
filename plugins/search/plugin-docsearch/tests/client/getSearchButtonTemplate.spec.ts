@@ -43,7 +43,8 @@ describe('search button template', () => {
   })
 
   it('should escape special characters in the button texts', () => {
-    const text = `Search <b>docs</b> & "quoted" 'text'`
+    // `&amp;` tells an escaped `&` from a bare one, which is decoded as-is
+    const text = `Search <b>docs</b> & "quoted" &amp; 'text'`
     const container = render({ buttonText: text, buttonAriaLabel: text })
     const button = getButton(container)
 
