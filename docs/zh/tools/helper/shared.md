@@ -93,6 +93,14 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 当 a 不是字符串时返回 `false`
 
+## HTML 相关 {#html-related}
+
+- `escapeHtmlText(x)`: 转义 HTML 文本内容中有特殊含义的字符。
+- `escapeHtmlAttribute(x)`: 转义用于双引号 HTML 属性中的 x。
+- `escapeJsonForScript(x)`: 转义要嵌入内联 `<script>` 的 JSON 字符串。
+- `serializeScriptString(x)`: 将 x 序列化为可安全嵌入内联 `<script>` 的 JavaScript 字符串字面量。
+- `stringifyVueProp(x)`: 将 x 序列化为可安全放入 Vue 组件单引号 HTML 属性中的 JSON 字符串。
+
 ## 对象相关 {#object-related}
 
 - `keys(x)`: 以数组形式返回对象 x 的键

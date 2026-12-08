@@ -1,4 +1,6 @@
-import { escapeHtmlAttribute, getRedirectScript } from '../utils/redirectUrl.js'
+import { escapeHtmlAttribute } from '@vuepress/helper'
+
+import { getRedirectScript } from '../utils/redirectUrl.js'
 
 export const getRedirectHTML = (redirectUrl: string): string => {
   const escapedUrl = escapeHtmlAttribute(redirectUrl)
