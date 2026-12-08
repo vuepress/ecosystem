@@ -1,30 +1,31 @@
 import {
   isLinkAbsolute,
+  isLinkWithProtocol,
   normalizePath,
   removeLeadingSlash,
 } from '@vuepress/helper'
 import type { App, Page } from 'vuepress/core'
 
 import type { RedirectPluginFrontmatter } from './types/index.js'
+import { getRedirectScript } from './utils/redirectUrl.js'
 
 export const handleRedirectTo = ({ frontmatter }: Page, app: App): void => {
   const { base } = app.siteData
   const { redirectTo } = frontmatter as RedirectPluginFrontmatter
 
   if (redirectTo) {
-    const redirectUrl = normalizePath(
-      isLinkAbsolute(redirectTo)
-        ? `${base}${removeLeadingSlash(redirectTo)}`
-        : redirectTo,
-    )
+    const redirectUrl = isLinkWithProtocol(redirectTo)
+      ? redirectTo
+      : normalizePath(
+          isLinkAbsolute(redirectTo)
+            ? `${base}${removeLeadingSlash(redirectTo)}`
+            : redirectTo,
+        )
 
     ;(frontmatter.head ??= []).unshift([
       'script',
       {},
-      `{\
-const anchor = window.location.hash.slice(1);\
-window.location.replace(\`${redirectUrl}\${anchor? \`#\${anchor}\`: ""}\`);\
-}`,
+      getRedirectScript(redirectUrl),
     ])
   }
 }

@@ -1,14 +1,18 @@
-export const getRedirectHTML = (redirectUrl: string): string => `<!doctype html>
+import { escapeHtmlAttribute, getRedirectScript } from '../utils/redirectUrl.js'
+
+export const getRedirectHTML = (redirectUrl: string): string => {
+  const escapedUrl = escapeHtmlAttribute(redirectUrl)
+
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url=${redirectUrl}">
-  <link rel="canonical" href="${redirectUrl}">
+  <meta http-equiv="refresh" content="0; url=${escapedUrl}">
+  <link rel="canonical" href="${escapedUrl}">
   <title>Redirecting...</title>
   <script>
-    const anchor = window.location.hash.slice(1);
-    window.location.replace(\`${redirectUrl}\${anchor? \`#\${anchor}\`: ""}\`);
+${getRedirectScript(redirectUrl)}
   </script>
 </head>
 <body>
@@ -16,3 +20,4 @@ export const getRedirectHTML = (redirectUrl: string): string => `<!doctype html>
 </body>
 </html>
 `
+}
