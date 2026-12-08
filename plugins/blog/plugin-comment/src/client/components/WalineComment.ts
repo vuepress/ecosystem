@@ -113,26 +113,27 @@ export default defineComponent({
       abort = null
     })
 
+    // The async component definition must be created once, otherwise every
+    // re-render produces a new component identity and remounts the waline
+    // instance, dropping whatever the user has typed.
+    const AsyncWaline = defineAsyncComponent({
+      loader: async () => {
+        const { Waline } = await import(
+          /* webpackChunkName: "waline" */ '@waline/client/component'
+        )
+
+        return (): VNode =>
+          h(ClientOnly, () => h(Waline, walineProps.value as WalineProps))
+      },
+      loadingComponent: LoadingIcon,
+    })
+
     return (): VNode | null =>
       enableWaline.value
         ? h(
             'div',
             { id: 'vp-comment-waline', class: 'waline-wrapper' },
-            h(
-              defineAsyncComponent({
-                loader: async () => {
-                  const { Waline } = await import(
-                    /* webpackChunkName: "waline" */ '@waline/client/component'
-                  )
-
-                  return (): VNode =>
-                    h(ClientOnly, () =>
-                      h(Waline, walineProps.value as WalineProps),
-                    )
-                },
-                loadingComponent: LoadingIcon,
-              }),
-            ),
+            h(AsyncWaline),
           )
         : null
   },
