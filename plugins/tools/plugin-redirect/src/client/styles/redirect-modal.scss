@@ -1,4 +1,4 @@
-.redirect-modal-mask {
+.vp-redirect-modal-mask {
   position: fixed;
   inset: 0;
   z-index: var(--redirect-z-index);
@@ -14,7 +14,7 @@
   }
 }
 
-.redirect-modal-wrapper {
+.vp-redirect-modal-wrapper {
   position: relative;
   z-index: 1500;
 
@@ -28,12 +28,12 @@
   box-shadow: 0 2px 6px 0 var(--redirect-c-shadow);
 }
 
-.redirect-modal-content p {
+.vp-redirect-modal-content p {
   margin-block: 0;
   line-height: 1.5;
 }
 
-.redirect-modal-hint {
+.vp-redirect-modal-hint {
   margin-block: 0.5rem;
   color: var(--vp-c-text-mute);
   font-size: 0.875rem;
@@ -105,7 +105,7 @@
   }
 }
 
-.redirect-modal-actions {
+.vp-redirect-modal-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -113,7 +113,7 @@
   // justify-content: space-around;
 }
 
-.redirect-modal-action {
+.vp-redirect-modal-action {
   flex: 1 1 0;
 
   margin: 0;

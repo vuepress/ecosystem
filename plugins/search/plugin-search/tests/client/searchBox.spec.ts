@@ -104,7 +104,9 @@ describe('search box', () => {
     await input.setValue('guide')
     await flushPromises()
 
-    const suggestions = wrapper.findAll('.suggestions .suggestion')
+    const suggestions = wrapper.findAll(
+      '.vp-search-bar-suggestions .vp-search-bar-suggestion',
+    )
 
     expect(suggestions).toHaveLength(1)
     expect(suggestions[0].text()).toContain('Guide')
@@ -119,10 +121,12 @@ describe('search box', () => {
     await input.setValue('getting')
     await flushPromises()
 
-    expect(wrapper.find('.suggestion .page-header').text()).toBe(
-      '> Getting Started',
-    )
-    expect(wrapper.find('.suggestion a').attributes('href')).toBe(
+    expect(
+      wrapper
+        .find('.vp-search-bar-suggestion .vp-search-bar-page-header')
+        .text(),
+    ).toBe('> Getting Started')
+    expect(wrapper.find('.vp-search-bar-suggestion a').attributes('href')).toBe(
       '/guide/#getting-started',
     )
   })
@@ -136,7 +140,7 @@ describe('search box', () => {
     await input.setValue('g')
     await flushPromises()
 
-    expect(wrapper.findAll('.suggestion')).toHaveLength(1)
+    expect(wrapper.findAll('.vp-search-bar-suggestion')).toHaveLength(1)
   })
 
   it('should hide the suggestions when the query does not match', async () => {
@@ -147,7 +151,7 @@ describe('search box', () => {
     await input.setValue('zzz')
     await flushPromises()
 
-    expect(wrapper.find('.suggestions').exists()).toBe(false)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(false)
   })
 
   it('should hide the suggestions when the input loses focus', async () => {
@@ -158,11 +162,11 @@ describe('search box', () => {
     await input.setValue('guide')
     await flushPromises()
 
-    expect(wrapper.find('.suggestions').exists()).toBe(true)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(true)
 
     await input.trigger('blur')
 
-    expect(wrapper.find('.suggestions').exists()).toBe(false)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(false)
   })
 
   it('should move the focus between the suggestions with the arrow keys', async () => {
@@ -175,7 +179,7 @@ describe('search box', () => {
 
     const getFocused = (): string =>
       wrapper
-        .findAll('.suggestion')
+        .findAll('.vp-search-bar-suggestion')
         .findIndex((item) => item.classes().includes('focus'))
         .toString()
 
@@ -214,7 +218,7 @@ describe('search box', () => {
 
     expect(client.router.currentRoute.value.path).toBe('/guide/')
     // the query is reset after the navigation
-    expect(wrapper.find('.suggestions').exists()).toBe(false)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(false)
   })
 
   it('should include the site base in the suggestion links', async () => {
@@ -232,7 +236,7 @@ describe('search box', () => {
     await input.setValue('getting')
     await flushPromises()
 
-    expect(wrapper.find('.suggestion a').attributes('href')).toBe(
+    expect(wrapper.find('.vp-search-bar-suggestion a').attributes('href')).toBe(
       '/base/guide/#getting-started',
     )
 
@@ -263,7 +267,7 @@ describe('search box', () => {
     await input.setValue('guide')
     await flushPromises()
 
-    expect(wrapper.findAll('.suggestion')).toHaveLength(1)
+    expect(wrapper.findAll('.vp-search-bar-suggestion')).toHaveLength(1)
 
     await input.trigger('keydown', { key: 'Enter' })
     await flushPromises()

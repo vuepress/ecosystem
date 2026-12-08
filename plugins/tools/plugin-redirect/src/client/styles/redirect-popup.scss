@@ -1,4 +1,4 @@
-.redirect-popup {
+.vp-redirect-popup {
   position: fixed;
   right: 5rem;
   bottom: 2.5rem;
@@ -11,7 +11,7 @@
   box-shadow: 0 2px 6px 0 var(--redirect-c-shadow);
 }
 
-.redirect-close-button {
+.vp-redirect-close-button {
   position: absolute;
   top: -0.75rem;
   right: -0.75rem;
@@ -33,13 +33,13 @@
   }
 }
 
-.redirect-close-icon {
+.vp-redirect-close-icon {
   overflow: visible;
   width: 100%;
   height: 100%;
 }
 
-.redirect-progress-ring {
+.vp-redirect-progress-ring {
   transition: stroke-dashoffset 0.05s linear;
 
   transform: rotate(-90deg);
@@ -49,7 +49,7 @@
   stroke-width: 2;
 }
 
-.redirect-popup-redirect-button {
+.vp-redirect-popup-redirect-button {
   display: block;
 
   width: 100%;
@@ -67,7 +67,7 @@
   }
 }
 
-.redirect-popup-hint {
+.vp-redirect-popup-hint {
   margin: 0.25rem 0.25rem 0;
   color: var(--vp-c-text-mute);
   font-size: 0.75rem;

@@ -12,8 +12,8 @@
   }
 }
 
-.sw-hint-popup,
-.sw-update-popup {
+.vp-pwa-hint-popup,
+.vp-pwa-update-popup {
   position: fixed;
   inset-inline-end: 1rem;
   bottom: 1rem;
@@ -36,7 +36,7 @@
     display: none;
   }
 
-  .icon-wrapper {
+  .vp-pwa-popup-icon {
     display: inline-block;
     vertical-align: middle;
 

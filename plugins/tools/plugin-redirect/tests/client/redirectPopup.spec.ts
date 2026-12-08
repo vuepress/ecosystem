@@ -103,15 +103,15 @@ describe('redirect popup', () => {
     await resetPopupState(['en-US', 'en'])
     const { wrapper } = await createPopup()
 
-    expect(wrapper.find('.redirect-popup').exists()).toBe(true)
-    expect(wrapper.find('.redirect-popup-redirect-button').text()).toBe(
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
+    expect(wrapper.find('.vp-redirect-popup-redirect-button').text()).toBe(
       'Switch to English',
     )
-    expect(wrapper.find('.redirect-popup-hint label').text()).toBe(
+    expect(wrapper.find('.vp-redirect-popup-hint label').text()).toBe(
       'Remember my choice',
     )
     expect(
-      wrapper.find('.redirect-close-button').attributes('aria-label'),
+      wrapper.find('.vp-redirect-close-button').attributes('aria-label'),
     ).toBe('取消')
   })
 
@@ -119,19 +119,19 @@ describe('redirect popup', () => {
     await resetPopupState(['zh-CN'])
     const { wrapper } = await createPopup()
 
-    expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
   })
 
   it('navigates to the target locale and remembers the choice on switch', async () => {
     await resetPopupState(['en-US', 'en'])
     const { client, wrapper } = await createPopup()
 
-    await wrapper.find('.redirect-popup-redirect-button').trigger('click')
+    await wrapper.find('.vp-redirect-popup-redirect-button').trigger('click')
     await flushPromises()
     await nextTick()
 
     expect(client.router.currentRoute.value.path).toBe('/')
-    expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
     expect(statusSessionStorage.value['/zh/']).toBe(true)
     expect(statusLocalStorage.value['/zh/']).toBeUndefined()
   })
@@ -140,10 +140,10 @@ describe('redirect popup', () => {
     await resetPopupState(['en-US', 'en'])
     const { wrapper } = await createPopup()
 
-    await wrapper.find('.redirect-close-button').trigger('click')
+    await wrapper.find('.vp-redirect-close-button').trigger('click')
     await nextTick()
 
-    expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
     expect(statusSessionStorage.value['/zh/']).toBe(true)
     expect(statusLocalStorage.value['/zh/']).toBeUndefined()
   })
@@ -153,7 +153,7 @@ describe('redirect popup', () => {
     const { wrapper } = await createPopup()
 
     await wrapper.find('input#remember-redirect').setValue(true)
-    await wrapper.find('.redirect-close-button').trigger('click')
+    await wrapper.find('.vp-redirect-close-button').trigger('click')
     await nextTick()
 
     expect(statusLocalStorage.value['/zh/']).toBe(true)

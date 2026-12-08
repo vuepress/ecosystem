@@ -68,7 +68,7 @@ export const PwaReadyPopup = defineComponent({
                 'button',
                 {
                   type: 'button',
-                  class: 'sw-update-popup',
+                  class: 'vp-pwa-update-popup',
                   tabindex: 0,
                   onClick: () => {
                     reload()
@@ -76,7 +76,7 @@ export const PwaReadyPopup = defineComponent({
                 },
                 [
                   locale.value.update,
-                  h('span', { class: 'icon-wrapper' }, h(UpdateIcon)),
+                  h('span', { class: 'vp-pwa-popup-icon' }, h(UpdateIcon)),
                 ],
               )
             : null),

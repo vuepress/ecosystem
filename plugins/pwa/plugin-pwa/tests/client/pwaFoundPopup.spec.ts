@@ -80,7 +80,7 @@ describe('the found update hint', () => {
       rootComponent: createPopupProbe(event),
     })
 
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(false)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(false)
 
     event.emit(
       'updatefound',
@@ -89,7 +89,7 @@ describe('the found update hint', () => {
     await flushPromises()
     await nextTick()
 
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(true)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(true)
     expect(wrapper.text()).toContain(locale.hint)
   })
 
@@ -115,7 +115,7 @@ describe('the found update hint', () => {
     )
     await flushPromises()
 
-    const button = wrapper.find('button.sw-hint-popup')
+    const button = wrapper.find('button.vp-pwa-hint-popup')
 
     expect(button.exists()).toBe(true)
 
@@ -132,6 +132,6 @@ describe('the found update hint', () => {
     for (const listener of controllerChangeListeners) listener()
 
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(false)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(false)
   })
 })

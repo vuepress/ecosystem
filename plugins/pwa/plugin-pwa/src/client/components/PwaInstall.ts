@@ -100,7 +100,7 @@ export const PwaInstall = defineComponent({
               'button',
               {
                 type: 'button',
-                class: 'modal-button',
+                class: 'vp-pwa-install-modal-button',
                 onClick: () => {
                   toggleIsOpen(true)
                 },

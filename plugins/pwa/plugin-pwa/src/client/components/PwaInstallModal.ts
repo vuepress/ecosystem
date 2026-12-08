@@ -16,7 +16,7 @@ interface InstallPromptEvent extends Event {
 }
 
 const scrollToLeft = (): void => {
-  const screenshotsDiv = document.querySelector('.screenshot')
+  const screenshotsDiv = document.querySelector('.vp-pwa-install-screenshot')
 
   if (screenshotsDiv) {
     screenshotsDiv.scrollBy({
@@ -28,7 +28,7 @@ const scrollToLeft = (): void => {
 }
 
 const scrollToRight = (): void => {
-  const screenshotsDiv = document.querySelector('.screenshot')
+  const screenshotsDiv = document.querySelector('.vp-pwa-install-screenshot')
 
   if (screenshotsDiv) {
     screenshotsDiv.scrollBy({
@@ -149,20 +149,20 @@ export const PwaInstallModal = defineComponent({
     return (): VNode =>
       h('div', { id: 'install-modal-wrapper' }, [
         h('div', {
-          class: 'background',
+          class: 'vp-pwa-install-background',
           onClick: () => {
             emit('close', false)
           },
         }),
 
-        h('div', { class: 'install-modal' }, [
-          h('div', { class: 'header' }, [
+        h('div', { class: 'vp-pwa-install-modal' }, [
+          h('div', { class: 'vp-pwa-install-header' }, [
             // close button
             h(
               'button',
               {
                 'type': 'button',
-                'class': 'close-button',
+                'class': 'vp-pwa-install-close-button',
                 'aria-label': locale.value.close,
                 'onClick': () => {
                   emit('close', false)
@@ -171,24 +171,24 @@ export const PwaInstallModal = defineComponent({
               h(CloseIcon),
             ),
 
-            h('div', { class: 'logo' }, [
+            h('div', { class: 'vp-pwa-install-logo' }, [
               manifest.value.icons
                 ? h('img', {
                     src: manifest.value.icons[0]?.src,
                     alt: 'App Logo',
                   })
                 : null,
-              h('div', { class: 'title' }, [
+              h('div', { class: 'vp-pwa-install-title' }, [
                 h('h1', manifest.value.short_name || manifest.value.name),
-                h('p', { class: 'desc' }, locale.value.explain),
+                h('p', { class: 'vp-pwa-install-desc' }, locale.value.explain),
               ]),
             ]),
           ]),
 
-          h('div', { class: 'content' }, [
-            h('div', { class: 'highlight' }, [
+          h('div', { class: 'vp-pwa-install-content' }, [
+            h('div', { class: 'vp-pwa-install-highlight' }, [
               manifest.value.features
-                ? h('div', { class: 'feature-wrapper' }, [
+                ? h('div', { class: 'vp-pwa-install-feature-wrapper' }, [
                     h('h3', locale.value.feature),
                     h(
                       'ul',
@@ -200,7 +200,7 @@ export const PwaInstallModal = defineComponent({
                 : null,
 
               manifest.value.screenshots
-                ? h('div', { class: 'screenshot-wrapper' }, [
+                ? h('div', { class: 'vp-pwa-install-screenshot-wrapper' }, [
                     h(
                       'button',
                       {
@@ -210,7 +210,7 @@ export const PwaInstallModal = defineComponent({
                       },
                       h(ArrowLeftIcon),
                     ),
-                    h('section', { class: 'screenshot' }, [
+                    h('section', { class: 'vp-pwa-install-screenshot' }, [
                       manifest.value.screenshots.map((screenshot) =>
                         h(
                           'div',
@@ -234,28 +234,36 @@ export const PwaInstallModal = defineComponent({
                 : null,
             ]),
 
-            h('div', { class: 'description' }, [
+            h('div', { class: 'vp-pwa-install-description' }, [
               h('h3', locale.value.desc),
               h('p', manifest.value.description),
             ]),
           ]),
 
           props.useHint
-            ? h('div', { class: 'ios-text', onClick: hint }, [
+            ? h('div', { class: 'vp-pwa-install-ios-text', onClick: hint }, [
                 h('p', locale.value.iOSInstall),
-                h('button', { type: 'button', class: 'success' }, 'Got it!'),
-              ])
-            : h('div', { class: 'button-wrapper' }, [
                 h(
                   'button',
-                  { type: 'button', class: 'install-button', onClick: install },
+                  { type: 'button', class: 'vp-pwa-install-success' },
+                  'Got it!',
+                ),
+              ])
+            : h('div', { class: 'vp-pwa-install-button-wrapper' }, [
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'vp-pwa-install-button',
+                    onClick: install,
+                  },
                   [locale.value.install, h('span', manifest.value.short_name)],
                 ),
                 h(
                   'button',
                   {
                     type: 'button',
-                    class: 'cancel-button',
+                    class: 'vp-pwa-install-cancel-button',
                     onClick: () => {
                       emit('close', false)
                     },

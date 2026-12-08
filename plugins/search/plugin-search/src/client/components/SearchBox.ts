@@ -86,7 +86,7 @@ export const SearchBox = defineComponent({
       h(
         'form',
         {
-          class: 'search-box',
+          class: 'vp-search-bar',
           role: 'search',
         },
         [
@@ -129,7 +129,7 @@ export const SearchBox = defineComponent({
             h(
               'ul',
               {
-                class: 'suggestions',
+                class: 'vp-search-bar-suggestions',
                 onMouseleave: () => {
                   focusIndex.value = -1
                 },
@@ -139,7 +139,7 @@ export const SearchBox = defineComponent({
                   'li',
                   {
                     class: [
-                      'suggestion',
+                      'vp-search-bar-suggestion',
                       {
                         focus: focusIndex.value === index,
                       },
@@ -163,12 +163,16 @@ export const SearchBox = defineComponent({
                       h(
                         'span',
                         {
-                          class: 'page-title',
+                          class: 'vp-search-bar-page-title',
                         },
                         title,
                       ),
                       header &&
-                        h('span', { class: 'page-header' }, `> ${header}`),
+                        h(
+                          'span',
+                          { class: 'vp-search-bar-page-header' },
+                          `> ${header}`,
+                        ),
                     ],
                   ),
                 ),
