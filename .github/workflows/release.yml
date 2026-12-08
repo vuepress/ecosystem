@@ -49,6 +49,14 @@ jobs:
           echo "You are not allowed to push new release."
           exit 1
 
+      # `publish_only` skips `lerna version`, whose `allowBranch` guard is the
+      # only branch check in the publish flow, so the branch is checked here.
+      - name: Check publish-only runs on main
+        if: ${{ inputs.publish_only == true && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Publish only is restricted to the main branch, got '${{ github.ref }}'."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -112,9 +120,15 @@ jobs:
         if: ${{ inputs.dryrun != true }}
         run: pnpm exec unrun scripts/syncNpmmirror.ts
 
+  # The ecosystem docs may only be deployed from a release that actually
+  # succeeded, and never from a dry run or an unauthorized operator, otherwise a
+  # stale snapshot would be force-pushed to the `netlify` branch.
   deploy-docs:
     name: Deploy ecosystem docs to Netlify
     runs-on: ubuntu-latest
+    needs:
+      - release
+    if: ${{ github.actor == 'Mister-Hope' && inputs.dryrun != true }}
     timeout-minutes: 30
     steps:
       - name: Checkout
