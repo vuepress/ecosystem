@@ -15,8 +15,11 @@ export const getDate = (input: unknown): Date | null => {
   // A Date instance is returned as-is, so its milliseconds are kept
   if (input instanceof Date) return Number.isNaN(input.getTime()) ? null : input
 
-  if (typeof input === 'number')
-    return Number.isFinite(input) ? new Date(input) : null
+  if (typeof input === 'number') {
+    const date = new Date(input)
+
+    return Number.isNaN(date.getTime()) ? null : date
+  }
 
   if (typeof input === 'string') {
     const date = new Date(input)

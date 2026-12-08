@@ -145,7 +145,7 @@ Return `false` if `a` is not a string.
 
 ## Date Related
 
-- `getDate(x)`: Convert input `x` to a date. It can support `Date`, timestamp, and date string. The support range of date string depends on the `Date.parse` support range of the environment. Return `null` when it cannot be converted to a date.
+- `getDate(x)`: Convert input `x` to a date. It can support `Date`, timestamp, and date string. The support range of date string depends on the `Date.parse` support range of the environment. Return `null` when it cannot be converted to a date, including timestamps outside the range a `Date` can represent.
 
   ::: details Example
 
@@ -156,7 +156,7 @@ Return `false` if `a` is not a string.
   getDate('2021/01/01') // a Date object represents 2021-01-01 (might be null in some browsers)
   getDate('invalid date') // null
   getDate(undefined) // null
-  getDate(-32) // null
+  getDate(8.64e15 + 1) // null
   ```
 
   :::
@@ -173,7 +173,7 @@ Return `false` if `a` is not a string.
     '2023/01/01',
     'invalid date',
     undefined,
-    -32,
+    8.64e15 + 1,
   ]
 
   arr.sort(dateSorter)
@@ -183,8 +183,8 @@ Return `false` if `a` is not a string.
   //   1609459200000,
   //   '2020-01-01',
   //   'invalid date',
+  //   8.64e15 + 1,
   //   undefined,
-  //   -32,
   // ]
   ```
 
