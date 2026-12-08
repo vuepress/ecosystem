@@ -33,7 +33,27 @@ export const isMatchUrl = (find: RegExp | string, url: string): boolean => {
   return find.test(url)
 }
 
-const cache = new Map<string, string>()
+/**
+ * Resolved urls, partitioned by the replacement rules reference so that
+ * different rule sets never read each other's results.
+ *
+ * A rules array is treated as immutable once created, which holds for every
+ * array returned by `normalizeRules`.
+ */
+const cache = new WeakMap<ReplacementRule[], Map<string, string | undefined>>()
+
+const getRulesCache = (
+  rules: ReplacementRule[],
+): Map<string, string | undefined> => {
+  let rulesCache = cache.get(rules)
+
+  if (!rulesCache) {
+    rulesCache = new Map()
+    cache.set(rules, rulesCache)
+  }
+
+  return rulesCache
+}
 
 /**
  * Replace asset with rules
@@ -54,7 +74,11 @@ export const replacementAssetWithRules = (
   rules: ReplacementRule[],
   url: string,
 ): string | void => {
-  if (cache.has(url)) return cache.get(url)
+  // the miss is cached as well: every candidate url of every transformed file
+  // runs through the rules, and most candidates match none of them
+  const rulesCache = getRulesCache(rules)
+
+  if (rulesCache.has(url)) return rulesCache.get(url)
 
   for (const { find, replacement } of rules) {
     if (find && isMatchUrl(find, url)) {
@@ -65,11 +89,13 @@ export const replacementAssetWithRules = (
 
       /* istanbul ignore if -- @preserve */
       if (replaced) {
-        cache.set(url, replaced)
+        rulesCache.set(url, replaced)
         return replaced
       }
     }
   }
+
+  rulesCache.set(url, undefined)
 }
 
 const ESCAPED_DOUBLE_QUOTE = String.raw`\"`
