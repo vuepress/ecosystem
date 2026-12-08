@@ -188,12 +188,12 @@ describe('redirect popup', () => {
       await resetPopupState(['en-US', 'en'])
       const { wrapper } = await createPopup()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
 
       vi.advanceTimersByTime(AUTO_CLOSE_DELAY)
       await nextTick()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
     } finally {
       withFakeTimers.restore()
     }
@@ -206,13 +206,15 @@ describe('redirect popup', () => {
       await resetPopupState(['en-US', 'en'])
       const { client, wrapper } = await createPopup()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
 
       vi.advanceTimersByTime(1000)
       await nextTick()
 
       const dashOffset = Number(
-        wrapper.find('.redirect-progress-ring').attributes('stroke-dashoffset'),
+        wrapper
+          .find('.vp-redirect-progress-ring')
+          .attributes('stroke-dashoffset'),
       )
 
       expect(dashOffset).toBeGreaterThan(0)
