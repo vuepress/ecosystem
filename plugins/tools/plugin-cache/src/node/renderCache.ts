@@ -265,6 +265,21 @@ const cloneCachedValue = (value: unknown): unknown => {
   }
 }
 
+/*
+ * The env cannot be stored as it is: `page.headers`, `page.deps`,
+ * `page.links`, `page.sfcBlocks` and `page.frontmatter` are the containers of
+ * the env, and plugins keep appending to them after the render, for example
+ * `page.frontmatter.head` in plugin-feed and plugin-seo. Those appends belong
+ * to the page rather than to the render result, so every container is
+ * snapshotted right after the render: the memory cache would otherwise replay
+ * the appends on every hit, and the asynchronous filesystem write would bake
+ * them into the cache file.
+ */
+const snapshotEnv = (env: MarkdownEnv): MarkdownEnv =>
+  Object.fromEntries(
+    Object.entries(env).map(([name, value]) => [name, cloneCachedValue(value)]),
+  ) as MarkdownEnv
+
 export const restoreCachedEnv = (
   env: MarkdownEnv,
   cachedEnv: MarkdownEnv,
@@ -370,22 +385,7 @@ export const renderCacheWithMemory = async (
 
     const content = rawRender(input, env)
 
-    /*
-     * The env cannot be stored as it is: `page.headers`, `page.deps`,
-     * `page.links`, `page.sfcBlocks` and `page.frontmatter` are the containers
-     * of the env, and plugins keep appending to them after the render, for
-     * example `page.frontmatter.head` in plugin-feed and plugin-seo. Those
-     * appends belong to the page, not to the render result: storing the
-     * references would let every hit replay them, while the filesystem cache is
-     * protected by its JSON round trip. A snapshot of every container keeps a
-     * hit in sync with a cold render and keeps both caches equivalent.
-     */
-    const snapshot = Object.fromEntries(
-      Object.entries(env).map(([name, value]) => [
-        name,
-        cloneCachedValue(value),
-      ]),
-    ) as MarkdownEnv
+    const snapshot = snapshotEnv(env)
 
     metadata[filepath] = key
     cache[filepath] = { content, env: snapshot }
@@ -396,6 +396,26 @@ export const renderCacheWithMemory = async (
   }
 
   return { flush, prune }
+}
+
+/*
+ * Read the cache entry of a page. A missing or unreadable file clears the
+ * recorded key, so that the page is rendered again instead of being treated as
+ * a hit that restores nothing.
+ */
+const readCacheEntry = (
+  cacheDir: string,
+  filepath: string,
+  key: string,
+  metadata: Metadata,
+): CacheData | null => {
+  if (metadata[filepath] !== key) return null
+
+  const cached = readJSONSync<CacheData>(`${cacheDir}/${hash(filepath)}`)
+
+  if (!cached) metadata[filepath] = ''
+
+  return cached
 }
 
 export const renderCacheWithFilesystem = async (
@@ -445,10 +465,9 @@ export const renderCacheWithFilesystem = async (
   }
 
   const writeMetadata = (): void => {
-    if (timer) {
-      clearTimeout(timer)
-      timer = null
-    }
+    if (timer) clearTimeout(timer)
+
+    timer = null
 
     void writeCacheFile(metaFilepath, metadata)
   }
@@ -519,14 +538,13 @@ export const renderCacheWithFilesystem = async (
 
     const filename = hash(filepath)
 
-    if (metadata[filepath] === key) {
-      const cached = readJSONSync<CacheData>(`${cacheDir}/${filename}`)
-      if (cached) {
-        restoreCachedEnv(env, cached.env)
-        return cached.content
-      }
-      metadata[filepath] = ''
+    const cached = readCacheEntry(cacheDir, filepath, key, metadata)
+
+    if (cached) {
+      restoreCachedEnv(env, cached.env)
+      return cached.content
     }
+
     const start = performance.now()
     const content = rawRender(input, env)
 
@@ -535,16 +553,24 @@ export const renderCacheWithFilesystem = async (
      * render operations with low overhead, caching is not performed.
      */
     if (performance.now() - start > speed) {
+      // The write is asynchronous, snapshot the env before the render returns
+      // so that the appends of the page are not baked into the cache file.
+      const snapshot = snapshotEnv(env)
+
       /*
        * The key is only recorded once the page is written, so that a page whose
        * env cannot be serialized is rendered again instead of pointing at a
        * file that does not exist.
        */
       track(
-        writeCacheFile(`${cacheDir}/${filename}`, { content, env }, () => {
-          metadata[filepath] = key
-          updateMetadata()
-        }),
+        writeCacheFile(
+          `${cacheDir}/${filename}`,
+          { content, env: snapshot },
+          () => {
+            metadata[filepath] = key
+            updateMetadata()
+          },
+        ),
       )
     }
     return content

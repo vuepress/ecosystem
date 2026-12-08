@@ -7,7 +7,10 @@ import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
 import { fs, hash } from 'vuepress/utils'
 
 import { highlightCache } from '../../src/node/highlightCache.js'
-import type { RenderCacheController } from '../../src/node/renderCache.js'
+import type {
+  CacheData,
+  RenderCacheController,
+} from '../../src/node/renderCache.js'
 import {
   renderCacheWithFilesystem,
   renderCacheWithMemory,
@@ -1027,6 +1030,94 @@ describe(renderCacheWithFilesystem, () => {
       })
 
       expect(secondCalls).toBe(1)
+    } finally {
+      await flushCaches(caches)
+      app.cleanup()
+    }
+  })
+
+  it('should snapshot the env of the cached page when it is rendered', async () => {
+    const app = await createTestApp()
+    const cacheDir = app.dir.cache(CACHE_DIR)
+
+    await fs.ensureDir(cacheDir)
+
+    const caches: (RenderCacheController | null)[] = []
+
+    try {
+      const md = {
+        render: (_input: string, env: MarkdownEnv = {}): string => {
+          busyWait(20)
+          // simulate the markdown render: parse the file frontmatter into env
+          // and stash the derived fields
+          env.frontmatter = {
+            ...env.frontmatter,
+            head: [['meta', { name: 'description' }]],
+          }
+          env.headers = [
+            { level: 1, title: 'A', slug: 'a', link: '#a', children: [] },
+          ]
+
+          return '<p>slow</p>'
+        },
+      } as unknown as Markdown
+
+      caches.push(await renderCacheWithFilesystem(md, app))
+
+      const firstEnv: MarkdownEnv = {
+        filePathRelative: 'a.md',
+        frontmatter: {},
+      }
+
+      expect(md.render('# hi', firstEnv)).toBe('<p>slow</p>')
+
+      // a plugin appends to the page after `md.render` returns, see
+      // plugin-feed and plugin-seo
+      ;(firstEnv.frontmatter as unknown as { head: unknown[] }).head.push([
+        'meta',
+        { name: 'og:title' },
+      ])
+      firstEnv.headers?.push({
+        level: 2,
+        title: 'B',
+        slug: 'b',
+        link: '#b',
+        children: [],
+      })
+
+      await caches[0]!.flush()
+
+      const cached = (await fs.readJSON(
+        `${cacheDir}/${hash('a.md')}`,
+        'utf-8',
+      )) as CacheData
+
+      // the cache stores the render result, the values appended to the page
+      // afterwards must not be baked into it
+      expect(cached.env.frontmatter?.head).toStrictEqual([
+        ['meta', { name: 'description' }],
+      ])
+      expect(cached.env.headers).toHaveLength(1)
+
+      // a later run restores the render result instead of the page appends
+      let secondCalls = 0
+      const secondMd = createCountedMarkdown(() => {
+        secondCalls += 1
+      }, '<p>slow</p>')
+
+      caches.push(await renderCacheWithFilesystem(secondMd, app))
+
+      const secondEnv: MarkdownEnv = {
+        filePathRelative: 'a.md',
+        frontmatter: {},
+      }
+
+      expect(secondMd.render('# hi', secondEnv)).toBe('<p>slow</p>')
+      expect(secondCalls).toBe(0)
+      expect(secondEnv.frontmatter?.head).toStrictEqual([
+        ['meta', { name: 'description' }],
+      ])
+      expect(secondEnv.headers).toHaveLength(1)
     } finally {
       await flushCaches(caches)
       app.cleanup()
