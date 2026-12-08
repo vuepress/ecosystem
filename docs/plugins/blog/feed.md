@@ -39,7 +39,7 @@ The `hostname` option is required, as the feed links are generated from it.
 
 Atom and RSS feeds include XSL templates, so they are rendered as human-readable HTML when opened in a browser. See the [Atom](/atom.xml) and [RSS](/rss.xml) feeds of this site for a live example.
 
-To preview feeds in the development server, set `devServer: true`, and configure `devHostname` if your local address differs from the default `http://localhost:{port}`.
+To preview feeds in the development server, set `devServer: true`, and configure `devHostname` if your local address differs from the default `http://localhost:{port}`. Feeds are regenerated on each request, so page changes are reflected after refreshing.
 
 ### Channel Metadata
 
