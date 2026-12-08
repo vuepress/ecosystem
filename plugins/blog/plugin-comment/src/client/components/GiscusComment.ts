@@ -9,7 +9,7 @@ import type {
   GiscusRepo,
   GiscusTheme,
 } from '../../shared/index.js'
-import { useGiscusOptions } from '../helpers/index.js'
+import { resolveCommentLanguage, useGiscusOptions } from '../helpers/index.js'
 
 import '../styles/giscus.scss'
 
@@ -112,16 +112,14 @@ export default defineComponent({
 
     const loaded = ref(false)
 
-    const giscusLang = computed(() => {
-      if (SUPPORTED_LANGUAGES.includes(lang.value as GiscusLang))
-        return lang.value
-
-      const shortCode = lang.value.split('-')[0] as GiscusLang
-
-      if (SUPPORTED_LANGUAGES.includes(shortCode)) return shortCode
-
-      return 'en'
-    })
+    const giscusLang = computed(() =>
+      resolveCommentLanguage(lang.value, {
+        fallbackLanguage: 'en',
+        simplifiedChineseLanguage: 'zh-CN',
+        supportedLanguages: SUPPORTED_LANGUAGES,
+        traditionalChineseLanguage: 'zh-TW',
+      }),
+    )
 
     const config = computed(
       () =>

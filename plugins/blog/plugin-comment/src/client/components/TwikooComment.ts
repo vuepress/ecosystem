@@ -4,7 +4,17 @@ import type { VNode } from 'vue'
 import { computed, defineComponent, h, nextTick, onMounted, ref } from 'vue'
 import { useLang } from 'vuepress/client'
 
-import { useTwikooOptions } from '../helpers/index.js'
+import { resolveCommentLanguage, useTwikooOptions } from '../helpers/index.js'
+
+const TWIKOO_LANGUAGES = ['zh-CN', 'zh-HK', 'zh-TW', 'en'] as const
+
+const resolveTwikooLang = (lang: string): string =>
+  resolveCommentLanguage(lang, {
+    fallbackLanguage: 'en',
+    simplifiedChineseLanguage: 'zh-CN',
+    supportedLanguages: TWIKOO_LANGUAGES,
+    traditionalChineseLanguage: 'zh-TW',
+  })
 
 export default defineComponent({
   name: 'TwikooComment',
@@ -42,7 +52,7 @@ export default defineComponent({
       await nextTick()
 
       await init({
-        lang: lang.value === 'zh-CN' ? 'zh-CN' : 'en',
+        lang: resolveTwikooLang(lang.value),
         path: props.identifier,
         ...twikooOptions.value,
         el: '#twikoo-comment',
