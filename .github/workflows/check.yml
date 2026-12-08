@@ -40,6 +40,22 @@ jobs:
       - name: Build source files
         run: pnpm run bundle
 
+      # The suite runs with coverage so that the thresholds in `vitest.config.ts`
+      # gate a pull request as well, instead of turning `main` red only after the
+      # merge. It runs before the lint and docs steps, so that a failure there
+      # cannot suppress the coverage report of a commit.
+      - name: Unit Test
+        run: pnpm run test:cov
+
+      # A pull request reports the coverage in its job log only: the token of a
+      # fork cannot post to Coveralls. Pushes to `main` and manual runs upload
+      # it, so the report of a commit can be refreshed on demand.
+      - name: Coveralls
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Linter Test
         run: pnpm run lint:check
 
@@ -48,6 +64,3 @@ jobs:
           pnpm run --filter @vuepress/ecosystem-docs docs:build
           pnpm run --filter @vuepress/ecosystem-docs docs:build-webpack
           pnpm run --filter @vuepress/ecosystem-docs docs:build-rspack
-
-      - name: Unit Test
-        run: pnpm run test:unit

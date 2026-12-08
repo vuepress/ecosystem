@@ -30,6 +30,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 | --------------------- | ------------------------------------------------------------- |
 | `pnpm run bundle`     | Build every package with `tsdown` (required before e2e tests) |
 | `pnpm run test:unit`  | Run Vitest unit tests                                         |
+| `pnpm run test:cov`   | Run Vitest unit tests with coverage (enforces the thresholds) |
 | `pnpm run test:e2e`   | Run Playwright e2e tests                                      |
 | `pnpm run test`       | Run `test:unit` + `test:e2e`                                  |
 | `pnpm run lint`       | OxLint + Oxfmt + Stylelint (auto-fix)                         |
@@ -360,14 +361,13 @@ An unquoted value ends at the first whitespace, so values containing spaces must
 
 The following table covers the PR / build / release workflows. The repo also has issue-triage automation (`issue-commented.yml`, `issue-daily.yml`, `issue-labeled.yml`) which are not relevant to code changes.
 
-| Workflow       | Trigger                                 | What it does                                                                     |
-| -------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `check.yml`    | PR / push to `main` / manual            | Lint (type-aware OxLint, Stylelint, Oxfmt), docs builds (3 bundlers), unit tests |
-| `e2e.yml`      | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                         |
-| `coverage.yml` | Push to `main` / manual                 | Code coverage report (Coveralls)                                                 |
-| `docs.yml`     | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`   |
-| `codeql.yml`   | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                            |
-| `release.yml`  | Manual                                  | Node 22/26 e2e, then publishes and deploys the docs                              |
+| Workflow      | Trigger                                 | What it does                                                                                                           |
+| ------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `check.yml`   | PR / push to `main` / manual            | Lint (type-aware OxLint, Stylelint, Oxfmt), docs builds (3 bundlers), unit tests with coverage (Coveralls unless a PR) |
+| `e2e.yml`     | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                                                               |
+| `docs.yml`    | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`                                         |
+| `codeql.yml`  | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                                                                  |
+| `release.yml` | Manual                                  | Node 22/26 e2e, then publishes and deploys the docs                                                                    |
 
 Rules that keep the queue short:
 
