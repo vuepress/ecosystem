@@ -74,24 +74,25 @@ export const VPTabs = defineComponent({
     const activeIndex = ref(props.active)
 
     // Refs of the tab buttons
-    const tabRefs = shallowRef<HTMLUListElement[]>([])
+    const tabRefs = shallowRef<HTMLButtonElement[]>([])
 
     // Update store
     const updateStore = (): void => {
-      if (props.tabId)
-        tabStore.value[props.tabId] = props.data[activeIndex.value].id
+      const currentTab = props.data[activeIndex.value]
+
+      if (props.tabId && currentTab) tabStore.value[props.tabId] = currentTab.id
     }
 
     // Activate next tab
     const activateNext = (index = activeIndex.value): void => {
-      activeIndex.value = index < tabRefs.value.length - 1 ? index + 1 : 0
-      tabRefs.value[activeIndex.value].focus()
+      activeIndex.value = index < props.data.length - 1 ? index + 1 : 0
+      tabRefs.value[activeIndex.value]?.focus()
     }
 
     // Activate previous tab
     const activatePrev = (index = activeIndex.value): void => {
-      activeIndex.value = index > 0 ? index - 1 : tabRefs.value.length - 1
-      tabRefs.value[activeIndex.value].focus()
+      activeIndex.value = index > 0 ? index - 1 : props.data.length - 1
+      tabRefs.value[activeIndex.value]?.focus()
     }
 
     // Handle keyboard event
@@ -105,6 +106,8 @@ export const VPTabs = defineComponent({
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
         activatePrev()
+      } else {
+        return
       }
 
       updateStore()
@@ -152,7 +155,7 @@ export const VPTabs = defineComponent({
                     'type': 'button',
                     'ref': (element) => {
                       if (element)
-                        tabRefs.value[index] = element as HTMLUListElement
+                        tabRefs.value[index] = element as HTMLButtonElement
                     },
                     'class': ['vp-tab-nav', { active: isActive }],
                     'role': 'tab',
