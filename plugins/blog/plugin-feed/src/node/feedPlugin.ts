@@ -1,10 +1,11 @@
-import { customizeDevServer, values } from '@vuepress/helper'
+import { customizeDevServer, entries, values } from '@vuepress/helper'
 import type { PluginFunction, PluginObject } from 'vuepress/core'
 import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
 import { colors } from 'vuepress/utils'
 
 import type { FeedPluginOptions } from '../typings/index.js'
 import { addFeedLinks } from './addFeedLinks.js'
+import { getFeedFilenames } from './getFeedFilenames.js'
 import { getFeedFiles } from './getFeedFiles.js'
 import { getFeedOptions } from './getFeedOptions.js'
 import { getAtomTemplates, getRSSTemplates } from './getTemplates.js'
@@ -84,22 +85,73 @@ export const feedPlugin =
       },
 
       extendsBundlerOptions: async (config) => {
-        if (options.devServer) {
-          ;[
-            ...getFeedFiles(app, feedOptions, hostname),
-            ...(await getAtomTemplates(feedOptions)),
-            ...(await getRSSTemplates(feedOptions)),
-          ].forEach(([path, content, contentType]) => {
+        if (!options.devServer) return
+
+        const templates = [
+          ...(await getAtomTemplates(feedOptions)),
+          ...(await getRSSTemplates(feedOptions)),
+        ]
+
+        // templates do not depend on pages, so they can be served directly
+        for (const [path, content] of templates) {
+          customizeDevServer(config, app, {
+            path,
+            response: (_req, res) => {
+              res.setHeader('Content-Type', 'application/xml')
+
+              return Promise.resolve(content)
+            },
+            errMsg: 'Unexpected feed generation error',
+          })
+        }
+
+        // feeds depend on pages, so they are generated on every request to
+        // include pages created or updated after the bundler setup
+        for (const [localePath, localeOptions] of entries(feedOptions)) {
+          const { atomOutputFilename, jsonOutputFilename, rssOutputFilename } =
+            getFeedFilenames(localeOptions, localePath)
+          const feedFiles: [path: string, format: 'atom' | 'json' | 'rss'][] =
+            []
+
+          if (localeOptions.atom) feedFiles.push([atomOutputFilename, 'atom'])
+          if (localeOptions.json) feedFiles.push([jsonOutputFilename, 'json'])
+          if (localeOptions.rss) feedFiles.push([rssOutputFilename, 'rss'])
+
+          for (const [path, format] of feedFiles) {
             customizeDevServer(config, app, {
               path,
-              response: (_res, req) => {
-                if (contentType) req.setHeader('Content-Type', contentType)
+              // generate inside a promise so that synchronous errors are
+              // caught by `customizeDevServer`
+              response: (_req, res) =>
+                Promise.resolve().then(() => {
+                  const [feedFile] = getFeedFiles(
+                    app,
+                    {
+                      [localePath]: {
+                        ...localeOptions,
+                        atom: format === 'atom',
+                        json: format === 'json',
+                        rss: format === 'rss',
+                      },
+                    },
+                    hostname,
+                  )
 
-                return Promise.resolve(content)
-              },
+                  if (!feedFile)
+                    throw new Error(`Feed file ${path} is not generated`)
+
+                  const [, content, contentType] = feedFile
+
+                  if (!contentType)
+                    throw new Error(`Feed file ${path} has no content type`)
+
+                  res.setHeader('Content-Type', contentType)
+
+                  return content
+                }),
               errMsg: 'Unexpected feed generation error',
             })
-          })
+          }
         }
       },
 

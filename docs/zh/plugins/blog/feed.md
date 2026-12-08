@@ -39,7 +39,7 @@ export default {
 
 Atom 和 RSS Feed 内置了 XSL 模板，因此在浏览器中打开时会渲染为易于阅读的 HTML 页面。你可以查看本站的 [Atom](/zh/atom.xml) 和 [RSS](/zh/rss.xml) Feed 作为示例。
 
-如果你希望在开发服务器中预览 Feed，请设置 `devServer: true`；如果你的本地地址不是默认的 `http://localhost:{port}`，还需要配置 `devHostname`。
+如果你希望在开发服务器中预览 Feed，请设置 `devServer: true`；如果你的本地地址不是默认的 `http://localhost:{port}`，还需要配置 `devHostname`。Feed 会在每次请求时重新生成，因此刷新后即可看到页面变更。
 
 ### 频道信息 {#channel-metadata}
 

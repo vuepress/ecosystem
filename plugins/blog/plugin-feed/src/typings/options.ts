@@ -481,12 +481,12 @@ export interface FeedPluginOptions extends BaseFeedPluginOptions {
   /**
    * Whether enabled in devServer
    *
-   * For performance reasons, we do not provide hot reload. Reboot your
-   * devServer to sync your changes.
+   * The feeds are generated from the current pages on each request, so page
+   * changes are reflected after refreshing.
    *
    * 是否在开发服务器中启用
    *
-   * 由于性能原因，我们不提供热更新。重启开发服务器以同步你的变更。
+   * Feed 会在每次请求时根据当前页面生成，因此刷新后即可看到页面变更。
    *
    * @default false
    */
