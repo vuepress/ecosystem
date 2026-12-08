@@ -3,22 +3,31 @@ import { isLinkAbsolute } from '@vuepress/helper'
 import type { AppManifest } from '../shared/index.js'
 import type { PwaPluginOptions } from './options.js'
 
-const appendBaseToLink = (base: string, link: string): string =>
-  isLinkAbsolute(link) ? link.replace(/^\//u, base) : link
+const appendBaseToLink = (base: string, link: string): string => {
+  if (!isLinkAbsolute(link) || base === '/') return link
+
+  // Keep the helper idempotent: a link that already carries the base must not
+  // be prefixed again.
+  if (link.startsWith(base)) return link
+
+  return link.replace(/^\//u, base)
+}
 
 export const appendBaseToManifest = (
   base: string,
   manifest: AppManifest,
 ): AppManifest => {
+  const result: AppManifest = { ...manifest }
+
   if (manifest.icons) {
-    manifest.icons = manifest.icons.map((icon) => ({
+    result.icons = manifest.icons.map((icon) => ({
       ...icon,
       src: appendBaseToLink(base, icon.src),
     }))
   }
 
   if (manifest.shortcuts) {
-    manifest.shortcuts = manifest.shortcuts.map((shortcut) => ({
+    result.shortcuts = manifest.shortcuts.map((shortcut) => ({
       ...shortcut,
       icons:
         shortcut.icons?.map((icon) => ({
@@ -30,26 +39,35 @@ export const appendBaseToManifest = (
   }
 
   if (manifest.screenshots) {
-    manifest.screenshots = manifest.screenshots.map((screenshot) => ({
+    result.screenshots = manifest.screenshots.map((screenshot) => ({
       ...screenshot,
       src: appendBaseToLink(base, screenshot.src),
     }))
   }
 
-  return manifest
+  return result
 }
 
-export const appendBase = (base: string, options: PwaPluginOptions): void => {
-  if (options.favicon) options.favicon = appendBaseToLink(base, options.favicon)
+export const appendBase = (
+  base: string,
+  options: PwaPluginOptions,
+): PwaPluginOptions => {
+  const result: PwaPluginOptions = { ...options }
+
+  if (options.favicon) result.favicon = appendBaseToLink(base, options.favicon)
 
   if (options.apple) {
-    if (options.apple.icon)
-      options.apple.icon = appendBaseToLink(base, options.apple.icon)
+    const apple = { ...options.apple }
 
-    if (options.apple.maskIcon)
-      options.apple.maskIcon = appendBaseToLink(base, options.apple.maskIcon)
+    if (apple.icon) apple.icon = appendBaseToLink(base, apple.icon)
+
+    if (apple.maskIcon) apple.maskIcon = appendBaseToLink(base, apple.maskIcon)
+
+    result.apple = apple
   }
 
   if (options.manifest)
-    options.manifest = appendBaseToManifest(base, options.manifest)
+    result.manifest = appendBaseToManifest(base, options.manifest)
+
+  return result
 }

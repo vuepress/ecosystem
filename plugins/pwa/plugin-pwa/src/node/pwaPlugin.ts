@@ -45,7 +45,9 @@ export const pwaPlugin =
     const { shouldPrefetch } = app.options
     const { base } = app.siteData
 
-    if (options.appendBase) appendBase(base, options)
+    const resolvedOptions = options.appendBase
+      ? appendBase(base, options)
+      : options
 
     if (shouldPrefetch !== false) {
       logger.warn(
@@ -53,7 +55,7 @@ export const pwaPlugin =
       )
     }
 
-    injectLinksToHead(app, options)
+    injectLinksToHead(app, resolvedOptions)
 
     return {
       name: PLUGIN_NAME,
@@ -70,17 +72,17 @@ export const pwaPlugin =
           response: async (_, response) => {
             response.setHeader('Content-Type', 'application/manifest+json')
 
-            return JSON.stringify(await getManifest(app, options))
+            return JSON.stringify(await getManifest(app, resolvedOptions))
           },
           errMsg: 'Unexpected manifest generation error',
         })
       },
 
       onGenerated: async () => {
-        await generateManifest(app, options)
-        await generateServiceWorker(app, options)
+        await generateManifest(app, resolvedOptions)
+        await generateServiceWorker(app, resolvedOptions)
       },
 
-      clientConfigFile: () => prepareClientConfigFile(app, options),
+      clientConfigFile: () => prepareClientConfigFile(app, resolvedOptions),
     }
   }
