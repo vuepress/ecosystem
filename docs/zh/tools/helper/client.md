@@ -64,6 +64,61 @@ locale.value // '标题'
 
 :::
 
+### useAsyncInit
+
+保护异步初始化不受已取代的运行与组件卸载影响。
+
+```ts
+export const useAsyncInit: <Value = void>(
+  options: AsyncInitOptions<Value>,
+) => AsyncInitInstance
+```
+
+**选项:**
+
+- `delay`: 执行初始化前的延迟（毫秒），加载与延迟并行执行。默认为 `0`。
+- `load`: 加载传给副作用的值，例如动态导入的模块。它会收到一个 `AbortSignal`，在运行被取代或组件卸载时中止。副作用不需要加载任何内容时可省略。
+- `setup`: 使用加载得到的值执行副作用。它会收到包含 `signal`、`isCurrent()`、`markLoaded()` 和 `onCleanup()` 的上下文，并可以返回清理函数。清理会在运行被取代、组件卸载或副作用抛出异常时执行。
+- `onError`: 处理最新一次运行的错误。已取代的运行以及已卸载组件的错误会被丢弃。
+
+**返回值:**
+
+- `loaded`: 最新一次运行是否已完成或被标记为已加载。
+- `run()`: 开始一次运行，并中止、清理上一次运行。
+- `dispose()`: 中止进行中的运行并清理当前结果。
+
+::: details 示例
+
+```ts
+const { loaded, run } = useAsyncInit({
+  delay: 800,
+  load: () => import('some-sdk'),
+  setup: async (sdk, { isCurrent, onCleanup }) => {
+    const instance = sdk.create()
+
+    onCleanup(() => instance.destroy())
+
+    await instance.load()
+
+    // 等待期间运行可能被取代
+    if (!isCurrent()) return
+
+    instance.mount()
+  },
+  onError: (error) => console.error(error),
+})
+
+onMounted(() => {
+  void run()
+})
+
+watch(source, () => {
+  void run()
+})
+```
+
+:::
+
 ## 工具 {#utils}
 
 ### env

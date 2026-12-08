@@ -64,6 +64,61 @@ locale.value // '标题'
 
 :::
 
+### useAsyncInit
+
+Guard an asynchronous initialization against superseded runs and unmounts.
+
+```ts
+export const useAsyncInit: <Value = void>(
+  options: AsyncInitOptions<Value>,
+) => AsyncInitInstance
+```
+
+**Options:**
+
+- `delay`: delay in milliseconds before the setup runs. The load runs in parallel with the delay. Defaults to `0`.
+- `load`: loads the value passed to the setup, such as a dynamically imported module. It receives an `AbortSignal` aborted when the run is superseded or the component is unmounted. Omit it when the setup loads nothing.
+- `setup`: runs the side effects with the loaded value. It receives a context with `signal`, `isCurrent()`, `markLoaded()` and `onCleanup()`, and may return a cleanup. Cleanups run when the run is superseded, the component is unmounted, or the setup throws.
+- `onError`: handles an error from the latest run. Errors from superseded runs and unmounted components are discarded.
+
+**Returns:**
+
+- `loaded`: whether the latest run has finished or has been marked as loaded.
+- `run()`: starts a run, aborting and cleaning up the previous one.
+- `dispose()`: aborts the in-flight run and cleans up the current result.
+
+::: details Example
+
+```ts
+const { loaded, run } = useAsyncInit({
+  delay: 800,
+  load: () => import('some-sdk'),
+  setup: async (sdk, { isCurrent, onCleanup }) => {
+    const instance = sdk.create()
+
+    onCleanup(() => instance.destroy())
+
+    await instance.load()
+
+    // the run may be superseded while loading
+    if (!isCurrent()) return
+
+    instance.mount()
+  },
+  onError: (error) => console.error(error),
+})
+
+onMounted(() => {
+  void run()
+})
+
+watch(source, () => {
+  void run()
+})
+```
+
+:::
+
 ## Utils
 
 ### env
