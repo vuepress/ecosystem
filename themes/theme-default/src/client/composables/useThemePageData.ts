@@ -9,8 +9,8 @@ import {
 
 import type {
   ThemePageData,
-  ThemeConfig,
   FeatureIcon,
+  Outline,
   SidebarOptions,
   ThemeableImage,
 } from '../../shared/index.js'
@@ -210,8 +210,16 @@ export interface ThemePageFrontmatter {
   navbar?: boolean
   /** Next page config / 下一页配置 */
   next?: ThemePageLinkConfig
-  /** Outline config of the page / 页面的大纲配置 */
-  outline?: ThemeConfig['outline']
+  /**
+   * The heading levels of the outline, or `false` to disable the outline
+   *
+   * The `label` of the outline is a theme option and cannot be set per page.
+   *
+   * 大纲的标题级别，或设为 `false` 禁用大纲
+   *
+   * 大纲的 `label` 是主题配置项，不能在页面中单独设置。
+   */
+  outline?: Outline['level'] | false
   /** Class name of the page container / 页面容器的类名 */
   pageClass?: string
   /** Previous page config / 上一页配置 */
