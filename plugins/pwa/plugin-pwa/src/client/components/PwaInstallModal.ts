@@ -15,6 +15,78 @@ interface InstallPromptEvent extends Event {
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+interface ManifestCacheEntry {
+  version: number
+  timestamp: number
+  manifest: AppManifest
+}
+
+const MANIFEST_STORAGE_KEY = 'manifest'
+const MANIFEST_CACHE_VERSION = 1
+const MANIFEST_CACHE_LIFETIME = 24 * 60 * 60 * 1000
+
+const clearManifestCache = (): void => {
+  try {
+    localStorage.removeItem(MANIFEST_STORAGE_KEY)
+  } catch {
+    // An unavailable storage has nothing to clear
+  }
+}
+
+const readManifestCache = (): AppManifest | undefined => {
+  let content: string | null
+
+  try {
+    content = localStorage.getItem(MANIFEST_STORAGE_KEY)
+  } catch {
+    // An unavailable storage is treated as a cache miss
+    return undefined
+  }
+
+  if (!content) return undefined
+
+  try {
+    const cache = JSON.parse(content) as Partial<ManifestCacheEntry> | null
+
+    // The cache is dropped when it was written by an older version of the
+    // plugin, has expired, or is malformed
+    if (
+      typeof cache?.version !== 'number' ||
+      cache.version !== MANIFEST_CACHE_VERSION ||
+      typeof cache.timestamp !== 'number' ||
+      Date.now() - cache.timestamp > MANIFEST_CACHE_LIFETIME ||
+      typeof cache.manifest !== 'object' ||
+      cache.manifest == null ||
+      Array.isArray(cache.manifest)
+    ) {
+      clearManifestCache()
+
+      return undefined
+    }
+
+    return cache.manifest
+  } catch {
+    clearManifestCache()
+
+    return undefined
+  }
+}
+
+const writeManifestCache = (manifest: AppManifest): void => {
+  try {
+    localStorage.setItem(
+      MANIFEST_STORAGE_KEY,
+      JSON.stringify({
+        version: MANIFEST_CACHE_VERSION,
+        timestamp: Date.now(),
+        manifest,
+      } satisfies ManifestCacheEntry),
+    )
+  } catch {
+    // A full or unavailable storage must not break the install modal
+  }
+}
+
 const scrollToLeft = (): void => {
   const screenshotsDiv = document.querySelector('.vp-pwa-install-screenshot')
 
@@ -73,22 +145,24 @@ export const PwaInstallModal = defineComponent({
     const deferredPrompt = shallowRef<InstallPromptEvent>()
 
     const getManifest = async (): Promise<void> => {
-      const manifestContent = localStorage.getItem('manifest')
+      const cachedManifest = readManifestCache()
 
-      if (manifestContent) {
-        manifest.value = JSON.parse(manifestContent) as AppManifest
-      } else {
-        try {
-          const response = await fetch(withBase('manifest.webmanifest'))
-          const data = (await response.json()) as AppManifest
+      if (cachedManifest) {
+        manifest.value = cachedManifest
 
-          manifest.value = data
-          localStorage.setItem('manifest', JSON.stringify(data))
-        } catch {
-          console.error(
-            '[PWA]: Error getting manifest, check that you have a valid web manifest or network connection',
-          )
-        }
+        return
+      }
+
+      try {
+        const response = await fetch(withBase('manifest.webmanifest'))
+        const data = (await response.json()) as AppManifest
+
+        manifest.value = data
+        writeManifestCache(data)
+      } catch {
+        console.error(
+          '[PWA]: Error getting manifest, check that you have a valid web manifest or network connection',
+        )
       }
     }
 
@@ -246,7 +320,7 @@ export const PwaInstallModal = defineComponent({
                 h(
                   'button',
                   { type: 'button', class: 'vp-pwa-install-success' },
-                  'Got it!',
+                  locale.value.gotIt,
                 ),
               ])
             : h('div', { class: 'vp-pwa-install-button-wrapper' }, [

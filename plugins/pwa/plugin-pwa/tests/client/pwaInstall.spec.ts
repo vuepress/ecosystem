@@ -18,6 +18,7 @@ const locale: PwaPluginLocaleData = {
   desc: 'Description',
   explain: 'Explanation',
   feature: 'Features',
+  gotIt: 'Got it!',
   hint: 'New content found',
   install: 'Install',
   iOSInstall: 'Install on iOS',
@@ -154,10 +155,12 @@ describe('the PWA install entry', () => {
   beforeEach(() => {
     localStorage.clear()
 
-    // keep the modal from fetching the manifest
-    localStorage.setItem(
-      'manifest',
-      JSON.stringify({ name: 'Test App', short_name: 'Test' }),
+    // keep the modal from requesting the network for its manifest
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof globalThis.fetch>().mockResolvedValue({
+        json: () => Promise.resolve({ name: 'Test App', short_name: 'Test' }),
+      } as Response),
     )
 
     overrideNavigator('userAgent', DESKTOP_CHROME_UA)
@@ -255,9 +258,10 @@ describe('the PWA install entry', () => {
     await flushPromises()
 
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(localStorage.getItem('manifest')).toBe(
-      JSON.stringify({ name: 'Fetched App' }),
-    )
+    expect(JSON.parse(localStorage.getItem('manifest')!)).toMatchObject({
+      manifest: { name: 'Fetched App' },
+      timestamp: expect.any(Number),
+    })
 
     // the manifest is cached in the storage, a second open reuses it
     await wrapper.find('.vp-pwa-install-background').trigger('click')

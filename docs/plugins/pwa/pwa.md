@@ -353,6 +353,10 @@ Update hint text.
 
 Update available text.
 
+@@`locales.<localePath>.gotIt` type=string
+
+Acknowledgement button text.
+
 :::
 
 ## Composition API

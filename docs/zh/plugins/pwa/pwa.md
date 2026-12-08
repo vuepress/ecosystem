@@ -357,6 +357,10 @@ iOS 安装文字。
 
 更新内容可用文字。
 
+@@`locales.<localePath>.gotIt` type=string
+
+确认按钮文字。
+
 :::
 
 ## 组合式 API {#composition-api}

@@ -18,6 +18,7 @@ const locale: PwaPluginLocaleData = {
   desc: 'Description',
   explain: 'Explanation',
   feature: 'Features',
+  gotIt: 'Got it!',
   hint: 'New content found',
   install: 'Install',
   iOSInstall: 'Install on iOS',
