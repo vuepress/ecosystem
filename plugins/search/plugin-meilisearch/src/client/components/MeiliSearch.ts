@@ -1,15 +1,7 @@
-import { useLocale } from '@vuepress/helper/client'
+import { useAsyncInit, useLocale } from '@vuepress/helper/client'
 import type { ExactLocaleConfig } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineComponent, h, onMounted, watch } from 'vue'
 import { useData } from 'vuepress/client'
 
 import type {
@@ -42,88 +34,59 @@ export const MeiliSearch = defineComponent({
       translations: locale.value,
     }))
 
-    const hasInitialized = ref(false)
-    let destroy: (() => void) | undefined
-    let isUnmounted = false
-    let latestInitializationId = 0
+    const { loaded, run: initialize } = useAsyncInit({
+      load: async () => {
+        const { docsearch } = await import('meilisearch-docsearch')
 
-    const initialize = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__ || isUnmounted) return
+        return docsearch
+      },
+      setup: (docsearch) => {
+        const { searchParams } = meilisearchOptions.value
+        let rawFilter: (string[] | string)[] = []
 
-      latestInitializationId += 1
-      const initializationId = latestInitializationId
+        if (searchParams?.filter) {
+          if (typeof searchParams.filter === 'string')
+            rawFilter.push(searchParams.filter)
+          else if (Array.isArray(searchParams.filter))
+            rawFilter = searchParams.filter
+        }
+        const filter = [`lang=${lang.value}`, ...rawFilter]
 
-      const { docsearch } = await import('meilisearch-docsearch')
-
-      // The component may have been unmounted, or a newer initialization may
-      // have been requested, while the SDK was loading.
-      if (isUnmounted || initializationId !== latestInitializationId) return
-
-      // destroy the previous instance before creating a new one
-      destroy?.()
-      destroy = undefined
-
-      const { searchParams } = meilisearchOptions.value
-      let rawFilter: (string[] | string)[] = []
-
-      if (searchParams?.filter) {
-        if (typeof searchParams.filter === 'string')
-          rawFilter.push(searchParams.filter)
-        else if (Array.isArray(searchParams.filter))
-          rawFilter = searchParams.filter
-      }
-      const filter = [`lang=${lang.value}`, ...rawFilter]
-
-      destroy = docsearch({
-        ...meilisearchOptions.value,
-        searchParams: {
-          ...meilisearchOptions.value.searchParams,
-          filter,
-        },
-        container: '#docsearch',
-      })
-
-      hasInitialized.value = true
-    }
-
-    const reinitialize = async (): Promise<void> => {
-      try {
-        await initialize()
-      } catch (err) {
-        hasInitialized.value = false
+        return docsearch({
+          ...meilisearchOptions.value,
+          searchParams: {
+            ...meilisearchOptions.value.searchParams,
+            filter,
+          },
+          container: '#docsearch',
+        })
+      },
+      onError: (err) => {
         // oxlint-disable-next-line no-console
         console.error(
           '[@vuepress/plugin-meilisearch] Failed to initialize search',
           err,
         )
-      }
-    }
+      },
+    })
 
     onMounted(() => {
-      void reinitialize()
+      void initialize()
 
       // reinitialize when locale changes
       watch(routeLocale, () => {
-        void reinitialize()
+        void initialize()
       })
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      destroy?.()
-      destroy = undefined
     })
 
     return (): (VNode | null)[] => [
       h('div', {
         id: 'docsearch',
-        style: { display: hasInitialized.value ? 'block' : 'none' },
+        style: { display: loaded.value ? 'block' : 'none' },
       }),
-      hasInitialized.value
+      loaded.value
         ? null
-        : h('div', {
-            innerHTML: getSearchButtonTemplate(locale.value.button),
-          }),
+        : h('div', { innerHTML: getSearchButtonTemplate(locale.value.button) }),
     ]
   },
 })
