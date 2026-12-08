@@ -40,6 +40,19 @@ describe(generateEmptyServiceWorker, () => {
     app.cleanup()
   })
 
+  it('should create the parent directory of the service worker location', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.dest())
+    await generateEmptyServiceWorker(app, 'sub/service-worker.js', [])
+
+    await expect(
+      fs.pathExists(app.dir.dest('sub/service-worker.js')),
+    ).resolves.toBe(true)
+
+    app.cleanup()
+  })
+
   it('should inline the cache patterns', async () => {
     const app = await createTestApp()
 
