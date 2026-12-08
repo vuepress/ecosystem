@@ -1,3 +1,6 @@
+import { SourceMap as NodeSourceMap } from 'node:module'
+
+import type { SourceMap } from 'magic-string'
 import { describe, expect, it, vi } from 'vitest'
 
 import { normalizeRules } from '../src/node/normalizeRules.js'
@@ -7,6 +10,23 @@ import {
   transformAssets,
 } from '../src/node/transformAssets.js'
 import { createAssetPattern } from '../src/node/utils.js'
+
+const { magicStringConstructions } = vi.hoisted(() => ({
+  magicStringConstructions: { count: 0 },
+}))
+
+vi.mock(import('magic-string'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  class MagicString extends actual.MagicString {
+    constructor(...args: ConstructorParameters<typeof actual.MagicString>) {
+      super(...args)
+      magicStringConstructions.count += 1
+    }
+  }
+
+  return { ...actual, MagicString }
+})
 
 describe('plugin-replace-assets > isMatchUrl', () => {
   it.each([
@@ -192,6 +212,21 @@ describe('plugin-replace-assets > transformAssets', () => {
   const rules = normalizeRules('https://example.com/assets/')
   const pattern = createAssetPattern('/[^/]')
 
+  const transformWithMap = (
+    source: string,
+  ): { code: string; map: SourceMap } => {
+    const result = transformAssets(source, pattern, { rules, base: '/' })
+
+    if (typeof result === 'string')
+      throw new TypeError('expected the source to be transformed')
+
+    return result
+  }
+
+  const resetConstructions = (): void => {
+    magicStringConstructions.count = 0
+  }
+
   it('should work with like html', () => {
     const source = `\
 <img src="/images/foo.jpg" />
@@ -211,9 +246,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 <embed src="/medias/foo.pdf" />
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with like css', () => {
@@ -237,9 +270,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 }
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with like js', () => {
@@ -252,12 +283,11 @@ describe('plugin-replace-assets > transformAssets', () => {
   const json_string = JSON.parse("{\\"a\\":\\"/images/foo.jpg\\"}")
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with no match', () => {
+    resetConstructions()
     const source = `\
 <video src="./medias/foo.mp4" />
 <img src="https://not-replace.com/images/foo.jpg" />
@@ -266,5 +296,57 @@ const a = "images/foo.jpg"
 `
 
     expect(transformAssets(source, pattern, { rules, base: '/' })).toBe(source)
+    expect(magicStringConstructions.count).toBe(0)
+  })
+
+  it('should not transform anything when matched assets are not replaced', () => {
+    resetConstructions()
+    const source = `\
+<img src="/images/foo.txt" />
+<video src="/medias/foo" />
+`
+
+    expect(transformAssets(source, pattern, { rules, base: '/' })).toBe(source)
+    expect(magicStringConstructions.count).toBe(0)
+  })
+
+  it('should generate a source map pointing to the original positions', () => {
+    resetConstructions()
+    const source = `\
+const a = "/images/foo.jpg"
+const b = "/images/foo.png"
+`
+
+    const { code, map } = transformWithMap(source)
+
+    expect(code).toBe(`\
+const a = "https://example.com/assets/images/foo.jpg"
+const b = "https://example.com/assets/images/foo.png"
+`)
+    expect(magicStringConstructions.count).toBe(1)
+
+    const sourceMap = new NodeSourceMap({
+      file: '',
+      version: map.version,
+      sources: map.sources,
+      sourcesContent: [],
+      names: map.names,
+      mappings: map.mappings,
+      sourceRoot: '',
+    })
+
+    // the generated lines still map back to where they are in the original source
+    expect(sourceMap.findEntry(0, 0)).toMatchObject({
+      originalLine: 0,
+      originalColumn: 0,
+    })
+    expect(sourceMap.findEntry(1, 0)).toMatchObject({
+      originalLine: 1,
+      originalColumn: 0,
+    })
+    expect(sourceMap.findEntry(1, 10)).toMatchObject({
+      originalLine: 1,
+      originalColumn: 10,
+    })
   })
 })
