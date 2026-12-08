@@ -79,10 +79,17 @@ const usePopupFakeTimers = (): { restore: () => void } => {
   }
 }
 
-const PopupHost = defineComponent({
-  name: 'PopupHost',
-  setup: (): (() => VNode) => () => h(RedirectPopup, { config, locales }),
-})
+const createPopupHost = (
+  behaviorConfig: RedirectBehaviorConfig,
+  localeConfig: RedirectPluginLocaleConfig,
+): ReturnType<typeof defineComponent> =>
+  defineComponent({
+    name: 'PopupHost',
+    setup: (): (() => VNode) => () =>
+      h(RedirectPopup, { config: behaviorConfig, locales: localeConfig }),
+  })
+
+const PopupHost = createPopupHost(config, locales)
 
 interface PopupFixture {
   client: Awaited<ReturnType<typeof createTestClient>>
@@ -105,10 +112,12 @@ const resetPopupState = async (languages: string[]): Promise<void> => {
   sessionStorage.clear()
 }
 
-const createPopup = async (): Promise<PopupFixture> => {
+const createPopup = async (
+  host: ReturnType<typeof defineComponent> = PopupHost,
+): Promise<PopupFixture> => {
   const client = await createTestClient({
     page: { path: '/zh/' },
-    rootComponent: PopupHost,
+    rootComponent: host,
     route: '/zh/',
     routes,
     site,
@@ -118,6 +127,32 @@ const createPopup = async (): Promise<PopupFixture> => {
   await flushPromises()
 
   return { client, wrapper }
+}
+
+const runtimeConfig: RedirectBehaviorConfig = {
+  ...config,
+  config: { '/': ['en-US'], '/zh/': ['zh-CN'], '/ja/': ['ja-JP'] },
+}
+
+const localesWithJapanese: RedirectPluginLocaleConfig = {
+  ...locales,
+  '/ja/': {
+    name: '日本語',
+    hint: 'あなたの優先言語は $1 です。この言語に切り替えますか？',
+    switch: '$1 に切り替える',
+    cancel: 'キャンセル',
+    remember: '選択を記憶する',
+  },
+}
+
+const changePreferredLanguages = async (languages: string[]): Promise<void> => {
+  Object.defineProperty(navigator, 'languages', {
+    configurable: true,
+    value: languages,
+  })
+  window.dispatchEvent(new Event('languagechange'))
+  await flushPromises()
+  await nextTick()
 }
 
 describe('redirect popup', () => {
@@ -188,12 +223,12 @@ describe('redirect popup', () => {
       await resetPopupState(['en-US', 'en'])
       const { wrapper } = await createPopup()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
 
       vi.advanceTimersByTime(AUTO_CLOSE_DELAY)
       await nextTick()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
     } finally {
       withFakeTimers.restore()
     }
@@ -206,13 +241,15 @@ describe('redirect popup', () => {
       await resetPopupState(['en-US', 'en'])
       const { client, wrapper } = await createPopup()
 
-      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
 
       vi.advanceTimersByTime(1000)
       await nextTick()
 
       const dashOffset = Number(
-        wrapper.find('.redirect-progress-ring').attributes('stroke-dashoffset'),
+        wrapper
+          .find('.vp-redirect-progress-ring')
+          .attributes('stroke-dashoffset'),
       )
 
       expect(dashOffset).toBeGreaterThan(0)
@@ -235,5 +272,50 @@ describe('redirect popup', () => {
     } finally {
       withFakeTimers.restore()
     }
+  })
+
+  it('closes the popup when a language change makes the target locale missing', async () => {
+    await resetPopupState(['en-US', 'en'])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      const { wrapper } = await createPopup(
+        createPopupHost(runtimeConfig, locales),
+      )
+
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
+      expect(wrapper.find('.vp-redirect-popup-redirect-button').text()).toBe(
+        'Switch to English',
+      )
+
+      // The new preferred language resolves to `/ja/`, which is only listed in
+      // the locale config but has no site locale data.
+      await changePreferredLanguages(['ja-JP', 'ja'])
+
+      expect(wrapper.find('.vp-redirect-popup').exists()).toBe(false)
+      expect(statusSessionStorage.value['/zh/']).toBeUndefined()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('keeps the popup when a language change keeps the target locale defined', async () => {
+    await resetPopupState(['en-US', 'en'])
+
+    const { wrapper } = await createPopup(
+      createPopupHost(runtimeConfig, localesWithJapanese),
+    )
+
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
+    expect(wrapper.find('.vp-redirect-popup-redirect-button').text()).toBe(
+      'Switch to English',
+    )
+
+    await changePreferredLanguages(['ja-JP', 'ja'])
+
+    expect(wrapper.find('.vp-redirect-popup').exists()).toBe(true)
+    expect(wrapper.find('.vp-redirect-popup-redirect-button').text()).toBe(
+      '日本語 に切り替える',
+    )
   })
 })

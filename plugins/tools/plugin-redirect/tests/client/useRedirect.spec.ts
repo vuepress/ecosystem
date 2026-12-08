@@ -2,7 +2,7 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises } from '@vue/test-utils'
 import { createTestClient } from '@vuepress/test-utils/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { VNode } from 'vue'
 import { defineComponent, h, nextTick } from 'vue'
 
@@ -52,31 +52,52 @@ const routes = {
   '/zh/': { pageData: { path: '/zh/', title: '首页' } },
 }
 
-const RedirectProbe = defineComponent({
-  name: 'RedirectProbe',
-  setup() {
-    const { showComponent, shouldRemember, locale, persistUserAction } =
-      useRedirect({ config, locales })
+const createRedirectProbe = (
+  behaviorConfig: RedirectBehaviorConfig,
+  localeConfig: RedirectPluginLocaleConfig,
+): ReturnType<typeof defineComponent> =>
+  defineComponent({
+    name: 'RedirectProbe',
+    setup() {
+      const {
+        showComponent,
+        shouldRemember,
+        locale,
+        persistUserAction,
+        redirect,
+      } = useRedirect({ config: behaviorConfig, locales: localeConfig })
 
-    return (): VNode =>
-      h('div', { class: 'probe' }, [
-        h('span', { class: 'show' }, String(showComponent.value)),
-        h('span', { class: 'remember' }, String(shouldRemember.value)),
-        h('span', { class: 'locale' }, JSON.stringify(locale.value)),
-        h(
-          'button',
-          {
-            class: 'persist',
-            onClick: (): void => {
-              shouldRemember.value = true
-              persistUserAction()
+      return (): VNode =>
+        h('div', { class: 'probe' }, [
+          h('span', { class: 'show' }, String(showComponent.value)),
+          h('span', { class: 'remember' }, String(shouldRemember.value)),
+          h('span', { class: 'locale' }, JSON.stringify(locale.value)),
+          h(
+            'button',
+            {
+              class: 'persist',
+              onClick: (): void => {
+                shouldRemember.value = true
+                persistUserAction()
+              },
             },
-          },
-          'persist',
-        ),
-      ])
-  },
-})
+            'persist',
+          ),
+          h(
+            'button',
+            {
+              class: 'redirect',
+              onClick: (): void => {
+                redirect()
+              },
+            },
+            'redirect',
+          ),
+        ])
+    },
+  })
+
+const RedirectProbe = createRedirectProbe(config, locales)
 
 const resetRedirectState = async (languages: string[]): Promise<void> => {
   localStorage.clear()
@@ -94,13 +115,15 @@ const resetRedirectState = async (languages: string[]): Promise<void> => {
   sessionStorage.clear()
 }
 
-const createProbe = async (): Promise<{
+const createProbe = async (
+  probe: ReturnType<typeof defineComponent> = RedirectProbe,
+): Promise<{
   client: Awaited<ReturnType<typeof createTestClient>>
   wrapper: VueWrapper
 }> => {
   const client = await createTestClient({
     page: { path: '/zh/' },
-    rootComponent: RedirectProbe,
+    rootComponent: probe,
     route: '/zh/',
     routes,
     site,
@@ -157,5 +180,45 @@ describe('redirect composable', () => {
     expect(statusSessionStorage.value['/zh/']).toBe(true)
     expect(statusLocalStorage.value['/zh/']).toBe(true)
     expect(wrapper.find('.show').text()).toBe('false')
+  })
+
+  it('skips the redirect when the preferred locale is not defined', async () => {
+    await resetRedirectState(['ja-JP'])
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const { client, wrapper } = await createProbe(
+      createRedirectProbe(
+        {
+          ...config,
+          config: { '/zh/': ['zh-CN'], '/ja/': ['ja-JP'] },
+        },
+        locales,
+      ),
+    )
+
+    expect(wrapper.find('.show').text()).toBe('false')
+    expect(JSON.parse(wrapper.find('.locale').text())).toBeNull()
+
+    await wrapper.find('.redirect').trigger('click')
+    await flushPromises()
+
+    expect(client.router.currentRoute.value.path).toBe('/zh/')
+    expect(statusSessionStorage.value['/zh/']).toBeUndefined()
+    expect(statusLocalStorage.value['/zh/']).toBeUndefined()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]?.[0]).toContain('/ja/')
+
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      value: ['ja-JP', 'ja'],
+    })
+    window.dispatchEvent(new Event('languagechange'))
+    await flushPromises()
+    await nextTick()
+
+    expect(warn).toHaveBeenCalledTimes(1)
+
+    warn.mockRestore()
   })
 })
