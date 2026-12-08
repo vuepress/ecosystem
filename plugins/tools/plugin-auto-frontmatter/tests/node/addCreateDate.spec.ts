@@ -64,8 +64,41 @@ const GIT_INVALID_OUTPUTS: [name: string, output: string][] = [
   ['zero', '0\n'],
   ['negative', '-1700000000\n'],
   ['float', '1700000000.5\n'],
-  ['multiple lines', '1700000000\n1600000000\n'],
+  ['blank lines only', '\n\n'],
+  ['multiple invalid lines', 'not-a-timestamp\n\nstill-not-one\n'],
 ]
+
+const GIT_MULTI_LINE_OUTPUTS: [name: string, output: string, earliest: Date][] =
+  [
+    // `git log` prints the newest commit first, so the creation commit is
+    // usually the last line when a file is added more than once.
+    ['two lines', '1720000000\n1700000000\n', new Date(1_700_000_000 * 1000)],
+    [
+      'three lines',
+      '1720000000\n1710000000\n1700000000\n',
+      new Date(1_700_000_000 * 1000),
+    ],
+    [
+      'lines that are not sorted',
+      '1700000000\n1720000000\n1710000000\n',
+      new Date(1_700_000_000 * 1000),
+    ],
+    [
+      'blank lines',
+      '1720000000\n\n1700000000\n\n',
+      new Date(1_700_000_000 * 1000),
+    ],
+    [
+      'CRLF line endings',
+      '1720000000\r\n1700000000\r\n',
+      new Date(1_700_000_000 * 1000),
+    ],
+    [
+      'an invalid trailing line',
+      '1720000000\nnot-a-timestamp\n',
+      new Date(1_720_000_000 * 1000),
+    ],
+  ]
 
 const createContext = (filepath: string): AutoFrontmatterContext => ({
   filepath,
@@ -212,6 +245,21 @@ describe('addCreateDate git creation date', () => {
       expect(data.date).toBe(EXPECTED_DATE)
     })
   })
+
+  it.each(GIT_MULTI_LINE_OUTPUTS)(
+    'should use the earliest timestamp when git outputs %s',
+    (_name, output, earliest) => {
+      withTempFile('history.md', (filepath) => {
+        execFileSyncMock.mockReturnValue(output)
+
+        const data: Record<string, unknown> = {}
+
+        addCreateDate(data, createContext(filepath))
+
+        expect(data.date).toBe(getDateString(earliest))
+      })
+    },
+  )
 
   it.each(FORMAT_CASES)(
     'should format the creation date as %s',

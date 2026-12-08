@@ -54,6 +54,24 @@ const getTimeString = (date: Date): string =>
 const getFullDateString = (date: Date): string =>
   `${getDateString(date)} ${getTimeString(date)}`
 
+/**
+ * Parse the `%at` output of `git log` into the valid commit timestamps it
+ * contains.
+ *
+ * 将 `git log` 的 `%at` 输出解析为其中有效的提交时间戳。
+ *
+ * @param output - Standard output of `git log --format=%at` / `git log
+ *   --format=%at` 的标准输出
+ * @returns Valid timestamps in seconds, in output order / 以秒为单位的有效时间戳，按输出顺序
+ */
+const parseGitTimestamps = (output: string): number[] =>
+  output
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => /^\d+$/u.test(line))
+    .map(Number)
+    .filter((seconds) => Number.isSafeInteger(seconds) && seconds > 0)
+
 const getGitCreateDate = (filepath: string): Date | undefined => {
   try {
     const cwd = process.cwd()
@@ -67,8 +85,8 @@ const getGitCreateDate = (filepath: string): Date | undefined => {
     // - `--` stops a name that starts with `-` from being read as an option;
     // - `--literal-pathspecs` stops a name such as `:(exclude)*` from being
     //   read as pathspec magic;
-    // - only a positive integer is accepted afterwards, so whatever git prints
-    //   cannot end up in the generated frontmatter;
+    // - only positive integer timestamps are accepted afterwards, so whatever
+    //   git prints cannot end up in the generated frontmatter;
     // - stdout is the only stream that is read, so a git failure cannot leak
     //   the environment into the build log.
     const output = execFileSync(
@@ -90,18 +108,19 @@ const getGitCreateDate = (filepath: string): Date | undefined => {
         stdio: ['pipe', 'pipe', 'ignore'],
       },
     )
-    const timestamp = output.trim()
+    // `git log` prints one timestamp per add commit, newest first, so a path
+    // that was removed and added again yields several lines and the creation
+    // date is the earliest one. Blank lines are dropped, and any line that is
+    // not a positive integer number of seconds is ignored, because it must
+    // never end up in the generated frontmatter.
+    const timestamps = parseGitTimestamps(output)
 
     // An untracked file yields empty output, and `Number('')` is `0`, which
-    // would silently turn into 1970-01-01. Only a positive integer number of
-    // seconds is a valid git timestamp.
-    if (!/^\d+$/u.test(timestamp)) return undefined
+    // would silently turn into 1970-01-01, so no valid timestamp means no git
+    // creation date at all.
+    if (timestamps.length === 0) return undefined
 
-    const seconds = Number(timestamp)
-
-    if (!Number.isSafeInteger(seconds) || seconds <= 0) return undefined
-
-    const date = new Date(seconds * 1000)
+    const date = new Date(Math.min(...timestamps) * 1000)
 
     return Number.isNaN(date.getTime()) ? undefined : date
   } catch {
