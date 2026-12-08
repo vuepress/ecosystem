@@ -10,6 +10,7 @@ import {
   replacementAssetWithRules,
   transformAssets,
 } from '../src/node/transformAssets.js'
+import type { ReplacementRule } from '../src/node/types.js'
 import { createVitePluginReplaceAssets } from '../src/node/unplugin.js'
 import { createAssetPattern } from '../src/node/utils.js'
 
@@ -245,6 +246,57 @@ describe('plugin-replace-assets > replacementAssetWithRules', () => {
         `https://example.com/assets${url}`,
       )
     }
+  })
+})
+
+describe('plugin-replace-assets > replacementAssetWithRules cache', () => {
+  it('should resolve the same url with the rules it is called with', () => {
+    const rulesA: ReplacementRule[] = [
+      { find: '/images/', replacement: 'https://a.example.com' },
+    ]
+    const rulesB: ReplacementRule[] = [
+      { find: '.jpg', replacement: 'https://b.example.com' },
+    ]
+
+    expect(replacementAssetWithRules(rulesA, '/images/cache-a.jpg')).toBe(
+      'https://a.example.com/images/cache-a.jpg',
+    )
+    expect(replacementAssetWithRules(rulesB, '/images/cache-a.jpg')).toBe(
+      'https://b.example.com/images/cache-a.jpg',
+    )
+    // a rule set without a matching rule must not see the result of another one
+    expect(replacementAssetWithRules([], '/images/cache-a.jpg')).toBeUndefined()
+  })
+
+  it('should resolve the same url with the rules it is called with in reverse order', () => {
+    const rulesA: ReplacementRule[] = [
+      { find: '/medias/', replacement: 'https://a.example.com' },
+    ]
+    const rulesB: ReplacementRule[] = [
+      { find: '.mp4', replacement: 'https://b.example.com' },
+    ]
+
+    expect(replacementAssetWithRules(rulesB, '/medias/cache-b.mp4')).toBe(
+      'https://b.example.com/medias/cache-b.mp4',
+    )
+    expect(replacementAssetWithRules(rulesA, '/medias/cache-b.mp4')).toBe(
+      'https://a.example.com/medias/cache-b.mp4',
+    )
+  })
+
+  it('should reuse the cached result of the same rules', () => {
+    const replacement = vi.fn<(url: string) => string>(
+      (url) => `https://example.com${url}`,
+    )
+    const rules: ReplacementRule[] = [{ find: '/images/', replacement }]
+
+    expect(replacementAssetWithRules(rules, '/images/cache-c.jpg')).toBe(
+      'https://example.com/images/cache-c.jpg',
+    )
+    expect(replacementAssetWithRules(rules, '/images/cache-c.jpg')).toBe(
+      'https://example.com/images/cache-c.jpg',
+    )
+    expect(replacement).toHaveBeenCalledTimes(1)
   })
 })
 
