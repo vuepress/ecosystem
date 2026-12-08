@@ -1,22 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-import { readSourceMarkdown, writeSourceMarkdown } from '../../utils/source.js'
+import { readSourceMarkdown } from '../../utils/source.js'
 
-/**
- * Content of the fixture without any frontmatter: the build is expected to add
- * it, and the cleanup restores the file to exactly this state.
+/*
+ * `docs/auto-frontmatter/README.md` is copied from
+ * `fixtures/auto-frontmatter/README.md` by `docs:prepare` before the site is
+ * built, and git ignores it, because the plugin writes the frontmatter it
+ * generates back into the source file.
  */
-const markdownContent = [
-  '# auto-frontmatter',
-  '',
-  '<p class="frontmatter-test">{{ $frontmatter.title }}</p>',
-  '<p class="frontmatter-date">{{ $frontmatter.date }}</p>',
-  '',
-].join('\n')
-
-test.afterAll(async () => {
-  await writeSourceMarkdown('auto-frontmatter/README.md', markdownContent)
-})
 
 test('should generate frontmatter for matched files', async ({ page }) => {
   await page.goto('auto-frontmatter/')
