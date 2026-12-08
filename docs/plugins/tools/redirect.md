@@ -107,7 +107,7 @@ export default {
 }
 ```
 
-So when a user accesses `/` or `/page.html`, they are automatically redirected to `/en/` `/en/page.html` and `/en/` `/en/page.html` based on current browser language.
+So when a user accesses `/` or `/page.html`, they are automatically redirected to `/en/` `/en/page.html` and `/zh/` `/zh/page.html` based on current browser language. When a page is redirected to its counterpart in another locale, the query string and the hash of the current URL are kept.
 
 ::: tip Customizing fallback behavior
 

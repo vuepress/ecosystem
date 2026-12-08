@@ -105,7 +105,7 @@ export default {
 }
 ```
 
-这样当用户访问 `/` 或 `/page.html` 时，他们会自动根据当前浏览器语言重定向到 `/en/` `/en/page.html` 与 `/zh/` `/zh/page.html`。
+这样当用户访问 `/` 或 `/page.html` 时，他们会自动根据当前浏览器语言重定向到 `/en/` `/en/page.html` 与 `/zh/` `/zh/page.html`。页面被重定向到另一种语言下的对应页面时，会保留当前 URL 的查询字符串与哈希。
 
 ::: tip 自定义回退行为
 
