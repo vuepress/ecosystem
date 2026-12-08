@@ -87,6 +87,8 @@ export default {
 
 你可以使用 [category](#category) 和 [type](#type) 选项进行配置。路由路径由键名和子项名称通过 [slugify](#slugify) 函数生成。
 
+当同一分类下两个子项名称在某个语言环境中解析到相同路径时，插件会将它们的文章合并到同一个子项页面，并输出警告。
+
 #### Category 配置 {#category-configuration}
 
 要根据 Frontmatter 中的 `tag` 对文章分组，在 `/tag/` 生成一个映射页面（使用 `TagMap` 布局），并在 `/tag/:tagName/` 列出每个标签的文章（使用 `TagList` 布局）：

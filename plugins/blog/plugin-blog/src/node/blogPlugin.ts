@@ -1,5 +1,5 @@
 import { addViteSsrNoExternal, getPageExcerpt } from '@vuepress/helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type { Page, PageOptions, PluginFunction } from 'vuepress/core'
 import { createPage, preparePageChunk, prepareRoutes } from 'vuepress/core'
 
 import type { CategoriesMap, TypesMap } from '../shared/index.js'
@@ -17,6 +17,27 @@ import type {
 } from './options.js'
 import { Store, prepareStore } from './store.js'
 import { getType, getTypeOptions, prepareTypesMap } from './type/index.js'
+
+/**
+ * Remove page options sharing the same path, keeping the first one
+ *
+ * 移除路径相同的页面选项，保留第一个
+ */
+const dedupePageOptions = (pageOptions: PageOptions[]): PageOptions[] => {
+  const seen = new Set<string | undefined>()
+
+  return pageOptions.filter(({ path }) => {
+    if (seen.has(path)) {
+      logger.warn('Skipping page option with a duplicate path:', path)
+
+      return false
+    }
+
+    seen.add(path)
+
+    return true
+  })
+}
 
 /**
  * Check if blog-relevant data changed between old and new page
@@ -168,29 +189,32 @@ export const blogPlugin =
           app.env.isDebug,
         )
 
+        const newPageOptions = dedupePageOptions([
+          ...categoryResult.pageOptions,
+          ...typeResult.pageOptions,
+        ])
+
         await Promise.all(
-          [...categoryResult.pageOptions, ...typeResult.pageOptions].map(
-            async (pageOptions) => {
-              const index = app.pages.findIndex(
-                (page) => page.path === pageOptions.path,
-              )
+          newPageOptions.map(async (pageOptions) => {
+            // Resolve the page before checking `app.pages`, so concurrent
+            // creations cannot both miss an existing page and push duplicates.
+            const page = await createPage(app, pageOptions)
+            const index = app.pages.findIndex(
+              ({ path }) => path === pageOptions.path,
+            )
 
-              if (index === -1) {
-                app.pages.push(await createPage(app, pageOptions))
-              } else {
-                logger.warn('Overriding existing page:', pageOptions.path)
+            if (index === -1) {
+              app.pages.push(page)
+            } else {
+              logger.warn('Overriding existing page:', pageOptions.path)
 
-                app.pages.splice(index, 1, await createPage(app, pageOptions))
-              }
-            },
-          ),
+              app.pages.splice(index, 1, page)
+            }
+          }),
         )
 
         // store data for onPrepared and onPageUpdated
-        blogPagePaths = [
-          ...categoryResult.pageOptions,
-          ...typeResult.pageOptions,
-        ].map((page) => page.path!)
+        blogPagePaths = newPageOptions.map((page) => page.path!)
         ;({ categoriesMap } = categoryResult)
         ;({ typesMap } = typeResult)
       },
@@ -247,10 +271,10 @@ export const blogPlugin =
           slugify,
           app.env.isDebug,
         )
-        const newPageOptions = [
+        const newPageOptions = dedupePageOptions([
           ...categoryResult.pageOptions,
           ...typeResult.pageOptions,
-        ]
+        ])
 
         // Write updated temp files
         await Promise.all([
