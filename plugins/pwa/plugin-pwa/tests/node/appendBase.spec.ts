@@ -15,6 +15,7 @@ const createOptions = (): PwaPluginOptions => ({
   manifest: {
     name: 'Test App',
     start_url: '/',
+    scope: '/',
     icons: [
       {
         src: '/icons/icon-192.png',
@@ -47,6 +48,9 @@ const createOptions = (): PwaPluginOptions => ({
         url: 'https://example.com',
       },
     ],
+    related_applications: [
+      { platform: 'play', url: '/store/app', id: 'com.example.app' },
+    ],
   },
 })
 
@@ -59,7 +63,8 @@ const createAppendedOptions = (): PwaPluginOptions => ({
   },
   manifest: {
     name: 'Test App',
-    start_url: '/',
+    start_url: '/docs/',
+    scope: '/docs/',
     icons: [
       {
         src: '/docs/icons/icon-192.png',
@@ -93,6 +98,9 @@ const createAppendedOptions = (): PwaPluginOptions => ({
         icons: [],
       },
     ],
+    related_applications: [
+      { platform: 'play', url: '/docs/store/app', id: 'com.example.app' },
+    ],
   },
 })
 
@@ -122,14 +130,19 @@ describe('the appendBase helper', () => {
     const icons = result.manifest!.icons!
     const screenshots = result.manifest!.screenshots!
     const shortcutIcons = result.manifest!.shortcuts![0].icons!
+    const applications = result.manifest!.related_applications!
 
     icons[0].src = '/mutated.png'
     screenshots[0].src = '/mutated.png'
     shortcutIcons[0].src = '/mutated.png'
+    applications[0].url = '/mutated.png'
 
     expect(result).not.toBe(options)
     expect(result.apple).not.toBe(options.apple)
     expect(result.manifest?.icons).not.toBe(options.manifest?.icons)
+    expect(result.manifest?.related_applications).not.toBe(
+      options.manifest?.related_applications,
+    )
     expect(options).toStrictEqual(createOptions())
   })
 
@@ -168,6 +181,85 @@ describe('the appendBase helper', () => {
     expect(result.favicon).toBe('/docs/favicon.ico')
     expect(result.manifest?.icons?.[0].src).toBe('/docs/icons/icon-192.png')
     expect(result.manifest?.shortcuts?.[0].url).toBe('/docs/guide/')
+  })
+})
+
+describe('the appendBase helper on navigation urls', () => {
+  const createNavigationOptions = (): PwaPluginOptions => ({
+    appendBase: true,
+    manifest: {
+      start_url: '/',
+      scope: '/',
+      related_applications: [
+        { platform: 'play', url: '/store/app', id: 'com.example.app' },
+        {
+          platform: 'itunes',
+          url: 'https://apps.apple.com/app/id1234567890',
+        },
+      ],
+    },
+  })
+
+  it('appends the base to start_url, scope and related application urls', () => {
+    const result = appendBase('/docs/', createNavigationOptions())
+
+    expect(result.manifest?.start_url).toBe('/docs/')
+    expect(result.manifest?.scope).toBe('/docs/')
+    expect(result.manifest?.related_applications).toStrictEqual([
+      { platform: 'play', url: '/docs/store/app', id: 'com.example.app' },
+      { platform: 'itunes', url: 'https://apps.apple.com/app/id1234567890' },
+    ])
+  })
+
+  it('keeps external, protocol-relative and relative navigation urls intact', () => {
+    const result = appendBase('/docs/', {
+      appendBase: true,
+      manifest: {
+        start_url: 'https://example.com/app',
+        scope: './',
+        related_applications: [
+          { platform: 'webapp', url: '//apps.example.com/app' },
+          { platform: 'windows', url: 'store/app' },
+        ],
+      },
+    })
+
+    expect(result.manifest?.start_url).toBe('https://example.com/app')
+    expect(result.manifest?.scope).toBe('./')
+    expect(result.manifest?.related_applications).toStrictEqual([
+      { platform: 'webapp', url: '//apps.example.com/app' },
+      { platform: 'windows', url: 'store/app' },
+    ])
+  })
+
+  it('leaves an empty scope untouched while appending the base to start_url', () => {
+    const result = appendBase('/docs/', {
+      appendBase: true,
+      manifest: { start_url: '/', scope: '' },
+    })
+
+    expect(result.manifest?.start_url).toBe('/docs/')
+    expect(result.manifest?.scope).toBe('')
+  })
+
+  it('does not prefix navigation urls that already start with the base', () => {
+    const once = appendBase('/docs/', createNavigationOptions())
+    const twice = appendBase('/docs/', once)
+
+    expect(twice).toStrictEqual(once)
+    expect(twice.manifest?.start_url).toBe('/docs/')
+    expect(twice.manifest?.scope).toBe('/docs/')
+    expect(twice.manifest?.related_applications?.[0].url).toBe(
+      '/docs/store/app',
+    )
+  })
+
+  it('does not mutate the navigation urls of the options it receives', () => {
+    const options = createNavigationOptions()
+
+    appendBase('/docs/', options)
+
+    expect(options).toStrictEqual(createNavigationOptions())
   })
 })
 

@@ -19,6 +19,11 @@ export const appendBaseToManifest = (
 ): AppManifest => {
   const result: AppManifest = { ...manifest }
 
+  if (manifest.start_url)
+    result.start_url = appendBaseToLink(base, manifest.start_url)
+
+  if (manifest.scope) result.scope = appendBaseToLink(base, manifest.scope)
+
   if (manifest.icons) {
     result.icons = manifest.icons.map((icon) => ({
       ...icon,
@@ -43,6 +48,15 @@ export const appendBaseToManifest = (
       ...screenshot,
       src: appendBaseToLink(base, screenshot.src),
     }))
+  }
+
+  if (manifest.related_applications) {
+    result.related_applications = manifest.related_applications.map(
+      (application) => ({
+        ...application,
+        url: appendBaseToLink(base, application.url),
+      }),
+    )
   }
 
   return result
