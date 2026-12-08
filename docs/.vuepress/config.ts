@@ -12,8 +12,6 @@ import { path } from 'vuepress/utils'
 import { base, head, plugins } from './configs/index.js'
 import theme from './theme.js'
 
-const __dirname = import.meta.dirname
-
 export default defineUserConfig({
   // the site base, read from `BASE` by `configs/deployment.ts`
   base,
@@ -73,33 +71,6 @@ export default defineUserConfig({
   plugins,
 
   pagePatterns: ['**/*.md', '!**/*.snippet.md', '!.vuepress', '!node_modules'],
-
-  alias: {
-    '@theme/VPAutoLink.vue': path.resolve(
-      __dirname,
-      './components/VPAutoLink.vue',
-    ),
-    '@theme/VPNavbarDropdown.vue': path.resolve(
-      __dirname,
-      './components/VPNavbarDropdown.vue',
-    ),
-    '@theme/VPSidebarItem.vue': path.resolve(
-      __dirname,
-      './components/VPSidebarItem.vue',
-    ),
-    '@theme/useNavbarRepo': path.resolve(
-      __dirname,
-      './composables/useNavbarRepo.ts',
-    ),
-    '@theme/useNavbarSelectLanguage': path.resolve(
-      __dirname,
-      './composables/useNavbarSelectLanguage.ts',
-    ),
-    '@theme/resolveAutoLink': path.resolve(
-      __dirname,
-      './utils/resolveAutoLink.ts',
-    ),
-  },
 
   extendsPage: (page: Page<Partial<ThemePageData>>) => {
     const { icon } = page.frontmatter
