@@ -11,6 +11,7 @@ import {
 import { redirectMap } from '@temp/redirect/map.js'
 
 import type { RedirectBehaviorConfig } from '../../shared/index.js'
+import { resolveLocaleRedirect } from '../utils/resolveLocaleRedirect.js'
 
 export const setupDevServerRedirect = ({
   autoLocale,
@@ -29,83 +30,25 @@ export const setupDevServerRedirect = ({
   const isRootLocale = computed(() => routeLocale.value === '/')
 
   const handleLocaleRedirect = (): void => {
-    const routePathValue = routePath.value
-    const routes = router.getRoutes()
-    const defaultLocale =
-      defaultLocalePath &&
-      routes.some(
-        ({ path }) => path === routePathValue.replace('/', defaultLocalePath),
-      )
-        ? defaultLocalePath
-        : routes.find(
-            ({ path }) =>
-              routePathValue.split('/').length >= 3 &&
-              path === routePathValue.replace(/^\/[^/]+\//u, '/'),
-          )?.path
+    const redirectPath = resolveLocaleRedirect({
+      defaultBehavior,
+      defaultLocalePath,
+      languages: languages.value,
+      localeEntries,
+      localeFallback,
+      routeFullPath: route.fullPath,
+      routePath: routePath.value,
+      routePaths: router.getRoutes().map(({ path }) => path),
+    })
 
-    let matchedLocalePath: string | null = null
-
-    // get matched locale
-    // oxlint-disable-next-line no-labels
-    findLanguage: for (const lang of languages.value) {
-      for (const [localePath, langs] of localeEntries) {
-        if (langs.includes(lang)) {
-          if (
-            localeFallback &&
-            routes.every(
-              ({ path }) => path !== routePathValue.replace('/', path),
-            )
-          )
-            continue
-
-          matchedLocalePath = localePath
-          // oxlint-disable-next-line no-labels
-          break findLanguage
-        }
-      }
-    }
-
-    // default link
-    const defaultRoute = defaultLocale
-      ? route.fullPath.replace('/', defaultLocale)
-      : null
-
-    // a locale matches
-    if (matchedLocalePath) {
-      const hasLocalePage = routes.some(
-        ({ path }) => routePathValue.replace('/', matchedLocalePath) === path,
-      )
-      const localeRoute = route.fullPath.replace('/', matchedLocalePath)
-
-      const redirectPath =
-        // the locale page exists
-        hasLocalePage
-          ? localeRoute
-          : // the page does not exist
-            defaultBehavior === 'homepage'
-            ? // locale homepage
-              matchedLocalePath
-            : defaultBehavior === 'defaultLocale' && defaultRoute
-              ? // default locale page
-                defaultRoute
-              : // as is to get a 404 page of that locale
-                localeRoute
-
-      void router.replace(redirectPath)
-    }
-    // we have a default page
-    else if (defaultRoute) {
-      void router.replace(defaultRoute)
-    } else if (routePath.value !== '/404.html') {
-      void router.replace('/404.html')
-    }
+    if (redirectPath) void router.replace(redirectPath)
   }
 
   watchImmediate(routePath, (path) => {
     // handle redirects
     for (const [from, to] of entries(redirectMap)) {
       if (normalizePath(path.toLowerCase()) === from.toLowerCase()) {
-        if (isLinkHttp(to)) window.open(to)
+        if (isLinkHttp(to)) window.location.replace(to)
         else void router.replace(to)
 
         return
