@@ -41,6 +41,15 @@ describe('generated redirect HTML', () => {
     expect(runScript(html)).toBe(target)
   })
 
+  it('escapes line and paragraph separators in the script', () => {
+    const target = '/x.html?q=\u2028\u2029'
+    const html = getRedirectHTML(target)
+
+    expect(extractScript(html)).not.toContain('\u2028')
+    expect(extractScript(html)).not.toContain('\u2029')
+    expect(runScript(html)).toBe(target)
+  })
+
   it('appends the visitor hash when the target has no hash', () => {
     expect(runScript(getRedirectHTML('/page.html'), '#section')).toBe(
       '/page.html#section',

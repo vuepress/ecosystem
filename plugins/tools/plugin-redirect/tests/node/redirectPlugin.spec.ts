@@ -1,6 +1,8 @@
 import { collectClientDefines, createTestApp } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
+import { fs } from 'vuepress/utils'
 
+import { generateRedirectFiles } from '../../src/node/generate/generateRedirectFiles.js'
 import { getRedirectMap } from '../../src/node/getRedirectMap.js'
 import { handleRedirectTo } from '../../src/node/handleRedirectTo.js'
 import { redirectPlugin } from '../../src/node/index.js'
@@ -200,6 +202,54 @@ describe('redirect map', () => {
             ),
         }),
       ).toStrictEqual({ '/post/a.html': '/posts/a.html' })
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('keeps external config targets untouched', async () => {
+    const app = await createTestApp({
+      files: { 'a.md': '# A' },
+      prepare: true,
+    })
+
+    try {
+      expect(
+        getRedirectMap(app, {
+          config: {
+            '/go.html': 'https://example.com/landing',
+            '/protocol-relative.html': '//example.com/baz',
+            '/mail.html': 'mailto:foo@example.com',
+          },
+        }),
+      ).toStrictEqual({
+        '/go.html': 'https://example.com/landing',
+        '/protocol-relative.html': '//example.com/baz',
+        '/mail.html': 'mailto:foo@example.com',
+      })
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('writes an external config target without altering it', async () => {
+    const app = await createTestApp({
+      files: { 'a.md': '# A' },
+      prepare: true,
+    })
+
+    try {
+      await generateRedirectFiles(
+        app,
+        getRedirectMap(app, {
+          config: { '/go.html': 'https://example.com/landing' },
+        }),
+      )
+
+      const html = await fs.readFile(app.dir.dest('go.html'), 'utf-8')
+
+      expect(html).toContain('content="0; url=https://example.com/landing"')
+      expect(html).toContain('href="https://example.com/landing"')
     } finally {
       app.cleanup()
     }

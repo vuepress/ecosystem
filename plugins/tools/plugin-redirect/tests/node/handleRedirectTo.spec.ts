@@ -62,6 +62,9 @@ describe('redirectTo frontmatter', () => {
       'https://example.com/foo?x=1#h',
     )
     expect(redirectTo('//example.com/foo')).toBe('//example.com/foo')
+    expect(redirectTo('https://example.com/foo', '#anchor')).toBe(
+      'https://example.com/foo#anchor',
+    )
   })
 
   it('does not append an extension after the hash of an internal path', () => {
