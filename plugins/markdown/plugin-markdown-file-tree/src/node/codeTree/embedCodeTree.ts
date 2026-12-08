@@ -1,6 +1,7 @@
+import { isPathInside } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
 import type { Markdown, MarkdownEnv } from 'vuepress/markdown'
-import { fs, isChildPath, logger, path, tinyglobby } from 'vuepress/utils'
+import { fs, logger, path, tinyglobby } from 'vuepress/utils'
 
 import { defaultCodeTreeIgnoreFiles } from '../constants.js'
 import type { FileIconOptions } from '../fileIcons/types.js'
@@ -250,7 +251,7 @@ const resolveRealRoot = (
 
   const realRoot = fs.realpathSync(root)
 
-  if (!isChildPath(realRoot, getSourceDir())) {
+  if (!isPathInside(realRoot, getSourceDir())) {
     logger.warn(
       `code_tree_embed: ${root} is outside of the source directory, and is skipped`,
     )
@@ -310,7 +311,7 @@ const isInsideSource = (
   source: string,
 ): boolean => {
   try {
-    return isChildPath(fs.realpathSync(joinRoot(root, file)), source)
+    return isPathInside(fs.realpathSync(joinRoot(root, file)), source)
   } catch {
     return false
   }
