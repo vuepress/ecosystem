@@ -53,7 +53,9 @@ export default {
 ::: fields
 @`id` type=string required
 
-Google 跟踪代码管理器的容器 ID，应以 `'GTM-'` 开头。
+Google 跟踪代码管理器的容器 ID，必须匹配 `GTM-[A-Z0-9]+`。
+
+如果 ID 不合法，插件会输出警告，并且不注入脚本。
 
 你可以在 [这里](https://tagmanager.google.com/#/home) 添加容器并找到容器 ID。
 
