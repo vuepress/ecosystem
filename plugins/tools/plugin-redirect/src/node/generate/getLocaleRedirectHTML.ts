@@ -18,10 +18,12 @@ export const getLocaleRedirectHTML = (
   <meta name="robots" content="noindex">
   <title>Redirecting...</title>
   <script>
-    const { hash, origin, pathname } = window.location;
+    const { hash, origin, pathname, search } = window.location;
     const routePath = pathname.slice(${base.length});
     const { languages } = window.navigator;
     const anchor = hash.slice(1);
+    // normalize a lone "?" to an empty query (browsers already report "")
+    const query = search === "?" ? "" : search;
 
     const config = ${JSON.stringify(config)};
     const availableLocales = ${JSON.stringify(availableLocales)};
@@ -54,13 +56,13 @@ ${
     // default link
     const defaultLink = defaultLocale? \`\${origin}${removeEndingSlash(
       base,
-    )}\${defaultLocale}\${routePath}\${anchor? \`#\${anchor}\`: ""}\`: null;
+    )}\${defaultLocale}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`: null;
 
     // a locale matches
     if (matchedLocalePath) {
       const localeLink = \`\${origin}${removeEndingSlash(
         base,
-      )}\${matchedLocalePath}\${routePath}\${anchor? \`#\${anchor}\`: ""}\`;
+      )}\${matchedLocalePath}\${routePath}\${query}\${anchor? \`#\${anchor}\`: ""}\`;
 
       if (availableLocales.includes(matchedLocalePath)) {
         location.href = localeLink;
