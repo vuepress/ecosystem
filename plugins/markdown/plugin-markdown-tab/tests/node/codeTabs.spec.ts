@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMarkdown } from 'vuepress/markdown'
 
 import { codeTabs } from '../../src/node/codeTabs.js'
-import { extractTabsData } from './helpers.js'
+import { extractTabId, extractTabsData } from './helpers.js'
 
 const md = markdownIt({ linkify: true }).use(codeTabs)
 
@@ -382,5 +382,13 @@ const a = 1;
     expect(raw.replaceAll('&#38;', '').replaceAll('&#39;', '')).not.toContain(
       '&',
     )
+  })
+
+  it('should escape special characters in the container id', () => {
+    const output = md.render(
+      '::: code-tabs#a"b&c<d\n\n@tab js\n\ncontent\n\n:::',
+    )
+
+    expect(extractTabId(output)).toBe('a"b&c<d')
   })
 })

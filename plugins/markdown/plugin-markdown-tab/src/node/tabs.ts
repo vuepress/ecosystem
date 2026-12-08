@@ -28,7 +28,7 @@ export const tabs: PluginSimple = (md) => {
       return `\
 <VPTabs :data='${stringifyProp(tabsData)}'${
         active === -1 ? '' : ` :active="${active}"`
-      }${meta.id ? ` tab-id="${meta.id as string}"` : ''}>
+      }${meta.id ? ` tab-id="${md.utils.escapeHtml(meta.id as string)}"` : ''}>
 ${titles
   .map(
     (title, titleIndex) => `\
