@@ -4,12 +4,13 @@
  * 根据 sidebar 配置，生成 llmstxt 的 TOC 。
  */
 
+// The sidebar config of the docs site is written in the classic syntax, which
+// the default theme normalizes at build time. The raw config is read here, so
+// only the classic `children` / `prefix` fields are handled.
+// oxlint-disable typescript/no-deprecated
 import type { LLMPage, LLMState } from '@vuepress/plugin-llms'
 import { generateTOCLink as rawGenerateTOCLink } from '@vuepress/plugin-llms'
-import type {
-  AutoLinkOptions,
-  SidebarItemOptions,
-} from '@vuepress/theme-classic'
+import type { SidebarItemOptions } from '@vuepress/theme-default'
 import { ensureEndingSlash, isLinkHttp } from 'vuepress/shared'
 
 import { sidebarEn as sidebarConfig } from './sidebar/en.js'
@@ -23,7 +24,7 @@ const normalizePath = (prefix: string, path = ''): string => {
 }
 
 const flattenSidebar = (
-  items: SidebarItemOptions[],
+  items: (SidebarItemOptions | string)[],
   prefix: string,
 ): string[] => {
   const result: string[] = []
@@ -39,7 +40,11 @@ const flattenSidebar = (
           result.push(normalizePath(prefix, item.link))
         }
       }
-      if ('children' in item && item.children.length > 0) {
+      if (
+        item.children &&
+        item.children !== 'structure' &&
+        item.children.length > 0
+      ) {
         result.push(
           ...flattenSidebar(item.children, normalizePath(prefix, item.prefix)),
         )
@@ -70,7 +75,10 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   const appendTOC = (title: string, key: string): void => {
     tableOfContent += `### ${title}\n\n`
     tableOfContent += flattenSidebar(
-      (sidebarConfig as Record<string, unknown[]>)[key] as SidebarItemOptions[],
+      (sidebarConfig as Record<string, unknown[]>)[key] as (
+        | SidebarItemOptions
+        | string
+      )[],
       key,
     )
       .map((path) => generateTOCLink(path))
@@ -85,8 +93,9 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   ;(
     (sidebarConfig as Record<string, unknown[]>)[
       '/plugins/'
-    ] as AutoLinkOptions[]
+    ] as SidebarItemOptions[]
   ).forEach(({ text, link }) => {
+    if (typeof text !== 'string' || typeof link !== 'string') return
     appendTOC(`${text} Plugins`, `/plugins/${link}`)
   })
   // Tools
