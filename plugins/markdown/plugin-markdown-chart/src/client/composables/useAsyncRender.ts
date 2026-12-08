@@ -1,5 +1,7 @@
+import type { AsyncInitContext } from '@vuepress/helper/client'
+import { useAsyncInit } from '@vuepress/helper/client'
 import type { Ref } from 'vue'
-import { nextTick, onUnmounted, readonly, ref } from 'vue'
+import { nextTick, onUnmounted } from 'vue'
 
 /**
  * Context of one render call
@@ -80,51 +82,38 @@ export const useAsyncRender = (
   renderFn: (context: AsyncRenderContext) => Promise<void>,
   disposeResult: () => void,
 ): AsyncRenderInstance => {
-  const loaded = ref(false)
+  let hasActiveResult = false
 
-  let latestRenderId = 0
-  let isUnmounted = false
-
-  const isCurrent = (renderId: number): boolean =>
-    !isUnmounted && renderId === latestRenderId
-
-  const renderOnce = async (): Promise<void> => {
-    if (__VUEPRESS_SSR__ || isUnmounted) return
-
-    latestRenderId += 1
-    const renderId = latestRenderId
-
-    await renderFn({
-      isCurrent: () => isCurrent(renderId),
-      markLoaded: () => {
-        if (isCurrent(renderId)) loaded.value = true
-      },
-    })
-
-    if (isCurrent(renderId)) loaded.value = true
-  }
-
-  const disposeRender = (): void => {
-    latestRenderId += 1
-    disposeResult()
-  }
-
-  const reload = async (): Promise<void> => {
-    disposeRender()
-    await nextTick()
-    await renderOnce()
-  }
-
+  // Registered before the composable so that it observes whether a cleanup is
+  // still pending when the component unmounts. The composable only cleans up a
+  // run that reached its setup, while the render state has to be disposed after
+  // every mount.
   onUnmounted(() => {
-    isUnmounted = true
-    latestRenderId += 1
-    disposeResult()
+    if (!hasActiveResult) disposeResult()
   })
 
+  const { loaded, run, dispose } = useAsyncInit({
+    setup: async (_value: void, context: AsyncInitContext) => {
+      hasActiveResult = true
+      context.onCleanup(() => {
+        hasActiveResult = false
+        disposeResult()
+      })
+
+      await renderFn(context)
+    },
+  })
+
+  const reload = async (): Promise<void> => {
+    dispose()
+    await nextTick()
+    await run()
+  }
+
   return {
-    loaded: readonly(loaded),
-    render: renderOnce,
+    loaded,
+    render: run,
     reload,
-    dispose: disposeRender,
+    dispose,
   }
 }
