@@ -1,6 +1,7 @@
 // oxlint-disable max-lines-per-function
 import type { ExactLocaleConfig } from '@vuepress/helper/client'
 import {
+  escapeHtmlText,
   isLinkHttp,
   isPlainObject,
   isString,
@@ -17,17 +18,6 @@ import type {
   CopyrightPluginPageData,
 } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
-
-/**
- * Escape the characters that are meaningful in HTML text content
- *
- * 转义 HTML 文本内容中有特殊含义的字符
- *
- * @param text - Text to escape / 需要转义的文本
- * @returns The escaped text / 转义后的文本
- */
-const escapeHtml = (text: string): string =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 export const setupCopyright = (
   options: CopyrightPluginClientOptions,
@@ -132,7 +122,7 @@ export const setupCopyright = (
           if (event.clipboardData) {
             event.clipboardData.setData(
               'text/html',
-              `${node.innerHTML}<hr><div class="copyright">${escapeHtml(
+              `${node.innerHTML}<hr><div class="copyright">${escapeHtmlText(
                 copyright,
               ).replaceAll('\n', '<br>')}</div>`,
             )

@@ -1,7 +1,6 @@
 import type { PluginSimple } from '@mdit/helper'
 import { tab } from '@mdit/plugin-tab'
-
-import { stringifyProp } from './utils.js'
+import { stringifyVueProp as stringifyProp } from '@vuepress/helper'
 
 /**
  * Markdown-it plugin for code tabs

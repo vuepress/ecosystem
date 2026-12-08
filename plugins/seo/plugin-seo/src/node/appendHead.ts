@@ -1,4 +1,4 @@
-import { keys, startsWith } from '@vuepress/helper'
+import { escapeJsonForScript, keys, startsWith } from '@vuepress/helper'
 import type { HeadConfig } from 'vuepress/core'
 
 import type {
@@ -65,18 +65,6 @@ export const addOGP = (head: HeadConfig[], content: SeoContent): void => {
     })
 }
 
-// `@vuepress/utils` provides `stringifyScriptString`, but it wraps the value
-// with `JSON.stringify`, which would double-encode the JSON-LD payload, so the
-// same `<` escaping is applied here. Escaping `<` keeps `</script>` and `<!--`
-// from terminating or escaping the script element, while U+2028 and U+2029 are
-// also escaped because they are valid in JSON but were invalid in JavaScript
-// string literals.
-const escapeJSONForScript = (json: string): string =>
-  json
-    .replaceAll('<', String.raw`\u003c`)
-    .replaceAll('\u2028', String.raw`\u2028`)
-    .replaceAll('\u2029', String.raw`\u2029`)
-
 export const appendJSONLD = (
   head: HeadConfig[],
   content: ArticleSchema | BlogPostingSchema | WebPageSchema,
@@ -84,7 +72,7 @@ export const appendJSONLD = (
   head.unshift([
     'script',
     { type: 'application/ld+json' },
-    escapeJSONForScript(JSON.stringify(content)),
+    escapeJsonForScript(JSON.stringify(content)),
   ])
 }
 

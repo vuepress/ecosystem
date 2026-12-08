@@ -1,34 +1,10 @@
+import { escapeHtmlAttribute } from '@vuepress/helper'
+
 import { nanoid } from '../../utils.js'
 
 const MUSTACHE_REG = /\{\{[^]*?\}\}/gu
 
 type MustacheStore = Map<string, string>
-
-const HTML_ENTITIES: Record<string, string> = {
-  '"': '&quot;',
-  '&': '&amp;',
-  "'": '&#39;',
-  '<': '&lt;',
-  '>': '&gt;',
-}
-
-/**
- * Escape HTML special characters
- *
- * Vue decodes HTML entities before compiling interpolations, so escaping the
- * restored mustache keeps `{{ ... }}` working while preventing the content from
- * being parsed as markup.
- *
- * 转义 HTML 特殊字符
- *
- * Vue 在编译插值前会解码 HTML 实体，因此转义还原后的 mustache 既能保证 `{{ ... }}`
- * 正常工作，又能避免其中的内容被解析为标记。
- *
- * @param value - Value to escape / 要转义的值
- * @returns Escaped value / 转义后的值
- */
-const escapeHtml = (value: string): string =>
-  value.replaceAll(/["&'<>]/gu, (char) => HTML_ENTITIES[char] ?? char)
 
 /**
  * Replace mustache with unique markers
@@ -63,7 +39,7 @@ const restoreMustache = (content: string, store: MustacheStore): string => {
   let result = content
 
   store.forEach((marker, match) => {
-    result = result.replaceAll(marker, escapeHtml(match))
+    result = result.replaceAll(marker, escapeHtmlAttribute(match))
   })
 
   return result
