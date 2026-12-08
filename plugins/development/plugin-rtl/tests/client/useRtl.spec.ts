@@ -70,7 +70,7 @@ const resetDocument = (): void => {
   document.documentElement.style.removeProperty('direction')
   delete document.body.dataset.direction
   document.body.className = ''
-  delete (window as unknown as Record<string, unknown>).__VP_RTL_ORIGINALS__
+  delete document.documentElement.dataset.vpRtlOriginals
 }
 
 describe(useRtl, () => {
@@ -288,6 +288,7 @@ describe(useRtl, () => {
     expect(document.documentElement.style.getPropertyValue('direction')).toBe(
       'ltr',
     )
+    expect(document.documentElement.dataset.vpRtlOriginals).toBeUndefined()
 
     wrapper.unmount()
   })

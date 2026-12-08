@@ -1,9 +1,9 @@
 /**
- * Name of the global that stores the html state before the RTL script runs
+ * Dataset key that stores the state before the RTL script runs
  *
- * RTL 脚本运行前保存 html 状态的全局变量名
+ * 保存 RTL 脚本运行前状态的 dataset 键名
  */
-export const RTL_ORIGINALS_KEY = '__VP_RTL_ORIGINALS__'
+export const RTL_ORIGINALS_KEY = 'vpRtlOriginals'
 
 /**
  * Value of the rtl direction

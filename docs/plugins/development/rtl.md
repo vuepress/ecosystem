@@ -35,7 +35,7 @@ export default {
 
 For RTL locales, the attributes and classes of the `html` element and the inline `direction` style are applied by a script in the page head of the built pages, before the first paint. The page is therefore rendered right-to-left directly, without a flash of the left-to-right layout. Selectors whose elements are not available in the head are applied after hydration, and so are their classes. During development, the direction is applied after hydration, so a flash may still be visible.
 
-The original values are recorded before the script runs. When navigating away from an RTL locale, they are restored. Since the text direction of other locales is left-to-right, the `dir` attribute of the `html` element is set to `ltr` when it had no original value. When the selector configures `dir` on the `html` element, a non-RTL page therefore has an explicit direction.
+The script records the original values before it applies the RTL state. When navigating away from an RTL locale, they are restored. Since the text direction of other locales is left-to-right, the `dir` attribute of the `html` element is set to `ltr` when it had no original value. When the selector configures `dir` on the `html` element, a non-RTL page therefore has an explicit direction.
 
 ## Options
 

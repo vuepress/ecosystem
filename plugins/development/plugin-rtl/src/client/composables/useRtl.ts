@@ -15,12 +15,13 @@ type OriginalValue = string | null | boolean
 
 // The inline script records the state before it applies the RTL state, so the
 // original values survive the hydration of the server rendering.
-const getRecorded = (): RtlOriginals | undefined =>
-  typeof window === 'undefined'
-    ? undefined
-    : (window as unknown as Record<string, RtlOriginals | undefined>)[
-        RTL_ORIGINALS_KEY
-      ]
+const getRecorded = (): RtlOriginals | undefined => {
+  if (typeof document === 'undefined') return undefined
+
+  const recorded = document.documentElement.dataset[RTL_ORIGINALS_KEY]
+
+  return recorded ? (JSON.parse(recorded) as RtlOriginals) : undefined
+}
 
 /**
  * Create the store of the original values of the elements
@@ -181,6 +182,10 @@ export const useRtl = (
     })
 
     toggleDirection(isRTL)
+
+    if (!isRTL)
+      // oxlint-disable-next-line typescript/no-dynamic-delete
+      delete document.documentElement.dataset[RTL_ORIGINALS_KEY]
   }
 
   onMounted(() => {

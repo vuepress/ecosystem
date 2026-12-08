@@ -22,11 +22,13 @@ const getHeadScript = (page: Page): string | undefined => {
     : undefined
 }
 
-const readOriginals = (window: Window): RtlOriginals =>
-  structuredClone(
-    (window as unknown as { __VP_RTL_ORIGINALS__: RtlOriginals })
-      .__VP_RTL_ORIGINALS__,
+const readOriginals = (window: Window): RtlOriginals => {
+  const recorded: unknown = JSON.parse(
+    window.document.documentElement.dataset.vpRtlOriginals,
   )
+
+  return recorded as RtlOriginals
+}
 
 describe('rtl plugin head', () => {
   it('should inject the direction script into rtl locale pages only', async () => {

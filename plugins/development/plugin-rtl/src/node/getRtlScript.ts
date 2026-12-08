@@ -24,20 +24,21 @@ const toScriptString = (value: string): string =>
  *
  * The script runs in the head, where only some elements exist. The elements
  * that are not available yet are applied after hydration. The original state is
- * recorded per selector in a global, so that the client can restore it when the
- * page leaves the RTL locale.
+ * recorded in a data attribute of the html element, so that the client can
+ * restore it when the page leaves the RTL locale.
  *
- * The identifier letters are taken from `RTLplugin` in order, like the output
- * of a minifier: `R` is the root element, `T` the recorded state, `L` the
- * recorder of an original value, `p` an attribute and `l` a class.
+ * The script is a three-line function. The identifier letters are taken from
+ * `RTLplugin` in order, like the output of a minifier: `R` is the root element,
+ * `T` the recorded state, `L` the recorder of an original value, `p` an
+ * attribute and `l` a class.
  *
  * 创建在首次绘制前应用 RTL 状态的内联脚本。
  *
- * 脚本在 head 中执行，此时只有部分元素存在，尚不可用的元素会在水合后应用。 原始状态会按选择器记录在全局变量中，以便页面离开 RTL
- * 语言时由客户端恢复。
+ * 脚本在 head 中执行，此时只有部分元素存在，尚不可用的元素会在水合后应用。 原始状态会记录在 html 元素的 data 属性中，以便页面 离开
+ * RTL 语言时由客户端恢复。
  *
- * 标识符字母依次取自 `RTLplugin`，如同压缩工具的输出：`R` 为根元素，`T` 为记录的状态，`L` 为原始值的记录函数，`p` 为属性，
- * `l` 为类名。
+ * 脚本是一个三行函数。标识符字母依次取自 `RTLplugin`，如同压缩工具的输出：`R` 为根元素，`T` 为记录的状态，`L` 为原始值的记录函数，
+ * `p` 为属性，`l` 为类名。
  *
  * @param selector - RTL selector options / RTL 选择器配置
  * @returns The inline script / 内联脚本
@@ -45,40 +46,18 @@ const toScriptString = (value: string): string =>
 export const getRtlScript = (
   selector: RTLPluginOptions['selector'],
 ): string => {
-  const operations = Object.entries(selector ?? {}).flatMap(
-    ([cssSelector, attrs]) =>
+  const calls = Object.entries(selector ?? {})
+    .flatMap(([cssSelector, attrs]) =>
       Object.entries(attrs).map(([attribute, value]) =>
         attribute === 'class'
-          ? `  l(${toScriptString(cssSelector)}, ${toScriptString(value)})`
-          : `  p(${toScriptString(cssSelector)}, ${toScriptString(attribute)}, ${toScriptString(value)})`,
+          ? `l(${toScriptString(cssSelector)}, ${toScriptString(value)})`
+          : `p(${toScriptString(cssSelector)}, ${toScriptString(attribute)}, ${toScriptString(value)})`,
       ),
-  )
+    )
+    .map((call) => `${call};`)
+    .join(' ')
 
-  return `/* RTLplugin: apply the RTL state before paint and keep the original values */
-(() => {
-  const R = document.documentElement,
-    T = (window.${RTL_ORIGINALS_KEY} ??= {
-      attrs: {},
-      classes: {},
-      direction: R.style.getPropertyValue('direction'),
-    }),
-    L = (u, g, i, n) => {
-      const R = (u[g] ??= {})
-      if (!(i in R)) R[i] = n()
-    },
-    p = (u, g, i) => {
-      const n = document.querySelector(u)
-      if (!n) return
-      L(T.attrs, u, g, () => n.getAttribute(g))
-      n.setAttribute(g, i)
-    },
-    l = (u, g) => {
-      const n = document.querySelector(u)
-      if (!n) return
-      L(T.classes, u, g, () => n.classList.contains(g))
-      n.classList.add(g)
-    }
-${operations.join('\n')}
-  R.style.setProperty('direction', ${toScriptString(RTL_DIRECTION)})
-})()`
+  return `(() => { const R = document.documentElement, T = JSON.parse(R.dataset.${RTL_ORIGINALS_KEY} ?? '{"attrs":{},"classes":{}}'), L = (u, g, i, n) => { if (!(i in (u[g] ??= {}))) u[g][i] = n() };
+const p = (u, g, i) => { const n = document.querySelector(u); if (!n) return; L(T.attrs, u, g, () => n.getAttribute(g)); n.setAttribute(g, i) }, l = (u, g) => { const n = document.querySelector(u); if (!n) return; L(T.classes, u, g, () => n.classList.contains(g)); n.classList.add(g) }; ${calls}
+if (!('direction' in T)) T.direction = R.style.getPropertyValue('direction'); R.style.setProperty('direction', ${toScriptString(RTL_DIRECTION)}); R.dataset.${RTL_ORIGINALS_KEY} = JSON.stringify(T) })()`
 }
