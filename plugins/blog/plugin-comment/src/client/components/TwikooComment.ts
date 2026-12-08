@@ -59,7 +59,7 @@ export default defineComponent({
 
     return (): VNode | null =>
       enableTwikoo.value
-        ? h('div', { id: 'comment', class: 'twikoo-wrapper' }, [
+        ? h('div', { id: 'vp-comment-twikoo', class: 'twikoo-wrapper' }, [
             loaded.value ? null : h(LoadingIcon),
             h('div', { id: 'twikoo-comment' }),
           ])

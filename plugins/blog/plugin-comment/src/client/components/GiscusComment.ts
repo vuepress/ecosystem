@@ -157,7 +157,7 @@ export default defineComponent({
         ? h(
             'div',
             {
-              id: 'comment',
+              id: 'vp-comment-giscus',
               class: [
                 'giscus-wrapper',
                 { 'input-top': giscusOptions.value.inputPosition !== 'bottom' },

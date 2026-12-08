@@ -98,7 +98,7 @@ export default defineComponent({
       enableWaline.value
         ? h(
             'div',
-            { id: 'comment', class: 'waline-wrapper' },
+            { id: 'vp-comment-waline', class: 'waline-wrapper' },
             h(
               defineAsyncComponent({
                 loader: async () => {
