@@ -49,14 +49,14 @@ const isDarkMode = useDarkMode()
 
 <template>
   <ParentLayout>
-    <template #page-bottom>
+    <template #doc-after>
       <CommentService :darkmode="isDarkMode" />
     </template>
   </ParentLayout>
 </template>
 ```
 
-The wrapper inherits the page type, the sidebar, the navbar and the dark mode of the theme, so `page-bottom` is filled on every page type that renders it.
+The wrapper inherits the page type, the sidebar, the navbar and the dark mode of the theme, so the slot is filled wherever that page type renders it. `doc-after` renders on `type: doc` pages; a layout meant for `type: page` pages fills `page-bottom` instead.
 
 The layouts and the components of the theme are also exposed as subpaths, so a layout can import a single file without going through the client entry:
 
