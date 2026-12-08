@@ -1,6 +1,7 @@
 // oxlint-disable typescript/no-deprecated, vitest/no-hooks, no-console -- the deprecated
 // options are asserted here, and oxc reports a false positive on `link`
 
+import { resolveEditLinkUrl } from '@vuepress/theme-helper/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { normalizeThemeConfig } from '../../src/node/normalizeThemeOptions.js'
@@ -8,6 +9,27 @@ import type { ThemeConfig } from '../../src/shared/index.js'
 
 const normalize = (config: Record<string, unknown>): ThemeConfig =>
   normalizeThemeConfig(config)
+
+const resolveClientEditLink = (
+  editLink: ThemeConfig['editLink'],
+  filePathRelative = 'guide/getting-started.md',
+): string | null => {
+  // mirrors the client composable: it only passes the pattern and the page
+  // data to `resolveEditLinkUrl`, the repository options are not available
+  if (!editLink || typeof editLink === 'boolean') return null
+
+  return resolveEditLinkUrl({
+    pattern: editLink.pattern,
+    pageData: {
+      path: '/guide/getting-started.html',
+      title: 'Getting Started',
+      lang: 'en-US',
+      frontmatter: {},
+      filePathRelative,
+    },
+    filePathRelative,
+  })
+}
 
 describe(normalizeThemeConfig, () => {
   beforeEach(() => {
@@ -217,6 +239,153 @@ describe(normalizeThemeConfig, () => {
 
     it('should keep the edit link undefined without a repository', () => {
       expect(normalize({ editLink: true }).editLink).toBeUndefined()
+    })
+
+    it('should expand the classic edit link pattern at build time', () => {
+      const { editLink } = normalize({
+        docsBranch: 'master',
+        docsDir: 'docs',
+        docsRepo: 'https://gitlab.com/owner/name',
+        editLinkPattern: ':repo/-/edit/:branch/:path',
+      })
+
+      expect(editLink).toStrictEqual({
+        pattern: 'https://gitlab.com/owner/name/-/edit/master/docs/:path',
+      })
+      expect(resolveClientEditLink(editLink)).toBe(
+        'https://gitlab.com/owner/name/-/edit/master/docs/guide/getting-started.md',
+      )
+    })
+
+    it('should fall back to the repo and the main branch when expanding the classic edit link pattern', () => {
+      const { editLink } = normalize({
+        docsDir: 'docs',
+        editLinkPattern: ':repo/edit/:branch/:path',
+        repo: 'vuepress/ecosystem',
+      })
+
+      expect(editLink).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      })
+      expect(resolveClientEditLink(editLink, 'guide/getting-started.md')).toBe(
+        'https://github.com/vuepress/ecosystem/edit/main/docs/guide/getting-started.md',
+      )
+    })
+
+    it('should normalize the docs branch and directory when expanding the classic edit link pattern', () => {
+      const pattern = ':repo/edit/:branch/:path'
+
+      expect(
+        normalize({
+          docsBranch: '',
+          docsDir: '/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      })
+      expect(
+        normalize({
+          docsDir: 'docs/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      })
+      expect(
+        normalize({
+          docsDir: '/docs/',
+          editLinkPattern: pattern,
+          repo: 'vuepress/ecosystem',
+        }).editLink,
+      ).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      })
+    })
+
+    it('should expand the classic edit link pattern of a locale with the root repository options', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': {
+            docsDir: 'docs/zh',
+            editLinkPattern: ':repo/edit/:branch/:path',
+          },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      expect(normalized.locales?.['/zh/']?.editLink).toStrictEqual({
+        pattern:
+          'https://github.com/vuepress/ecosystem/edit/main/docs/zh/:path',
+      })
+    })
+
+    it('should let the classic edit link options of a locale override the root ones', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': {
+            docsBranch: 'master',
+            docsRepo: 'https://gitlab.com/owner/name',
+            editLinkPattern: ':repo/edit/:branch/:path',
+          },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      expect(normalized.locales?.['/zh/']?.editLink).toStrictEqual({
+        pattern: 'https://gitlab.com/owner/name/edit/master/:path',
+      })
+    })
+
+    it('should not inherit the root repository when a locale defines it as null', () => {
+      const normalized = normalize({
+        editLinkPattern: ':repo/edit/:branch/:path',
+        locales: {
+          '/zh/': { repo: null },
+        },
+        repo: 'vuepress/ecosystem',
+      })
+
+      // the locale overrides the root repository, so no default edit link is
+      // generated with the repository of the root config
+      expect(normalized.locales?.['/zh/']?.editLink).toBeUndefined()
+    })
+
+    it('should keep the classic edit link pattern without a repository', () => {
+      expect(
+        normalize({ editLinkPattern: ':repo/edit/:branch/:path' }).editLink,
+      ).toStrictEqual({ pattern: ':repo/edit/:branch/:path' })
+    })
+
+    it('should keep the edit link pattern option untouched', () => {
+      const pattern = 'https://example.com/:path'
+
+      expect(
+        normalize({
+          docsBranch: 'dev',
+          docsDir: 'docs',
+          docsRepo: 'vuepress/docs',
+          editLink: { pattern },
+        }).editLink,
+      ).toStrictEqual({ pattern })
+      expect(
+        resolveClientEditLink(normalize({ editLink: { pattern } }).editLink),
+      ).toBe('https://example.com/guide/getting-started.md')
+    })
+
+    it('should keep a function edit link pattern untouched', () => {
+      const pattern = (): string => 'https://example.com/fixed'
+
+      expect(
+        normalize({
+          docsRepo: 'vuepress/docs',
+          editLink: { pattern },
+        }).editLink,
+      ).toStrictEqual({ pattern })
     })
 
     it('should keep an explicit edit link', () => {

@@ -120,6 +120,26 @@ describe(defaultTheme, () => {
     })
   })
 
+  it('should expand the classic edit link pattern of a locale', () => {
+    // the classic edit link options are intentionally absent from the public
+    // theme options type, they are only accepted by the runtime normalization
+    const themeData = resolveThemeData({
+      locales: {
+        '/zh/': {
+          docsDir: 'docs/zh',
+          editLinkPattern: ':repo/edit/:branch/:path',
+        },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: { pattern: string } }>
+    }
+
+    expect(themeData.locales['/zh/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/zh/:path',
+    })
+  })
+
   it('should keep the function values of the theme config', () => {
     const link = (page: { path: string }): string => page.path
     const pattern = (page: { path: string }): string =>

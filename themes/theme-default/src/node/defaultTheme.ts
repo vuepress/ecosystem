@@ -1,3 +1,4 @@
+// oxlint-disable typescript/no-deprecated -- the classic edit link options are forwarded to the locale normalization
 import path from 'node:path'
 
 import { activeHeaderLinksPlugin } from '@vuepress/plugin-active-header-links'
@@ -128,7 +129,15 @@ export const resolveThemeData = (
           (value as { link?: string } | undefined)?.link,
         )
 
-        return [localePath, normalizeThemeConfig(value, localePath)]
+        return [
+          localePath,
+          normalizeThemeConfig(value, localePath, {
+            docsBranch: rest.docsBranch,
+            docsDir: rest.docsDir,
+            docsRepo: rest.docsRepo,
+            repo: rest.repo,
+          }),
+        ]
       }),
     ),
   }) as unknown as Record<string, unknown>
