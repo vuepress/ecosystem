@@ -42,10 +42,15 @@ export const encodeXMLContent = (content: string): string =>
  * itself. Escaping text nodes here would produce double-escaped entities like
  * `&amp;lt;`, which readers display as literal entity text.
  *
+ * Attribute values that are `null` or `undefined` are omitted, while empty
+ * strings and `0` are kept.
+ *
  * 编码用于 `js2xml` 的紧凑元素树
  *
  * 此处只转义属性值，因为 `js2xml` 会自行转义文本节点。在此转义文本节点会产生 `&amp;lt;`
  * 这样的双重转义实体，阅读器会将其显示为字面实体文本。
+ *
+ * 值为 `null` 或 `undefined` 的属性会被省略，空字符串与 `0` 则保留。
  *
  * @param content - Compact element tree to encode / 要编码的紧凑元素树
  * @returns Encoded compact element tree / 编码后的紧凑元素树
@@ -60,7 +65,9 @@ export const encodeXML = (content: ElementCompact): ElementCompact =>
             entries(value as Record<string, number | string | undefined>).map(
               ([attr, attrValue]) => [
                 attr,
-                attrValue ? encodeXMLContent(attrValue.toString()) : undefined,
+                attrValue == null
+                  ? undefined
+                  : encodeXMLContent(String(attrValue)),
               ],
             ),
           ),

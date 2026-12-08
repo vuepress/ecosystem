@@ -53,6 +53,38 @@ describe(serializeXML, () => {
     )
   })
 
+  it('should keep an empty attribute value', () => {
+    expect(serializeXML({ item: { _attributes: { value: '' } } })).toBe(
+      '<item value=""/>',
+    )
+  })
+
+  it('should keep a zero attribute value', () => {
+    expect(serializeXML({ item: { _attributes: { value: 0 } } })).toBe(
+      '<item value="0"/>',
+    )
+  })
+
+  it('should omit an undefined attribute value', () => {
+    expect(serializeXML({ item: { _attributes: { value: undefined } } })).toBe(
+      '<item/>',
+    )
+  })
+
+  it('should omit a null attribute value', () => {
+    expect(
+      serializeXML({
+        item: { _attributes: { value: null } },
+      }),
+    ).toBe('<item/>')
+  })
+
+  it('should still escape text nodes beside an empty attribute', () => {
+    expect(
+      serializeXML({ item: { _attributes: { value: '' }, _text: TEXT } }),
+    ).toBe(`<item value="">A &amp; B &lt; C &gt; D " E ' F</item>`)
+  })
+
   it('should split every CDATA end token', () => {
     expect(serializeXML({ content: { _cdata: 'a]]>b' } })).toBe(
       '<content><![CDATA[a]]]]><![CDATA[>b]]></content>',
