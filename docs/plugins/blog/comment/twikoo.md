@@ -35,7 +35,7 @@ Deploy the backend according to the [official documentation](https://twikoo.js.o
 
 ::: tip
 
-The plugin automatically sets `lang` (to `zh-CN` or `en`), `path` (the identifier of the page) and `el`.
+The plugin automatically sets `lang` (to `en`, or `zh-CN`, `zh-HK` or `zh-TW` for Chinese), `path` (the identifier of the page) and `el`.
 
 :::
 
