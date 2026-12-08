@@ -157,6 +157,8 @@ redirect({
 })
 ```
 
+Every key must be a locale path defined in the site's `locales` option. When a language maps to an undefined path, the redirect is skipped with a warning logged instead.
+
 ### Redirecting Sites
 
 Sometimes you may change `base` or use new domain for your site, so you may want the original site automatically redirects to the new one.

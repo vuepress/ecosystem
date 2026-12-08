@@ -11,14 +11,30 @@ export interface LocaleInfo {
 }
 
 export const setupRedirect = (behaviorConfig: RedirectBehaviorConfig): void => {
-  const { routeLocale, routePath } = useData()
+  const { routeLocale, routePath, site } = useData()
   const router = useRouter()
   const redirectLocation = useRedirectLocation(behaviorConfig)
+  const warnedLocalePaths = new Set<string>()
+
+  const isLocaleDefined = (localePath: string): boolean => {
+    if (site.value.locales[localePath]) return true
+
+    if (!warnedLocalePaths.has(localePath)) {
+      warnedLocalePaths.add(localePath)
+      // oxlint-disable-next-line no-console
+      console.warn(
+        `[@vuepress/plugin-redirect] Locale "${localePath}" is not defined in the site locales, the redirect is skipped.`,
+      )
+    }
+
+    return false
+  }
 
   onMounted(() => {
     if (
       redirectLocation.value &&
-      !statusSessionStorage.value[routeLocale.value]
+      !statusSessionStorage.value[routeLocale.value] &&
+      isLocaleDefined(redirectLocation.value.localePath)
     ) {
       void router.replace(
         routePath.value.replace(

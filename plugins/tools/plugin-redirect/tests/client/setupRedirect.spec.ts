@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { createTestClient } from '@vuepress/test-utils/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 // @vitest-environment happy-dom
 import type { VNode } from 'vue'
 import { defineComponent, h, nextTick } from 'vue'
@@ -54,11 +54,11 @@ const resetRedirectState = async (languages: string[]): Promise<void> => {
   sessionStorage.clear()
 }
 
-const createDirectClient = async (): Promise<
-  Awaited<ReturnType<typeof createTestClient>>
-> => {
+const createDirectClient = async (
+  behaviorConfig: RedirectBehaviorConfig = config,
+): Promise<Awaited<ReturnType<typeof createTestClient>>> => {
   const client = await createTestClient({
-    clientConfigs: [{ setup: (): void => setupRedirect(config) }],
+    clientConfigs: [{ setup: (): void => setupRedirect(behaviorConfig) }],
     content: Page,
     page: { path: '/zh/' },
     route: '/zh/',
@@ -107,5 +107,26 @@ describe('direct locale redirect', () => {
     const client = await createDirectClient()
 
     expect(client.router.currentRoute.value.path).toBe('/zh/')
+  })
+
+  it('skips the redirect when the preferred locale is not defined', async () => {
+    await resetRedirectState(['ja-JP', 'ja'])
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      const client = await createDirectClient({
+        ...config,
+        config: { '/': ['en-US'], '/zh/': ['zh-CN'], '/ja/': ['ja-JP'] },
+      })
+
+      expect(client.router.currentRoute.value.path).toBe('/zh/')
+      expect(statusSessionStorage.value['/zh/']).toBeUndefined()
+      expect(statusLocalStorage.value['/zh/']).toBeUndefined()
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0]?.[0]).toContain('/ja/')
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
