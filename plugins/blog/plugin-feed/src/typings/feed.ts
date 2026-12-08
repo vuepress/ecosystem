@@ -83,7 +83,12 @@ export interface FeedEnclosure {
   /**
    * Size in bytes
    *
+   * RSS 2.0 requires this attribute, but the byte size of an image cannot be
+   * known at build time, so it is omitted when unknown.
+   *
    * 按照字节数计算的大小
+   *
+   * RSS 2.0 要求此属性，但构建时无法得知图片的字节数，因此未知时会省略。
    */
   length?: number
 }

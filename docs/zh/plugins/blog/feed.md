@@ -287,6 +287,8 @@ interface FeedCategory {
 
 获取 Feed 条目的媒体附件。
 
+MIME 类型由图片 URL 推断，推断时会忽略查询字符串和哈希，扩展名未知时回退为 `application/octet-stream`。构建时无法得知图片的字节数，因此未提供 `length` 时会省略该属性，尽管 RSS 2.0 要求它。返回真实的字节数即可保持 Feed 合法。
+
 ```ts
 interface FeedEnclosure {
   url: string

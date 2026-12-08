@@ -26,7 +26,7 @@ import type { ResolvedFeedOptions } from '../getFeedOptions.js'
 import {
   getFeedAuthor,
   getFeedCategory,
-  getImageMineType,
+  getImageMineTypeFromUrl,
   getUrl,
 } from '../utils/index.js'
 
@@ -130,10 +130,12 @@ export class FeedItem {
     if (isFunction(this.getter.enclosure))
       return this.getter.enclosure(this.page, this.app)
 
-    if (this.image) {
+    const { image } = this
+
+    if (image) {
       return {
-        url: this.image,
-        type: getImageMineType(this.image.split('.').pop()),
+        url: image,
+        type: getImageMineTypeFromUrl(image) || 'application/octet-stream',
       }
     }
 
@@ -217,7 +219,7 @@ export class FeedItem {
       if (isLinkWithProtocol(cover)) return cover
     }
 
-    const result = /!\[.*?\]\((?<src>.*?)\)/iu.exec(this.page.content)
+    const result = /!\[.*?\]\((?<src>[^\s)]+).*?\)/iu.exec(this.page.content)
 
     if (result) {
       const { src } = result.groups!

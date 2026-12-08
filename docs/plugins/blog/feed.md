@@ -287,6 +287,8 @@ interface FeedCategory {
 
 Get the enclosure of the feed item.
 
+The MIME type is inferred from the image URL, ignoring its query string and hash, and falls back to `application/octet-stream` when the extension is unknown. The byte size of the image cannot be known at build time, so `length` is omitted when it is not provided, even though RSS 2.0 requires it. Return the real byte size in `length` to keep the feed valid.
+
 ```ts
 interface FeedEnclosure {
   url: string

@@ -9,7 +9,7 @@ import { getAtomFeed } from '../../src/node/generator/atom/index.js'
 import { getRssFeed } from '../../src/node/generator/rss/index.js'
 import type { ResolvedFeedOptions } from '../../src/node/getFeedOptions.js'
 import { getFeedOptions } from '../../src/node/getFeedOptions.js'
-import type { FeedPage } from '../../src/typings/index.js'
+import type { FeedEnclosure, FeedPage } from '../../src/typings/index.js'
 
 const TITLE = `A & B < C > D " E ' F`
 const DESCRIPTION = `Text & <markup> "quoted" 'single'`
@@ -174,17 +174,110 @@ describe('feed XML round-trip', () => {
   })
 })
 
+describe('rss enclosure', () => {
+  const url = 'https://example.com/pic.png?v=2'
+
+  const getEnclosure = (enclosure: FeedEnclosure): Record<string, string> => {
+    const xml = getRssFeed(createStore([createItem({ enclosure })]))
+
+    return parse(xml).rss.channel.item.enclosure._attributes as Record<
+      string,
+      string
+    >
+  }
+
+  it('writes the url and MIME type of the enclosure', () => {
+    expect(getEnclosure({ url, type: 'image/png' })).toMatchObject({
+      url,
+      type: 'image/png',
+    })
+  })
+
+  it('keeps the byte size when it is known', () => {
+    const { length } = getEnclosure({ url, type: 'image/png', length: 2048 })
+
+    expect(length).toBe('2048')
+  })
+
+  it('omits the byte size when it is unknown', () => {
+    expect(getEnclosure({ url, type: 'image/png' })).not.toHaveProperty(
+      'length',
+    )
+  })
+})
+
 describe(FeedItem, () => {
-  const createItemWithText = (contentRendered: string): FeedItem =>
+  const createItemWithPage = (page: Partial<FeedPage> = {}): FeedItem =>
     new FeedItem(
       {
         options: { base: '/' },
         siteData: { base: '/' },
       } as unknown as App,
       { getter: {} } as ResolvedFeedOptions,
-      { contentRendered, frontmatter: {} } as unknown as FeedPage,
+      {
+        content: '',
+        contentRendered: '',
+        frontmatter: {},
+        ...page,
+      } as unknown as FeedPage,
       'https://example.com',
     )
+
+  const createItemWithText = (contentRendered: string): FeedItem =>
+    createItemWithPage({ contentRendered })
+
+  describe('image', () => {
+    it('reads the URL of a markdown image without its title', () => {
+      const item = createItemWithPage({
+        content: '![alt](/pic.png "Title")',
+      })
+
+      expect(item.image).toBe('https://example.com/pic.png')
+    })
+  })
+
+  describe('enclosure', () => {
+    it('infers the MIME type of an image URL with a query string', () => {
+      const item = createItemWithPage({
+        frontmatter: { banner: 'https://example.com/pic.png?v=2' },
+      })
+
+      expect(item.enclosure).toStrictEqual({
+        url: 'https://example.com/pic.png?v=2',
+        type: 'image/png',
+      })
+    })
+
+    it('infers the MIME type of an image URL with a hash', () => {
+      const item = createItemWithPage({
+        frontmatter: { cover: 'https://example.com/pic.jpg#figure' },
+      })
+
+      expect(item.enclosure).toStrictEqual({
+        url: 'https://example.com/pic.jpg#figure',
+        type: 'image/jpeg',
+      })
+    })
+
+    it('falls back to a generic MIME type for an unknown extension', () => {
+      const item = createItemWithPage({
+        frontmatter: { cover: 'https://example.com/image?id=1' },
+      })
+
+      expect(item.enclosure).toStrictEqual({
+        url: 'https://example.com/image?id=1',
+        type: 'application/octet-stream',
+      })
+    })
+
+    it('does not make up a byte size', () => {
+      const item = createItemWithPage({
+        frontmatter: { cover: 'https://example.com/pic.png' },
+      })
+
+      expect(item.enclosure).not.toHaveProperty('length')
+    })
+  })
 
   it('keeps a complete text of the limit', () => {
     expect(createItemWithText(`<p>${'a'.repeat(180)}</p>`).description).toBe(
