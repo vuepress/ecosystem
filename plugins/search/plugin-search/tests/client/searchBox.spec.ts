@@ -169,6 +169,99 @@ describe('search box', () => {
     expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(false)
   })
 
+  it('should expose combobox semantics on the input', async () => {
+    const wrapper = await mountSearchBox()
+    const input = wrapper.find('input')
+
+    expect(input.attributes()).toMatchObject({
+      'role': 'combobox',
+      'aria-label': 'Search',
+      'aria-autocomplete': 'list',
+      'aria-expanded': 'false',
+    })
+    expect(input.attributes('aria-controls')).toBeTruthy()
+    expect(input.attributes('aria-activedescendant')).toBeUndefined()
+
+    const listboxId = input.attributes('aria-controls')
+
+    expect(wrapper.find(`[id="${listboxId}"]`).exists()).toBe(false)
+
+    await input.trigger('focus')
+    await input.setValue('guide')
+    await flushPromises()
+
+    expect(input.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find(`[id="${listboxId}"]`).exists()).toBe(true)
+  })
+
+  it('should expose listbox semantics on the suggestion list', async () => {
+    const wrapper = await mountSearchBox()
+    const input = wrapper.find('input')
+
+    await input.trigger('focus')
+    await input.setValue('guide')
+    await flushPromises()
+
+    const listbox = wrapper.find(`[id="${input.attributes('aria-controls')}"]`)
+
+    expect(listbox.attributes('role')).toBe('listbox')
+
+    const options = wrapper.findAll('[role="option"]')
+
+    expect(options).toHaveLength(1)
+    expect(options[0].attributes('aria-selected')).toBe('true')
+    expect(options[0].find('a').exists()).toBe(true)
+  })
+
+  it('should point aria-activedescendant at the highlighted suggestion', async () => {
+    const wrapper = await mountSearchBox()
+    const input = wrapper.find('input')
+
+    await input.trigger('focus')
+    await input.setValue('g')
+    await flushPromises()
+
+    let options = wrapper.findAll('[role="option"]')
+
+    expect(options.length).toBeGreaterThan(1)
+    expect(input.attributes('aria-activedescendant')).toBe(
+      options[0].attributes('id'),
+    )
+    expect(options[0].attributes('aria-selected')).toBe('true')
+    expect(options[1].attributes('aria-selected')).toBe('false')
+
+    await input.trigger('keydown', { key: 'ArrowDown' })
+
+    options = wrapper.findAll('[role="option"]')
+
+    expect(input.attributes('aria-activedescendant')).toBe(
+      options[1].attributes('id'),
+    )
+    expect(options[0].attributes('aria-selected')).toBe('false')
+    expect(options[1].attributes('aria-selected')).toBe('true')
+  })
+
+  it('should close the suggestions and blur the input on escape', async () => {
+    const wrapper = await mountSearchBox()
+    const input = wrapper.find('input')
+
+    input.element.focus()
+    await input.trigger('focus')
+    await input.setValue('guide')
+    await flushPromises()
+
+    expect(wrapper.find('.suggestions').exists()).toBe(true)
+    expect(input.attributes('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(input.element)
+
+    await input.trigger('keydown', { key: 'Escape' })
+
+    expect(wrapper.find('.suggestions').exists()).toBe(false)
+    expect(input.attributes('aria-expanded')).toBe('false')
+    expect(input.attributes('aria-activedescendant')).toBeUndefined()
+    expect(document.activeElement).not.toBe(input.element)
+  })
+
   it('should move the focus between the suggestions with the arrow keys', async () => {
     const wrapper = await mountSearchBox()
     const input = wrapper.find('input')
