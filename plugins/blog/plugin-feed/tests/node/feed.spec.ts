@@ -110,12 +110,34 @@ describe('feed XML round-trip', () => {
       expect(channel.item.title._text).toBe(TITLE)
       expect(channel.item.description._text).toBe(DESCRIPTION)
       expect(channel.item.link._text).toBe('https://example.com/posts/1')
-      expect(channel.item.source._text).toBe(TITLE)
       expect(channel.item.author._text).toBe(`${AUTHOR_EMAIL} (${AUTHOR_NAME})`)
       expect(channel.item.category._text).toBe(CATEGORY)
       expect(channel.item.category._attributes.domain).toBe(
         'https://example.com/categories',
       )
+    })
+
+    it('should not mark an item as syndicated from another feed', () => {
+      expect(channel.item.source).toBeUndefined()
+      expect(xml).not.toContain('<source')
+    })
+
+    it('should only declare the namespaces used by the document', () => {
+      expect(parse(xml).rss._attributes).toMatchObject({
+        'version': '2.0',
+        'xmlns:atom': 'http://www.w3.org/2005/Atom',
+        'xmlns:content': 'http://purl.org/rss/1.0/modules/content/',
+      })
+      expect(parse(xml).rss._attributes['xmlns:dc']).toBeUndefined()
+
+      const xmlWithoutContent = getRssFeed(
+        createStore([createItem({ content: '' })]),
+      )
+
+      expect(xmlWithoutContent).not.toContain('content:encoded')
+      expect(
+        parse(xmlWithoutContent).rss._attributes['xmlns:content'],
+      ).toBeUndefined()
     })
 
     it('should keep CDATA content valid and unchanged', () => {

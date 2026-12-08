@@ -30,12 +30,6 @@ export interface RSSGuid extends RSSText {
   }
 }
 
-interface RSSSource extends RSSText {
-  _attributes: {
-    url: string
-  }
-}
-
 export interface RSSItem {
   /** The title of the item. */
   'title': RSSText
@@ -64,9 +58,6 @@ export interface RSSItem {
   /** Indicates when the item was published. */
   'pubDate'?: RSSText
 
-  /** The RSS channel that the item came from. */
-  'source': RSSSource
-
   'content:encoded'?: RSSCDATA
 }
 
@@ -88,8 +79,6 @@ export interface RSSContent {
       'xmlns:atom'?: string
 
       'xmlns:content'?: string
-
-      'xmlns:dc'?: string
     }
     channel: {
       /** Atom link */
