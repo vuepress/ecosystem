@@ -57,6 +57,28 @@ const routes = {
   '/zh/': { pageData: { path: '/zh/', title: '首页' } },
 }
 
+const AUTO_CLOSE_DELAY = 5000
+
+// Only the timers of the countdown are faked, so that the router and the test
+// client can still await real macrotasks while the popup is mounting.
+const usePopupFakeTimers = (): { restore: () => void } => {
+  vi.useFakeTimers({
+    toFake: [
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+      'Date',
+    ],
+  })
+
+  return {
+    restore: (): void => {
+      vi.useRealTimers()
+    },
+  }
+}
+
 const PopupHost = defineComponent({
   name: 'PopupHost',
   setup: (): (() => VNode) => () => h(RedirectPopup, { config, locales }),
@@ -157,5 +179,61 @@ describe('redirect popup', () => {
     await nextTick()
 
     expect(statusLocalStorage.value['/zh/']).toBe(true)
+  })
+
+  it('closes the popup when the countdown elapses', async () => {
+    const withFakeTimers = usePopupFakeTimers()
+
+    try {
+      await resetPopupState(['en-US', 'en'])
+      const { wrapper } = await createPopup()
+
+      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+
+      vi.advanceTimersByTime(AUTO_CLOSE_DELAY)
+      await nextTick()
+
+      expect(wrapper.find('.redirect-popup').exists()).toBe(false)
+    } finally {
+      withFakeTimers.restore()
+    }
+  })
+
+  it('stops the countdown when it is unmounted', async () => {
+    const withFakeTimers = usePopupFakeTimers()
+
+    try {
+      await resetPopupState(['en-US', 'en'])
+      const { client, wrapper } = await createPopup()
+
+      expect(wrapper.find('.redirect-popup').exists()).toBe(true)
+
+      vi.advanceTimersByTime(1000)
+      await nextTick()
+
+      const dashOffset = Number(
+        wrapper.find('.redirect-progress-ring').attributes('stroke-dashoffset'),
+      )
+
+      expect(dashOffset).toBeGreaterThan(0)
+
+      // Unmounting the app resets the router of the test client to its start
+      // location, so the navigation is observed through the router call.
+      const replace = vi.spyOn(client.router, 'replace')
+
+      wrapper.unmount()
+
+      // Both the progress interval and the auto close timeout are gone, so the
+      // progress can no longer be updated.
+      expect(vi.getTimerCount()).toBe(0)
+
+      vi.advanceTimersByTime(AUTO_CLOSE_DELAY)
+      await nextTick()
+
+      expect(replace).not.toHaveBeenCalled()
+      expect(statusSessionStorage.value['/zh/']).toBeUndefined()
+    } finally {
+      withFakeTimers.restore()
+    }
   })
 })
