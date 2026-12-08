@@ -274,6 +274,15 @@ describe(embedCodeTree, () => {
     expect(result).toContain('data-title="index.ts"')
   })
 
+  it('should accept the source directory itself', () => {
+    const md = createMarkdown()
+    const env = createEnv('index.md')
+
+    // the source directory is the root, so the containment check must treat
+    // the same path as contained instead of as an outside directory
+    expect(md.render('@[code-tree](/)\n', env)).toContain('<VPCodeTree')
+  })
+
   it('should collect the page dependencies', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')

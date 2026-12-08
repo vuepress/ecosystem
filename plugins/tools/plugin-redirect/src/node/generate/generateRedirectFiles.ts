@@ -2,6 +2,7 @@ import {
   entries,
   isLinkAbsolute,
   isLinkHttp,
+  isPathInside,
   removeEndingSlash,
   removeLeadingSlash,
 } from '@vuepress/helper'
@@ -9,7 +10,6 @@ import type { App } from 'vuepress/core'
 import { fs, path } from 'vuepress/utils'
 
 import { logger } from '../logger.js'
-import { isPathInside } from '../utils/isPathInside.js'
 import { getRedirectHTML } from './getRedirectHTML.js'
 
 export const generateRedirectFiles = async (
