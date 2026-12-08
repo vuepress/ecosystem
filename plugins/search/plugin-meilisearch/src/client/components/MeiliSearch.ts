@@ -43,13 +43,26 @@ export const MeiliSearch = defineComponent({
     }))
 
     const hasInitialized = ref(false)
-    let currentInitialization: Promise<void>
-    let destroy: () => void
+    let destroy: (() => void) | undefined
+    let isUnmounted = false
+    let latestInitializationId = 0
 
     const initialize = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+      if (__VUEPRESS_SSR__ || isUnmounted) return
+
+      latestInitializationId += 1
+      const initializationId = latestInitializationId
 
       const { docsearch } = await import('meilisearch-docsearch')
+
+      // The component may have been unmounted, or a newer initialization may
+      // have been requested, while the SDK was loading.
+      if (isUnmounted || initializationId !== latestInitializationId) return
+
+      // destroy the previous instance before creating a new one
+      destroy?.()
+      destroy = undefined
+
       const { searchParams } = meilisearchOptions.value
       let rawFilter: (string[] | string)[] = []
 
@@ -73,21 +86,32 @@ export const MeiliSearch = defineComponent({
       hasInitialized.value = true
     }
 
+    const reinitialize = async (): Promise<void> => {
+      try {
+        await initialize()
+      } catch (err) {
+        hasInitialized.value = false
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-meilisearch] Failed to initialize search',
+          err,
+        )
+      }
+    }
+
     onMounted(() => {
-      currentInitialization = initialize()
+      void reinitialize()
 
       // reinitialize when locale changes
-      watch(routeLocale, async () => {
-        await currentInitialization
-
-        destroy()
-        hasInitialized.value = false
-        currentInitialization = initialize()
+      watch(routeLocale, () => {
+        void reinitialize()
       })
     })
 
     onUnmounted(() => {
+      isUnmounted = true
       destroy?.()
+      destroy = undefined
     })
 
     return (): (VNode | null)[] => [
