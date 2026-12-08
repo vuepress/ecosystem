@@ -122,12 +122,8 @@ describe('rtl plugin head', () => {
       expect(documentElement.dataset.direction).toBe('vertical')
       expect(documentElement.style.getPropertyValue('direction')).toBe('rtl')
       expect(readOriginals(window)).toStrictEqual({
-        selectors: {
-          html: {
-            attrs: { 'dir': 'auto', 'data-direction': null },
-            classes: {},
-          },
-        },
+        attrs: { html: { 'dir': 'auto', 'data-direction': null } },
+        classes: {},
         direction: 'ltr',
       })
 
@@ -158,8 +154,44 @@ describe('rtl plugin head', () => {
       runInNewContext(script, { document: window.document, window })
 
       expect(window.document.documentElement.classList).toContain('rtl-layout')
-      expect(readOriginals(window).selectors.html.classes).toStrictEqual({
-        'rtl-layout': false,
+      expect(readOriginals(window).classes).toStrictEqual({
+        html: { 'rtl-layout': false },
+      })
+
+      window.close()
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should be idempotent', async () => {
+    const app = await createTestApp({
+      locales,
+      plugins: [
+        rtlPlugin({
+          locales: ['/ar/'],
+          selector: { html: { dir: 'rtl', class: 'rtl-layout' } },
+        }),
+      ],
+      files: { 'README.md': '# Home', 'ar/README.md': '# Arabic' },
+    })
+
+    try {
+      const script = getHeadScript(
+        app.pages.find(({ path }) => path === '/ar/')!,
+      )!
+      const window = new Window()
+
+      window.document.documentElement.setAttribute('dir', 'auto')
+      runInNewContext(script, { document: window.document, window })
+      runInNewContext(script, { document: window.document, window })
+
+      expect(window.document.documentElement.getAttribute('dir')).toBe('rtl')
+      expect(window.document.documentElement.classList).toContain('rtl-layout')
+      expect(readOriginals(window)).toStrictEqual({
+        attrs: { html: { dir: 'auto' } },
+        classes: { html: { 'rtl-layout': false } },
+        direction: '',
       })
 
       window.close()
@@ -212,7 +244,7 @@ describe('rtl plugin head', () => {
         .frontmatter as { head: HeadConfig[] }
 
       expect(head.map((item) => renderHead(item)).join('\n')).toMatch(
-        /^<script>.*document\.documentElement.*<\/script>$/u,
+        /^<script>.*document\.documentElement.*<\/script>$/su,
       )
     } finally {
       app.cleanup()

@@ -11,111 +11,73 @@ import {
 } from '../../shared/index.js'
 import { getElement } from '../utils/index.js'
 
+type OriginalValue = string | null | boolean
+
+// The inline script records the state before it applies the RTL state, so the
+// original values survive the hydration of the server rendering.
+const getRecorded = (): RtlOriginals | undefined =>
+  typeof window === 'undefined'
+    ? undefined
+    : (window as unknown as Record<string, RtlOriginals | undefined>)[
+        RTL_ORIGINALS_KEY
+      ]
+
 /**
- * Create the store of the state that existed before the plugin changed it
+ * Create the store of the original values of the elements
  *
- * 创建插件修改前状态的存储
+ * 创建元素原始值的存储
  *
- * @returns The getters of the original state / 原始状态的获取函数
+ * @returns The getters of the original values / 原始值的获取函数
  */
-const createRtlState = (): {
-  getOriginalAttr: (
-    element: Element,
-    selector: string,
-    attr: string,
-  ) => string | null
-  getOriginalClass: (
-    element: Element,
-    selector: string,
-    className: string,
-  ) => boolean
-  getOriginalDirection: () => string
+const createOriginalState = (): {
+  attr: (element: Element, selector: string, attribute: string) => string | null
+  className: (element: Element, selector: string, className: string) => boolean
+  direction: () => string
 } => {
-  const originalAttrs = new WeakMap<Element, Map<string, string | null>>()
-  const originalClasses = new WeakMap<Element, Map<string, boolean>>()
+  const values = new WeakMap<Element, Map<string, OriginalValue>>()
 
-  let originalDirection: string | undefined
-  let isOriginalDirectionRead = false
-
-  let rtlOriginals: RtlOriginals | undefined
-  let isRtlOriginalsRead = false
-
-  // The inline script records the state before it applies the RTL state, so
-  // that the original values survive the hydration of the server rendering.
-  const getRtlOriginals = (): RtlOriginals | undefined => {
-    if (!isRtlOriginalsRead) {
-      isRtlOriginalsRead = true
-      rtlOriginals = (
-        window as unknown as Record<string, RtlOriginals | undefined>
-      )[RTL_ORIGINALS_KEY]
-    }
-
-    return rtlOriginals
-  }
-
-  const getOriginalAttr = (
+  const read = <T extends OriginalValue>(
     element: Element,
-    selector: string,
-    attr: string,
-  ): string | null => {
-    let attrs = originalAttrs.get(element)
+    key: string,
+    get: () => T,
+    original?: T,
+  ): T => {
+    let originals = values.get(element)
 
-    if (!attrs) {
-      attrs = new Map()
-      originalAttrs.set(element, attrs)
+    if (!originals) {
+      originals = new Map()
+      values.set(element, originals)
     }
 
-    if (!attrs.has(attr)) {
-      const recorded = getRtlOriginals()?.selectors[selector]?.attrs[attr]
+    if (!originals.has(key))
+      originals.set(key, original === undefined ? get() : original)
 
-      attrs.set(
-        attr,
-        recorded === undefined ? element.getAttribute(attr) : recorded,
-      )
-    }
-
-    return attrs.get(attr)!
+    return originals.get(key) as T
   }
 
-  const getOriginalClass = (
-    element: Element,
-    selector: string,
-    className: string,
-  ): boolean => {
-    let classes = originalClasses.get(element)
-
-    if (!classes) {
-      classes = new Map()
-      originalClasses.set(element, classes)
-    }
-
-    if (!classes.has(className)) {
-      const recorded =
-        getRtlOriginals()?.selectors[selector]?.classes[className]
-
-      classes.set(
-        className,
-        recorded === undefined
-          ? element.classList.contains(className)
-          : recorded,
-      )
-    }
-
-    return classes.get(className)!
+  return {
+    attr: (element, selector, attribute) =>
+      read(
+        element,
+        `attr:${attribute}`,
+        () => element.getAttribute(attribute),
+        getRecorded()?.attrs[selector]?.[attribute],
+      ),
+    className: (element, selector, className) =>
+      read(
+        element,
+        `class:${className}`,
+        () => element.classList.contains(className),
+        getRecorded()?.classes[selector]?.[className],
+      ),
+    direction: () =>
+      read(
+        document.documentElement,
+        'direction',
+        () => document.documentElement.style.getPropertyValue('direction'),
+        getRecorded()?.direction,
+      ),
   }
-
-  const getOriginalDirection = (): string => {
-    if (!isOriginalDirectionRead) {
-      isOriginalDirectionRead = true
-      originalDirection =
-        getRtlOriginals()?.direction ??
-        document.documentElement.style.getPropertyValue('direction')
-    }
-
-    return originalDirection!
-  }
-
-  return { getOriginalAttr, getOriginalClass, getOriginalDirection }
 }
 
 /**
@@ -144,26 +106,25 @@ export const useRtl = (
   },
 ): void => {
   const routeLocale = useRouteLocale()
-  const { getOriginalAttr, getOriginalClass, getOriginalDirection } =
-    createRtlState()
+  const originals = createOriginalState()
 
-  const toggleAttr = (
+  const toggleAttribute = (
     element: Element,
     selector: string,
-    attr: string,
+    attribute: string,
     value: string,
     isRTL: boolean,
   ): void => {
-    const original = getOriginalAttr(element, selector, attr)
+    const original = originals.attr(element, selector, attribute)
 
     if (isRTL) {
-      element.setAttribute(attr, value)
+      element.setAttribute(attribute, value)
 
       return
     }
 
     if (original != null) {
-      element.setAttribute(attr, original)
+      element.setAttribute(attribute, original)
 
       return
     }
@@ -172,11 +133,11 @@ export const useRtl = (
     // falls back to `ltr` instead of being removed.
     if (
       element === document.documentElement &&
-      attr.toLowerCase() === 'dir' &&
+      attribute.toLowerCase() === 'dir' &&
       value.toLowerCase() === RTL_DIRECTION
     )
       element.setAttribute('dir', LTR_DIRECTION)
-    else element.removeAttribute(attr)
+    else element.removeAttribute(attribute)
   }
 
   const toggleClass = (
@@ -185,13 +146,13 @@ export const useRtl = (
     className: string,
     isRTL: boolean,
   ): void => {
-    const original = getOriginalClass(element, selector, className)
+    const original = originals.className(element, selector, className)
 
     element.classList.toggle(className, isRTL || original)
   }
 
   const toggleDirection = (isRTL: boolean): void => {
-    const original = getOriginalDirection()
+    const original = originals.direction()
     const { style } = document.documentElement
 
     if (isRTL) {
@@ -211,9 +172,10 @@ export const useRtl = (
       const element = getElement(selector)
 
       if (element) {
-        entries(attrs).forEach(([attr, value]) => {
-          if (attr === 'class') toggleClass(element, selector, value, isRTL)
-          else toggleAttr(element, selector, attr, value, isRTL)
+        entries(attrs).forEach(([attribute, value]) => {
+          if (attribute === 'class')
+            toggleClass(element, selector, value, isRTL)
+          else toggleAttribute(element, selector, attribute, value, isRTL)
         })
       }
     })

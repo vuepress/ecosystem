@@ -2,15 +2,19 @@ import { RTL_DIRECTION, RTL_ORIGINALS_KEY } from '../shared/index.js'
 import type { RTLPluginOptions } from './rtlPlugin.js'
 
 /**
- * Escape the characters that may break an inline script
+ * Convert a value to an inline script string literal
  *
- * 转义可能破坏内联脚本的字符
+ * The escaped characters keep the value from breaking the script element.
  *
- * @param script - Script content / 脚本内容
- * @returns The escaped script content / 转义后的脚本内容
+ * 将值转换为内联脚本中的字符串字面量。
+ *
+ * 转义后的字符不会破坏 script 元素。
+ *
+ * @param value - The value to convert / 要转换的值
+ * @returns The script string literal / 脚本字符串字面量
  */
-const escapeInlineScript = (script: string): string =>
-  script
+const toScriptString = (value: string): string =>
+  JSON.stringify(value)
     .replaceAll('<', String.raw`\u003c`)
     .replaceAll('\u2028', String.raw`\u2028`)
     .replaceAll('\u2029', String.raw`\u2029`)
@@ -23,10 +27,17 @@ const escapeInlineScript = (script: string): string =>
  * recorded per selector in a global, so that the client can restore it when the
  * page leaves the RTL locale.
  *
+ * The identifier letters are taken from `RTLplugin` in order, like the output
+ * of a minifier: `R` is the root element, `T` the recorded state, `L` the
+ * recorder of an original value, `p` an attribute and `l` a class.
+ *
  * 创建在首次绘制前应用 RTL 状态的内联脚本。
  *
  * 脚本在 head 中执行，此时只有部分元素存在，尚不可用的元素会在水合后应用。 原始状态会按选择器记录在全局变量中，以便页面离开 RTL
  * 语言时由客户端恢复。
+ *
+ * 标识符字母依次取自 `RTLplugin`，如同压缩工具的输出：`R` 为根元素，`T` 为记录的状态，`L` 为原始值的记录函数，`p` 为属性，
+ * `l` 为类名。
  *
  * @param selector - RTL selector options / RTL 选择器配置
  * @returns The inline script / 内联脚本
@@ -35,22 +46,39 @@ export const getRtlScript = (
   selector: RTLPluginOptions['selector'],
 ): string => {
   const operations = Object.entries(selector ?? {}).flatMap(
-    ([cssSelector, attrs]) => {
-      const name = JSON.stringify(cssSelector)
+    ([cssSelector, attrs]) =>
+      Object.entries(attrs).map(([attribute, value]) =>
+        attribute === 'class'
+          ? `  l(${toScriptString(cssSelector)}, ${toScriptString(value)})`
+          : `  p(${toScriptString(cssSelector)}, ${toScriptString(attribute)}, ${toScriptString(value)})`,
+      ),
+  )
 
-      return Object.entries(attrs).map(([attr, value]) =>
-        attr === 'class'
-          ? `n(${name},${JSON.stringify(value)});`
-          : `a(${name},${JSON.stringify(attr)},${JSON.stringify(value)});`,
-      )
+  return `/* RTLplugin: apply the RTL state before paint and keep the original values */
+(() => {
+  const R = document.documentElement,
+    T = (window.${RTL_ORIGINALS_KEY} ??= {
+      attrs: {},
+      classes: {},
+      direction: R.style.getPropertyValue('direction'),
+    }),
+    L = (u, g, i, n) => {
+      const R = (u[g] ??= {})
+      if (!(i in R)) R[i] = n()
     },
-  )
-
-  return escapeInlineScript(
-    `(()=>{const o=window.${RTL_ORIGINALS_KEY}??={selectors:{},direction:document.documentElement.style.getPropertyValue('direction')};` +
-      `const r=(c)=>{const e=document.querySelector(c);if(!e)return;const s=o.selectors[c]??={attrs:{},classes:{}};return[e,s]};` +
-      `const a=(c,k,v)=>{const x=r(c);if(!x)return;const[e,s]=x;if(!(k in s.attrs))s.attrs[k]=e.getAttribute(k);e.setAttribute(k,v)};` +
-      `const n=(c,k)=>{const x=r(c);if(!x)return;const[e,s]=x;if(!(k in s.classes))s.classes[k]=e.classList.contains(k);e.classList.add(k)};` +
-      `${operations.join('')}document.documentElement.style.setProperty('direction',${JSON.stringify(RTL_DIRECTION)})})()`,
-  )
+    p = (u, g, i) => {
+      const n = document.querySelector(u)
+      if (!n) return
+      L(T.attrs, u, g, () => n.getAttribute(g))
+      n.setAttribute(g, i)
+    },
+    l = (u, g) => {
+      const n = document.querySelector(u)
+      if (!n) return
+      L(T.classes, u, g, () => n.classList.contains(g))
+      n.classList.add(g)
+    }
+${operations.join('\n')}
+  R.style.setProperty('direction', ${toScriptString(RTL_DIRECTION)})
+})()`
 }

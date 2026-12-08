@@ -20,38 +20,24 @@ export const RTL_DIRECTION = 'rtl'
 export const LTR_DIRECTION = 'ltr'
 
 /**
- * State of one element before the RTL script runs
+ * State that the inline script records before it applies the RTL state
  *
- * RTL 脚本运行前单个元素的状态
- */
-export interface RtlOriginalsEntry {
-  /**
-   * Original attribute values, `null` when an attribute was absent
-   *
-   * 原始属性值，属性不存在时为 `null`
-   */
-  attrs: Record<string, string | null>
-
-  /**
-   * Original class presence
-   *
-   * 原始类名是否存在
-   */
-  classes: Record<string, boolean>
-}
-
-/**
- * State of the elements before the RTL script runs
- *
- * RTL 脚本运行前各元素的状态
+ * 内联脚本应用 RTL 状态前记录的状态
  */
 export interface RtlOriginals {
   /**
-   * Original state of each selector, keyed by the CSS selector
+   * Original attribute values, keyed by selector and attribute
    *
-   * 每个选择器的原始状态，以 CSS 选择器为键
+   * 原始属性值，以选择器与属性为键
    */
-  selectors: Record<string, RtlOriginalsEntry>
+  attrs: Record<string, Record<string, string | null>>
+
+  /**
+   * Original class presence, keyed by selector and class name
+   *
+   * 原始类名是否存在，以选择器与类名为键
+   */
+  classes: Record<string, Record<string, boolean>>
 
   /**
    * Original inline direction of the html element
