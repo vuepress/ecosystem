@@ -2,7 +2,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ComputedRef, ExtractPropTypes, PropType, Ref } from 'vue'
 import { useData, useRouter } from 'vuepress/client'
 
-import type { RedirectBehaviorConfig } from '../../shared/index.js'
+import type {
+  RedirectBehaviorConfig,
+  RedirectPluginLocaleData,
+} from '../../shared/index.js'
 import type { RedirectPluginLocaleConfig } from '../types.js'
 import { statusLocalStorage, statusSessionStorage } from '../utils/index.js'
 import { useRedirectLocation } from './useRedirectLocation.js'
@@ -41,13 +44,40 @@ export const useRedirect = (props: Props): Redirect => {
 
   const showComponent = ref(false)
   const shouldRemember = ref(false)
+  const warnedLocalePaths = new Set<string>()
 
-  const locale = computed(() => {
+  const getLocaleData = (
+    localePath: string,
+  ): RedirectPluginLocaleData | undefined => {
+    const localeData = props.locales[localePath]
+
+    if (!localeData && !warnedLocalePaths.has(localePath)) {
+      warnedLocalePaths.add(localePath)
+      // oxlint-disable-next-line no-console
+      console.warn(
+        `[@vuepress/plugin-redirect] Locale "${localePath}" is not defined in the site locales, the redirect is skipped.`,
+      )
+    }
+
+    return localeData
+  }
+
+  const redirectTarget = computed(() => {
     if (!redirectInfo.value) return null
 
     const { lang, localePath } = redirectInfo.value
-    const targetLocale = props.locales[localePath]
-    const currentLocale = props.locales[routeLocale.value]
+    const targetLocale = getLocaleData(localePath)
+    const currentLocale = getLocaleData(routeLocale.value)
+
+    if (!targetLocale || !currentLocale) return null
+
+    return { lang, localePath, targetLocale, currentLocale }
+  })
+
+  const locale = computed(() => {
+    if (!redirectTarget.value) return null
+
+    const { lang, targetLocale, currentLocale } = redirectTarget.value
 
     return {
       hint: [targetLocale, currentLocale].map(({ hint }) =>
@@ -67,10 +97,12 @@ export const useRedirect = (props: Props): Redirect => {
   }
 
   const redirect = (): void => {
+    if (!redirectTarget.value) return
+
     void router.replace(
       routePath.value.replace(
         routeLocale.value,
-        redirectInfo.value!.localePath,
+        redirectTarget.value.localePath,
       ),
     )
     persistUserAction()
@@ -82,7 +114,7 @@ export const useRedirect = (props: Props): Redirect => {
     })
 
     if (
-      redirectInfo.value &&
+      redirectTarget.value &&
       !statusSessionStorage.value[routeLocale.value] &&
       !statusLocalStorage.value[routeLocale.value]
     )
