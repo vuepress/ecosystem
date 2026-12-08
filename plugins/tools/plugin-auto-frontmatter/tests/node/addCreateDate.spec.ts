@@ -1,4 +1,4 @@
-import type { execFileSync } from 'node:child_process'
+import type { execFile, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -12,27 +12,49 @@ import {
 import type { AddCreateDateOptions } from '../../src/node/helper/addCreateDate.js'
 import type { AutoFrontmatterContext } from '../../src/node/types.js'
 
-interface ExecFileSyncOptions {
+interface ExecFileOptions {
   cwd: string
   encoding: string
   timeout: number
-  stdio: string[]
 }
 
-type ExecFileSyncMock = (
+interface ExecFileResult {
+  stdout: string
+  stderr: string
+}
+
+type ExecFileMock = (
   file: string,
   args: string[],
-  options: ExecFileSyncOptions,
-) => string
+  options: ExecFileOptions,
+) => Promise<ExecFileResult>
 
-const execFileSyncMock = vi.hoisted(() => vi.fn<ExecFileSyncMock>())
+/*
+ * `promisify(execFile)` resolves through the custom promisified form of
+ * `execFile`, so the mock is registered as its own promisified form, the same
+ * way Node does it.
+ */
+const execFileMock = vi.hoisted(() => {
+  const mock = vi.fn<ExecFileMock>()
+
+  ;(mock as unknown as Record<symbol, unknown>)[
+    Symbol.for('nodejs.util.promisify.custom')
+  ] = mock
+
+  return mock
+})
+const execFileSyncMock = vi.hoisted(() => vi.fn<() => void>())
 
 vi.mock(
   import('node:child_process'),
   () =>
     ({
+      execFile: execFileMock,
       execFileSync: execFileSyncMock,
-    }) as unknown as Partial<{ execFileSync: typeof execFileSync }>,
+    }) as unknown as Partial<{
+      execFile: typeof execFile
+      execFileSync: typeof execFileSync
+    }>,
 )
 
 const GIT_TIMESTAMP = 1_700_000_000
@@ -114,6 +136,14 @@ const fileSystemDate = (filepath: string): string => {
   )
 }
 
+const mockGitOutput = (output: string): void => {
+  execFileMock.mockResolvedValue({ stdout: output, stderr: '' })
+}
+
+const mockGitFailure = (error: Error): void => {
+  execFileMock.mockRejectedValue(error)
+}
+
 /**
  * Run a test against a real file in a temporary directory, and clean it up
  * afterwards. The mocked git call never touches the file itself.
@@ -122,37 +152,59 @@ const fileSystemDate = (filepath: string): string => {
  *   创建的文件名
  * @param run - Test body that receives the file path / 接收文件路径的测试主体
  */
-const withTempFile = (
+const withTempFile = async (
   filename: string,
-  run: (filepath: string, relativePath: string) => void,
-): void => {
+  run: (filepath: string, relativePath: string) => Promise<void> | void,
+): Promise<void> => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-frontmatter-date-'))
   const filepath = path.join(dir, filename)
 
   fs.writeFileSync(filepath, '# Content')
+  execFileMock.mockReset()
   execFileSyncMock.mockReset()
 
   try {
-    run(filepath, path.relative(process.cwd(), filepath))
+    await run(filepath, path.relative(process.cwd(), filepath))
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 
 describe('addCreateDate git creation date', () => {
-  it('should pass the git arguments as an array and keep the path a single argument', () => {
+  it('should spawn git without blocking the caller', async () => {
+    await withTempFile('async.md', async (filepath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
+
+      const data: Record<string, unknown> = {}
+      const pending = addCreateDate(data, createContext(filepath))
+
+      // The git process is spawned right away, but the caller is not blocked
+      // while it runs, and nothing is read synchronously.
+      expect(execFileMock).toHaveBeenCalledTimes(1)
+      expect(execFileSyncMock).not.toHaveBeenCalled()
+      expect(data.date).toBeUndefined()
+
+      await pending
+
+      expect(execFileSyncMock).not.toHaveBeenCalled()
+      expect(data.date).toBe(EXPECTED_DATE)
+    })
+  })
+
+  it('should pass the git arguments as an array and keep the path a single argument', async () => {
     const filename = 'note with space; $(id) `whoami`.md'
 
-    withTempFile(filename, (filepath, relativePath) => {
-      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+    await withTempFile(filename, async (filepath, relativePath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
       const data: Record<string, unknown> = {}
 
-      addCreateDate(data, createContext(filepath))
+      await addCreateDate(data, createContext(filepath))
 
-      expect(execFileSyncMock).toHaveBeenCalledTimes(1)
+      expect(execFileMock).toHaveBeenCalledTimes(1)
+      expect(execFileSyncMock).not.toHaveBeenCalled()
 
-      const [[command, args, options]] = execFileSyncMock.mock.calls
+      const [[command, args, options]] = execFileMock.mock.calls
 
       expect(command).toBe('git')
       expect(args).toStrictEqual([
@@ -170,21 +222,20 @@ describe('addCreateDate git creation date', () => {
         cwd: process.cwd(),
         encoding: 'utf-8',
         timeout: 5000,
-        stdio: ['pipe', 'pipe', 'ignore'],
       })
       expect(data.date).toBe(EXPECTED_DATE)
     })
   })
 
-  it('should keep a path that starts with a dash after the `--` separator', () => {
+  it('should keep a path that starts with a dash after the `--` separator', async () => {
     const filename = '--force.md'
 
-    withTempFile(filename, (filepath, relativePath) => {
-      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+    await withTempFile(filename, async (filepath, relativePath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
-      addCreateDate({}, createContext(filepath))
+      await addCreateDate({}, createContext(filepath))
 
-      const [[, args]] = execFileSyncMock.mock.calls
+      const [[, args]] = execFileMock.mock.calls
 
       expect(args.at(-2)).toBe('--')
       expect(args.at(-1)).toBe(relativePath)
@@ -192,17 +243,17 @@ describe('addCreateDate git creation date', () => {
     })
   })
 
-  it('should keep a file name with a line break a single argument', () => {
+  it('should keep a file name with a line break a single argument', async () => {
     const filename = 'line\nbreak.md'
 
-    withTempFile(filename, (filepath, relativePath) => {
-      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+    await withTempFile(filename, async (filepath, relativePath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
       const data: Record<string, unknown> = {}
 
-      addCreateDate(data, createContext(filepath))
+      await addCreateDate(data, createContext(filepath))
 
-      const [[, args]] = execFileSyncMock.mock.calls
+      const [[, args]] = execFileMock.mock.calls
 
       // A shell would split this name into two commands, an argument array
       // keeps it whole.
@@ -213,17 +264,17 @@ describe('addCreateDate git creation date', () => {
     })
   })
 
-  it('should disable pathspec magic so a file name cannot change what git reads', () => {
+  it('should disable pathspec magic so a file name cannot change what git reads', async () => {
     const filename = ':(exclude)*.md'
 
-    withTempFile(filename, (filepath, relativePath) => {
-      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+    await withTempFile(filename, async (filepath, relativePath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
       const data: Record<string, unknown> = {}
 
-      addCreateDate(data, createContext(filepath))
+      await addCreateDate(data, createContext(filepath))
 
-      const [[, args]] = execFileSyncMock.mock.calls
+      const [[, args]] = execFileMock.mock.calls
 
       expect(args.indexOf('--literal-pathspecs')).toBeGreaterThanOrEqual(0)
       expect(args.indexOf('--literal-pathspecs')).toBeLessThan(
@@ -234,13 +285,13 @@ describe('addCreateDate git creation date', () => {
     })
   })
 
-  it('should use the git timestamp as the creation date', () => {
-    withTempFile('valid.md', (filepath) => {
-      execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+  it('should use the git timestamp as the creation date', async () => {
+    await withTempFile('valid.md', async (filepath) => {
+      mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
       const data: Record<string, unknown> = {}
 
-      addCreateDate(data, createContext(filepath))
+      await addCreateDate(data, createContext(filepath))
 
       expect(data.date).toBe(EXPECTED_DATE)
     })
@@ -248,13 +299,13 @@ describe('addCreateDate git creation date', () => {
 
   it.each(GIT_MULTI_LINE_OUTPUTS)(
     'should use the earliest timestamp when git outputs %s',
-    (_name, output, earliest) => {
-      withTempFile('history.md', (filepath) => {
-        execFileSyncMock.mockReturnValue(output)
+    async (_name, output, earliest) => {
+      await withTempFile('history.md', async (filepath) => {
+        mockGitOutput(output)
 
         const data: Record<string, unknown> = {}
 
-        addCreateDate(data, createContext(filepath))
+        await addCreateDate(data, createContext(filepath))
 
         expect(data.date).toBe(getDateString(earliest))
       })
@@ -263,13 +314,13 @@ describe('addCreateDate git creation date', () => {
 
   it.each(FORMAT_CASES)(
     'should format the creation date as %s',
-    (format, expected, pattern) => {
-      withTempFile('formatted.md', (filepath) => {
-        execFileSyncMock.mockReturnValue(`${GIT_TIMESTAMP}\n`)
+    async (format, expected, pattern) => {
+      await withTempFile('formatted.md', async (filepath) => {
+        mockGitOutput(`${GIT_TIMESTAMP}\n`)
 
         const data: Record<string, unknown> = {}
 
-        addCreateDate(data, createContext(filepath), { format })
+        await addCreateDate(data, createContext(filepath), { format })
 
         expect(data.date).toBe(expected)
         expect(data.date).toMatch(pattern)
@@ -279,13 +330,13 @@ describe('addCreateDate git creation date', () => {
 
   it.each(GIT_INVALID_OUTPUTS)(
     'should fall back to the file date when git outputs a %s value',
-    (_name, output) => {
-      withTempFile('invalid.md', (filepath) => {
-        execFileSyncMock.mockReturnValue(output)
+    async (_name, output) => {
+      await withTempFile('invalid.md', async (filepath) => {
+        mockGitOutput(output)
 
         const data: Record<string, unknown> = {}
 
-        addCreateDate(data, createContext(filepath))
+        await addCreateDate(data, createContext(filepath))
 
         expect(data.date).not.toBe('1970-01-01')
         expect(data.date).toBe(fileSystemDate(filepath))
@@ -293,15 +344,13 @@ describe('addCreateDate git creation date', () => {
     },
   )
 
-  it('should fall back to the file date when git cannot run', () => {
-    withTempFile('no-git.md', (filepath) => {
-      execFileSyncMock.mockImplementation(() => {
-        throw new Error('spawnSync git ENOENT')
-      })
+  it('should fall back to the file date when git cannot run', async () => {
+    await withTempFile('no-git.md', async (filepath) => {
+      mockGitFailure(new Error('spawn git ENOENT'))
 
       const data: Record<string, unknown> = {}
 
-      addCreateDate(data, createContext(filepath))
+      await addCreateDate(data, createContext(filepath))
 
       expect(data.date).not.toBe('1970-01-01')
       expect(data.date).toBe(fileSystemDate(filepath))

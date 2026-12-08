@@ -242,10 +242,12 @@ function addCreateDate(
   data: AutoFrontmatterData,
   context: AutoFrontmatterContext,
   options?: AddCreateDateOptions,
-): void
+): Promise<void>
 ```
 
 Add date based on file creation time. This function will first attempt to read the creation time from `git` records, and if unavailable, it will use `fs.stats` to obtain the creation time.
+
+The date is read asynchronously, so the handler must await the returned promise.
 
 ```ts title=".vuepress/config.ts"
 import path from 'node:path'
@@ -257,8 +259,8 @@ import {
 
 export default {
   plugins: [
-    autoFrontmatterPlugin((data, context) => {
-      addCreateDate(data, context, { format: 'full' }) // [!code ++]
+    autoFrontmatterPlugin(async (data, context) => {
+      await addCreateDate(data, context, { format: 'full' }) // [!code ++]
       return data
     }),
   ],
