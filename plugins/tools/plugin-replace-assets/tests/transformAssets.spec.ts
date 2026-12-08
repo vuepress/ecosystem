@@ -1,3 +1,7 @@
+import { SourceMap as NodeSourceMap } from 'node:module'
+
+import type { SourceMap } from 'magic-string'
+import type { TransformResult } from 'unplugin'
 import { describe, expect, it, vi } from 'vitest'
 
 import { normalizeRules } from '../src/node/normalizeRules.js'
@@ -6,7 +10,25 @@ import {
   replacementAssetWithRules,
   transformAssets,
 } from '../src/node/transformAssets.js'
+import { createVitePluginReplaceAssets } from '../src/node/unplugin.js'
 import { createAssetPattern } from '../src/node/utils.js'
+
+const { magicStringConstructions } = vi.hoisted(() => ({
+  magicStringConstructions: { count: 0 },
+}))
+
+vi.mock(import('magic-string'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  class MagicString extends actual.MagicString {
+    constructor(...args: ConstructorParameters<typeof actual.MagicString>) {
+      super(...args)
+      magicStringConstructions.count += 1
+    }
+  }
+
+  return { ...actual, MagicString }
+})
 
 describe('plugin-replace-assets > isMatchUrl', () => {
   it.each([
@@ -192,6 +214,27 @@ describe('plugin-replace-assets > transformAssets', () => {
   const rules = normalizeRules('https://example.com/assets/')
   const pattern = createAssetPattern('/[^/]')
 
+  const transformWithMap = (
+    input: string,
+    filename?: string,
+  ): { code: string; map: SourceMap } => {
+    const result = transformAssets(
+      input,
+      pattern,
+      { rules, base: '/' },
+      filename,
+    )
+
+    if (typeof result === 'string')
+      throw new TypeError('expected the source to be transformed')
+
+    return result
+  }
+
+  const resetConstructions = (): void => {
+    magicStringConstructions.count = 0
+  }
+
   it('should work with like html', () => {
     const source = `\
 <img src="/images/foo.jpg" />
@@ -211,9 +254,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 <embed src="/medias/foo.pdf" />
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with like css', () => {
@@ -237,9 +278,7 @@ describe('plugin-replace-assets > transformAssets', () => {
 }
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with like js', () => {
@@ -252,12 +291,11 @@ describe('plugin-replace-assets > transformAssets', () => {
   const json_string = JSON.parse("{\\"a\\":\\"/images/foo.jpg\\"}")
 `
 
-    expect(
-      transformAssets(source, pattern, { rules, base: '/' }),
-    ).toMatchSnapshot()
+    expect(transformWithMap(source).code).toMatchSnapshot()
   })
 
   it('should work with no match', () => {
+    resetConstructions()
     const source = `\
 <video src="./medias/foo.mp4" />
 <img src="https://not-replace.com/images/foo.jpg" />
@@ -266,5 +304,107 @@ const a = "images/foo.jpg"
 `
 
     expect(transformAssets(source, pattern, { rules, base: '/' })).toBe(source)
+    expect(magicStringConstructions.count).toBe(0)
+  })
+
+  it('should not transform anything when matched assets are not replaced', () => {
+    resetConstructions()
+    const source = `\
+<img src="/images/foo.txt" />
+<video src="/medias/foo" />
+`
+
+    expect(transformAssets(source, pattern, { rules, base: '/' })).toBe(source)
+    expect(magicStringConstructions.count).toBe(0)
+  })
+
+  it('should generate a source map pointing to the original positions', () => {
+    resetConstructions()
+    const source = `\
+const a = "/images/foo.jpg"; const tail = 1
+const b = "/images/foo.png"
+`
+
+    const { code, map } = transformWithMap(source, 'src/index.js')
+
+    expect(code).toBe(`\
+const a = "https://example.com/assets/images/foo.jpg"; const tail = 1
+const b = "https://example.com/assets/images/foo.png"
+`)
+    expect(magicStringConstructions.count).toBe(1)
+
+    // bundlers need the source name and content, otherwise the map is useless
+    // in webpack and rspack
+    expect(map.sources).toStrictEqual(['src/index.js'])
+    expect(map.sourcesContent).toStrictEqual([source])
+
+    const sourceMap = new NodeSourceMap({
+      file: '',
+      version: map.version,
+      sources: map.sources,
+      sourcesContent: [],
+      names: map.names,
+      mappings: map.mappings,
+      sourceRoot: '',
+    })
+
+    // the generated lines still map back to where they are in the original source
+    expect(sourceMap.findEntry(0, 0)).toMatchObject({
+      originalLine: 0,
+      originalColumn: 0,
+    })
+    expect(sourceMap.findEntry(1, 0)).toMatchObject({
+      originalLine: 1,
+      originalColumn: 0,
+    })
+    expect(sourceMap.findEntry(1, 10)).toMatchObject({
+      originalLine: 1,
+      originalColumn: 10,
+    })
+
+    // text after a replacement on the same line keeps its original column
+    const [generatedFirstLine] = code.split('\n')
+    const [originalFirstLine] = source.split('\n')
+
+    expect(
+      sourceMap.findEntry(0, generatedFirstLine.indexOf('tail')),
+    ).toMatchObject({
+      originalLine: 0,
+      originalColumn: originalFirstLine.indexOf('tail'),
+    })
+  })
+})
+
+describe('plugin-replace-assets > unplugin', () => {
+  const options = {
+    rules: normalizeRules('https://example.com/assets/'),
+    base: '/',
+  }
+
+  const createTransform = (): ((code: string, id: string) => TransformResult) =>
+    (
+      createVitePluginReplaceAssets()(options) as unknown as {
+        transform: { handler: (code: string, id: string) => TransformResult }
+      }
+    ).transform.handler
+
+  it('should pass the source map through the transform hook', () => {
+    const transform = createTransform()
+    const source = 'const a = "/images/foo.jpg"\n'
+
+    expect(transform(source, '/project/src/index.js')).toMatchObject({
+      code: 'const a = "https://example.com/assets/images/foo.jpg"\n',
+      map: {
+        sources: ['/project/src/index.js'],
+        sourcesContent: [source],
+      },
+    })
+  })
+
+  it('should leave unmatched modules untouched', () => {
+    const transform = createTransform()
+    const source = 'const a = 1\n'
+
+    expect(transform(source, '/project/src/index.js')).toBe(source)
   })
 })

@@ -1,5 +1,6 @@
 import type {
   RspackPluginInstance,
+  TransformResult,
   UnpluginFactory,
   VitePlugin,
   WebpackPluginInstance,
@@ -29,8 +30,8 @@ const replaceAssetsFactory: UnpluginFactory<ReplaceAssetsFactoryOptions> = (
     enforce: meta?.framework === 'vite' ? 'pre' : undefined,
     transform: {
       filter: { id: { exclude: [/\.json(?:$|\?)/u, /\.html?$/u] } },
-      handler(code): string {
-        return transformAssets(code, pattern, options)
+      handler(code, id): TransformResult {
+        return transformAssets(code, pattern, options, id)
       },
     },
   }
