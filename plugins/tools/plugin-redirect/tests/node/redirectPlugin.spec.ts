@@ -1,11 +1,12 @@
 import { collectClientDefines, createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fs } from 'vuepress/utils'
 
 import { generateRedirectFiles } from '../../src/node/generate/generateRedirectFiles.js'
 import { getRedirectMap } from '../../src/node/getRedirectMap.js'
 import { handleRedirectTo } from '../../src/node/handleRedirectTo.js'
 import { redirectPlugin } from '../../src/node/index.js'
+import { logger } from '../../src/node/logger.js'
 import type { RedirectPluginLocaleData } from '../../src/shared/index.js'
 
 const locales = {
@@ -271,6 +272,39 @@ describe('redirect map', () => {
       ])
     } finally {
       app.cleanup()
+    }
+  })
+
+  it('skips out-of-bounds sources and still generates the others on generated', async () => {
+    const app = await createTestApp()
+    const plugin = redirectPlugin({
+      config: {
+        '/old/': '/new/',
+        '/../outside.html': '/new/index.html',
+      },
+    })(app)
+    const outsideFile = app.dir.dest('../outside.html')
+
+    vi.spyOn(logger, 'load').mockReturnValue({
+      succeed: () => undefined,
+      fail: () => undefined,
+    } as unknown as ReturnType<typeof logger.load>)
+    const warn = vi.spyOn(logger, 'warn').mockReturnValue(undefined)
+
+    try {
+      await fs.ensureDir(app.dir.dest())
+      await plugin.onInitialized?.(app)
+
+      await expect(plugin.onGenerated?.(app)).resolves.toBeUndefined()
+
+      await expect(fs.pathExists(outsideFile)).resolves.toBe(false)
+      await expect(fs.pathExists(app.dir.dest('old/index.html'))).resolves.toBe(
+        true,
+      )
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      app.cleanup()
+      vi.restoreAllMocks()
     }
   })
 })

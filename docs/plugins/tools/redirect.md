@@ -64,6 +64,8 @@ redirect({
 })
 ```
 
+A redirect source must resolve to a path inside the generated output directory. Entries that would write outside of it are skipped with a warning.
+
 ### Auto Locales
 
 The plugin can automatically redirect non-multilingual links to the multilingual pages the user needs based on the user's language preference.
