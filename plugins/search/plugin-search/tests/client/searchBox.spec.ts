@@ -250,13 +250,13 @@ describe('search box', () => {
     await input.setValue('guide')
     await flushPromises()
 
-    expect(wrapper.find('.suggestions').exists()).toBe(true)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(true)
     expect(input.attributes('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(input.element)
 
     await input.trigger('keydown', { key: 'Escape' })
 
-    expect(wrapper.find('.suggestions').exists()).toBe(false)
+    expect(wrapper.find('.vp-search-bar-suggestions').exists()).toBe(false)
     expect(input.attributes('aria-expanded')).toBe('false')
     expect(input.attributes('aria-activedescendant')).toBeUndefined()
     expect(document.activeElement).not.toBe(input.element)

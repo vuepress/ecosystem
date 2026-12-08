@@ -1,7 +1,7 @@
 import type { KeyOptions } from '@vuepress/helper/client'
 import { useKeys, useLocale } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, ref, toRefs } from 'vue'
+import { computed, defineComponent, h, ref, toRefs, useId } from 'vue'
 import { useRouteLocale, useRouter } from 'vuepress/client'
 
 import type { SearchSuggestion } from '../composables/index.js'
@@ -41,6 +41,11 @@ export const SearchBox = defineComponent({
     const isActive = ref(false)
     const query = ref('')
 
+    const id = useId()
+    const suggestionsId = `search-box-${id}-suggestions`
+    const getSuggestionId = (index: number): string =>
+      `${suggestionsId}-${index}`
+
     const suggestions = useSearchSuggestions({
       searchIndex,
       routeLocale,
@@ -56,6 +61,13 @@ export const SearchBox = defineComponent({
 
     const showSuggestions = computed(
       () => isActive.value && suggestions.value.length > 0,
+    )
+    const activeDescendant = computed(() =>
+      showSuggestions.value &&
+      focusIndex.value >= 0 &&
+      focusIndex.value < suggestions.value.length
+        ? getSuggestionId(focusIndex.value)
+        : undefined,
     )
     const onArrowUp = (): void => {
       if (!showSuggestions.value) return
@@ -91,23 +103,36 @@ export const SearchBox = defineComponent({
         },
         [
           h('input', {
-            ref: input,
-            type: 'search',
-            placeholder: locale.value.placeholder,
-            autocomplete: 'off',
-            spellcheck: false,
-            value: query.value,
-            onFocus: () => {
+            'ref': input,
+            'type': 'search',
+            'role': 'combobox',
+            'placeholder': locale.value.placeholder,
+            'aria-label': locale.value.placeholder,
+            'aria-autocomplete': 'list',
+            'aria-expanded': showSuggestions.value ? 'true' : 'false',
+            'aria-controls': suggestionsId,
+            'aria-activedescendant': activeDescendant.value,
+            'autocomplete': 'off',
+            'spellcheck': false,
+            'value': query.value,
+            'onFocus': () => {
               isActive.value = true
             },
-            onBlur: () => {
+            'onBlur': () => {
               isActive.value = false
             },
-            onInput: (event) => {
+            'onInput': (event) => {
               query.value = (event.target as HTMLInputElement).value
             },
-            onKeydown: (event) => {
+            'onKeydown': (event) => {
               switch (event.key) {
+                case 'Escape': {
+                  if (!showSuggestions.value) break
+
+                  isActive.value = false
+                  input.value?.blur()
+                  break
+                }
                 case 'ArrowUp': {
                   onArrowUp()
                   break
@@ -129,7 +154,9 @@ export const SearchBox = defineComponent({
             h(
               'ul',
               {
+                id: suggestionsId,
                 class: 'vp-search-bar-suggestions',
+                role: 'listbox',
                 onMouseleave: () => {
                   focusIndex.value = -1
                 },
@@ -138,16 +165,20 @@ export const SearchBox = defineComponent({
                 h(
                   'li',
                   {
-                    class: [
+                    'id': getSuggestionId(index),
+                    'class': [
                       'vp-search-bar-suggestion',
                       {
                         focus: focusIndex.value === index,
                       },
                     ],
-                    onMouseenter: () => {
+                    'role': 'option',
+                    'aria-selected':
+                      focusIndex.value === index ? 'true' : 'false',
+                    'onMouseenter': () => {
                       focusIndex.value = index
                     },
-                    onMousedown: () => {
+                    'onMousedown': () => {
                       goTo(index)
                     },
                   },
