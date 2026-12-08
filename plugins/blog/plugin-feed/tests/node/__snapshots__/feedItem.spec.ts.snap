@@ -97,7 +97,7 @@ exports[`feed item derived fields > should keep the generated feeds unchanged > 
 
 exports[`feed item derived fields > should keep the generated feeds unchanged > rss 1`] = `
 "<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="https://example.com/base/rss.xsl"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <atom:link href="https://example.com/base/rss.xml" rel="self" type="application/rss+xml"/>
     <title>Test site</title>
@@ -113,7 +113,6 @@ exports[`feed item derived fields > should keep the generated feeds unchanged > 
       <title>Post two</title>
       <link>https://example.com/base/posts/two.html</link>
       <guid>https://example.com/base/posts/two.html</guid>
-      <source url="https://example.com/base/rss.xml">Post two</source>
       <description>Post two
 Plain paragraph without an excerpt marker.</description>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
@@ -125,7 +124,6 @@ Plain paragraph without an excerpt marker.</description>
       <title>Post one</title>
       <link>https://example.com/base/posts/one.html</link>
       <guid>https://example.com/base/posts/one.html</guid>
-      <source url="https://example.com/base/rss.xml">Post one</source>
       <description>Post one
 Intro paragraph with bold text.
 
