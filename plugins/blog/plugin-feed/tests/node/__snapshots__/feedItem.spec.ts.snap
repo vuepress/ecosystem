@@ -1,0 +1,146 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`feed item derived fields > should keep the generated feeds unchanged > atom 1`] = `
+"<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="https://example.com/base/atom.xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <id>https://example.com/base/</id>
+  <title>Test site</title>
+  <subtitle>Test site description</subtitle>
+  <updated>2026-01-05T00:00:00.000Z</updated>
+  <generator>@vuepress/plugin-feed</generator>
+  <link rel="self" href="https://example.com/base/atom.xml"/>
+  <link rel="alternate" href="https://example.com/base/"/>
+  <category term="Tech"/>
+  <contributor>
+    <name>Jane Doe</name>
+  </contributor>
+  <entry>
+    <title type="text">Post two</title>
+    <id>https://example.com/base/posts/two.html</id>
+    <link href="https://example.com/base/posts/two.html"/>
+    <updated>2026-01-03T00:00:00.000Z</updated>
+    <summary type="html"><![CDATA[
+<p>Plain paragraph without an excerpt marker.</p>
+]]></summary>
+    <content type="html"><![CDATA[
+<p>Plain paragraph without an excerpt marker.</p>
+]]></content>
+    <published>2026-01-03T00:00:00.000Z</published>
+  </entry>
+  <entry>
+    <title type="text">Post one</title>
+    <id>https://example.com/base/posts/one.html</id>
+    <link href="https://example.com/base/posts/one.html"/>
+    <updated>2026-01-02T00:00:00.000Z</updated>
+    <summary type="html"><![CDATA[
+<p>Intro paragraph with <strong>bold</strong> text.</p>
+]]></summary>
+    <content type="html"><![CDATA[
+<p>Intro paragraph with <strong>bold</strong> text.</p>
+<!-- more -->
+<h2>Section</h2>
+<p>More text with <a href="/guide/" target="_blank" rel="noopener noreferrer">a link</a> and <img src="https://example.com/cover.png" alt="cover">.</p>
+]]></content>
+    <author>
+      <name>Jane Doe</name>
+    </author>
+    <category term="Tech"/>
+    <contributor>
+      <name>Jane Doe</name>
+    </contributor>
+    <published>2026-01-02T00:00:00.000Z</published>
+    <rights>Copyright by Jane Doe</rights>
+  </entry>
+</feed>"
+`;
+
+exports[`feed item derived fields > should keep the generated feeds unchanged > json 1`] = `
+"{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Test site",
+  "home_page_url": "https://example.com/base/",
+  "feed_url": "https://example.com/base/feed.json",
+  "description": "Test site description",
+  "items": [
+    {
+      "title": "Post two",
+      "url": "https://example.com/base/posts/two.html",
+      "id": "https://example.com/base/posts/two.html",
+      "summary": "Post two\\nPlain paragraph without an excerpt marker.",
+      "content_html": "\\n<p>Plain paragraph without an excerpt marker.</p>\\n",
+      "date_published": "2026-01-03T00:00:00.000Z",
+      "date_modified": "2026-01-03T00:00:00.000Z",
+      "authors": [],
+      "tags": []
+    },
+    {
+      "title": "Post one",
+      "url": "https://example.com/base/posts/one.html",
+      "id": "https://example.com/base/posts/one.html",
+      "summary": "Post one\\nIntro paragraph with bold text.\\n\\nSection\\nMore text with a link and cover.",
+      "content_html": "\\n<p>Intro paragraph with <strong>bold</strong> text.</p>\\n<!-- more -->\\n<h2>Section</h2>\\n<p>More text with <a href=\\"/guide/\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">a link</a> and <img src=\\"https://example.com/cover.png\\" alt=\\"cover\\">.</p>\\n",
+      "image": "https://example.com/cover.png",
+      "date_published": "2026-01-02T00:00:00.000Z",
+      "date_modified": "2026-01-02T00:00:00.000Z",
+      "authors": [
+        {
+          "name": "Jane Doe"
+        }
+      ],
+      "tags": [
+        "Tech"
+      ]
+    }
+  ]
+}"
+`;
+
+exports[`feed item derived fields > should keep the generated feeds unchanged > rss 1`] = `
+"<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="https://example.com/base/rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <atom:link href="https://example.com/base/rss.xml" rel="self" type="application/rss+xml"/>
+    <title>Test site</title>
+    <link>https://example.com/base/</link>
+    <description>Test site description</description>
+    <language>en-US</language>
+    <pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+    <lastBuildDate>Mon, 05 Jan 2026 00:00:00 GMT</lastBuildDate>
+    <generator>@vuepress/plugin-feed</generator>
+    <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+    <category>Tech</category>
+    <item>
+      <title>Post two</title>
+      <link>https://example.com/base/posts/two.html</link>
+      <guid>https://example.com/base/posts/two.html</guid>
+      <source url="https://example.com/base/rss.xml">Post two</source>
+      <description>Post two
+Plain paragraph without an excerpt marker.</description>
+      <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[
+<p>Plain paragraph without an excerpt marker.</p>
+]]></content:encoded>
+    </item>
+    <item>
+      <title>Post one</title>
+      <link>https://example.com/base/posts/one.html</link>
+      <guid>https://example.com/base/posts/one.html</guid>
+      <source url="https://example.com/base/rss.xml">Post one</source>
+      <description>Post one
+Intro paragraph with bold text.
+
+Section
+More text with a link and cover.</description>
+      <category>Tech</category>
+      <pubDate>Fri, 02 Jan 2026 00:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[
+<p>Intro paragraph with <strong>bold</strong> text.</p>
+<!-- more -->
+<h2>Section</h2>
+<p>More text with <a href="/guide/" target="_blank" rel="noopener noreferrer">a link</a> and <img src="https://example.com/cover.png" alt="cover">.</p>
+]]></content:encoded>
+      <enclosure url="https://example.com/cover.png" type="image/png"/>
+    </item>
+  </channel>
+</rss>"
+`;
