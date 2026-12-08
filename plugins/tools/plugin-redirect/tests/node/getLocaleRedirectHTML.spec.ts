@@ -17,6 +17,7 @@ const availableLocales = ['/de/', '/zh/']
 const buildHTML = (
   options: Partial<RedirectBehaviorConfig> = {},
   base = '/',
+  locales = availableLocales,
 ): string =>
   getLocaleRedirectHTML(
     {
@@ -27,7 +28,7 @@ const buildHTML = (
       localeFallback: true,
       ...options,
     },
-    availableLocales,
+    locales,
     base,
   )
 
@@ -138,5 +139,69 @@ describe('generated locale redirect HTML', () => {
     const html = buildHTML({ defaultLocale: '/' })
 
     expect(redirectTo(html, ['fr-FR'])).toBe('https://example.com/de/page.html')
+  })
+})
+
+describe('generated locale redirect HTML with script syntax in its values', () => {
+  // split so that the interpolation is data, not a template placeholder
+  const interpolation = ['`$', '{alert(1)}'].join('')
+
+  it('keeps a locale path containing quotes, backticks and markup as data', () => {
+    const localePath = `/a"b${interpolation}/</script><script>alert(2)</script>/`
+    const html = buildHTML(
+      { config: { '/': ['en-US'], [localePath]: ['xx-XX'] } },
+      '/',
+      [localePath],
+    )
+
+    expect(html).not.toContain('</script><script>')
+    expect(extractScript(html)).not.toContain('</script>')
+    expect(redirectTo(html, ['xx-XX'])).toBe(
+      `https://example.com${localePath}page.html`,
+    )
+  })
+
+  it('keeps the default locale containing markup as data', () => {
+    const localePath = '/</script><script>alert(2)</script>/'
+    const html = buildHTML(
+      {
+        config: { '/': ['en-US'], [localePath]: ['xx-XX'] },
+        defaultLocale: localePath,
+      },
+      '/',
+      [localePath],
+    )
+
+    expect(html).not.toContain('</script><script>')
+    expect(extractScript(html)).not.toContain('</script>')
+    expect(redirectTo(html, ['fr-FR'])).toBe(
+      `https://example.com${localePath}page.html`,
+    )
+  })
+
+  it('keeps a base containing script syntax as data', () => {
+    const base = `/b${interpolation}</script><script>alert(2)</script>/`
+    const html = buildHTML({}, base)
+
+    expect(html).not.toContain('</script><script>')
+    expect(extractScript(html)).not.toContain('</script>')
+    expect(redirectTo(html, ['zh-CN'], { pathname: `${base}page.html` })).toBe(
+      `https://example.com/b${interpolation}</script><script>alert(2)</script>/zh/page.html`,
+    )
+  })
+
+  it('escapes line and paragraph separators in a locale path', () => {
+    const localePath = '/\u2028\u2029/'
+    const html = buildHTML(
+      { config: { '/': ['en-US'], [localePath]: ['xx-XX'] } },
+      '/',
+      [localePath],
+    )
+
+    expect(extractScript(html)).not.toContain('\u2028')
+    expect(extractScript(html)).not.toContain('\u2029')
+    expect(redirectTo(html, ['xx-XX'])).toBe(
+      `https://example.com${localePath}page.html`,
+    )
   })
 })

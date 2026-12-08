@@ -1600,6 +1600,9 @@ importers:
       markdown-it:
         specifier: 'catalog:'
         version: 15.0.3
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
 
   plugins/markdown/plugin-shiki:
     dependencies:

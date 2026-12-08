@@ -75,4 +75,11 @@ export interface PwaPluginLocaleData {
    * 更新可用文字
    */
   update: string
+
+  /**
+   * Acknowledgement button text
+   *
+   * 确认按钮文字
+   */
+  gotIt: string
 }

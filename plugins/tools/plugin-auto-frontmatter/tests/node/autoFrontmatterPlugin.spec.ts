@@ -239,10 +239,15 @@ describe(autoFrontmatterPlugin, () => {
         'lambda.md': '---\ncreateTime: 2020-01-01 00:00:00\n---\n# Lambda',
       },
       plugins: [
-        autoFrontmatterPlugin((data, context): AutoFrontmatterData => {
-          addCreateDate(data, context, { key: 'createTime', format: 'full' })
-          return data
-        }),
+        autoFrontmatterPlugin(
+          async (data, context): Promise<AutoFrontmatterData> => {
+            await addCreateDate(data, context, {
+              key: 'createTime',
+              format: 'full',
+            })
+            return data
+          },
+        ),
       ],
       prepare: true,
     })

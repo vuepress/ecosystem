@@ -287,6 +287,8 @@ interface FeedCategory {
 
 Get the enclosure of the feed item.
 
+The MIME type is inferred from the image URL, ignoring its query string and hash, and falls back to `application/octet-stream` when the extension is unknown. The byte size of the image cannot be known at build time, so `length` is omitted when it is not provided, even though RSS 2.0 requires it. Return the real byte size in `length` to keep the feed valid.
+
 ```ts
 interface FeedEnclosure {
   url: string
@@ -351,9 +353,13 @@ The title of the page, which falls back to the first `h1` header.
 
 The description of the page.
 
-@`date` type=Date
+@`date` type=`Date | string | number`
 
-The publish date of the page, used by the default feed item sorter.
+The publish date of the page, used as the feed item publish date and by the default feed item sorter when the creation time from [@vuepress/plugin-git](../development/git.md) is unavailable. A number is read as a millisecond timestamp, while a time-of-day value such as an unquoted `12:34:56` is ignored as the publish date, though the sorter still reads it as a timestamp. Falls back to the git creation time when no usable date is set.
+
+@`time` type=`Date | string | number`
+
+The publish date of the page, used when `date` is absent. It does not affect the default sorter. Values are parsed in the same way as `date`, and a numeric value is a millisecond timestamp.
 
 @`author` type=`AuthorInfo | AuthorInfo[] | string | string[]`
 

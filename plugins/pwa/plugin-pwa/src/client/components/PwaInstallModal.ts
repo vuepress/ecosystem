@@ -15,8 +15,80 @@ interface InstallPromptEvent extends Event {
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+interface ManifestCacheEntry {
+  version: number
+  timestamp: number
+  manifest: AppManifest
+}
+
+const MANIFEST_STORAGE_KEY = 'manifest'
+const MANIFEST_CACHE_VERSION = 1
+const MANIFEST_CACHE_LIFETIME = 24 * 60 * 60 * 1000
+
+const clearManifestCache = (): void => {
+  try {
+    localStorage.removeItem(MANIFEST_STORAGE_KEY)
+  } catch {
+    // An unavailable storage has nothing to clear
+  }
+}
+
+const readManifestCache = (): AppManifest | undefined => {
+  let content: string | null
+
+  try {
+    content = localStorage.getItem(MANIFEST_STORAGE_KEY)
+  } catch {
+    // An unavailable storage is treated as a cache miss
+    return undefined
+  }
+
+  if (!content) return undefined
+
+  try {
+    const cache = JSON.parse(content) as Partial<ManifestCacheEntry> | null
+
+    // The cache is dropped when it was written by an older version of the
+    // plugin, has expired, or is malformed
+    if (
+      typeof cache?.version !== 'number' ||
+      cache.version !== MANIFEST_CACHE_VERSION ||
+      typeof cache.timestamp !== 'number' ||
+      Date.now() - cache.timestamp > MANIFEST_CACHE_LIFETIME ||
+      typeof cache.manifest !== 'object' ||
+      cache.manifest == null ||
+      Array.isArray(cache.manifest)
+    ) {
+      clearManifestCache()
+
+      return undefined
+    }
+
+    return cache.manifest
+  } catch {
+    clearManifestCache()
+
+    return undefined
+  }
+}
+
+const writeManifestCache = (manifest: AppManifest): void => {
+  try {
+    localStorage.setItem(
+      MANIFEST_STORAGE_KEY,
+      JSON.stringify({
+        version: MANIFEST_CACHE_VERSION,
+        timestamp: Date.now(),
+        manifest,
+      } satisfies ManifestCacheEntry),
+    )
+  } catch {
+    // A full or unavailable storage must not break the install modal
+  }
+}
+
 const scrollToLeft = (): void => {
-  const screenshotsDiv = document.querySelector('.screenshot')
+  const screenshotsDiv = document.querySelector('.vp-pwa-install-screenshot')
 
   if (screenshotsDiv) {
     screenshotsDiv.scrollBy({
@@ -28,7 +100,7 @@ const scrollToLeft = (): void => {
 }
 
 const scrollToRight = (): void => {
-  const screenshotsDiv = document.querySelector('.screenshot')
+  const screenshotsDiv = document.querySelector('.vp-pwa-install-screenshot')
 
   if (screenshotsDiv) {
     screenshotsDiv.scrollBy({
@@ -73,22 +145,24 @@ export const PwaInstallModal = defineComponent({
     const deferredPrompt = shallowRef<InstallPromptEvent>()
 
     const getManifest = async (): Promise<void> => {
-      const manifestContent = localStorage.getItem('manifest')
+      const cachedManifest = readManifestCache()
 
-      if (manifestContent) {
-        manifest.value = JSON.parse(manifestContent) as AppManifest
-      } else {
-        try {
-          const response = await fetch(withBase('manifest.webmanifest'))
-          const data = (await response.json()) as AppManifest
+      if (cachedManifest) {
+        manifest.value = cachedManifest
 
-          manifest.value = data
-          localStorage.setItem('manifest', JSON.stringify(data))
-        } catch {
-          console.error(
-            '[PWA]: Error getting manifest, check that you have a valid web manifest or network connection',
-          )
-        }
+        return
+      }
+
+      try {
+        const response = await fetch(withBase('manifest.webmanifest'))
+        const data = (await response.json()) as AppManifest
+
+        manifest.value = data
+        writeManifestCache(data)
+      } catch {
+        console.error(
+          '[PWA]: Error getting manifest, check that you have a valid web manifest or network connection',
+        )
       }
     }
 
@@ -149,20 +223,20 @@ export const PwaInstallModal = defineComponent({
     return (): VNode =>
       h('div', { id: 'install-modal-wrapper' }, [
         h('div', {
-          class: 'background',
+          class: 'vp-pwa-install-background',
           onClick: () => {
             emit('close', false)
           },
         }),
 
-        h('div', { class: 'install-modal' }, [
-          h('div', { class: 'header' }, [
+        h('div', { class: 'vp-pwa-install-modal' }, [
+          h('div', { class: 'vp-pwa-install-header' }, [
             // close button
             h(
               'button',
               {
                 'type': 'button',
-                'class': 'close-button',
+                'class': 'vp-pwa-install-close-button',
                 'aria-label': locale.value.close,
                 'onClick': () => {
                   emit('close', false)
@@ -171,24 +245,24 @@ export const PwaInstallModal = defineComponent({
               h(CloseIcon),
             ),
 
-            h('div', { class: 'logo' }, [
+            h('div', { class: 'vp-pwa-install-logo' }, [
               manifest.value.icons
                 ? h('img', {
                     src: manifest.value.icons[0]?.src,
                     alt: 'App Logo',
                   })
                 : null,
-              h('div', { class: 'title' }, [
+              h('div', { class: 'vp-pwa-install-title' }, [
                 h('h1', manifest.value.short_name || manifest.value.name),
-                h('p', { class: 'desc' }, locale.value.explain),
+                h('p', { class: 'vp-pwa-install-desc' }, locale.value.explain),
               ]),
             ]),
           ]),
 
-          h('div', { class: 'content' }, [
-            h('div', { class: 'highlight' }, [
+          h('div', { class: 'vp-pwa-install-content' }, [
+            h('div', { class: 'vp-pwa-install-highlight' }, [
               manifest.value.features
-                ? h('div', { class: 'feature-wrapper' }, [
+                ? h('div', { class: 'vp-pwa-install-feature-wrapper' }, [
                     h('h3', locale.value.feature),
                     h(
                       'ul',
@@ -200,7 +274,7 @@ export const PwaInstallModal = defineComponent({
                 : null,
 
               manifest.value.screenshots
-                ? h('div', { class: 'screenshot-wrapper' }, [
+                ? h('div', { class: 'vp-pwa-install-screenshot-wrapper' }, [
                     h(
                       'button',
                       {
@@ -210,7 +284,7 @@ export const PwaInstallModal = defineComponent({
                       },
                       h(ArrowLeftIcon),
                     ),
-                    h('section', { class: 'screenshot' }, [
+                    h('section', { class: 'vp-pwa-install-screenshot' }, [
                       manifest.value.screenshots.map((screenshot) =>
                         h(
                           'div',
@@ -234,28 +308,36 @@ export const PwaInstallModal = defineComponent({
                 : null,
             ]),
 
-            h('div', { class: 'description' }, [
+            h('div', { class: 'vp-pwa-install-description' }, [
               h('h3', locale.value.desc),
               h('p', manifest.value.description),
             ]),
           ]),
 
           props.useHint
-            ? h('div', { class: 'ios-text', onClick: hint }, [
+            ? h('div', { class: 'vp-pwa-install-ios-text', onClick: hint }, [
                 h('p', locale.value.iOSInstall),
-                h('button', { type: 'button', class: 'success' }, 'Got it!'),
-              ])
-            : h('div', { class: 'button-wrapper' }, [
                 h(
                   'button',
-                  { type: 'button', class: 'install-button', onClick: install },
+                  { type: 'button', class: 'vp-pwa-install-success' },
+                  locale.value.gotIt,
+                ),
+              ])
+            : h('div', { class: 'vp-pwa-install-button-wrapper' }, [
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'vp-pwa-install-button',
+                    onClick: install,
+                  },
                   [locale.value.install, h('span', manifest.value.short_name)],
                 ),
                 h(
                   'button',
                   {
                     type: 'button',
-                    class: 'cancel-button',
+                    class: 'vp-pwa-install-cancel-button',
                     onClick: () => {
                       emit('close', false)
                     },

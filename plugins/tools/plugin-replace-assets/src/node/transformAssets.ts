@@ -1,4 +1,5 @@
 import { MagicString } from 'magic-string'
+import type { SourceMap } from 'magic-string'
 
 import type { ReplacementRule } from './types.js'
 import { normalizeUrl } from './utils.js'
@@ -29,10 +30,54 @@ export const isMatchUrl = (find: RegExp | string, url: string): boolean => {
     return url.endsWith(find) || url.startsWith(find)
   }
 
-  return find.test(url)
+  // Only global and sticky regexes keep state in `lastIndex`
+  if (!find.global && !find.sticky) return find.test(url)
+
+  // `test` advances `lastIndex` on global and sticky regexes, which makes the
+  // result depend on previous calls. Start from the beginning and restore the
+  // original state afterwards.
+  const { lastIndex } = find
+  find.lastIndex = 0
+  const isMatched = find.test(url)
+  find.lastIndex = lastIndex
+
+  return isMatched
 }
 
-const cache = new Map<string, string>()
+/**
+ * Remove the site base from a URL
+ *
+ * @param url - The URL to strip the base from
+ * @param base - The site base
+ * @returns The URL relative to the site root
+ */
+const removeBase = (url: string, base: string): string => {
+  if (!base || !url.startsWith(base)) return url
+
+  return `/${url.slice(base.length)}`
+}
+
+/**
+ * Resolved urls, partitioned by the replacement rules reference so that
+ * different rule sets never read each other's results.
+ *
+ * A rules array is treated as immutable once created, which holds for every
+ * array returned by `normalizeRules`.
+ */
+const cache = new WeakMap<ReplacementRule[], Map<string, string | undefined>>()
+
+const getRulesCache = (
+  rules: ReplacementRule[],
+): Map<string, string | undefined> => {
+  let rulesCache = cache.get(rules)
+
+  if (!rulesCache) {
+    rulesCache = new Map()
+    cache.set(rules, rulesCache)
+  }
+
+  return rulesCache
+}
 
 /**
  * Replace asset with rules
@@ -53,7 +98,11 @@ export const replacementAssetWithRules = (
   rules: ReplacementRule[],
   url: string,
 ): string | void => {
-  if (cache.has(url)) return cache.get(url)
+  // the miss is cached as well: every candidate url of every transformed file
+  // runs through the rules, and most candidates match none of them
+  const rulesCache = getRulesCache(rules)
+
+  if (rulesCache.has(url)) return rulesCache.get(url)
 
   for (const { find, replacement } of rules) {
     if (find && isMatchUrl(find, url)) {
@@ -64,24 +113,38 @@ export const replacementAssetWithRules = (
 
       /* istanbul ignore if -- @preserve */
       if (replaced) {
-        cache.set(url, replaced)
+        rulesCache.set(url, replaced)
         return replaced
       }
     }
   }
+
+  rulesCache.set(url, undefined)
 }
 
 const ESCAPED_DOUBLE_QUOTE = String.raw`\"`
 
+/**
+ * Replace assets in code with replacement rules
+ *
+ * 使用替换规则替换代码中的资源
+ *
+ * @param code - The source code / 源代码
+ * @param pattern - The asset pattern to match / 匹配资源的正则表达式
+ * @param options - The replacement rules and the base path / 替换规则与 base 路径
+ * @param source - The name of the source file used in the source map / 用于
+ *   source map 的源文件名
+ * @returns The replaced code and its source map, or the original code when
+ *   nothing is replaced / 替换后的代码及其 source map；没有发生替换时返回原代码
+ */
 export const transformAssets = (
   code: string,
   pattern: RegExp,
   { rules, base }: { rules: ReplacementRule[]; base: string },
-): string => {
-  const str = new MagicString(code)
+  source?: string,
+): string | { code: string; map: SourceMap } => {
+  let str: MagicString | undefined
   let matched: RegExpExecArray | null
-  let hasMatched = false
-  const basePattern = new RegExp(`^${base}`, 'u')
 
   while ((matched = pattern.exec(code))) {
     const assetUrl =
@@ -101,15 +164,22 @@ export const transformAssets = (
     const end = start + matched[0].length
     const resolved = replacementAssetWithRules(
       rules,
-      assetUrl.replace(basePattern, '/'),
+      removeBase(assetUrl, base),
     )
     if (resolved) {
-      hasMatched = true
+      str ??= new MagicString(code)
       str.update(start, end, `${left}${resolved}${right}`)
     }
   }
 
-  if (!hasMatched) return code
-
-  return str.toString()
+  return str
+    ? {
+        code: str.toString(),
+        map: str.generateMap({
+          hires: true,
+          source,
+          includeContent: Boolean(source),
+        }),
+      }
+    : code
 }

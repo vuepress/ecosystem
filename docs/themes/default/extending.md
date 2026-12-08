@@ -80,14 +80,14 @@ The slots below are forwarded by the layout of the theme. A slot only renders on
 
 ### Navbar
 
-| Slot                        | Description                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `nav-bar-title-before`      | Before the logo and the site title.                                            |
-| `nav-bar-title-after`       | After the logo and the site title.                                             |
-| `nav-bar-content-before`    | Before the navigation items.                                                   |
-| `nav-bar-content-after`     | After the navigation items, before the appearance switch and the social links. |
-| `nav-screen-content-before` | At the top of the mobile menu.                                                 |
-| `nav-screen-content-after`  | At the bottom of the mobile menu.                                              |
+| Slot                        | Description                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `nav-bar-title-before`      | Before the logo and the site title.                                                     |
+| `nav-bar-title-after`       | After the logo and the site title.                                                      |
+| `nav-bar-content-before`    | Before the search box and the navigation items.                                         |
+| `nav-bar-content-after`     | After the search box, the navigation items, the appearance switch and the social links. |
+| `nav-screen-content-before` | At the top of the mobile menu.                                                          |
+| `nav-screen-content-after`  | At the bottom of the mobile menu.                                                       |
 
 ### Sidebar
 
@@ -98,24 +98,24 @@ The slots below are forwarded by the layout of the theme. A slot only renders on
 
 ### Document Page
 
-| Slot                | Description                                                         |
-| ------------------- | ------------------------------------------------------------------- |
-| `doc-top`           | Above the content and the aside.                                    |
-| `doc-before`        | Above the content, below the document title.                        |
-| `doc-after`         | Below the content, above the footer of the document.                |
-| `doc-bottom`        | Below the content and the aside.                                    |
-| `doc-footer-before` | Above the edit link, the last updated time and the page navigation. |
+| Slot                | Description                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `doc-top`           | Above the content and the aside.                                                      |
+| `doc-before`        | Above the content, inside the content container.                                      |
+| `doc-after`         | Below the content and the document footer, inside the content container.              |
+| `doc-bottom`        | Below the content and the aside.                                                      |
+| `doc-footer-before` | Above the edit link, the last updated time, the contributors and the page navigation. |
 
 ### Aside
 
-| Slot                   | Description                              |
-| ---------------------- | ---------------------------------------- |
-| `aside-top`            | Above the outline.                       |
-| `aside-outline-before` | Above the outline list, below its title. |
-| `aside-outline-after`  | Below the outline list.                  |
-| `aside-ads-before`     | Above the aside ads, below the outline.  |
-| `aside-ads-after`      | Below the aside ads.                     |
-| `aside-bottom`         | Below everything else in the aside.      |
+| Slot                   | Description                             |
+| ---------------------- | --------------------------------------- |
+| `aside-top`            | At the top of the aside.                |
+| `aside-outline-before` | Above the outline.                      |
+| `aside-outline-after`  | Below the outline.                      |
+| `aside-ads-before`     | Above the aside ads, below the outline. |
+| `aside-ads-after`      | Below the aside ads.                    |
+| `aside-bottom`         | Below everything else in the aside.     |
 
 ### Page
 

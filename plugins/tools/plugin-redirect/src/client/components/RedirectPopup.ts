@@ -1,5 +1,12 @@
 import type { VNode } from 'vue'
-import { TransitionGroup, defineComponent, h, ref, watch } from 'vue'
+import {
+  TransitionGroup,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue'
 
 import { useRedirect, propsOptions } from '../composables/index.js'
 
@@ -34,9 +41,12 @@ export default defineComponent({
     const clearTimers = (): void => {
       clearTimeout(autoCloseTimer)
       clearInterval(progressInterval)
+      autoCloseTimer = undefined
+      progressInterval = undefined
     }
 
     const startAutoClose = (): void => {
+      clearTimers()
       autoCloseProgress.value = 0
       const startTime = Date.now()
 
@@ -57,15 +67,17 @@ export default defineComponent({
       else clearTimers()
     })
 
+    onBeforeUnmount(clearTimers)
+
     return (): VNode | null =>
       h(TransitionGroup, { name: 'fade-in-scale-up' }, () =>
         showComponent.value
-          ? h('div', { key: 'popup', class: 'redirect-popup' }, [
+          ? h('div', { key: 'popup', class: 'vp-redirect-popup' }, [
               h(
                 'button',
                 {
                   'type': 'button',
-                  'class': 'redirect-close-button',
+                  'class': 'vp-redirect-close-button',
                   'aria-label': locale.value?.cancel,
                   'title': locale.value?.cancel,
                   'onClick': () => {
@@ -76,13 +88,13 @@ export default defineComponent({
                 h(
                   'svg',
                   {
-                    class: 'redirect-close-icon',
+                    class: 'vp-redirect-close-icon',
                     viewBox: '0 0 24 24',
                     xmlns: 'http://www.w3.org/2000/svg',
                   },
                   [
                     h('circle', {
-                      'class': 'redirect-progress-ring',
+                      'class': 'vp-redirect-progress-ring',
                       'cx': '12',
                       'cy': '12',
                       'r': RADIUS.toString(),
@@ -107,14 +119,14 @@ export default defineComponent({
                 'button',
                 {
                   type: 'button',
-                  class: 'redirect-popup-redirect-button',
+                  class: 'vp-redirect-popup-redirect-button',
                   onClick: () => {
                     redirect()
                   },
                 },
                 locale.value?.switch,
               ),
-              h('div', { class: 'redirect-popup-hint' }, [
+              h('div', { class: 'vp-redirect-popup-hint' }, [
                 h('input', {
                   id: 'remember-redirect',
                   type: 'checkbox',

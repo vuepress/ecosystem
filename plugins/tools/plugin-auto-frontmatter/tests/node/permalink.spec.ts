@@ -1,7 +1,7 @@
 import path from 'node:path'
 
 import { createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fs } from 'vuepress/utils'
 
 import { autoFrontmatterPlugin } from '../../src/node/autoFrontmatterPlugin.js'
@@ -17,6 +17,28 @@ import type {
   AutoFrontmatterContext,
   AutoFrontmatterData,
 } from '../../src/node/types.js'
+
+/**
+ * Inputs that `gray-matter` is called with, so that a test can count how many
+ * times a file is parsed
+ */
+const { matterInputs } = vi.hoisted(() => ({ matterInputs: [] as unknown[] }))
+
+type Matter = (input: unknown, options?: unknown) => unknown
+
+vi.mock(import('gray-matter'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  // `gray-matter` uses `export =`, the callable is its `default` at runtime
+  const matter = (actual as unknown as { default: Matter }).default
+
+  return {
+    default: (input: unknown, options?: unknown): unknown => {
+      matterInputs.push(input)
+      return matter(input, options)
+    },
+  } as unknown as typeof actual
+})
 
 const readSourceFile = (source: string, file: string): Promise<string> =>
   fs.readFile(path.join(source, file), 'utf-8')
@@ -504,6 +526,50 @@ describe(createPermalink, () => {
         files.length,
       )
     } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should read and parse every file only once', async () => {
+    const files: Record<string, string> = {
+      'a.md': '# A\n',
+      'b.md': '# B\n',
+      'c.md': '# C\n',
+    }
+
+    const app = await createTestApp({ files })
+    const source = app.dir.source()
+    const contents = Object.values(files)
+
+    const readFile = vi.spyOn(fs.promises, 'readFile')
+
+    matterInputs.length = 0
+
+    try {
+      await generateFileListFrontmatter(Object.keys(files), source, [
+        {
+          filter: '**/*.md',
+          handle: createPermalink(),
+        },
+      ])
+
+      // every file is read once, so there is exactly one call per file
+      expect(
+        readFile.mock.calls
+          .map(([file]) => path.relative(source, file as string))
+          .sort(),
+      ).toStrictEqual(Object.keys(files).sort())
+
+      // the original content of each file is parsed once, the verification of
+      // the patched frontmatter parses a different string and is not counted
+      expect(
+        matterInputs
+          .map(String)
+          .filter((input) => contents.includes(input))
+          .sort(),
+      ).toStrictEqual([...contents].sort())
+    } finally {
+      readFile.mockRestore()
       app.cleanup()
     }
   })

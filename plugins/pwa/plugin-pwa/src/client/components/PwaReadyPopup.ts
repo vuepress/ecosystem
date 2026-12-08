@@ -7,6 +7,7 @@ import {
   defineComponent,
   h,
   onMounted,
+  onUnmounted,
   shallowRef,
 } from 'vue'
 
@@ -46,11 +47,19 @@ export const PwaReadyPopup = defineComponent({
       }
     }
 
+    const handleUpdated = (reg: ServiceWorkerRegistration): void => {
+      registration.value = reg
+    }
+
     onMounted(() => {
+      // the event emitter is only provided in the browser, so it is resolved
+      // on mount to keep the component renderable on the server
       const event = usePwaEvent()
 
-      event.on('updated', (reg) => {
-        registration.value = reg
+      event.on('updated', handleUpdated)
+
+      onUnmounted(() => {
+        event.off('updated', handleUpdated)
       })
     })
 
@@ -68,7 +77,7 @@ export const PwaReadyPopup = defineComponent({
                 'button',
                 {
                   type: 'button',
-                  class: 'sw-update-popup',
+                  class: 'vp-pwa-update-popup',
                   tabindex: 0,
                   onClick: () => {
                     reload()
@@ -76,7 +85,7 @@ export const PwaReadyPopup = defineComponent({
                 },
                 [
                   locale.value.update,
-                  h('span', { class: 'icon-wrapper' }, h(UpdateIcon)),
+                  h('span', { class: 'vp-pwa-popup-icon' }, h(UpdateIcon)),
                 ],
               )
             : null),

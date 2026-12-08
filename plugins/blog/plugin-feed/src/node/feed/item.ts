@@ -1,4 +1,5 @@
 import {
+  getDate,
   getPageExcerpt,
   getPageText,
   isArray,
@@ -26,9 +27,33 @@ import type { ResolvedFeedOptions } from '../getFeedOptions.js'
 import {
   getFeedAuthor,
   getFeedCategory,
-  getImageMineType,
+  getImageMineTypeFromUrl,
   getUrl,
 } from '../utils/index.js'
+
+/**
+ * Parse a date value, rejecting values that produce an invalid date
+ *
+ * 解析日期值，拒绝无法得到有效日期的值
+ *
+ * @param value - The value to parse / 要解析的值
+ * @returns A valid Date or null / 有效的日期对象或 null
+ */
+const parseDate = (value: unknown): Date | null => {
+  const date = getDate(value)
+
+  return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+const TIME_OF_DAY_LIMIT = 24 * 60 * 60
+
+// YAML parses an unquoted time of day such as `12:34:56` into a number of
+// seconds, which must not be read as a timestamp
+const isTimeOfDay = (value: unknown): boolean =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value < TIME_OF_DAY_LIMIT
 
 /**
  * Feed item class for generating feed entries
@@ -40,6 +65,23 @@ export class FeedItem {
   private readonly frontmatter: PageFrontmatter<FeedPluginFrontmatter>
   private readonly base: string
   private readonly getter: FeedGetter
+
+  /*
+   * The derived fields are read by every enabled feed format, and computing
+   * them parses the rendered HTML of the page, so their results are cached
+   * after the first read. `undefined` means "not computed yet", while `null`
+   * is a computed empty result.
+   *
+   * 派生字段会被每个启用的 feed 格式读取，而计算它们会解析页面的渲染 HTML，
+   * 因此结果会在首次读取后缓存。`undefined` 表示"尚未计算"，而 `null` 表示
+   * 计算出的空结果。
+   */
+  #author?: FeedAuthor[]
+  #category?: FeedCategory[] | null
+  #content?: string
+  #description?: string | null
+  #image?: string | null
+  #summary?: string | null
 
   constructor(
     private readonly app: App,
@@ -71,18 +113,23 @@ export class FeedItem {
 
   /** Feed item description. */
   get description(): string | null {
+    if (this.#description !== undefined) return this.#description
+
     if (isFunction(this.getter.description))
-      return this.getter.description(this.page, this.app)
+      return (this.#description = this.getter.description(this.page, this.app))
 
-    if (this.pageOptions.description) return this.pageOptions.description
+    if (this.pageOptions.description)
+      return (this.#description = this.pageOptions.description)
 
-    if (this.frontmatter.description) return this.frontmatter.description
+    if (this.frontmatter.description)
+      return (this.#description = this.frontmatter.description)
 
     // request one more character than the limit to know whether the text
     // is longer than it, as the returned text reaches the requested length
     const pageText = getPageText(this.page, { length: 181 })
 
-    return pageText.length > 180 ? `${pageText.slice(0, 177)}...` : pageText
+    return (this.#description =
+      pageText.length > 180 ? `${pageText.slice(0, 177)}...` : pageText)
   }
 
   /** A string that uniquely identifies feed item. */
@@ -92,33 +139,42 @@ export class FeedItem {
 
   /** Authors of feed item. */
   get author(): FeedAuthor[] {
+    if (this.#author !== undefined) return this.#author
+
     if (isFunction(this.getter.author))
-      return this.getter.author(this.page, this.app)
+      return (this.#author = this.getter.author(this.page, this.app))
 
-    if (isArray(this.pageOptions.author)) return this.pageOptions.author
+    if (isArray(this.pageOptions.author))
+      return (this.#author = this.pageOptions.author)
 
-    if (isPlainObject(this.pageOptions.author)) return [this.pageOptions.author]
+    if (isPlainObject(this.pageOptions.author))
+      return (this.#author = [this.pageOptions.author])
 
-    return this.frontmatter.author
+    return (this.#author = this.frontmatter.author
       ? getFeedAuthor(this.frontmatter.author)
       : this.options.channel?.author
         ? getFeedAuthor(this.options.channel.author as AuthorInfo)
-        : []
+        : [])
   }
 
   /** Categories of feed item. */
   get category(): FeedCategory[] | null {
-    if (isFunction(this.getter.category))
-      return this.getter.category(this.page, this.app)
+    if (this.#category !== undefined) return this.#category
 
-    if (isArray(this.pageOptions.category)) return this.pageOptions.category
+    if (isFunction(this.getter.category))
+      return (this.#category = this.getter.category(this.page, this.app))
+
+    if (isArray(this.pageOptions.category))
+      return (this.#category = this.pageOptions.category)
 
     if (isPlainObject(this.pageOptions.category))
-      return [this.pageOptions.category]
+      return (this.#category = [this.pageOptions.category])
 
     const { categories, category = categories } = this.frontmatter
 
-    return getFeedCategory(category).map((item) => ({ name: item }))
+    return (this.#category = getFeedCategory(category).map((item) => ({
+      name: item,
+    })))
   }
 
   /**
@@ -130,10 +186,12 @@ export class FeedItem {
     if (isFunction(this.getter.enclosure))
       return this.getter.enclosure(this.page, this.app)
 
-    if (this.image) {
+    const { image } = this
+
+    if (image) {
       return {
-        url: this.image,
-        type: getImageMineType(this.image.split('.').pop()),
+        url: image,
+        type: getImageMineTypeFromUrl(image) || 'application/octet-stream',
       }
     }
 
@@ -145,15 +203,15 @@ export class FeedItem {
     if (isFunction(this.getter.publishDate))
       return this.getter.publishDate(this.page, this.app)
 
-    const { time, date = time } = this.page.frontmatter
+    const { time, date } = this.page.frontmatter
 
     const { createdTime } = this.page.data.git ?? {}
 
-    return date && date instanceof Date
-      ? date
-      : createdTime
-        ? new Date(createdTime)
-        : null
+    const value = date ?? time
+
+    return (
+      parseDate(isTimeOfDay(value) ? null : value) ?? parseDate(createdTime)
+    )
   }
 
   /** Indicates when feed item was updated. */
@@ -168,29 +226,35 @@ export class FeedItem {
 
   /** Feed item summary */
   get summary(): string | null {
+    if (this.#summary !== undefined) return this.#summary
+
     if (isFunction(this.getter.excerpt))
-      return this.getter.excerpt(this.page, this.app)
+      return (this.#summary = this.getter.excerpt(this.page, this.app))
 
-    if (this.pageOptions.summary) return this.pageOptions.summary
+    if (this.pageOptions.summary)
+      return (this.#summary = this.pageOptions.summary)
 
-    return getPageExcerpt(this.app, this.page, {
+    return (this.#summary = getPageExcerpt(this.app, this.page, {
       isCustomElement: this.options.isPreservedElement,
-    })
+    }))
   }
 
   /** Feed Item content */
 
   get content(): string {
+    if (this.#content !== undefined) return this.#content
+
     if (isFunction(this.getter.content))
-      return this.getter.content(this.page, this.app)
+      return (this.#content = this.getter.content(this.page, this.app))
 
-    if (this.pageOptions.content) return this.pageOptions.content
+    if (this.pageOptions.content)
+      return (this.#content = this.pageOptions.content)
 
-    return getPageExcerpt(this.app, this.page, {
+    return (this.#content = getPageExcerpt(this.app, this.page, {
       isCustomElement: this.options.isPreservedElement,
       separator: '',
       length: Infinity,
-    })
+    }))
   }
 
   /**
@@ -199,34 +263,39 @@ export class FeedItem {
    * Json format only
    */
   get image(): string | null {
+    if (this.#image !== undefined) return this.#image
+
     if (isFunction(this.getter.image))
-      return this.getter.image(this.page, this.app)
+      return (this.#image = this.getter.image(this.page, this.app))
 
     const { hostname, base } = this
     const { banner, cover } = this.frontmatter
 
     if (banner) {
-      if (isLinkAbsolute(banner)) return getUrl(hostname, base, banner)
+      if (isLinkAbsolute(banner))
+        return (this.#image = getUrl(hostname, base, banner))
 
-      if (isLinkWithProtocol(banner)) return banner
+      if (isLinkWithProtocol(banner)) return (this.#image = banner)
     }
 
     if (cover) {
-      if (isLinkAbsolute(cover)) return getUrl(hostname, base, cover)
+      if (isLinkAbsolute(cover))
+        return (this.#image = getUrl(hostname, base, cover))
 
-      if (isLinkWithProtocol(cover)) return cover
+      if (isLinkWithProtocol(cover)) return (this.#image = cover)
     }
 
-    const result = /!\[.*?\]\((?<src>.*?)\)/iu.exec(this.page.content)
+    const result = /!\[.*?\]\((?<src>[^\s)]+).*?\)/iu.exec(this.page.content)
 
     if (result) {
       const { src } = result.groups!
 
-      if (isLinkAbsolute(src)) return getUrl(hostname, base, src)
-      if (isLinkWithProtocol(src)) return src
+      if (isLinkAbsolute(src))
+        return (this.#image = getUrl(hostname, base, src))
+      if (isLinkWithProtocol(src)) return (this.#image = src)
     }
 
-    return null
+    return (this.#image = null)
   }
 
   /**
