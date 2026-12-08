@@ -1,5 +1,12 @@
 import type { VNode } from 'vue'
-import { TransitionGroup, defineComponent, h, ref, watch } from 'vue'
+import {
+  TransitionGroup,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue'
 
 import { useRedirect, propsOptions } from '../composables/index.js'
 
@@ -34,9 +41,12 @@ export default defineComponent({
     const clearTimers = (): void => {
       clearTimeout(autoCloseTimer)
       clearInterval(progressInterval)
+      autoCloseTimer = undefined
+      progressInterval = undefined
     }
 
     const startAutoClose = (): void => {
+      clearTimers()
       autoCloseProgress.value = 0
       const startTime = Date.now()
 
@@ -56,6 +66,8 @@ export default defineComponent({
       if (value) startAutoClose()
       else clearTimers()
     })
+
+    onBeforeUnmount(clearTimers)
 
     return (): VNode | null =>
       h(TransitionGroup, { name: 'fade-in-scale-up' }, () =>
