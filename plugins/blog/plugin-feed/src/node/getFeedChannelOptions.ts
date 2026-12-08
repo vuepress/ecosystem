@@ -1,8 +1,12 @@
 import { isArray } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
-import { isLinkHttp } from 'vuepress/shared'
+import { isLinkHttp, isString } from 'vuepress/shared'
 
-import type { FeedChannelOptions, FeedPluginOptions } from '../typings/index.js'
+import type {
+  FeedAuthor,
+  FeedChannelOptions,
+  FeedPluginOptions,
+} from '../typings/index.js'
 import { getUrl } from './utils/index.js'
 
 // oxlint-disable-next-line complexity
@@ -18,9 +22,13 @@ export const getFeedChannelOptions = (
     icon,
     image,
   } = options
-  const authorName = isArray(options.channel?.author)
-    ? options.channel.author[0]?.name
-    : options.channel?.author?.name
+  const channelAuthor: unknown = options.channel?.author
+  const primaryAuthor = isArray(channelAuthor)
+    ? channelAuthor[0]
+    : channelAuthor
+  const authorName = isString(primaryAuthor)
+    ? primaryAuthor
+    : (primaryAuthor as FeedAuthor | undefined)?.name
 
   const defaultChannelOption: FeedChannelOptions = {
     title: locales[localePath]?.title || title || locales['/']?.title || '',
