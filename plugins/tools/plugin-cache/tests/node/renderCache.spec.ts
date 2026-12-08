@@ -189,7 +189,48 @@ describe('cache key', () => {
     }
   })
 
-  it('should re-render when the base changes', async () => {
+  it('should fingerprint the app configuration once for every page', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.cache(CACHE_DIR))
+    vi.useFakeTimers()
+
+    try {
+      // the getter counts how many times the markdown options are traversed
+      let reads = 0
+      let calls = 0
+
+      Object.defineProperty(app.options.markdown, 'fingerprintProbe', {
+        configurable: true,
+        enumerable: true,
+        get: () => {
+          reads += 1
+          return 'probe'
+        },
+      })
+
+      const md = createCountedMarkdown(() => {
+        calls += 1
+      })
+
+      await renderCacheWithMemory(md, app)
+
+      md.render('# a', { filePathRelative: 'a.md' })
+      // a hit must not read the configuration again either
+      md.render('# a', { filePathRelative: 'a.md' })
+      md.render('# b', { filePathRelative: 'b.md' })
+      md.render('# c', { filePathRelative: 'c.md' })
+
+      expect(calls).toBe(3)
+      // the configuration is the same for every page, it is fingerprinted once
+      expect(reads).toBe(1)
+    } finally {
+      vi.useRealTimers()
+      app.cleanup()
+    }
+  })
+
+  it('should not reuse the cache written with another base', async () => {
     const app = await createTestApp()
 
     await fs.ensureDir(app.dir.cache(CACHE_DIR))
@@ -197,17 +238,25 @@ describe('cache key', () => {
 
     try {
       let calls = 0
-      const md = createCountedMarkdown(() => {
+      const firstMd = createCountedMarkdown(() => {
         calls += 1
       })
 
-      await renderCacheWithMemory(md, app)
-
       app.options.base = '/first/'
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      const firstCache = await renderCacheWithMemory(firstMd, app)
+
+      firstMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await firstCache!.flush()
+
+      // another build with another base must not reuse the entries
+      const secondMd = createCountedMarkdown(() => {
+        calls += 1
+      })
 
       app.options.base = '/second/'
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await renderCacheWithMemory(secondMd, app)
+
+      secondMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
 
       expect(calls).toBe(2)
     } finally {
@@ -216,7 +265,7 @@ describe('cache key', () => {
     }
   })
 
-  it('should re-render when the dev or build mode changes', async () => {
+  it('should not reuse the cache written in another mode', async () => {
     const app = await createTestApp()
 
     await fs.ensureDir(app.dir.cache(CACHE_DIR))
@@ -224,17 +273,24 @@ describe('cache key', () => {
 
     try {
       let calls = 0
-      const md = createCountedMarkdown(() => {
+      const firstMd = createCountedMarkdown(() => {
         calls += 1
       })
+      const firstCache = await renderCacheWithMemory(firstMd, app)
 
-      await renderCacheWithMemory(md, app)
+      firstMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await firstCache!.flush()
 
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      // another build in dev mode must not reuse the entries of the build
+      const secondMd = createCountedMarkdown(() => {
+        calls += 1
+      })
 
       app.env.isBuild = false
       app.env.isDev = true
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await renderCacheWithMemory(secondMd, app)
+
+      secondMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
 
       expect(calls).toBe(2)
     } finally {
@@ -243,7 +299,7 @@ describe('cache key', () => {
     }
   })
 
-  it('should re-render when the markdown options change', async () => {
+  it('should not reuse the cache written with other markdown options', async () => {
     const app = await createTestApp()
 
     await fs.ensureDir(app.dir.cache(CACHE_DIR))
@@ -251,17 +307,25 @@ describe('cache key', () => {
 
     try {
       let calls = 0
-      const md = createCountedMarkdown(() => {
+      const firstMd = createCountedMarkdown(() => {
         calls += 1
       })
 
-      await renderCacheWithMemory(md, app)
-
       app.options.markdown.headers = { level: [2, 3] }
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      const firstCache = await renderCacheWithMemory(firstMd, app)
+
+      firstMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await firstCache!.flush()
+
+      // another build with other markdown options must not reuse the entries
+      const secondMd = createCountedMarkdown(() => {
+        calls += 1
+      })
 
       app.options.markdown.headers = { level: [2, 3, 4] }
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await renderCacheWithMemory(secondMd, app)
+
+      secondMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
 
       expect(calls).toBe(2)
     } finally {
@@ -278,26 +342,79 @@ describe('cache key', () => {
 
     try {
       let calls = 0
+      const firstMd = createCountedMarkdown(() => {
+        calls += 1
+      })
+
+      app.options.markdown.highlight = (): string => 'first'
+      const firstCache = await renderCacheWithMemory(firstMd, app)
+
+      firstMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      await firstCache!.flush()
+
+      // a different function reference with the same source is a cache hit
+      const secondMd = createCountedMarkdown(() => {
+        calls += 1
+      })
+
+      app.options.markdown.highlight = (): string => 'first'
+      await renderCacheWithMemory(secondMd, app)
+
+      secondMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+
+      expect(calls).toBe(1)
+
+      // a changed source is a cache miss
+      const thirdMd = createCountedMarkdown(() => {
+        calls += 1
+      })
+
+      app.options.markdown.highlight = (): string => 'second'
+      await renderCacheWithMemory(thirdMd, app)
+
+      thirdMd.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+
+      expect(calls).toBe(2)
+    } finally {
+      vi.useRealTimers()
+      app.cleanup()
+    }
+  })
+
+  it('should disable the cache when the configuration cannot be fingerprinted', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.cache(CACHE_DIR))
+    vi.useFakeTimers()
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      let calls = 0
       const md = createCountedMarkdown(() => {
         calls += 1
       })
 
+      // the base takes part in the fingerprint and cannot be read
+      Object.defineProperty(app.options, 'base', {
+        configurable: true,
+        get: () => {
+          throw new Error('nope')
+        },
+      })
+
       await renderCacheWithMemory(md, app)
 
-      app.options.markdown.highlight = (): string => 'first'
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      expect(() => md.render('# a', { filePathRelative: 'a.md' })).not.toThrow()
 
-      // a different function reference with the same source is a cache hit
-      app.options.markdown.highlight = (): string => 'first'
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
-
-      expect(calls).toBe(1)
-
-      app.options.markdown.highlight = (): string => 'second'
-      md.render('# a', { filePathRelative: 'a.md', frontmatter: {} })
+      // the cache is disabled: the page is rendered instead of being cached
+      md.render('# a', { filePathRelative: 'a.md' })
 
       expect(calls).toBe(2)
+      // the failure is only reported for the first page
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
+      warn.mockRestore()
       vi.useRealTimers()
       app.cleanup()
     }
@@ -945,6 +1062,45 @@ describe(writeJSON, () => {
 })
 
 describe(renderCacheWithFilesystem, () => {
+  it('should fingerprint the app configuration once for every page', async () => {
+    const app = await createTestApp()
+
+    await fs.ensureDir(app.dir.cache(CACHE_DIR))
+
+    try {
+      // the getter counts how many times the markdown options are traversed
+      let reads = 0
+      let calls = 0
+
+      Object.defineProperty(app.options.markdown, 'fingerprintProbe', {
+        configurable: true,
+        enumerable: true,
+        get: () => {
+          reads += 1
+          return 'probe'
+        },
+      })
+
+      const md = createCountedMarkdown(() => {
+        calls += 1
+      })
+
+      const cache = await renderCacheWithFilesystem(md, app)
+
+      md.render('# a', { filePathRelative: 'a.md' })
+      md.render('# b', { filePathRelative: 'b.md' })
+      md.render('# c', { filePathRelative: 'c.md' })
+
+      expect(calls).toBe(3)
+      // the configuration is the same for every page, it is fingerprinted once
+      expect(reads).toBe(1)
+
+      await cache!.flush()
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should reuse the cached render result on a later run', async () => {
     const app = await createTestApp()
 
