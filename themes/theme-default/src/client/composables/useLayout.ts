@@ -1,5 +1,5 @@
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
-import { useMediaQuery } from '@vueuse/core'
+import { createSharedComposable, useMediaQuery } from '@vueuse/core'
 import {
   computed,
   shallowReadonly,
@@ -34,9 +34,15 @@ import { usePageType, useThemePageFrontmatter } from './useThemePageData.js'
 
 const headers = shallowRef<OutlineItem[]>([])
 const sidebar = shallowRef<SidebarItem[]>([])
-const isDesktop = useMediaQuery('(min-width: 60rem)')
+// creating a shared composable at module scope only creates the function: the
+// media query and its listener are created by the first consumer and disposed
+// with the last one, which keeps importing this module free of side effects
+const useSharedIsDesktop = createSharedComposable(() =>
+  useMediaQuery('(min-width: 60rem)'),
+)
 
 export const useLayout = (): ThemeLayout => {
+  const isDesktop = useSharedIsDesktop()
   const frontmatter = useThemePageFrontmatter()
   const theme = useThemeLocaleData<ThemeConfig>()
   const pageType = usePageType()
@@ -120,6 +126,7 @@ export const registerWatchers = ({ closeSidebar }: RegisterWatchersOptions) => {
   const route = useRoute()
   watch(() => route.path, closeSidebar)
 
+  const isDesktop = useSharedIsDesktop()
   watch(isDesktop, closeSidebar)
   useCloseSidebarOnEscape(closeSidebar)
 }
