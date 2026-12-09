@@ -48,7 +48,7 @@ export interface AsyncInitContext {
  */
 export interface AsyncInitOptions<Value> {
   /**
-   * Delay in milliseconds before the setup runs. The value is read when a
+   * Delay in milliseconds before the setup runs. The value is read when an
    * initialization starts, and the load runs in parallel with the delay.
    *
    * 执行初始化前的延迟（毫秒）。该值在初始化开始时读取，加载与延迟并行执行。
@@ -120,8 +120,9 @@ export interface AsyncInitInstance {
    *
    * 开始一次初始化，并中止、清理上一次初始化
    *
-   * @returns A promise resolved when this initialization settles / 本次初始化结束时解析的
-   *   Promise
+   * @returns A promise resolved when this initialization settles, which never
+   *   rejects because errors are reported through `onError` / 本次初始化结束时解析的
+   *   Promise，由于错误通过 `onError` 报告，它不会 reject
    */
   run: () => Promise<void>
 
@@ -168,14 +169,16 @@ const waitForDelay = (ms: number, signal: AbortSignal): Promise<void> =>
  *
  * Every `run()` aborts and cleans up the previous initialization, so only the
  * latest run reaches its setup. The cleanup of a run is idempotent, runs before
- * the next load, and also runs once on unmount. Callbacks never run after the
- * component is unmounted, and errors of a stale run are discarded instead of
- * becoming unhandled rejections.
+ * the next load, and also runs once on unmount. No setup or result callback
+ * runs after unmount, and errors of a stale run are discarded instead of
+ * becoming unhandled rejections, while a cleanup failure is still reported to
+ * `onError`.
  *
  * 保护异步初始化不受已取代的运行与组件卸载影响
  *
  * 每次 `run()` 都会中止并清理上一次初始化，因此只有最新一次运行会执行副作用。每次运行的清理是幂等的，
- * 会在下一次加载前执行，并在卸载时执行一次。组件卸载后不会再执行任何回调，过期运行的错误会被丢弃而不是成为未处理的 rejection。
+ * 会在下一次加载前执行，并在卸载时执行一次。组件卸载后不会再执行副作用或结果回调，过期运行的错误会被丢弃而不是成为未处理的
+ * rejection，而清理失败仍会报告给 `onError`。
  *
  * @param options - Initialization options / 初始化选项
  * @returns Async initialization state / 异步初始化状态

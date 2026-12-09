@@ -79,12 +79,12 @@ export const useAsyncInit: <Value = void>(
 - `delay`: delay in milliseconds before the setup runs. The load runs in parallel with the delay. Defaults to `0`.
 - `load`: loads the value passed to the setup, such as a dynamically imported module. It receives an `AbortSignal` aborted when the run is superseded or the component is unmounted. Omit it when the setup loads nothing.
 - `setup`: runs the side effects with the loaded value. It receives a context with `signal`, `isCurrent()`, `markLoaded()` and `onCleanup()`, and may return a cleanup. Cleanups run when the run is superseded, the component is unmounted, or the setup throws.
-- `onError`: handles an error from the latest run. Errors from superseded runs and unmounted components are discarded.
+- `onError`: handles an error from the load or setup of the latest run, and any cleanup failure. A load or setup error from a superseded run or an unmounted component is discarded.
 
 **Returns:**
 
-- `loaded`: whether the latest run has finished or has been marked as loaded.
-- `run()`: starts a run, aborting and cleaning up the previous one.
+- `loaded`: whether the latest run has finished or has been marked as loaded. It is cleared when the latest run fails.
+- `run()`: starts a run, aborting and cleaning up the previous one. The returned promise never rejects; failures are reported through `onError`.
 - `dispose()`: aborts the in-flight run and cleans up the current result.
 
 ::: details Example
