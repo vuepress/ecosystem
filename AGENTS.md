@@ -22,7 +22,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 ## Requirements
 
 - **Node.js** `^22.23.4 || ^24.22.1 || ^26.13.1` (`devEngines.runtime` in `package.json`)
-- **pnpm** `12.25.1` (pinned by `devEngines.packageManager` in `package.json`)
+- **pnpm** `12.26.0` (pinned by `devEngines.packageManager` in `package.json`)
 
 ## Essential Commands
 
@@ -367,12 +367,12 @@ The following table covers the PR / build / release workflows. The repo also has
 | `e2e.yml`     | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                                                               |
 | `docs.yml`    | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`                                         |
 | `codeql.yml`  | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                                                                  |
-| `release.yml` | Manual                                  | Node 22/26 e2e, then publishes and deploys the docs                                                                    |
+| `release.yml` | Manual                                  | Node 22/24/26 e2e, then publishes and deploys the docs                                                                 |
 
 Rules that keep the queue short:
 
 - `push` is limited to `main`. Feature branches are covered by `pull_request` only, so a same-repository PR is not tested twice (once for the branch push, once for the PR).
 - Every workflow sets `concurrency`. A pull request groups by its number and cancels the previous run, so a PR never queues its history. Everything else (pushes to `main`, scheduled and manual runs) gets a group of its own, so a burst of merges never cancels an earlier run — a cancelled run is listed as a failed check on the commit it belongs to, which makes sound code look broken. `docs.yml` builds and validates the docs on every push but only deploys when its commit is still the tip of `main`, because every deployment force-pushes the same `gh-pages` branch.
-- Pull requests run a single Node.js version (`^26.13.0`). `release.yml` calls the reusable `e2e.yml` on `^22.23.4` and `^26.13.0` before publishing.
+- Pull requests run a single Node.js version (`^26.13.1`). `release.yml` calls the reusable `e2e.yml` on every supported Node.js major (`^22.23.4`, `^24.22.1`, `^26.13.1`) before publishing.
 - To validate a branch that has no pull request, dispatch a workflow against it: `gh workflow run check.yml --ref <branch>`.
 - CodeQL runs from an advanced setup workflow (`codeql.yml`) instead of the dynamic default setup, so its triggers and schedule are explicit: pushes to `main`, pull requests that touch code or workflows, and a weekly cron. Do not re-enable the default setup, the two cannot coexist.

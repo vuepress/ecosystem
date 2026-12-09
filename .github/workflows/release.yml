@@ -22,7 +22,8 @@ permissions:
 
 jobs:
   # Pull request CI only covers the latest Node.js major, so every supported
-  # runtime is exercised here before anything leaves the registry.
+  # runtime is exercised here before anything leaves the registry. The list
+  # below must stay identical to `devEngines.runtime` in `package.json`.
   e2e:
     name: e2e (Node ${{ matrix.node }})
     strategy:
@@ -30,7 +31,8 @@ jobs:
       matrix:
         node:
           - '^22.23.4'
-          - '^26.13.0'
+          - '^24.22.1'
+          - '^26.13.1'
     uses: ./.github/workflows/e2e.yml
     with:
       node: ${{ matrix.node }}
@@ -65,7 +67,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.13.1
           require-lockfile: true
 
       - name: Build project
@@ -139,7 +141,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.13.1
           require-lockfile: true
 
       - name: Build source files

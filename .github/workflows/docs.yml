@@ -33,7 +33,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.13.1
           require-lockfile: true
 
       - name: Build Project

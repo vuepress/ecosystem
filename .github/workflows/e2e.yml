@@ -18,7 +18,7 @@ on:
         description: Node.js version range passed to `pnpm/setup`
         type: string
         required: false
-        default: '^26.13.0'
+        default: '^26.13.1'
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ permissions:
 env:
   # `inputs` is empty when the workflow is triggered by `push`, `pull_request`
   # or `workflow_dispatch`, so the default lives here as well.
-  NODE_VERSION: ${{ inputs.node || '^26.13.0' }}
+  NODE_VERSION: ${{ inputs.node || '^26.13.1' }}
 
 # A newer commit on the same pull request replaces the previous run. Every
 # other trigger (`push` to `main`, manual dispatch, `release.yml` calls) gets a
