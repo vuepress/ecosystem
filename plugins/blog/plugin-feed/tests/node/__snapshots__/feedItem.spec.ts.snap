@@ -44,7 +44,7 @@ exports[`feed item derived fields > should keep the generated feeds unchanged > 
     <author>
       <name>Jane Doe</name>
     </author>
-    <category term="Tech"/>
+    <category term="Tech" scheme=""/>
     <contributor>
       <name>Jane Doe</name>
     </contributor>

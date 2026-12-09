@@ -181,6 +181,7 @@ describe('feed XML round-trip', () => {
         'https://example.com/posts/1',
       )
       expect(firstEntry.category._attributes.term).toBe(CATEGORY)
+      expect(firstEntry.category._attributes.scheme).toBe('')
       expect(firstEntry.author.name._text).toBe(AUTHOR_NAME)
       expect(firstEntry.author.email._text).toBe(AUTHOR_EMAIL)
       expect(getParsedText(secondEntry.title._text)).toBe(
