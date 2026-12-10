@@ -91,7 +91,7 @@ describe(codeBlockTitle, () => {
 
     const html = md.render('```js title="a.js"\nconst a = 1\n```', {})
 
-    expect(html).toContain('class="code-block-with-title"')
+    expect(html).toContain('class="vp-code-block-with-title"')
     expect(html).toContain('data-title="a.js"')
     expect(html).toContain('<span>a.js</span>')
   })
@@ -136,7 +136,7 @@ describe(codeBlockTitle, () => {
 
     const html = md.render('```js title="" other="foo"\nconst a = 1\n```', {})
 
-    expect(html).not.toContain('code-block-with-title')
+    expect(html).not.toContain('vp-code-block-with-title')
   })
 
   it('leaves a code block without a title untouched', () => {
@@ -146,8 +146,8 @@ describe(codeBlockTitle, () => {
 
     const html = md.render('```js\nconst a = 1\n```', {})
 
-    expect(html).not.toContain('code-block-with-title')
-    expect(html).not.toContain('code-block-title-bar')
+    expect(html).not.toContain('vp-code-block-with-title')
+    expect(html).not.toContain('vp-code-block-title-bar')
   })
 
   it('does nothing when the option is disabled', () => {
@@ -157,7 +157,7 @@ describe(codeBlockTitle, () => {
 
     const html = md.render('```js title="a.js"\nconst a = 1\n```', {})
 
-    expect(html).not.toContain('code-block-with-title')
+    expect(html).not.toContain('vp-code-block-with-title')
   })
 
   it('uses a custom title render function', () => {
@@ -170,7 +170,7 @@ describe(codeBlockTitle, () => {
     const html = md.render('```js title="a.js"\nconst a = 1\n```', {})
 
     expect(html).toContain('<header>a.js</header>')
-    expect(html).not.toContain('code-block-with-title')
+    expect(html).not.toContain('vp-code-block-with-title')
   })
 })
 
@@ -183,7 +183,7 @@ describe(lineNumbers, () => {
     const html = md.render('```js\nconst a = 1\nconst b = 2\n```', {})
 
     expect(html).toContain('line-numbers-mode')
-    expect(html).toContain('<div class="line-numbers" aria-hidden="true"')
+    expect(html).toContain('<div class="vp-line-numbers" aria-hidden="true"')
     expect(html).toContain('counter-reset:line-number 0')
     expect(html).toContain('<div class="line-number"></div>')
   })
@@ -274,7 +274,7 @@ describe(collapsedLines, () => {
     expect(html).toContain('has-collapsed-lines collapsed')
     expect(html).toContain('--vp-collapsed-lines:2;')
     expect(html).toContain(
-      '<div class="collapsed-lines" role="button" tabindex="0" aria-expanded="false" aria-label="Expand code block"></div>',
+      '<div class="vp-collapsed-lines" role="button" tabindex="0" aria-expanded="false" aria-label="Expand code block"></div>',
     )
   })
 

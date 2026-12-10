@@ -35,14 +35,14 @@
     @if $selector != '' {
       $selectors: list.append($selectors, '&#{$selector}', comma);
 
-      .code-block-title-bar#{$selector}::before {
+      .vp-code-block-title-bar#{$selector}::before {
         background-image: url('#{$icon}');
       }
     }
   }
 
   /* stylelint-disable-next-line order/order */
-  .code-block-title-bar {
+  .vp-code-block-title-bar {
     #{$selectors} {
       display: flex;
       align-items: center;

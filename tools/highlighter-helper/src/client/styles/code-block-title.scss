@@ -1,10 +1,10 @@
 :root {
   --code-title-c-text: var(--vp-c-text-mute);
   --code-title-c-bg: var(--code-c-bg);
-  --code-title-divider: var(--code-c-highlight-bg, var(--code-c-text));
+  --code-title-c-divider: var(--code-c-highlight-bg, var(--code-c-text));
 }
 
-.code-block-with-title {
+.vp-code-block-with-title {
   div[class*='language-'] {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
@@ -15,12 +15,12 @@
   }
 }
 
-.code-block-title-bar {
+.vp-code-block-title-bar {
   overflow-x: auto;
 
   margin: 0.75rem 0 -0.75rem;
   padding: 0.5rem 1rem;
-  border-block-end: solid 1px var(--code-title-divider);
+  border-block-end: solid 1px var(--code-title-c-divider);
   border-start-start-radius: var(--code-border-radius);
   border-start-end-radius: var(--code-border-radius);
 

@@ -1,8 +1,8 @@
 :root {
-  --code-diff-remove-color: rgb(244 63 94 / 16%);
-  --code-diff-remove-symbol-color: #e0575b;
-  --code-diff-add-color: rgb(16 185 129 / 16%);
-  --code-diff-add-symbol-color: #298459;
+  --code-c-diff-remove: rgb(244 63 94 / 16%);
+  --code-c-diff-remove-symbol: #e0575b;
+  --code-c-diff-add: rgb(16 185 129 / 16%);
+  --code-c-diff-add-symbol: #298459;
 }
 
 // notation diff line
@@ -26,21 +26,21 @@ div[class*='language-'] {
     }
 
     &.remove {
-      background-color: var(--code-diff-remove-color);
+      background-color: var(--code-c-diff-remove);
       opacity: 0.7;
 
       &::before {
         content: '-';
-        color: var(--code-diff-remove-symbol-color);
+        color: var(--code-c-diff-remove-symbol);
       }
     }
 
     &.add {
-      background-color: var(--code-diff-add-color);
+      background-color: var(--code-c-diff-add);
 
       &::before {
         content: '+';
-        color: var(--code-diff-add-symbol-color);
+        color: var(--code-c-diff-add-symbol);
       }
     }
   }

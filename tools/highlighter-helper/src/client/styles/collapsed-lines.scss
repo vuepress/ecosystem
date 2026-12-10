@@ -3,7 +3,7 @@
 
 $collapsed-lines-icon: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#000" stroke-width="2" d="m18 12l-6 6l-6-6m12-6l-6 6l-6-6"/></svg>';
 
-@property --vp-collapsed-lines-bg {
+@property --vp-collapsed-lines-c-bg {
   inherits: false;
   initial-value: #fff;
   syntax: '<color>';
@@ -23,8 +23,8 @@ $collapsed-lines-icon: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#000"
 
 // collapsed lines
 div[class*='language-'].has-collapsed-lines {
-  .collapsed-lines {
-    --vp-collapsed-lines-bg: var(--code-c-bg);
+  .vp-collapsed-lines {
+    --vp-collapsed-lines-c-bg: var(--code-c-bg);
     /* stylelint-disable-next-line scss/dollar-variable-no-missing-interpolation */
     --icon: #{helper.encode-svg($collapsed-lines-icon)};
     --vp-collapsed-lines-rotate: 0deg;
@@ -44,13 +44,13 @@ div[class*='language-'].has-collapsed-lines {
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      var(--vp-collapsed-lines-bg) 55%,
-      var(--vp-collapsed-lines-bg) 100%
+      var(--vp-collapsed-lines-c-bg) 55%,
+      var(--vp-collapsed-lines-c-bg) 100%
     );
 
     cursor: pointer;
 
-    transition: --vp-collapsed-lines-bg var(--vp-t-color);
+    transition: --vp-collapsed-lines-c-bg var(--vp-t-color);
 
     &:focus-visible {
       outline: 2px solid var(--vp-c-accent, currentcolor);
@@ -58,7 +58,7 @@ div[class*='language-'].has-collapsed-lines {
     }
 
     &:hover {
-      --vp-collapsed-lines-bg: var(--code-c-highlight-bg);
+      --vp-collapsed-lines-c-bg: var(--code-c-highlight-bg);
     }
 
     &::before {
@@ -82,12 +82,12 @@ div[class*='language-'].has-collapsed-lines {
     }
   }
 
-  &[data-highlighter='shiki'] .collapsed-lines {
-    --vp-collapsed-lines-bg: var(--code-c-bg, var(--shiki-light-bg));
+  &[data-highlighter='shiki'] .vp-collapsed-lines {
+    --vp-collapsed-lines-c-bg: var(--code-c-bg, var(--shiki-light-bg));
 
     /* stylelint-disable-next-line selector-max-attribute */
     [data-theme='dark'] & {
-      --vp-collapsed-lines-bg: var(--code-c-bg, var(--shiki-dark-bg));
+      --vp-collapsed-lines-c-bg: var(--code-c-bg, var(--shiki-dark-bg));
     }
   }
 
@@ -104,7 +104,7 @@ div[class*='language-'].has-collapsed-lines {
       padding-bottom: max(var(--code-padding-y), 28px);
     }
 
-    .collapsed-lines {
+    .vp-collapsed-lines {
       --vp-collapsed-lines-rotate: 180deg;
     }
   }

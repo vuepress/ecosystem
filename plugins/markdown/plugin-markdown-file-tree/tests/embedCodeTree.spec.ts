@@ -190,10 +190,10 @@ describe(embedCodeTree, () => {
     // Only the entry code block is marked, so that it is displayed in the SSR
     // output
     expect(
-      result.match(/<div class="code-block-with-title active">/gu),
+      result.match(/<div class="vp-code-block-with-title active">/gu),
     ).toHaveLength(1)
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="utils\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="utils\.ts">/u,
     )
   })
 
@@ -205,10 +205,10 @@ describe(embedCodeTree, () => {
       const result = md.render(`@[code-tree${attrs}](embed)\n`, env)
 
       expect(
-        result.match(/<div class="code-block-with-title active">/gu),
+        result.match(/<div class="vp-code-block-with-title active">/gu),
       ).toHaveLength(1)
       expect(result).toMatch(
-        /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="index\.ts">/u,
+        /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="index\.ts">/u,
       )
     }
   })
@@ -250,7 +250,7 @@ describe(embedCodeTree, () => {
     // so its content is kept as a whole
     expect(result).toContain('```ts')
     expect(result).toContain('const a = 1')
-    expect(result.match(/code-block-with-title/gu)).toHaveLength(5)
+    expect(result.match(/vp-code-block-with-title/gu)).toHaveLength(5)
   })
 
   it('should support attributes', () => {

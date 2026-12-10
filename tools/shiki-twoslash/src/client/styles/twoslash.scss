@@ -5,27 +5,27 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 
 /* ===== Basic ===== */
 :root {
-  --twoslash-underline-color: var(--vp-c-border-hard);
-  --twoslash-border-color: var(--vp-c-border);
-  --twoslash-cursor-color: var(--vp-c-accent);
-  --twoslash-matched-color: var(--vp-c-accent);
-  --twoslash-unmatched-color: var(--vp-c-text-mute);
-  --twoslash-error-color: var(--vp-c-red-text);
-  --twoslash-error-bg: var(--vp-c-red-soft);
-  --twoslash-warn-color: var(--vp-c-yellow-text);
-  --twoslash-warn-bg: var(--vp-c-yellow-soft);
-  --twoslash-tag-color: var(--vp-c-green-text);
-  --twoslash-tag-bg: var(--vp-c-green-soft);
-  --twoslash-tag-warn-color: var(--twoslash-warn-color);
-  --twoslash-tag-warn-bg: var(--twoslash-warn-bg);
-  --twoslash-tag-annotate-color: var(--vp-c-blue-text);
-  --twoslash-tag-annotate-bg: var(--vp-c-blue-soft);
-  --twoslash-highlighted-bg: var(--vp-c-grey-soft, var(--vp-c-gray-soft));
-  --twoslash-highlighted-border: var(--vp-c-border);
-  --twoslash-popup-bg: var(--vp-c-bg, inherit);
-  --twoslash-popup-color: var(--vp-c-text);
-  --twoslash-popup-shadow: var(--vp-c-shadow);
-  --twoslash-docs-color: var(--vp-c-text);
+  --twoslash-c-underline: var(--vp-c-border-hard);
+  --twoslash-c-border: var(--vp-c-border);
+  --twoslash-c-cursor: var(--vp-c-accent);
+  --twoslash-c-matched: var(--vp-c-accent);
+  --twoslash-c-unmatched: var(--vp-c-text-mute);
+  --twoslash-c-error: var(--vp-c-red-text);
+  --twoslash-c-error-bg: var(--vp-c-red-soft);
+  --twoslash-c-warn: var(--vp-c-yellow-text);
+  --twoslash-c-warn-bg: var(--vp-c-yellow-soft);
+  --twoslash-c-tag: var(--vp-c-green-text);
+  --twoslash-c-tag-bg: var(--vp-c-green-soft);
+  --twoslash-c-tag-warn: var(--twoslash-c-warn);
+  --twoslash-c-tag-warn-bg: var(--twoslash-c-warn-bg);
+  --twoslash-c-tag-annotate: var(--vp-c-blue-text);
+  --twoslash-c-tag-annotate-bg: var(--vp-c-blue-soft);
+  --twoslash-c-highlighted-bg: var(--vp-c-grey-soft, var(--vp-c-gray-soft));
+  --twoslash-c-highlighted-border: var(--vp-c-border);
+  --twoslash-c-popup-bg: var(--vp-c-bg, inherit);
+  --twoslash-c-popup: var(--vp-c-text);
+  --twoslash-c-popup-shadow: var(--vp-c-shadow);
+  --twoslash-c-docs: var(--vp-c-text);
   --twoslash-docs-font: var(--font-family);
   --twoslash-code-font: var(--code-font-family);
   --twoslash-code-size: var(--code-font-size);
@@ -42,7 +42,7 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 
 /* ===== Hover Info ===== */
 .twoslash:hover .twoslash-hover {
-  border-color: var(--twoslash-underline-color);
+  border-color: var(--twoslash-c-underline);
 }
 
 .twoslash .twoslash-hover {
@@ -62,10 +62,10 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 
   margin: 0.2em 0;
   padding: 6px;
-  border-left: 3px solid var(--twoslash-error-color);
+  border-left: 3px solid var(--twoslash-c-error);
 
-  background-color: var(--twoslash-error-bg);
-  color: var(--twoslash-error-color);
+  background-color: var(--twoslash-c-error-bg);
+  color: var(--twoslash-c-error);
 
   transition:
     background-color var(--vp-t-color),
@@ -73,9 +73,9 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 }
 
 .twoslash .twoslash-error-line.twoslash-error-level-warning {
-  border-left: 3px solid var(--twoslash-warn-color);
-  background-color: var(--twoslash-warn-bg);
-  color: var(--twoslash-warn-color);
+  border-left: 3px solid var(--twoslash-c-warn);
+  background-color: var(--twoslash-c-warn-bg);
+  color: var(--twoslash-c-warn);
 }
 
 .twoslash .twoslash-error {
@@ -102,10 +102,10 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
     margin-block: 3px 0;
     margin-right: 0;
     margin-left: -1px;
-    border: 1px solid var(--twoslash-border-color);
+    border: 1px solid var(--twoslash-c-border);
 
-    background: var(--twoslash-popup-bg);
-    box-shadow: var(--twoslash-popup-shadow);
+    background: var(--twoslash-c-popup-bg);
+    box-shadow: var(--twoslash-c-popup-shadow);
 
     user-select: none;
 
@@ -141,7 +141,7 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
     width: 2px;
     height: 1.4em;
 
-    background-color: var(--twoslash-cursor-color);
+    background-color: var(--twoslash-c-cursor);
   }
 
   li {
@@ -154,11 +154,11 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
     line-height: 1em;
 
     span.twoslash-completions-unmatched {
-      color: var(--twoslash-unmatched-color);
+      color: var(--twoslash-c-unmatched);
     }
 
     span.twoslash-completions-matched {
-      color: var(--twoslash-matched-color);
+      color: var(--twoslash-c-matched);
     }
   }
 
@@ -172,10 +172,10 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 .twoslash-highlighted {
   margin: -1px -3px;
   padding: 1px 2px;
-  border: 1px solid var(--twoslash-highlighted-border);
+  border: 1px solid var(--twoslash-c-highlighted-border);
   border-radius: 4px;
 
-  background-color: var(--twoslash-highlighted-bg);
+  background-color: var(--twoslash-c-highlighted-bg);
 
   transition:
     background-color var(--vp-t-color),
@@ -186,7 +186,7 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 .twoslash-completion-list .twoslash-completions-icon {
   flex: none;
   width: 1em;
-  color: var(--twoslash-unmatched-color) !important;
+  color: var(--twoslash-c-unmatched) !important;
 }
 
 /* Custom Tags */
@@ -199,10 +199,10 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
 
   margin: 0.2em 0;
   padding: 6px 10px;
-  border-left: 3px solid var(--twoslash-tag-color);
+  border-left: 3px solid var(--twoslash-c-tag);
 
-  background-color: var(--twoslash-tag-bg);
-  color: var(--twoslash-tag-color);
+  background-color: var(--twoslash-c-tag-bg);
+  color: var(--twoslash-c-tag);
 
   transition:
     background-color var(--vp-t-color),
@@ -214,21 +214,21 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
   }
 
   &.twoslash-tag-error-line {
-    border-left: 3px solid var(--twoslash-error-color);
-    background-color: var(--twoslash-error-bg);
-    color: var(--twoslash-error-color);
+    border-left: 3px solid var(--twoslash-c-error);
+    background-color: var(--twoslash-c-error-bg);
+    color: var(--twoslash-c-error);
   }
 
   &.twoslash-tag-warn-line {
-    border-left: 3px solid var(--twoslash-tag-warn-color);
-    background-color: var(--twoslash-tag-warn-bg);
-    color: var(--twoslash-tag-warn-color);
+    border-left: 3px solid var(--twoslash-c-tag-warn);
+    background-color: var(--twoslash-c-tag-warn-bg);
+    color: var(--twoslash-c-tag-warn);
   }
 
   &.twoslash-tag-annotate-line {
-    border-left: 3px solid var(--twoslash-tag-annotate-color);
-    background-color: var(--twoslash-tag-annotate-bg);
-    color: var(--twoslash-tag-annotate-color);
+    border-left: 3px solid var(--twoslash-c-tag-annotate);
+    background-color: var(--twoslash-c-tag-annotate-bg);
+    color: var(--twoslash-c-tag-annotate);
   }
 }
 
@@ -243,21 +243,21 @@ $popper: v-popper;
   z-index: var(--twoslash-z-index);
 
   .#{$popper}__inner {
-    border-color: var(--twoslash-border-color);
-    background: var(--twoslash-popup-bg);
-    color: var(--twoslash-popup-color);
+    border-color: var(--twoslash-c-border);
+    background: var(--twoslash-c-popup-bg);
+    color: var(--twoslash-c-popup);
     transition:
       background-color var(--vp-t-color),
       border-color var(--vp-t-color);
   }
 
   .#{$popper}__arrow-outer {
-    border-color: var(--twoslash-border-color);
+    border-color: var(--twoslash-c-border);
     transition: border-color var(--vp-t-color);
   }
 
   .#{$popper}__arrow-inner {
-    border-color: var(--twoslash-popup-bg);
+    border-color: var(--twoslash-c-popup-bg);
     transition: border-color var(--vp-t-color);
   }
 }
@@ -288,7 +288,7 @@ $popper: v-popper;
 
   .twoslash-popup-code,
   .twoslash-popup-docs {
-    background-color: var(--twoslash-popup-bg);
+    background-color: var(--twoslash-c-popup-bg);
     transition:
       background-color var(--vp-t-color),
       border-color var(--vp-t-color);
@@ -321,12 +321,12 @@ $popper: v-popper;
   }
 
   .twoslash-popup-docs {
-    border-top: 1px solid var(--twoslash-border-color);
-    color: var(--twoslash-docs-color);
+    border-top: 1px solid var(--twoslash-c-border);
+    color: var(--twoslash-c-docs);
   }
 
   .twoslash-popup-error {
-    color: var(--twoslash-error-color);
+    color: var(--twoslash-c-error);
   }
 
   .twoslash-popup-docs pre,
@@ -361,7 +361,7 @@ $popper: v-popper;
 
     .twoslash-popup-docs-tag-name {
       margin-inline-end: 0.5em;
-      color: var(--twoslash-unmatched-color);
+      color: var(--twoslash-c-unmatched);
       font-family: var(--twoslash-code-font);
     }
   }
@@ -374,7 +374,7 @@ $popper: v-popper;
   height: 1.2em;
   margin-bottom: -0.2em;
 
-  background: var(--twoslash-cursor-color);
+  background: var(--twoslash-c-cursor);
 
   user-select: none;
 

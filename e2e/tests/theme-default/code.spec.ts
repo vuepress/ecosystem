@@ -78,7 +78,7 @@ test.describe('default theme code blocks', () => {
 
     const block = page.locator('.vp-doc div.language-ts.line-numbers-mode')
     const pre = block.locator('pre')
-    const gutter = block.locator('.line-numbers')
+    const gutter = block.locator('.vp-line-numbers')
     const copyButton = block.locator('.vp-copy-code-button')
     const inlineCode = page
       .locator('.vp-doc p code')

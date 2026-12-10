@@ -44,7 +44,7 @@ const toggleCollapsed = (toggle: HTMLElement): void => {
  *   CSS 选择器
  */
 export const setupCollapsedLines = ({
-  selector = 'div[class*="language-"].has-collapsed-lines > .collapsed-lines',
+  selector = 'div[class*="language-"].has-collapsed-lines > .vp-collapsed-lines',
 }: { selector?: string } = {}): void => {
   useEventListener(
     'click',

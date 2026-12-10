@@ -226,7 +226,7 @@ A nested container.
 
   it('should work with the code block title of the highlighter', () => {
     // The client relies on the markup rendered by the highlighter, which wraps
-    // the code block with a `.code-block-with-title` element.
+    // the code block with a `.vp-code-block-with-title` element.
     const markdown = markdownIt({ linkify: true })
       .use(codeBlockTitle, { codeBlockTitle: true })
       .use(codeTree)
@@ -240,12 +240,12 @@ export const foo = 'foo'
 `)
 
     expect(result).toContain(
-      '<div class="code-block-title-bar" data-title="src/index.ts">',
+      '<div class="vp-code-block-title-bar" data-title="src/index.ts">',
     )
     // The wrapper is a direct child of the code tree, which is required by the
     // styles that hide the inactive code blocks
     expect(result).toMatch(
-      /<VPCodeTree[^>]*>(?:<template #file-tree>.*?<\/template>)?<div class="code-block-with-title(?: active)?">/su,
+      /<VPCodeTree[^>]*>(?:<template #file-tree>.*?<\/template>)?<div class="vp-code-block-with-title(?: active)?">/su,
     )
     expect(result).toContain('</VPCodeTree>')
   })
@@ -270,13 +270,13 @@ console.log('main')
     // The entry code block is marked while the Markdown is rendered, so that
     // it is displayed in the SSR output
     expect(
-      result.match(/<div class="code-block-with-title[^"]*">/gu),
+      result.match(/<div class="vp-code-block-with-title[^"]*">/gu),
     ).toStrictEqual([
-      '<div class="code-block-with-title">',
-      '<div class="code-block-with-title active">',
+      '<div class="vp-code-block-with-title">',
+      '<div class="vp-code-block-with-title active">',
     ])
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="src\/main\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="src\/main\.ts">/u,
     )
   })
 
@@ -298,7 +298,7 @@ export const foo = 'foo'
 `)
 
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="src\/utils\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="src\/utils\.ts">/u,
     )
   })
 
@@ -326,13 +326,13 @@ inner
     )
 
     expect(
-      result.match(/<div class="code-block-with-title active">/gu),
+      result.match(/<div class="vp-code-block-with-title active">/gu),
     ).toHaveLength(2)
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="outer\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="outer\.ts">/u,
     )
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="inner\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="inner\.ts">/u,
     )
     // The env of the page is restored after the code trees
     expect(env).not.toHaveProperty('codeTreeActiveFile')

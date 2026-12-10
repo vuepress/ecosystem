@@ -5,7 +5,7 @@
 
 div[class*='language-'] {
   &:not(.line-numbers-mode) {
-    .line-numbers {
+    .vp-line-numbers {
       display: none;
     }
   }
@@ -39,7 +39,7 @@ div[class*='language-'] {
       padding-left: 1rem;
     }
 
-    .line-numbers {
+    .vp-line-numbers {
       counter-reset: line-number;
 
       position: absolute;

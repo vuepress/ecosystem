@@ -296,8 +296,8 @@ describe(getPageExcerpt, () => {
         '<div class="language-js line-numbers-mode has-collapsed-lines collapsed" data-highlighter="shiki" data-ext="js" style="--vp-collapsed-lines:15;color:red">',
         '<pre v-pre class="shiki vp-code"><code class="language-js"><span class="line"><span style="color:red">const a = 1</span></span>',
         '</code></pre>',
-        '<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div></div>',
-        '<div class="collapsed-lines"></div>',
+        '<div class="vp-line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div></div>',
+        '<div class="vp-collapsed-lines"></div>',
         '</div>',
       ].join('')
 
@@ -309,7 +309,7 @@ describe(getPageExcerpt, () => {
         )
         expect(excerpt).not.toContain('line-numbers')
         expect(excerpt).not.toContain('has-collapsed-lines')
-        expect(excerpt).not.toContain('class="collapsed-lines"')
+        expect(excerpt).not.toContain('class="vp-collapsed-lines"')
         expect(excerpt).toContain('<pre class="shiki vp-code">')
         expect(excerpt).toContain('<code class="language-js">')
       })
@@ -326,7 +326,7 @@ describe(getPageExcerpt, () => {
 
       it('removes the line numbers when `language-` is not the first class', () => {
         const excerpt = getRenderedExcerpt(
-          '<div class="line-numbers-mode language-js"><pre><code class="language-js">const a = 1</code></pre><div class="line-numbers"></div></div>',
+          '<div class="line-numbers-mode language-js"><pre><code class="language-js">const a = 1</code></pre><div class="vp-line-numbers"></div></div>',
         )
 
         expect(excerpt).toContain('<div class="language-js">')
@@ -335,7 +335,7 @@ describe(getPageExcerpt, () => {
 
       it('removes the line numbers from classless `<pre>` of Prism.js code blocks', () => {
         const excerpt = getRenderedExcerpt(
-          '<div class="language-js line-numbers-mode" data-highlighter="prismjs" data-ext="js"><pre><code class="language-js">const a = 1</code></pre><div class="line-numbers" aria-hidden="true"><div class="line-number"></div></div></div>',
+          '<div class="language-js line-numbers-mode" data-highlighter="prismjs" data-ext="js"><pre><code class="language-js">const a = 1</code></pre><div class="vp-line-numbers" aria-hidden="true"><div class="line-number"></div></div></div>',
         )
 
         expect(excerpt).toContain(
