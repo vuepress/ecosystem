@@ -44,6 +44,10 @@ import {
 } from './normalizeThemeOptions.js'
 import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
 import { warnPageLink } from './warnPageLink.js'
+import {
+  hasStructureSidebar,
+  warnUnsupportedFrontmatterSidebar,
+} from './warnUnsupportedFrontmatterSidebar.js'
 
 /**
  * The sidebar item of the theme generated from the file structure
@@ -596,22 +600,26 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
       // normalize the frontmatter sidebar written in the classic theme syntax,
       // so that the client only deals with the normalized items
       if (page.frontmatter.sidebar) {
-        // a string sidebar is the classic theme syntax, only `'structure'` has
-        // a meaning in this theme
-        if (
-          isString(page.frontmatter.sidebar) &&
-          page.frontmatter.sidebar !== 'structure'
-        ) {
-          warnDeprecatedThemeOption(
-            'frontmatter.sidebar (string)',
-            'Use the sidebar items, or `@vuepress/plugin-toc` for the headers of the page.',
+        // `'structure'` is generated from the theme config, a page frontmatter
+        // cannot declare the data it needs: warn and ignore the value, so that
+        // the page falls back to the theme sidebar instead of an empty one
+        if (hasStructureSidebar(page.frontmatter.sidebar)) {
+          warnUnsupportedFrontmatterSidebar(page)
+          page.data.frontmatter.sidebar = undefined
+        } else {
+          // a string sidebar is the classic theme syntax
+          if (isString(page.frontmatter.sidebar)) {
+            warnDeprecatedThemeOption(
+              'frontmatter.sidebar (string)',
+              'Use the sidebar items, or `@vuepress/plugin-toc` for the headers of the page.',
+            )
+          }
+
+          page.data.frontmatter.sidebar = normalizeSidebar(
+            page.frontmatter.sidebar as SidebarOptions,
+            resolvePageDirectory(page.path),
           )
         }
-
-        page.data.frontmatter.sidebar = normalizeSidebar(
-          page.frontmatter.sidebar as SidebarOptions,
-          resolvePageDirectory(page.path),
-        )
       }
       // save the icon into the route meta, so that the navbar and the sidebar
       // fill the icon of the items that only define a link

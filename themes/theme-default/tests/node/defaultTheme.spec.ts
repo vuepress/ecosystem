@@ -505,6 +505,155 @@ describe(defaultTheme, () => {
     ])
   })
 
+  it('should warn about and ignore a `structure` frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/string.md'),
+      frontmatter: { sidebar: 'structure' },
+    })
+
+    await createTheme({ sidebar: ['/guide/'] }).extendsPage?.(page, app)
+
+    // the unsupported value is ignored, so the page falls back to the theme
+    // sidebar instead of rendering an empty one
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('frontmatter sidebar of this page is ignored'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore structure groups in a frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/group.md'),
+      frontmatter: {
+        sidebar: [{ text: 'API', items: 'structure' }],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore classic `children: structure` syntax', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/classic.md'),
+      frontmatter: {
+        sidebar: [{ text: 'API', children: 'structure' }],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a structure entry of a multi sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/multi.md'),
+      frontmatter: {
+        sidebar: { '/guide/': 'structure' },
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a structure group of a multi sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/multi-group.md'),
+      frontmatter: {
+        sidebar: { '/guide/': { items: 'structure', base: '/guide/' } },
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a nested structure group', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/nested.md'),
+      frontmatter: {
+        sidebar: [
+          {
+            text: 'Guide',
+            items: [{ text: 'API', children: 'structure' }],
+          },
+        ],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should not warn about a manual frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/manual.md'),
+      frontmatter: {
+        sidebar: ['', '/absolute.md'],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toStrictEqual([
+      { link: '/structure/' },
+      { link: '/absolute.md' },
+    ])
+    expect(warn).not.toHaveBeenCalled()
+
+    warn.mockRestore()
+  })
+
   it('should only save a string icon into the route meta', async () => {
     const app = await createTestApp()
     const page = await createTestPage(app, {

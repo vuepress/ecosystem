@@ -411,7 +411,7 @@ See [theme-helper](../../tools/theme-helper.md#default-frontmatter-mapping) for 
 
 ::: tip
 
-`'structure'` is only supported in the theme config, not in the frontmatter of a page.
+`'structure'` is only supported in the theme config, not in the frontmatter of a page. A page that uses it gets a warning, and its frontmatter sidebar is ignored, so the theme sidebar is used instead.
 
 :::
 
