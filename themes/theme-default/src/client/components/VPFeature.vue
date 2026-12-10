@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCurrentInstance, type Component } from 'vue'
+import { computed, getCurrentInstance, type Component } from 'vue'
 
 import type { FeatureIcon } from '../../shared/index.js'
 import VPImage from './VPImage.vue'
@@ -12,15 +12,24 @@ const iconComponent = getCurrentInstance()?.appContext.components.VPIcon as
   | Component
   | undefined
 
-defineProps<{
+const props = defineProps<{
   icon?: FeatureIcon
   title: string
-  details?: string
+  details?: string | string[]
   link?: string
   linkText?: string
   rel?: string
   target?: string
 }>()
+
+// An iconify icon name is `prefix:name`, while an inline SVG may also contain
+// a colon, e.g. in `xmlns="http://www.w3.org/2000/svg"` or a `style`
+// attribute, so only a name made of identifier characters is treated as one
+const iconifyName = computed(() =>
+  typeof props.icon === 'string' && /^[a-z\d-]+:[a-z\d-]+$/iu.test(props.icon)
+    ? props.icon
+    : undefined,
+)
 </script>
 
 <template>
@@ -48,12 +57,13 @@ defineProps<{
         :height="icon.height || 48"
         :width="icon.width || 48"
       />
-      <div
-        v-else-if="typeof icon === 'string' && icon.includes(':')"
-        class="icon"
-      >
+      <div v-else-if="iconifyName" class="icon">
         <!-- iconify icon names are rendered by @vuepress/plugin-icon -->
-        <component v-if="iconComponent" :is="iconComponent" :icon="icon" />
+        <component
+          v-if="iconComponent"
+          :is="iconComponent"
+          :icon="iconifyName"
+        />
       </div>
       <div v-else-if="icon" class="icon" v-html="icon"></div>
       <h2 class="title"><bdi v-html="title" /></h2>
