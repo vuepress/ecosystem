@@ -18,8 +18,8 @@ import type {
  */
 const defaultTitleRender: CodeBlockTitleRender = (title, code) =>
   `\
-<div class="code-block-with-title">
-  <div class="code-block-title-bar" data-title="${title}">
+<div class="vp-code-block-with-title">
+  <div class="vp-code-block-title-bar" data-title="${title}">
     <span>${title}</span>
   </div>
   ${code}

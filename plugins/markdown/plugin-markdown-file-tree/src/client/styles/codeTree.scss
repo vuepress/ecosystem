@@ -173,7 +173,7 @@
 
 /* Leave room for the floating toggle */
 .vp-code-tree .vp-file-tree-title,
-.vp-code-tree-code .code-block-title-bar {
+.vp-code-tree-code .vp-code-block-title-bar {
   padding-inline-start: calc(var(--vp-code-tree-toggle-width) + 16px);
 }
 
@@ -209,26 +209,26 @@
   height: var(--vp-code-tree-height);
 
   /* Only the active code block is displayed, and it fills the panel */
-  > .code-block-with-title,
+  > .vp-code-block-with-title,
   > div[class*='language-'] {
     display: none;
   }
 
-  > .code-block-with-title.active {
+  > .vp-code-block-with-title.active {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
   }
 
-  .code-block-title-bar {
+  .vp-code-block-title-bar {
     flex-shrink: 0;
     margin-block: 0;
     border-start-start-radius: 0;
     border-start-end-radius: 0;
   }
 
-  > .code-block-with-title.active > div[class*='language-'] {
+  > .vp-code-block-with-title.active > div[class*='language-'] {
     flex: 1 1 auto;
 
     overflow: auto;
@@ -249,7 +249,7 @@
 
   /* The toggle is gone, so the title bars no longer need to leave room for it */
   .vp-code-tree .vp-file-tree-title,
-  .vp-code-tree-code .code-block-title-bar {
+  .vp-code-tree-code .vp-code-block-title-bar {
     padding-inline-start: 16px;
   }
 

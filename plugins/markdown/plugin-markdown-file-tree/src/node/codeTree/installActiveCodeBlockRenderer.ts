@@ -62,8 +62,8 @@ export const installActiveCodeBlockRenderer = (md: Markdown): void => {
     // The default title markup is required by the code tree, so a custom title
     // that does not use it is left untouched
     return result.replace(
-      '<div class="code-block-with-title">',
-      '<div class="code-block-with-title active">',
+      '<div class="vp-code-block-with-title">',
+      '<div class="vp-code-block-with-title active">',
     )
   }
 

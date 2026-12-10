@@ -63,7 +63,7 @@ export const lineNumbers = (
       .fill('<div class="line-number"></div>')
       .join('')
 
-    const lineNumbersWrapperCode = `<div class="line-numbers" aria-hidden="true" ${lineNumbersStyle}>${lineNumbersCode}</div>`
+    const lineNumbersWrapperCode = `<div class="vp-line-numbers" aria-hidden="true" ${lineNumbersStyle}>${lineNumbersCode}</div>`
 
     const finalCode = rawCode
       .replace(/<\/div>$/u, `${lineNumbersWrapperCode}</div>`)

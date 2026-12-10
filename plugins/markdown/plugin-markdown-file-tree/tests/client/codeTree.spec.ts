@@ -11,8 +11,8 @@ import { VPCodeTree } from '../../src/client/components/VPCodeTree.js'
 import { VPFileTreeNode } from '../../src/client/components/VPFileTreeNode.js'
 
 const codeBlock = (title: string): VNode =>
-  h('div', { class: 'code-block-with-title' }, [
-    h('div', { 'class': 'code-block-title-bar', 'data-title': title }),
+  h('div', { class: 'vp-code-block-with-title' }, [
+    h('div', { 'class': 'vp-code-block-title-bar', 'data-title': title }),
     h('div', { class: 'code-block-body' }, `${title} code`),
   ])
 
@@ -129,7 +129,7 @@ describe('code tree', () => {
 
   it('should mark the code block of the entry file as active', async () => {
     const wrapper = await mountCodeTree({ entry: 'src/b.ts' })
-    const blocks = wrapper.findAll('.code-block-with-title')
+    const blocks = wrapper.findAll('.vp-code-block-with-title')
 
     expect(blocks[1].classes()).toContain('active')
     expect(blocks[0].classes()).not.toContain('active')
@@ -140,7 +140,7 @@ describe('code tree', () => {
 
     await flushPromises()
 
-    const blocks = wrapper.findAll('.code-block-with-title')
+    const blocks = wrapper.findAll('.vp-code-block-with-title')
 
     expect(blocks[0].classes()).toContain('active')
     expect(blocks[1].classes()).not.toContain('active')
@@ -177,7 +177,7 @@ describe('code tree component', () => {
     expect(wrapper.find('.vp-code-tree').classes()).not.toContain(
       'file-tree-expanded',
     )
-    expect(wrapper.findAll('.code-block-with-title')[1].classes()).toContain(
+    expect(wrapper.findAll('.vp-code-block-with-title')[1].classes()).toContain(
       'active',
     )
   })

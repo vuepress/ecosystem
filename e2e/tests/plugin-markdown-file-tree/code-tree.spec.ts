@@ -25,14 +25,14 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
 
     // Only the code block of the active file is displayed
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title'),
     ).toHaveCount(4)
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title.active'),
     ).toHaveCount(1)
     await expect(
       codeTree.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('src/main.ts')
   })
@@ -51,7 +51,7 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     ).toHaveText('HelloWorld.vue')
     await expect(
       codeTree.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('src/components/HelloWorld.vue')
   })
@@ -104,7 +104,7 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     ).toHaveText('index.ts')
     await expect(
       codeTree.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('index.ts')
   })
@@ -118,10 +118,10 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
       'untitled.ts',
     ])
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title'),
     ).toHaveCount(1)
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title.active'),
     ).toHaveCount(1)
     // The code block without a title is not displayed
     await expect(
@@ -147,7 +147,7 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     ).toHaveText('b.ts')
     await expect(
       codeTree.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('b.ts')
 
@@ -188,7 +188,7 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     const codeTree = page.locator('.vp-code-tree').first()
     const toggle = codeTree.locator('.vp-code-tree-toggle')
     const titleBar = codeTree.locator(
-      '.code-block-with-title.active .code-block-title-bar',
+      '.vp-code-block-with-title.active .vp-code-block-title-bar',
     )
 
     // The toggle does not take a column of its own
@@ -248,7 +248,9 @@ test.describe('plugin-markdown-file-tree: code tree', () => {
     await expect(codeTree.locator('.vp-file-tree')).toBeVisible()
     await expect(codeTree.locator('.vp-code-tree-toggle')).toBeHidden()
     await expect(
-      codeTree.locator('.code-block-with-title.active .code-block-title-bar'),
+      codeTree.locator(
+        '.vp-code-block-with-title.active .vp-code-block-title-bar',
+      ),
     ).toHaveCSS('padding-inline-start', '16px')
   })
 })
@@ -270,15 +272,15 @@ test.describe('plugin-markdown-file-tree: code tree without JavaScript', () => {
     const codeTree = page.locator('.vp-code-tree').first()
 
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title.active'),
     ).toHaveCount(1)
     await expect(
       codeTree.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('src/main.ts')
     await expect(
-      codeTree.locator('.vp-code-tree-code > .code-block-with-title.active'),
+      codeTree.locator('.vp-code-tree-code > .vp-code-block-with-title.active'),
     ).toBeVisible()
 
     // The embed syntax marks its entry code block while the Markdown is
@@ -287,7 +289,7 @@ test.describe('plugin-markdown-file-tree: code tree without JavaScript', () => {
 
     await expect(
       embedded.locator(
-        '.vp-code-tree-code > .code-block-with-title.active .code-block-title-bar',
+        '.vp-code-tree-code > .vp-code-block-with-title.active .vp-code-block-title-bar',
       ),
     ).toHaveText('b.ts')
   })

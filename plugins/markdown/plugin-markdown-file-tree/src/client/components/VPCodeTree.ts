@@ -98,14 +98,14 @@ export const VPCodeTree = defineComponent({
       if (!panel) return
 
       const blocks = [
-        ...panel.querySelectorAll<HTMLElement>('.code-block-with-title'),
+        ...panel.querySelectorAll<HTMLElement>('.vp-code-block-with-title'),
       ]
 
       if (blocks.length === 0) return
 
       const titles = blocks.map(
         (block) =>
-          block.querySelector<HTMLElement>('.code-block-title-bar')?.dataset
+          block.querySelector<HTMLElement>('.vp-code-block-title-bar')?.dataset
             .title ?? '',
       )
       // Fallback to the first code block when the entry file is not found

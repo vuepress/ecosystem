@@ -47,7 +47,7 @@ const setupTest = (): { block: HTMLElement; toggle: HTMLElement } => {
   scrollIntoView.mockClear()
   renderCollapsedCodeBlock()
 
-  const toggle = document.querySelector<HTMLElement>('.collapsed-lines')!
+  const toggle = document.querySelector<HTMLElement>('.vp-collapsed-lines')!
   const block = toggle.parentElement!
 
   return { block, toggle }
