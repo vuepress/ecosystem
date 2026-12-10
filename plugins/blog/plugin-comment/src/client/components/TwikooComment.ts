@@ -1,15 +1,7 @@
-import { LoadingIcon, wait } from '@vuepress/helper/client'
+import { LoadingIcon, useAsyncInit } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-} from 'vue'
+import { computed, defineComponent, h, nextTick, onMounted } from 'vue'
 import { useLang } from 'vuepress/client'
 
 import { resolveCommentLanguage, useTwikooOptions } from '../helpers/index.js'
@@ -43,52 +35,43 @@ export default defineComponent({
     const twikooOptions = useTwikooOptions()
     const lang = useLang()
 
-    const loaded = ref(false)
-
-    let initId = 0
-    let isUnmounted = false
-
     const enableTwikoo = computed(() => Boolean(twikooOptions.value.envId))
 
-    const initTwikoo = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    const { loaded, run: initTwikoo } = useAsyncInit({
+      delay: () => twikooOptions.value.delay ?? 800,
+      load: async () => import(/* webpackChunkName: "twikoo" */ 'twikoo'),
+      setup: async ({ init }, { isCurrent, markLoaded }) => {
+        markLoaded()
 
-      initId += 1
+        await nextTick()
 
-      const id = initId
+        // The component may be unmounted or superseded after the tick
+        if (!isCurrent()) return
 
-      const [{ init }] = await Promise.all([
-        import(/* webpackChunkName: "twikoo" */ 'twikoo'),
-        wait(twikooOptions.value.delay ?? 800),
-      ])
-
-      if (isUnmounted || id !== initId) return
-
-      loaded.value = true
-
-      await nextTick()
-
-      if (isUnmounted || id !== initId) return
-
-      await init({
-        lang: resolveTwikooLang(lang.value),
-        path: props.identifier,
-        ...twikooOptions.value,
-        el: '#twikoo-comment',
-      })
-    }
+        await init({
+          lang: resolveTwikooLang(lang.value),
+          path: props.identifier,
+          ...twikooOptions.value,
+          el: '#twikoo-comment',
+        })
+      },
+      onError: (err) => {
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-comment] Failed to initialize Twikoo',
+          err,
+        )
+      },
+    })
 
     onMounted(() => {
       watchImmediate(
         () => [props.identifier, twikooOptions.value],
-        () => initTwikoo(),
+        () => {
+          void initTwikoo()
+        },
         { flush: 'post' },
       )
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      initId += 1
     })
 
     return (): VNode | null =>

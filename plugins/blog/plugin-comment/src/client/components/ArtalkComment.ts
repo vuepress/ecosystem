@@ -1,4 +1,4 @@
-import { LoadingIcon, isString, wait } from '@vuepress/helper/client'
+import { LoadingIcon, isString, useAsyncInit } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type Artalk from 'artalk'
 import type { VNode } from 'vue'
@@ -8,8 +8,6 @@ import {
   h,
   nextTick,
   onMounted,
-  onUnmounted,
-  ref,
   shallowRef,
   watch,
 } from 'vue'
@@ -45,57 +43,62 @@ export default defineComponent({
     const { page, site } = useData()
     const artalkOptions = useArtalkOptions()
 
-    const loaded = ref(false)
     const artalkContainer = shallowRef<HTMLDivElement>()
 
     let artalk: Artalk | null = null
-    let initId = 0
-    let isUnmounted = false
 
     const enableArtalk = computed(() => isString(artalkOptions.value.server))
 
-    const initArtalk = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    const { loaded, run: initArtalk } = useAsyncInit({
+      delay: () => artalkOptions.value.delay ?? 800,
+      load: async () => {
+        const { default: ArtalkSDK } = await import(
+          /* webpackChunkName: "artalk" */ 'artalk/dist/Artalk.mjs'
+        )
 
-      initId += 1
+        return ArtalkSDK
+      },
+      setup: async (ArtalkSDK, { isCurrent, markLoaded, onCleanup }) => {
+        markLoaded()
 
-      const id = initId
+        await nextTick()
 
-      artalk?.destroy()
-      artalk = null
+        // The component may be unmounted or superseded after the tick
+        if (!isCurrent()) return
 
-      const [{ default: Artalk }] = await Promise.all([
-        import(/* webpackChunkName: "artalk" */ 'artalk/dist/Artalk.mjs'),
-        wait(artalkOptions.value.delay ?? 800),
-      ])
-
-      if (isUnmounted || id !== initId) return
-
-      loaded.value = true
-      await nextTick()
-
-      if (isUnmounted || id !== initId) return
-
-      const instance = Artalk.init({
-        preferRemoteConf: false,
-        site: site.value.title,
-        pageTitle: page.value.title,
-        ...artalkOptions.value,
-        el: artalkContainer.value!,
-        pageKey: props.identifier,
-        darkMode: props.darkmode,
-      })
-
-      artalk = instance
-
-      if (artalkOptions.value.preferRemoteConf) {
-        instance.on('mounted', () => {
-          if (isUnmounted) return
-
-          instance.setDarkMode(props.darkmode)
+        const instance = ArtalkSDK.init({
+          preferRemoteConf: false,
+          site: site.value.title,
+          pageTitle: page.value.title,
+          ...artalkOptions.value,
+          el: artalkContainer.value!,
+          pageKey: props.identifier,
+          darkMode: props.darkmode,
         })
-      }
-    }
+
+        artalk = instance
+
+        onCleanup(() => {
+          artalk = null
+          instance.destroy()
+        })
+
+        if (artalkOptions.value.preferRemoteConf) {
+          instance.on('mounted', () => {
+            if (!isCurrent()) return
+
+            instance.setDarkMode(props.darkmode)
+          })
+        }
+      },
+      onError: (err) => {
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-comment] Failed to initialize Artalk',
+          err,
+        )
+      },
+    })
 
     onMounted(() => {
       watchImmediate(
@@ -126,13 +129,6 @@ export default defineComponent({
         },
         { flush: 'post' },
       )
-    })
-
-    onUnmounted(() => {
-      isUnmounted = true
-      initId += 1
-      artalk?.destroy()
-      artalk = null
     })
 
     return (): VNode | null =>
