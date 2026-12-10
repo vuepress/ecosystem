@@ -135,7 +135,29 @@ const expandMatches = (
   if (!segmenter)
     return matches.map((match) => expandByWordChars(content, match))
 
-  const wordRanges = [...segmenter.segment(content)].map(
+  const segments = segmenter.segment(content) as Intl.Segments & {
+    // `Segments.containing` is newer than `Intl.Segmenter`, so it is optional
+    containing?: (index: number) => Intl.SegmentData | undefined
+  }
+
+  if (typeof segments.containing === 'function') {
+    return matches.map(([start, end]) => {
+      const segment = segments.containing?.(start)
+
+      if (!segment) return [start, end]
+
+      const rangeStart = segment.index
+      const rangeEnd = rangeStart + segment.segment.length
+
+      // A match spanning several words is left as is
+      return rangeStart <= start && end <= rangeEnd
+        ? [rangeStart, rangeEnd]
+        : [start, end]
+    })
+  }
+
+  // Fallback for runtimes whose `Segments` iterator has no `containing`
+  const wordRanges = [...segments].map(
     ({ index, segment }): [number, number] => [index, index + segment.length],
   )
 
