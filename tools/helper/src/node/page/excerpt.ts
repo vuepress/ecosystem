@@ -6,10 +6,20 @@ import matter from 'gray-matter'
 import type { App, Page } from 'vuepress/core'
 import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
 
-import { isArray, isLinkAbsolute, startsWith } from '../../shared/index.js'
+import { isArray, isLinkAbsolute } from '../../shared/index.js'
 import { cheerio } from '../utils/index.js'
+import { isTocElement } from './isTocElement.js'
 
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+
+const isRouterLink = (node: Element): boolean =>
+  (node.tagName === 'routelink' || node.tagName === 'routerlink') &&
+  Boolean(node.attribs.to)
+
+const hasLanguageClass = (node: Element): boolean =>
+  node.attribs.class
+    ?.split(/\s+/u)
+    .some((className) => className.startsWith('language-')) ?? false
 
 /** Classes added to a code fence wrapper for line numbers and collapsing */
 const CODE_FENCE_EXTRA_CLASSES = new Set([
@@ -69,12 +79,7 @@ const handleNode = (
     }
 
     // toc should be dropped
-    if (
-      [node.attribs.class, node.attribs.id].some((item) =>
-        ['table-of-contents', 'toc'].includes(item),
-      )
-    )
-      return null
+    if (isTocElement(node.attribs)) return null
 
     // standard tags can be returned
     if (
@@ -92,10 +97,7 @@ const handleNode = (
         node.children = resolveHeadingContent(node) ?? node.children
       }
 
-      if (
-        node.tagName === 'div' &&
-        startsWith(node.attribs.class, 'language-')
-      ) {
+      if (node.tagName === 'div' && hasLanguageClass(node)) {
         const pre = node.children.find(
           (childNode): childNode is Element =>
             childNode.type === 'tag' && childNode.tagName === 'pre',
@@ -128,8 +130,9 @@ const handleNode = (
       return node
     }
 
-    // we shall convert `<RouteLink>` and `<RouterLink>` to `<a>` tag
-    if (node.tagName === 'routelink' || node.tagName === 'routerlink') {
+    // we shall convert `<RouteLink>` and `<RouterLink>` to `<a>` tag, while a
+    // link without a static `to` cannot be resolved in the excerpt
+    if (isRouterLink(node)) {
       node.tagName = 'a'
       node.attribs.href = `${removeEndingSlash(base)}${node.attribs.to}`
       node.attribs.target = '_blank'

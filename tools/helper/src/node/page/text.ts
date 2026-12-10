@@ -5,8 +5,50 @@ import type { Page } from 'vuepress/core'
 
 import { isArray } from '../../shared/index.js'
 import { cheerio } from '../utils/index.js'
+import { isTocElement } from './isTocElement.js'
 
 const MEDIA_WITH_ALT = new Set(['img'])
+
+const BLOCK_TAGS = new Set([
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'dd',
+  'details',
+  'div',
+  'dl',
+  'dt',
+  'fieldset',
+  'figcaption',
+  'figure',
+  'footer',
+  'form',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hgroup',
+  'hr',
+  'li',
+  'main',
+  'nav',
+  'ol',
+  'p',
+  'pre',
+  'section',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+  'ul',
+])
 
 const REMOVED_TAGS = new Set([
   // non content
@@ -54,12 +96,7 @@ const handleNode = (node: AnyNode, { removedTags }: NodeOptions): string => {
   // oxlint-disable-next-line typescript/no-unsafe-enum-comparison
   if (node.type === 'tag') {
     // toc should be dropped
-    if (
-      [node.attribs.class, node.attribs.id].some((item) =>
-        ['table-of-contents', 'toc'].includes(item),
-      )
-    )
-      return ''
+    if (isTocElement(node.attribs)) return ''
 
     // return alt text
     if (MEDIA_WITH_ALT.has(node.tagName)) return node.attribs.alt || ''
@@ -83,13 +120,42 @@ const handleNode = (node: AnyNode, { removedTags }: NodeOptions): string => {
   return ''
 }
 
+const isBlockNode = (node: AnyNode): boolean =>
+  'tagName' in node && BLOCK_TAGS.has(node.tagName)
+
 const handleNodes = (
   nodes: AnyNode[] | null,
   { removedTags }: NodeOptions,
-): string =>
-  isArray(nodes)
-    ? nodes.map((node) => handleNode(node, { removedTags })).join('')
-    : ''
+): string => {
+  if (!isArray(nodes)) return ''
+
+  let result = ''
+  let previousIsBlock = false
+
+  for (const node of nodes) {
+    const text = handleNode(node, { removedTags })
+
+    if (!text) continue
+
+    // Adjacent block elements are separated by a newline when the markup does
+    // not already contain whitespace between them, so that their texts are not
+    // concatenated into a single word.
+    const isBlock = isBlockNode(node)
+
+    if (
+      result &&
+      (previousIsBlock || isBlock) &&
+      !/\s$/u.test(result) &&
+      !/^\s/u.test(text)
+    )
+      result += '\n'
+
+    result += text
+    previousIsBlock = isBlock
+  }
+
+  return result
+}
 
 export interface PageTextOptions {
   /**
@@ -154,15 +220,29 @@ export const getText = (
   let result = ''
   const rootNodes = html ? cheerio.parseHTML(html) : []
 
+  let previousIsBlock = false
+
   for (const node of rootNodes) {
     const text = handleNode(node, { removedTags })
 
-    if (text) {
-      result += text
-      // the resolved text is compared, as trimming and converting to single
-      // line shorten the text, and the resolved text should reach the length
-      if (resolveText(result, singleLine).length >= length) break
-    }
+    if (!text) continue
+
+    const isBlock = isBlockNode(node)
+
+    if (
+      result &&
+      (previousIsBlock || isBlock) &&
+      !/\s$/u.test(result) &&
+      !/^\s/u.test(text)
+    )
+      result += '\n'
+
+    result += text
+    previousIsBlock = isBlock
+
+    // the resolved text is compared, as trimming and converting to single
+    // line shorten the text, and the resolved text should reach the length
+    if (resolveText(result, singleLine).length >= length) break
   }
 
   return resolveText(result, singleLine)

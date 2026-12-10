@@ -260,6 +260,35 @@ describe(getPageExcerpt, () => {
       })
     })
 
+    describe('table of contents', () => {
+      it('drops a table of contents with several classes', () => {
+        const excerpt = getRenderedExcerpt(
+          '<div class="vp-toc table-of-contents"><p>toc text</p></div><p>content</p>',
+        )
+
+        expect(excerpt).not.toContain('toc text')
+        expect(excerpt).toContain('<p>content</p>')
+      })
+    })
+
+    describe('vue router links', () => {
+      it('converts a static router link to an anchor', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="/foo">Foo</RouteLink>',
+        )
+
+        expect(excerpt).toBe('<a href="/foo" target="_blank">Foo</a>')
+      })
+
+      it('drops a router link without a static target', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink :to="path">Foo</RouteLink>',
+        )
+
+        expect(excerpt).toBe('')
+      })
+    })
+
     describe('code fence', () => {
       // The markup emitted by `@vuepress/plugin-shiki` with the default
       // `preWrapper: true`, `lineNumbers: true` and `collapsedLines`.
@@ -293,6 +322,15 @@ describe(getPageExcerpt, () => {
         expect(excerpt).toContain('line-numbers-mode')
         expect(excerpt).toContain('collapsed-lines')
         expect(excerpt).toContain('<pre class="shiki vp-code">')
+      })
+
+      it('removes the line numbers when `language-` is not the first class', () => {
+        const excerpt = getRenderedExcerpt(
+          '<div class="line-numbers-mode language-js"><pre><code class="language-js">const a = 1</code></pre><div class="line-numbers"></div></div>',
+        )
+
+        expect(excerpt).toContain('<div class="language-js">')
+        expect(excerpt).not.toContain('line-numbers')
       })
 
       it('removes the line numbers from classless `<pre>` of Prism.js code blocks', () => {
