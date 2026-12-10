@@ -39,16 +39,21 @@ export const lineNumbers = (
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const rawCode = rawFence(...args)
 
+    // resolve line-numbers mark from token info before touching the rendered code
+    const tokenLineNumbers =
+      customResolveLineNumbers?.(info) ?? resolveLineNumbers(info)
+
+    if (tokenLineNumbers === false) return rawCode
+    if (tokenLineNumbers == null && lineNumberOptions === false) return rawCode
+
     const lines = resolveRenderedCodeLines(
       rawCode,
       token.content,
       Boolean(removeLastLine),
     )
 
-    // resolve line-numbers mark from token info
     const lineNumbersInfo =
-      customResolveLineNumbers?.(info) ??
-      resolveLineNumbers(info) ??
+      tokenLineNumbers ??
       (typeof lineNumberOptions === 'number'
         ? lines.length >= lineNumberOptions
         : lineNumberOptions)
