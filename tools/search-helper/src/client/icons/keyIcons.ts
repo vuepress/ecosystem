@@ -7,7 +7,7 @@ export const ENTER_KEY_ICON =
   '<svg width="15" height="15" aria-label="Enter key" role="img"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"><path d="M12 3.53088v3c0 1-1 2-2 2H4M7 11.53088l-3-3 3-3"></path></g></svg>'
 
 /**
- * The Arrow down key icon
+ * The arrow down key icon
  *
  * 向下方向键图标
  */
@@ -15,7 +15,7 @@ export const DOWN_KEY_ICON =
   '<svg width="15" height="15" aria-label="Arrow down" role="img"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"><path d="M7.5 3.5v8M10.5 8.5l-3 3-3-3"></path></g></svg>'
 
 /**
- * The Arrow up key icon
+ * The arrow up key icon
  *
  * 向上方向键图标
  */
