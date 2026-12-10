@@ -45,17 +45,22 @@ export const useEditLink = (): ComputedRef<AutoLinkConfig | null> => {
       editLinkText,
     } = theme.value
 
-    if (!docsRepo) return null
+    const pattern =
+      frontmatter.value.editLinkPattern ?? theme.value.editLinkPattern
+
+    // a custom pattern does not need the repository, while the default patterns
+    // are derived from it
+    if (!docsRepo && !pattern) return null
 
     // a page without a relative file (for example a generated page) has no
     // source to edit
     if (!page.value.filePathRelative) return null
 
     const editLink = resolveEditLinkUrl({
-      pattern: frontmatter.value.editLinkPattern ?? theme.value.editLinkPattern,
+      pattern,
       pageData: page.value,
       filePathRelative: page.value.filePathRelative,
-      docsRepo,
+      ...(docsRepo ? { docsRepo } : {}),
       docsBranch,
       docsDir,
     })
