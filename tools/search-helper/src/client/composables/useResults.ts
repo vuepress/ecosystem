@@ -17,13 +17,8 @@ export const useResults = (queries: Ref<string[]>): Results => {
   const { page, routeLocale } = useData()
   const searchOptions = useSearchOptions()
   const { options } = getSearchClientConfig()
-  const { suggestion = true } = options
 
   let searchRunId = 0
-  const extraDelay = Math.max(
-    0,
-    suggestion ? options.searchDelay - options.suggestDelay : 0,
-  )
 
   const searchingProcessNumber = ref(0)
   const isSearching = computed(() => searchingProcessNumber.value > 0)
@@ -71,7 +66,7 @@ export const useResults = (queries: Ref<string[]>): Results => {
         results.value = []
       }
     },
-    extraDelay,
+    options.searchDelay,
     { maxWait: 5000 },
   )
 
