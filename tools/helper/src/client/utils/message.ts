@@ -26,10 +26,12 @@ const hasCloseAnimation = (element: HTMLElement): boolean => {
  */
 export class Message {
   private elements: Record<number, HTMLDivElement>
+  private timers: Record<number, ReturnType<typeof setTimeout>>
   private nextId = 1
 
   constructor() {
     this.elements = {}
+    this.timers = {}
   }
 
   /**
@@ -91,7 +93,7 @@ export class Message {
     }
 
     if (duration > 0) {
-      setTimeout(() => {
+      this.timers[messageId] = setTimeout(() => {
         this.close(messageId)
       }, duration)
     }
@@ -121,10 +123,24 @@ export class Message {
     // the message does not exist or is already closing
     if (!messageElement || messageElement.classList.contains('move-out')) return
 
+    // the timer is no longer needed once the message starts closing
+    clearTimeout(this.timers[messageId])
+    // oxlint-disable-next-line typescript/no-dynamic-delete
+    delete this.timers[messageId]
+
     const removeElement = (): void => {
       messageElement.remove()
       // oxlint-disable-next-line typescript/no-dynamic-delete
       delete this.elements[messageId]
+    }
+
+    const handleAnimationEnd = (event: AnimationEvent): void => {
+      // `animationend` also bubbles from the children of the message, while the
+      // element itself must finish its own closing animation
+      if (event.target !== messageElement) return
+
+      messageElement.removeEventListener('animationend', handleAnimationEnd)
+      removeElement()
     }
 
     messageElement.classList.remove('move-in')
@@ -138,9 +154,7 @@ export class Message {
       return
     }
 
-    messageElement.addEventListener('animationend', removeElement, {
-      once: true,
-    })
+    messageElement.addEventListener('animationend', handleAnimationEnd)
   }
 
   /**
@@ -149,7 +163,11 @@ export class Message {
    * 销毁消息实例
    */
   destroy(): void {
+    keys(this.timers).forEach((id) => {
+      clearTimeout(this.timers[Number(id)])
+    })
     document.querySelector<HTMLElement>(`#${containerId}`)?.remove()
     this.elements = {}
+    this.timers = {}
   }
 }

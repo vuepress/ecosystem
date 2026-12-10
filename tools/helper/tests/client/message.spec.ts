@@ -60,6 +60,49 @@ describe(Message, () => {
     expect(messageElement.isConnected).toBe(false)
   })
 
+  it('should ignore the animation end of a child element', () => {
+    vi.spyOn(globalThis, 'getComputedStyle').mockReturnValue({
+      animationName: 'message-move-out',
+    } as unknown as CSSStyleDeclaration)
+
+    const messageId = message.pop('<span class="child">child</span>', 0)
+    const messageElement = message.getElement(messageId)
+    const childElement = messageElement.querySelector('.child')!
+
+    message.close(messageId)
+
+    childElement.dispatchEvent(new Event('animationend', { bubbles: true }))
+
+    expect(messageElement.isConnected).toBe(true)
+
+    messageElement.dispatchEvent(new Event('animationend'))
+
+    expect(messageElement.isConnected).toBe(false)
+  })
+
+  it('should clear the auto close timer when the message is closed', () => {
+    vi.useFakeTimers()
+
+    const messageId = message.pop('message', 1000)
+
+    message.close(messageId)
+
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('should clear the auto close timers when the instance is destroyed', () => {
+    vi.useFakeTimers()
+
+    message.pop('first', 1000)
+    message.pop('second', 2000)
+
+    expect(vi.getTimerCount()).toBe(2)
+
+    message.destroy()
+
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('should not throw when the timer closes a message that is already removed', () => {
     vi.useFakeTimers()
 
