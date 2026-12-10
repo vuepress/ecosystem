@@ -104,6 +104,8 @@ export interface ThemeConfig {
   /**
    * Set to `false` to prevent rendering of aside container / 设为 `false`
    * 以阻止渲染侧边栏区域
+   *
+   * @default true
    */
   aside?: boolean | 'left'
 
@@ -121,7 +123,11 @@ export interface ThemeConfig {
    */
   editLink?: EditLink | false
 
-  /** Whether to show the last updated time / 是否显示最后更新时间 */
+  /**
+   * Whether to show the last updated time / 是否显示最后更新时间
+   *
+   * @default true
+   */
   lastUpdated?: LastUpdatedOptions | boolean
 
   /** Set custom prev/next labels / 自定义上一页/下一页标签 */
@@ -183,6 +189,8 @@ export interface ThemeConfig {
    * Options of the plugins wired by the theme
    *
    * 主题接入的插件配置项
+   *
+   * @default {}
    */
   themePlugins?: ThemePluginsOptions
 
@@ -190,6 +198,8 @@ export interface ThemeConfig {
    * Options of the Markdown plugins wired by the theme
    *
    * 主题接入的 Markdown 插件配置项
+   *
+   * @default {}
    */
   markdownPlugins?: MarkdownPluginsOptions
 
@@ -246,10 +256,18 @@ export interface ThemeConfig {
   /** Label of the skip to content link / 跳到正文链接的标签 */
   skipToContentLabel?: string
 
-  /** Show external link icon in Markdown links / 是否在 Markdown 链接中显示外部链接图标 */
+  /**
+   * Show external link icon in Markdown links / 是否在 Markdown 链接中显示外部链接图标
+   *
+   * @default false
+   */
   externalLinkIcon?: boolean
 
-  /** Color custom containers on a graded severity scale / 是否按严重程度为自定义容器着色 */
+  /**
+   * Color custom containers on a graded severity scale / 是否按严重程度为自定义容器着色
+   *
+   * @default false
+   */
   gradedContainers?: boolean
 
   /**
@@ -501,7 +519,11 @@ export interface ThemeConfig {
   /** Locale configs / 多语言配置 */
   locales?: LocaleConfig<ThemeLocaleConfig>
 
-  /** Appearance option / 外观选项 */
+  /**
+   * Appearance option / 外观选项
+   *
+   * @default true
+   */
   appearance?: AppearanceOptions
 
   /** Text direction of the site / 站点的文本方向 */
