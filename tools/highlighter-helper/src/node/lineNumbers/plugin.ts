@@ -18,6 +18,7 @@ import { resolveLineNumbers } from './resolveLineNumbers.js'
  *   })
  *
  * @param md - MarkdownIt instance / MarkdownIt 实例
+ * @param options - Plugin options / 插件选项
  */
 export const lineNumbers = (
   md: Markdown,
