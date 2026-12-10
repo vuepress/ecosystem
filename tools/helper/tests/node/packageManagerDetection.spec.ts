@@ -1,3 +1,5 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -25,8 +27,22 @@ vi.mock(import('node:child_process'), () => ({
 const __dirname = import.meta.dirname
 
 const fixtures = path.resolve(__dirname, '../__fixtures__/package-manager')
+const tempDirs: string[] = []
+
+const createTempDir = (prefix: string): string => {
+  const dir = mkdtempSync(path.join(tmpdir(), prefix))
+
+  tempDirs.push(dir)
+
+  return dir
+}
 
 describe(getPackageManagerSetting, () => {
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0))
+      rmSync(dir, { force: true, recursive: true })
+  })
+
   it('should tell yarn classic apart from yarn berry', () => {
     expect(
       getPackageManagerSetting(
@@ -41,9 +57,36 @@ describe(getPackageManagerSetting, () => {
       getPackageManagerSetting(path.resolve(fixtures, 'config/yarn'), false),
     ).toBe('yarn')
   })
+
+  it('should not let a deep lookup answer a shallow lookup', () => {
+    expect(getPackageManagerSetting(path.resolve(fixtures, 'deep/child'))).toBe(
+      'pnpm',
+    )
+    expect(
+      getPackageManagerSetting(path.resolve(fixtures, 'deep/child'), false),
+    ).toBeNull()
+  })
+
+  it('should cache a missing setting', () => {
+    const dir = createTempDir('helper-pm-setting-')
+    const configPath = path.join(dir, 'package.json')
+
+    writeFileSync(configPath, '{}')
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+
+    writeFileSync(configPath, '{"packageManager":"pnpm@12.0.0"}')
+
+    expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
 })
 
 describe(getTypeofLockFile, () => {
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0))
+      rmSync(dir, { force: true, recursive: true })
+  })
+
   it('should treat a standalone yarn classic lock file as the last resort', () => {
     expect(
       getTypeofLockFile(
@@ -108,6 +151,25 @@ describe(getTypeofLockFile, () => {
         false,
       ),
     ).toBe('yarn')
+  })
+
+  it('should not let a deep lock lookup answer a shallow lookup', () => {
+    expect(getTypeofLockFile(path.resolve(fixtures, 'deep-lock/child'))).toBe(
+      'pnpm',
+    )
+    expect(
+      getTypeofLockFile(path.resolve(fixtures, 'deep-lock/child'), false),
+    ).toBeNull()
+  })
+
+  it('should cache a missing lock file', () => {
+    const dir = createTempDir('helper-pm-lock-')
+
+    expect(getTypeofLockFile(dir, false)).toBeNull()
+
+    writeFileSync(path.join(dir, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n')
+
+    expect(getTypeofLockFile(dir, false)).toBeNull()
   })
 })
 
