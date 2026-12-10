@@ -301,13 +301,15 @@ lastUpdated: 1700000000000
 @`sidebar` type=`SidebarOptions | false`
 
 本页的侧边栏配置。classic 的写法，包括字符串项目、`children` 与 `prefix`，会在构建时归一化。见 [sidebar](./config.md#sidebar)。
+
+这里不支持 `'structure'`：根据文件结构生成的侧边栏只能在主题配置中使用。页面使用它时会收到警告，本页的 frontmatter 侧边栏会被忽略，从而使用主题侧边栏。
 :::
 
 默认情况下，上一篇/下一篇链接是页面在侧边栏中的相邻项。链接文本会先回退到侧边栏项目的 `docFooterText`，再回退到项目文本。
 
 ## 侧边栏结构 {#sidebar-structure}
 
-当侧边栏根据文件结构生成时，即 [sidebar](./config.md#generate-from-the-file-structure) 为 `'structure'`、`'/path/': 'structure'` 或 `{ items: 'structure' }` 时，本节中的字段会生效。它们对手动配置的侧边栏没有影响。
+当主题配置中的侧边栏根据文件结构生成时，即 [sidebar](./config.md#generate-from-the-file-structure) 为 `'structure'`、`'/path/': 'structure'` 或 `{ items: 'structure' }` 时，本节中的字段会生效。它们对手动配置的侧边栏没有影响，对页面的 frontmatter 侧边栏也没有影响。
 
 :::: fields
 @`index` type=boolean

@@ -301,13 +301,15 @@ The next page link of this page, with the same shapes as `prev`.
 @`sidebar` type=`SidebarOptions | false`
 
 The sidebar configuration of this page. The classic syntax, including string items, `children` and `prefix`, is normalized at build time. See [sidebar](./config.md#sidebar).
+
+`'structure'` is not supported here: the sidebar generated from the file structure is only available in the theme config. A page that uses it gets a warning, and its frontmatter sidebar is ignored, so the theme sidebar is used instead.
 :::
 
 By default the previous/next links are the neighbours of the page in the sidebar. The link text falls back to the `docFooterText` of the sidebar item, then to the item text.
 
 ## Sidebar Structure
 
-The fields in this section are used when the sidebar is generated from the file structure, i.e. when [sidebar](./config.md#generate-from-the-file-structure) is `'structure'`, `'/path/': 'structure'` or `{ items: 'structure' }`. They have no effect on a sidebar that is configured manually.
+The fields in this section are used when the sidebar in the theme config is generated from the file structure, i.e. when [sidebar](./config.md#generate-from-the-file-structure) is `'structure'`, `'/path/': 'structure'` or `{ items: 'structure' }`. They have no effect on a sidebar that is configured manually, nor on the frontmatter sidebar of a page.
 
 :::: fields
 @`index` type=boolean

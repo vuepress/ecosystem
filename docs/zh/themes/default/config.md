@@ -381,7 +381,7 @@ dir:
 
 ::: tip
 
-`'structure'` 只支持在主题配置中使用，不支持在页面的 frontmatter 中使用。
+`'structure'` 只支持在主题配置中使用，不支持在页面的 frontmatter 中使用。页面使用它时会收到警告，本页的 frontmatter 侧边栏会被忽略，从而使用主题侧边栏。
 
 :::
 
