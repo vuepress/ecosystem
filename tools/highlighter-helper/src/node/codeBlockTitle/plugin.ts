@@ -61,13 +61,16 @@ export const codeBlockTitle = (
   md.renderer.rules.fence = (...args): string => {
     const [tokens, index] = args
     const token = tokens[index]
-    // get token info
-    const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
+    // Get the raw token info and unescape the resolved value only, so that an
+    // entity-encoded quote inside the title is not parsed as an attribute
+    // delimiter.
+    const info = token.info?.trim() ?? ''
     const rawCode = rawFence(...args)
-    const title = resolveAttr(info, 'title')?.trim()
+    const title = resolveAttr(info, 'title')
+    const resolvedTitle = title ? md.utils.unescapeAll(title).trim() : ''
 
-    if (!title) return rawCode
+    if (!resolvedTitle) return rawCode
 
-    return titleRender(title, rawCode)
+    return titleRender(resolvedTitle, rawCode)
   }
 }

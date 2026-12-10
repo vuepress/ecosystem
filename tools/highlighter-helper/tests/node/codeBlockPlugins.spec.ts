@@ -129,6 +129,16 @@ describe(codeBlockTitle, () => {
     )
   })
 
+  it('does not treat an empty title as the following attributes', () => {
+    const md = createTestMarkdown()
+
+    md.use(codeBlockTitle)
+
+    const html = md.render('```js title="" other="foo"\nconst a = 1\n```', {})
+
+    expect(html).not.toContain('code-block-with-title')
+  })
+
   it('leaves a code block without a title untouched', () => {
     const md = createTestMarkdown()
 
