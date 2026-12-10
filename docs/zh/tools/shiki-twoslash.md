@@ -118,6 +118,40 @@ export default defineClientConfig({
 
 `enhanceTwoslash()` 会以渲染器使用的主题注册 FloatingVue：`twoslash` 用于悬停与查询弹窗，`twoslash-completion` 用于补全列表。由于弹窗在打开时才定位，切换代码选项卡时弹窗会重新计算位置。
 
+### 自定义样式 {#customizing-the-styles}
+
+Twoslash 弹窗与标注的颜色通过 CSS 自定义属性配置，名称中包含 `-c-`：
+
+| 旧名称                          | 新名称                            |
+| ------------------------------- | --------------------------------- |
+| `--twoslash-underline-color`    | `--twoslash-c-underline`          |
+| `--twoslash-border-color`       | `--twoslash-c-border`             |
+| `--twoslash-cursor-color`       | `--twoslash-c-cursor`             |
+| `--twoslash-matched-color`      | `--twoslash-c-matched`            |
+| `--twoslash-unmatched-color`    | `--twoslash-c-unmatched`          |
+| `--twoslash-error-color`        | `--twoslash-c-error`              |
+| `--twoslash-error-bg`           | `--twoslash-c-error-bg`           |
+| `--twoslash-warn-color`         | `--twoslash-c-warn`               |
+| `--twoslash-warn-bg`            | `--twoslash-c-warn-bg`            |
+| `--twoslash-tag-color`          | `--twoslash-c-tag`                |
+| `--twoslash-tag-bg`             | `--twoslash-c-tag-bg`             |
+| `--twoslash-tag-warn-color`     | `--twoslash-c-tag-warn`           |
+| `--twoslash-tag-warn-bg`        | `--twoslash-c-tag-warn-bg`        |
+| `--twoslash-tag-annotate-color` | `--twoslash-c-tag-annotate`       |
+| `--twoslash-tag-annotate-bg`    | `--twoslash-c-tag-annotate-bg`    |
+| `--twoslash-highlighted-bg`     | `--twoslash-c-highlighted-bg`     |
+| `--twoslash-highlighted-border` | `--twoslash-c-highlighted-border` |
+| `--twoslash-popup-bg`           | `--twoslash-c-popup-bg`           |
+| `--twoslash-popup-color`        | `--twoslash-c-popup`              |
+| `--twoslash-popup-shadow`       | `--twoslash-c-popup-shadow`       |
+| `--twoslash-docs-color`         | `--twoslash-c-docs`               |
+
+新名称统一遵循 `-c-` 命名规则，因此部分变量去掉了 `-color` 后缀，例如 `--twoslash-c-popup`、`--twoslash-c-docs`。
+
+旧名称来自 `@shikijs/twoslash/style-rich.css` 的公共 API，本仓库从未加载该样式表。覆盖颜色时请使用新名称。
+
+以下非颜色属性名称不变：`--twoslash-docs-font`、`--twoslash-code-font`、`--twoslash-code-size`、`--twoslash-code-line-height` 和 `--twoslash-z-index`。
+
 ## Node.js 端 API {#node-api}
 
 ### createTwoslashTransformer

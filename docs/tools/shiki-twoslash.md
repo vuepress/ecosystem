@@ -118,6 +118,40 @@ export default defineClientConfig({
 
 `enhanceTwoslash()` registers FloatingVue with the themes that the renderer uses: `twoslash` for the hover and query popups, and `twoslash-completion` for the completion list. Since a popup is positioned when it is opened, the poppers are recomputed when a code tab is switched.
 
+### Customizing styles
+
+The colors of the Twoslash popups and annotations are configured with CSS custom properties. Their names carry `-c-`:
+
+| Previous name                   | Current name                      |
+| ------------------------------- | --------------------------------- |
+| `--twoslash-underline-color`    | `--twoslash-c-underline`          |
+| `--twoslash-border-color`       | `--twoslash-c-border`             |
+| `--twoslash-cursor-color`       | `--twoslash-c-cursor`             |
+| `--twoslash-matched-color`      | `--twoslash-c-matched`            |
+| `--twoslash-unmatched-color`    | `--twoslash-c-unmatched`          |
+| `--twoslash-error-color`        | `--twoslash-c-error`              |
+| `--twoslash-error-bg`           | `--twoslash-c-error-bg`           |
+| `--twoslash-warn-color`         | `--twoslash-c-warn`               |
+| `--twoslash-warn-bg`            | `--twoslash-c-warn-bg`            |
+| `--twoslash-tag-color`          | `--twoslash-c-tag`                |
+| `--twoslash-tag-bg`             | `--twoslash-c-tag-bg`             |
+| `--twoslash-tag-warn-color`     | `--twoslash-c-tag-warn`           |
+| `--twoslash-tag-warn-bg`        | `--twoslash-c-tag-warn-bg`        |
+| `--twoslash-tag-annotate-color` | `--twoslash-c-tag-annotate`       |
+| `--twoslash-tag-annotate-bg`    | `--twoslash-c-tag-annotate-bg`    |
+| `--twoslash-highlighted-bg`     | `--twoslash-c-highlighted-bg`     |
+| `--twoslash-highlighted-border` | `--twoslash-c-highlighted-border` |
+| `--twoslash-popup-bg`           | `--twoslash-c-popup-bg`           |
+| `--twoslash-popup-color`        | `--twoslash-c-popup`              |
+| `--twoslash-popup-shadow`       | `--twoslash-c-popup-shadow`       |
+| `--twoslash-docs-color`         | `--twoslash-c-docs`               |
+
+The names follow the `-c-` convention, so some properties drop the `-color` suffix, for example `--twoslash-c-popup` and `--twoslash-c-docs`.
+
+The previous names come from the public API of `@shikijs/twoslash/style-rich.css`, which this repository never loads. Override the colors with the current names.
+
+The non-color properties keep their names: `--twoslash-docs-font`, `--twoslash-code-font`, `--twoslash-code-size`, `--twoslash-code-line-height` and `--twoslash-z-index`.
+
 ## Node API
 
 ### createTwoslashTransformer
