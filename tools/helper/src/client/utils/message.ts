@@ -1,6 +1,6 @@
 import { keys } from '../../shared/index.js'
 
-const containerId = 'message-container'
+const containerId = 'vp-message-container'
 
 /**
  * Check whether the closing animation of a message is applied
@@ -81,7 +81,7 @@ export class Message {
     const messageId = this.nextId
     this.nextId += 1
     const messageElement = document.createElement('div')
-    messageElement.className = 'message-item move-in'
+    messageElement.className = 'vp-message-item move-in'
     messageElement.innerHTML = html
     Message.containerElement.append(messageElement)
     this.elements[messageId] = messageElement

@@ -29,7 +29,7 @@
   }
 }
 
-#message-container {
+#vp-message-container {
   position: fixed;
   inset: var(--message-offset) 0 auto;
   z-index: 75;
@@ -45,7 +45,7 @@
   pointer-events: none;
 }
 
-.message-item {
+.vp-message-item {
   display: inline-block;
 
   padding: 8px 10px;

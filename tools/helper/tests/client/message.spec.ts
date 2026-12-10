@@ -32,6 +32,16 @@ describe(Message, () => {
     expect(() => message.close(999_999)).not.toThrow()
   })
 
+  it('should use the vp-prefixed container id and item class', () => {
+    expect(Message.containerElement.id).toBe('vp-message-container')
+
+    const messageId = message.pop('message', 0)
+    const messageElement = message.getElement(messageId)
+
+    expect(messageElement.classList.contains('vp-message-item')).toBe(true)
+    expect(messageElement.classList.contains('move-in')).toBe(true)
+  })
+
   it('should remove the element and reset the state when no close animation is applied', () => {
     const messageId = message.pop('message', 0)
     const messageElement = message.getElement(messageId)
