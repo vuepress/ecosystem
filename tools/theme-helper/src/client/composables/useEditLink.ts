@@ -1,4 +1,4 @@
-import type { ThemeData } from '@vuepress/plugin-theme-data'
+import type { ThemeData } from '@vuepress/plugin-theme-data/client'
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
