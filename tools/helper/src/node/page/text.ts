@@ -89,7 +89,7 @@ const REMOVED_TAGS = new Set([
 ])
 
 interface NodeOptions {
-  removedTags: string[]
+  removedTags: Set<string>
 }
 
 const handleNode = (node: AnyNode, { removedTags }: NodeOptions): string => {
@@ -104,7 +104,7 @@ const handleNode = (node: AnyNode, { removedTags }: NodeOptions): string => {
     // html tags can be returned
     if (
       !REMOVED_TAGS.has(node.tagName) &&
-      !removedTags.includes(node.tagName) &&
+      !removedTags.has(node.tagName) &&
       isHTMLTag(node.tagName)
     ) {
       // oxlint-disable-next-line no-use-before-define
@@ -219,11 +219,14 @@ export const getText = (
 ): string => {
   let result = ''
   const rootNodes = html ? cheerio.parseHTML(html) : []
+  // Build the lookup set once per call instead of checking an array for every
+  // node, which keeps the behavior identical but avoids a linear scan.
+  const removedTagSet = new Set(removedTags)
 
   let previousIsBlock = false
 
   for (const node of rootNodes) {
-    const text = handleNode(node, { removedTags })
+    const text = handleNode(node, { removedTags: removedTagSet })
 
     if (!text) continue
 
