@@ -22,7 +22,7 @@ const serialize = (value: unknown): unknown => {
  * dynamically after `vi.resetModules()`, otherwise the previous value is cached
  * by the module registry.
  *
- * 在 `globalThis` 上伪造客户端 define
+ * 在 `globalThis` 上为客户端 define 创建存根
  *
  * Bundler 会在编译期把每个客户端 define 替换为字面量。单元测试中客户端代码是运行时加载的，因此像 `__PLUGIN_OPTIONS__`
  * 这样的裸标识符会从 `globalThis` 解析。
