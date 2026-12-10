@@ -16,25 +16,51 @@ const packageJsonPath = fileURLToPath(
 )
 const templateFolder = path.join(path.dirname(packageJsonPath), './template')
 
-// Major version of the pinned pnpm, or 0 when it cannot be determined
-const getPinnedPnpmMajor = (targetDirPath: string): number => {
+// Version of the package manager pinned in the generated package.json
+const getPinnedVersion = (
+  targetDirPath: string,
+  packageManager: PackageManager,
+): string | undefined => {
   try {
     const content = readFileSync(
       path.join(targetDirPath, 'package.json'),
       'utf-8',
     )
-    const { packageManager } = JSON.parse(content) as {
+    const { packageManager: pinned } = JSON.parse(content) as {
       packageManager?: string
     }
 
-    return Number(packageManager?.split('@')[1]?.split('.')[0]) || 0
+    if (!pinned) return undefined
+
+    const [name, version] = pinned.split('@')
+
+    return name === packageManager ? version : undefined
   } catch {
-    return 0
+    return undefined
   }
 }
 
+// Major version of the pinned pnpm, or 0 when it cannot be determined
+const getPinnedPnpmMajor = (targetDirPath: string): number => {
+  const version = getPinnedVersion(targetDirPath, 'pnpm')
+
+  return Number(version?.split('.')[0]) || 0
+}
+
+// The package that provides the Yarn binary: Yarn Classic is published as
+// `yarn`, while Yarn Berry only ships `yarn` up to 2.x, so later versions come
+// from the `@yarnpkg/cli-dist` package
+const getYarnPackage = (version: string): string =>
+  version.split('.')[0] === '1'
+    ? `yarn@${version}`
+    : `@yarnpkg/cli-dist@${version}`
+
 // Steps that prepare the package manager and the runtime
-const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
+const getSetupSteps = (
+  packageManager: PackageManager,
+  lang: Lang,
+  yarnVersion?: string,
+): string => {
   // `pnpm/setup` installs pnpm, the Node.js runtime and the dependencies at once
   if (packageManager === 'pnpm') {
     return `      - name: ${lang === 'zh' ? '设置 pnpm' : 'Setup pnpm'}
@@ -52,10 +78,11 @@ const getSetupSteps = (packageManager: PackageManager, lang: Lang): string => {
 
   if (packageManager === 'npm') return nodeSetup
 
-  // `setup-node` resolves the Yarn cache from the binary on PATH,
-  // so the pinned Yarn version has to be active before the cache is computed
-  return `      - name: ${lang === 'zh' ? '启用 Corepack' : 'Enable Corepack'}
-        run: corepack enable
+  // `setup-node` resolves the Yarn cache from the binary on PATH, so Yarn has
+  // to be installed before the cache is computed. The pinned version is
+  // installed straight from npm.
+  return `      - name: ${lang === 'zh' ? '安装 Yarn' : 'Install Yarn'}
+        run: npm install -g ${yarnVersion ? getYarnPackage(yarnVersion) : 'yarn@1'}
 
 ${nodeSetup}`
 }
@@ -71,17 +98,22 @@ const getInstallStep = (
         }`
 
 // Steps between the checkout and the docs build
-const getSteps = (packageManager: PackageManager, lang: Lang): string =>
+const getSteps = (
+  packageManager: PackageManager,
+  lang: Lang,
+  yarnVersion?: string,
+): string =>
   packageManager === 'pnpm'
     ? // `pnpm/setup` has already installed the dependencies
-      getSetupSteps(packageManager, lang)
-    : `${getSetupSteps(packageManager, lang)}
+      getSetupSteps(packageManager, lang, yarnVersion)
+    : `${getSetupSteps(packageManager, lang, yarnVersion)}
 
 ${getInstallStep(packageManager, lang)}`
 
 export const getWorkflowContent = (
   packageManager: PackageManager,
   lang: Lang,
+  yarnVersion?: string,
 ): string =>
   `
 name: ${lang === 'zh' ? '部署文档' : 'Deploy Docs'}
@@ -114,7 +146,7 @@ jobs:
           }
           # submodules: true
 
-${getSteps(packageManager, lang)}
+${getSteps(packageManager, lang, yarnVersion)}
 
       - name: ${lang === 'zh' ? '构建文档' : 'Build Docs'}
         env:
@@ -235,7 +267,13 @@ export const generateTemplate = async ({
 
     writeFileSync(
       path.join(workflowDir, 'deploy-docs.yml'),
-      getWorkflowContent(packageManager, lang),
+      getWorkflowContent(
+        packageManager,
+        lang,
+        packageManager === 'yarn'
+          ? getPinnedVersion(targetDirPath, 'yarn')
+          : undefined,
+      ),
       'utf-8',
     )
 

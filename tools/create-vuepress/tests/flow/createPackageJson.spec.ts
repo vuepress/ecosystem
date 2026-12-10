@@ -187,6 +187,7 @@ describe(createPackageJson, () => {
   it('should pin the package manager version in use', async () => {
     vi.clearAllMocks()
     const targetDir = createTargetDir()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     try {
       mockAnswers()
@@ -201,35 +202,38 @@ describe(createPackageJson, () => {
         theme: '@vuepress/theme-default',
       })
 
+      const packageJson = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as Record<string, unknown>
+
+      expect(packageJson.packageManager).toBe('yarn@4.5.0')
+      // Only the version probe may run: scaffolding must not install
+      // dependencies before the registry and the workspace config are ready.
+      expect(execSyncMock).toHaveBeenCalledTimes(1)
       expect(execSyncMock).toHaveBeenNthCalledWith(
         1,
         'yarn --version',
         expect.objectContaining({ cwd: targetDir, encoding: 'utf-8' }),
       )
-      expect(execSyncMock).toHaveBeenNthCalledWith(
-        2,
-        'corepack use yarn@4.5.0',
-        expect.objectContaining({ cwd: targetDir, stdio: 'ignore' }),
-      )
+      expect(
+        execSyncMock.mock.calls.some(([command]) =>
+          command.includes('corepack'),
+        ),
+      ).toBe(false)
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
+      warnSpy.mockRestore()
       rmSync(targetDir, { force: true, recursive: true })
     }
   })
 
-  // Corepack is no longer bundled with Node.js 25+,
-  // so the version has to be pinned through the `packageManager` field.
-  it('should pin the version itself when Corepack is not available', async () => {
+  it('should pin pnpm without probing anything else', async () => {
     vi.clearAllMocks()
     const targetDir = createTargetDir()
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     try {
       mockAnswers()
-      execSyncMock
-        .mockReturnValueOnce('12.25.1\n')
-        .mockImplementationOnce(() => {
-          throw new Error('corepack: not found')
-        })
+      execSyncMock.mockReturnValue('12.25.1\n')
 
       await createPackageJson({
         bundler: 'vite',
@@ -245,9 +249,9 @@ describe(createPackageJson, () => {
       ) as Record<string, unknown>
 
       expect(packageJson.packageManager).toBe('pnpm@12.25.1')
-      expect(warnSpy).toHaveBeenCalledWith(en.hint.corepack('pnpm'))
+      expect(execSyncMock).toHaveBeenCalledTimes(1)
+      expect(execSyncMock.mock.calls[0]?.[0]).toBe('pnpm --version')
     } finally {
-      warnSpy.mockRestore()
       rmSync(targetDir, { force: true, recursive: true })
     }
   })
@@ -279,6 +283,8 @@ describe(createPackageJson, () => {
       ) as Record<string, unknown>
 
       expect(packageJson.packageManager).toBeUndefined()
+      expect(execSyncMock).toHaveBeenCalledTimes(1)
+      expect(execSyncMock.mock.calls[0]?.[0]).toBe('pnpm --version')
       expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       warnSpy.mockRestore()

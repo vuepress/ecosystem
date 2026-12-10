@@ -27,7 +27,6 @@ export interface CreateLocaleOptions {
   hint: {
     install: string
     finish: string
-    corepack: (packageManager: PackageManager) => string
     pnpmSetup: (version: string) => string
     devServer: (packageManager: PackageManager) => string
   }
