@@ -54,7 +54,7 @@ const showFooter = computed(
     >
       <div v-if="hasEditLink" class="edit-link">
         <VPLink class="edit-link-button" :href="editLink.url" :no-icon="true">
-          <span class="vpi-square-pen edit-link-icon" />
+          <span class="vpi-square-pen edit-link-icon" aria-hidden="true" />
           {{ editLink.text }}
         </VPLink>
       </div>
