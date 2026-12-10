@@ -202,6 +202,10 @@ export const mainAction = async function (
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
+  // check if the user is a noob and warn him
+  if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
+    this.error(locale.error.dirMissing(packageManager))
+
   // delegate to the scaffold command shipped by the requested theme
   const themeCommand = theme
     ? KNOWN_THEME_COMMANDS[normalizeThemeName(theme)]
@@ -212,10 +216,6 @@ export const mainAction = async function (
 
     return
   }
-
-  // check if the user is a noob and warn him
-  if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
-    this.error(locale.error.dirMissing(packageManager))
 
   const targetDirPath = path.resolve(process.cwd(), targetDir)
 
