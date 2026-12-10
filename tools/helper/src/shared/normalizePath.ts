@@ -46,6 +46,8 @@ const getSuffixIndex = (path: string): number => {
 const normalizePathname = (pathname: string): string => {
   const lowerCasedPathname = pathname.toLowerCase()
 
+  if (lowerCasedPathname === 'readme.md') return 'index.html'
+
   if (lowerCasedPathname.endsWith('/readme.md'))
     return `${pathname.slice(0, -'/README.md'.length)}/index.html`
 

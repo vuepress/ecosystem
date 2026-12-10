@@ -23,6 +23,9 @@ describe(normalizePath, () => {
       ['/foo/bar/baz', '/foo/bar/baz.html'],
       ['/foo/bar/baz.md', '/foo/bar/baz.html'],
       ['/foo/bar/baz.html', '/foo/bar/baz.html'],
+      ['README.md', 'index.html'],
+      ['readme.md', 'index.html'],
+      ['foo/README.md', 'foo/index.html'],
       ['https://example.com/', 'https://example.com/index.html'],
       ['https://example.com/index', 'https://example.com/index.html'],
       ['https://example.com/index.md', 'https://example.com/index.html'],
@@ -77,6 +80,7 @@ describe('normalizePath with query and hash', () => {
       ['/foo?x=1#h', '/foo.html?x=1#h'],
       ['/foo/#h', '/foo/index.html#h'],
       ['/foo/README.md?x=1#h', '/foo/index.html?x=1#h'],
+      ['README.md?x=1#h', 'index.html?x=1#h'],
       ['/foo/bar/index.md?x=1', '/foo/bar/index.html?x=1'],
       ['/a//b/', '/a//b/index.html'],
     ]
