@@ -21,6 +21,7 @@ const unsetHeight = (item: Element): void => {
     @enter="setHeight"
     @after-enter="unsetHeight"
     @before-leave="setHeight"
+    @after-leave="unsetHeight"
   >
     <slot />
   </Transition>
@@ -34,7 +35,9 @@ const unsetHeight = (item: Element): void => {
     opacity: 0;
   }
 
-  &-enter-active {
+  &-enter-active,
+  &-leave-active {
+    overflow: hidden;
     transition:
       height 0.3s ease-in-out,
       opacity 0.6s ease-out;
