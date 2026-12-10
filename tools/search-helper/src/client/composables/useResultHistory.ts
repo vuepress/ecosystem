@@ -8,16 +8,50 @@ import { getResultPath } from '../utils/index.js'
 
 const RESULT_HISTORY_STORAGE = 'VUEPRESS_SEARCH_RESULT_HISTORY'
 
+/**
+ * A result recorded in the result history
+ *
+ * 记录在结果历史中的搜索结果
+ */
 export interface ResultHistoryItem {
+  /** Header of the result / 搜索结果的标题 */
   header?: string
+
+  /** Link of the result / 搜索结果的链接 */
   link: string
+
+  /** Matched content of the result / 搜索结果的匹配内容 */
   display: MatchedContent[]
 }
 
+/**
+ * Result history state
+ *
+ * 结果历史状态
+ */
 export interface ResultHistory {
+  /** Whether the result history is enabled / 是否启用结果历史 */
   enabled: boolean
+
+  /** Recorded results / 已记录的搜索结果 */
   resultHistories: Ref<ResultHistoryItem[]>
+
+  /**
+   * Add a result to the history
+   *
+   * 添加搜索结果到历史记录
+   *
+   * @param item - Result to add / 要添加的搜索结果
+   */
   addResultHistory: (item: MatchedItem) => void
+
+  /**
+   * Remove a result from the history by index
+   *
+   * 根据索引移除结果历史
+   *
+   * @param index - Index to remove / 要移除的索引
+   */
   removeResultHistory: (index: number) => void
 }
 
@@ -52,6 +86,13 @@ let emptyResultHistories: Ref<ResultHistoryItem[]> | undefined
 const getEmptyResultHistories = (): Ref<ResultHistoryItem[]> =>
   (emptyResultHistories ??= ref<ResultHistoryItem[]>([]))
 
+/**
+ * Get the result history state
+ *
+ * 获取结果历史状态
+ *
+ * @returns Result history state / 结果历史状态
+ */
 export const useResultHistory = (): ResultHistory => {
   const { resultHistoryCount } = getSearchClientConfig().options
   const enabled = resultHistoryCount > 0
@@ -70,8 +111,10 @@ export const useResultHistory = (): ResultHistory => {
 
       resultHistories.value = [
         resultHistory,
-        ...resultHistories.value.slice(0, resultHistoryCount - 1),
-      ]
+        ...resultHistories.value.filter(
+          (history) => history.link !== resultHistory.link,
+        ),
+      ].slice(0, resultHistoryCount)
     }
   }
 

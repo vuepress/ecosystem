@@ -6,10 +6,34 @@ import { getSearchClientConfig } from '../define.js'
 
 const QUERY_HISTORY_STORAGE = 'VUEPRESS_SEARCH_QUERY_HISTORY'
 
+/**
+ * Query history state
+ *
+ * 查询历史状态
+ */
 export interface QueryHistory {
+  /** Whether the query history is enabled / 是否启用查询历史 */
   enabled: boolean
+
+  /** Recorded queries / 已记录的查询 */
   queryHistories: Ref<string[]>
+
+  /**
+   * Add a query to the history
+   *
+   * 添加查询到历史记录
+   *
+   * @param item - Query to add / 要添加的查询
+   */
   addQueryHistory: (item: string) => void
+
+  /**
+   * Remove a query from the history by index
+   *
+   * 根据索引移除查询历史
+   *
+   * @param index - Index to remove / 要移除的索引
+   */
   removeQueryHistory: (index: number) => void
 }
 
@@ -44,6 +68,13 @@ let emptyQueryHistories: Ref<string[]> | undefined
 const getEmptyQueryHistories = (): Ref<string[]> =>
   (emptyQueryHistories ??= ref<string[]>([]))
 
+/**
+ * Get the query history state
+ *
+ * 获取查询历史状态
+ *
+ * @returns Query history state / 查询历史状态
+ */
 export const useQueryHistory = (): QueryHistory => {
   const { queryHistoryCount } = getSearchClientConfig().options
   const enabled = queryHistoryCount > 0
@@ -54,11 +85,9 @@ export const useQueryHistory = (): QueryHistory => {
   const addQueryHistory = (item: string): void => {
     if (enabled) {
       queryHistories.value = [
-        ...new Set([
-          item,
-          ...queryHistories.value.slice(0, queryHistoryCount - 1),
-        ]),
-      ]
+        item,
+        ...queryHistories.value.filter((history) => history !== item),
+      ].slice(0, queryHistoryCount)
     }
   }
 
