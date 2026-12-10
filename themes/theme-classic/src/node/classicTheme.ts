@@ -35,6 +35,37 @@ import {
 const __dirname = import.meta.dirname || getDirname(import.meta.url)
 
 /**
+ * Whether the Git plugin should collect a page data option
+ *
+ * The data is collected only when the root option or any locale enables it,
+ * because a page collects its git data once for all locales. A locale falls
+ * back to the root value, matching the client which resolves the merged theme
+ * locale data with the root data as the fallback.
+ *
+ * 判断是否需要让 Git 插件收集某个页面数据选项
+ *
+ * 只有当根配置或任意语言配置启用该选项时才会收集，因为页面的 Git 数据是所有语言共用的。
+ * 语言配置会回退到根配置，这与客户端使用合并后的主题语言数据、其中根数据作为回退的行为一致。
+ *
+ * @param key - Page data option / 页面数据选项
+ * @param options - Theme locale options / 主题语言配置项
+ * @returns Whether to collect the option / 是否收集该选项
+ */
+const resolveGitDataOption = (
+  key: 'contributors' | 'lastUpdated',
+  options: ClassicThemeLocaleOptions,
+): boolean => {
+  const rootValue = options[key] ?? true
+
+  return (
+    rootValue ||
+    Object.values(options.locales ?? {}).some(
+      (locale) => locale[key] ?? rootValue,
+    )
+  )
+}
+
+/**
  * Create the build template renderer which injects the color mode options
  *
  * The values are baked into the HTML at build time, so the inline script of the
@@ -184,8 +215,11 @@ export const classicTheme = ({
       (themePlugins.git ?? true)
         ? gitPlugin({
             createdTime: false,
-            updatedTime: localeOptions.lastUpdated ?? true,
-            changelog: { repoUrl: localeOptions.repo || '' },
+            updatedTime: resolveGitDataOption('lastUpdated', localeOptions),
+            contributors: resolveGitDataOption('contributors', localeOptions),
+            // the theme renders neither the changelog nor its data, so it is
+            // only collected when the user explicitly enables it
+            changelog: false,
             ...(isPlainObject(themePlugins.git) ? themePlugins.git : {}),
           })
         : [],

@@ -413,12 +413,12 @@ This will be used for generating the _edit this page_ link.
 
 Enable the _last updated timestamp_ or not.
 
-You can override this global option via [lastUpdated](./frontmatter.md#lastupdated) frontmatter in your pages. Notice that if you have already set this option to `false`, this feature will be disabled totally and could not be enabled in locales nor page frontmatter.
+The git data is not collected when this option and every locale disable it. You can override it per locale in [locales](./locale.md) and per page via the [lastUpdated](./frontmatter.md#lastupdated) frontmatter, which cannot re-enable data that is not collected.
 
 @`contributors` type=boolean default=`true`
 
 Enable the _contributors list_ or not.
 
-You can override this global option via [contributors](./frontmatter.md#contributors) frontmatter in your pages. Notice that if you have already set this option to `false`, this feature will be disabled totally and could not be enabled in locales nor page frontmatter.
+The git data is not collected when this option and every locale disable it. You can override it per locale in [locales](./locale.md) and per page via the [contributors](./frontmatter.md#contributors) frontmatter, which cannot re-enable data that is not collected.
 
 ::::
