@@ -16,7 +16,7 @@ import './styles/index.scss'
 
 export const clientConfig: ClientConfig = defineClientConfig({
   enhance({ app }) {
-    if (!hasGlobalComponent('Badge')) app.component('Badge', Badge)
+    if (!hasGlobalComponent('Badge', app)) app.component('Badge', Badge)
   },
 
   setup() {
