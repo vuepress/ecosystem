@@ -30,7 +30,7 @@ withDefaults(defineProps<Props>(), {
     <div class="container">
       <div class="header">
         <div class="love">
-          <span class="vpi-heart icon" />
+          <span class="vpi-heart icon" aria-hidden="true" />
         </div>
         <h2 v-if="message" class="message">{{ message }}</h2>
       </div>

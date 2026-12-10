@@ -65,6 +65,7 @@ defineProps<{
         <p class="link-text-value">
           <bdi>{{ linkText }}</bdi> <span
             class="vpi-arrow-right link-text-icon"
+            aria-hidden="true"
           />
         </p>
       </div>
