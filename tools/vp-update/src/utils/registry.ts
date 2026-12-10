@@ -5,8 +5,6 @@ import process from 'node:process'
 import { getSpawnCommand } from './packageManager.js'
 import type { PackageManager } from './packageManager.js'
 
-const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
-
 // The registry only depends on the package manager and the working directory,
 // so probing it once per run is enough.
 const registryCache = new Map<string, string>()
@@ -130,40 +128,4 @@ export const getRegistry = (
   registryCache.set(cacheKey, registry)
 
   return registry
-}
-
-export const checkTaobaoRegistry = (
-  packageManager: PackageManager,
-  cwd = process.cwd(),
-): void => {
-  const userRegistry = getRegistry(packageManager, cwd)
-
-  if (/https:\/\/registry\.npm\.taobao\.org\/?/u.test(userRegistry)) {
-    console.error(
-      'npm.taobao.org is no longer available, resetting it to npmmirror.com',
-    )
-
-    if (packageManager === 'yarn') {
-      runPackageManager(
-        packageManager,
-        ['config', 'set', 'npmRegistryServer', NPM_MIRROR_REGISTRY],
-        cwd,
-      )
-    } else if (packageManager === 'bun') {
-      runPackageManager(
-        'npm',
-        ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-        cwd,
-      )
-    } else {
-      runPackageManager(
-        packageManager,
-        ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-        cwd,
-      )
-    }
-
-    // The probe is memoized, so the next call has to see the reset registry.
-    registryCache.delete(getCacheKey(packageManager, cwd))
-  }
 }

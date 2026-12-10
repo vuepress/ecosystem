@@ -45,9 +45,14 @@ vi.mock(import('node:child_process'), () => ({
   spawn: spawnMock as unknown as Spawn,
 }))
 
-const { checkTaobaoRegistryMock, getPackageManagerMock } = vi.hoisted(() => ({
-  checkTaobaoRegistryMock: vi.fn<() => void>(),
+const { getPackageManagerMock } = vi.hoisted(() => ({
   getPackageManagerMock: vi.fn<() => PackageManager>(() => 'pnpm'),
+}))
+
+const { getRegistryMock } = vi.hoisted(() => ({
+  getRegistryMock: vi.fn<() => string>(
+    () => 'https://registry.npm.taobao.org/',
+  ),
 }))
 
 vi.mock(import('../src/utils/packageManager.js'), async (importOriginal) => ({
@@ -56,7 +61,7 @@ vi.mock(import('../src/utils/packageManager.js'), async (importOriginal) => ({
 }))
 
 vi.mock(import('../src/utils/registry.js'), () => ({
-  checkTaobaoRegistry: checkTaobaoRegistryMock,
+  getRegistry: getRegistryMock,
 }))
 
 const { updatePackagesMock } = vi.hoisted(() => ({
@@ -118,7 +123,6 @@ describe(updateProject, () => {
     ])
 
     expect(getPackageManagerMock).toHaveBeenCalledWith(dir)
-    expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('pnpm', dir)
     expect(updatePackagesMock).toHaveBeenCalledWith(
       'pnpm',
       { vuepress: '^2.0.0' },
@@ -150,8 +154,21 @@ describe(updateProject, () => {
       ['upgrade'],
       expect.objectContaining({ cwd: dir }),
     )
+  })
 
-    expect(checkTaobaoRegistryMock).toHaveBeenCalledWith('yarn1', dir)
+  it('should not touch the registry of the target project', async () => {
+    const dir = createProject({ vuepress: '^2.0.0' })
+
+    await updateProject(dir)
+
+    // A dead registry mirrors (such as `registry.npm.taobao.org`) must not be
+    // rewritten: only the install and update commands may run.
+    expect(
+      spawnMock.mock.calls.map(([command, args]) => [command, ...args]),
+    ).toStrictEqual([
+      ['pnpm', 'install'],
+      ['pnpm', 'update'],
+    ])
   })
 
   it('should report a missing package manager binary', async () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { checkTaobaoRegistry, getRegistry } from '../src/utils/registry.js'
+import { getRegistry } from '../src/utils/registry.js'
 
 // oxlint-disable typescript/consistent-type-imports -- the callback signatures of the mocked node modules are only available through their module types
 // oxlint-disable vitest/no-hooks -- the env stubs and the probe mock are reset after each test
@@ -16,8 +16,6 @@ vi.mock(import('node:child_process'), () => ({
 }))
 
 const REGISTRY_OUTPUT = 'https://registry.npmjs.org/\n'
-const TAOBAO_REGISTRY_OUTPUT = 'https://registry.npm.taobao.org/\n'
-const NPM_MIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 
 describe(getRegistry, () => {
   afterEach(() => {
@@ -122,91 +120,5 @@ describe(getRegistry, () => {
       'https://registry.npmjs.org/',
     )
     expect(spawnSyncMock).toHaveBeenCalledTimes(2)
-  })
-})
-
-describe(checkTaobaoRegistry, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.clearAllMocks()
-  })
-
-  it('should reset the taobao registry in the given dir', () => {
-    spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
-    })
-
-    checkTaobaoRegistry('pnpm', '/tmp/vp-update-site/taobao/pnpm')
-
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm',
-      ['config', 'get', 'registry'],
-      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/pnpm' }),
-    )
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'pnpm',
-      ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/pnpm' }),
-    )
-  })
-
-  it('should reset the taobao registry with the yarn binary for Yarn Classic', () => {
-    spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
-    })
-
-    checkTaobaoRegistry('yarn1', '/tmp/vp-update-site/taobao/yarn-classic')
-
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'yarn',
-      ['config', 'get', 'registry'],
-      expect.objectContaining({
-        cwd: '/tmp/vp-update-site/taobao/yarn-classic',
-      }),
-    )
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'yarn',
-      ['config', 'set', 'registry', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({
-        cwd: '/tmp/vp-update-site/taobao/yarn-classic',
-      }),
-    )
-  })
-
-  it('should reset npmRegistryServer for Yarn Berry', () => {
-    spawnSyncMock.mockReturnValue({
-      stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
-    })
-
-    checkTaobaoRegistry('yarn', '/tmp/vp-update-site/taobao/yarn-berry')
-
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'yarn',
-      ['config', 'get', 'npmRegistryServer'],
-      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/yarn-berry' }),
-    )
-    expect(spawnSyncMock).toHaveBeenCalledWith(
-      'yarn',
-      ['config', 'set', 'npmRegistryServer', NPM_MIRROR_REGISTRY],
-      expect.objectContaining({ cwd: '/tmp/vp-update-site/taobao/yarn-berry' }),
-    )
-  })
-
-  it('should re-probe the registry after resetting the taobao registry', () => {
-    spawnSyncMock
-      .mockReturnValueOnce({
-        stdout: Buffer.from(TAOBAO_REGISTRY_OUTPUT),
-      })
-      .mockReturnValueOnce({})
-      .mockReturnValueOnce({
-        stdout: Buffer.from(REGISTRY_OUTPUT),
-      })
-
-    checkTaobaoRegistry('pnpm', '/tmp/vp-update-site/taobao-reset')
-
-    expect(getRegistry('pnpm', '/tmp/vp-update-site/taobao-reset')).toBe(
-      'https://registry.npmjs.org/',
-    )
-    expect(spawnSyncMock).toHaveBeenCalledTimes(3)
   })
 })
