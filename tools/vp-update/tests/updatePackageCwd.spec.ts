@@ -69,4 +69,19 @@ describe(updatePackages, () => {
       expect(dependencies[name]).toBe('2.0.0')
     }
   })
+
+  it.each(['@vuepress/client', '@vuepress/shared'])(
+    'should suggest the vuepress subpath of %s',
+    async (dependency) => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      await updatePackages('pnpm', { [dependency]: '^2.0.0' })
+
+      expect(error).toHaveBeenCalledWith(
+        `"${dependency}" is deprecated, please remove it from your dependencies and import from "${dependency.slice(1)}" instead.`,
+      )
+
+      error.mockRestore()
+    },
+  )
 })
