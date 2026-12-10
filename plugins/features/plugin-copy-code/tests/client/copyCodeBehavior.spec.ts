@@ -58,7 +58,7 @@ const mountCopyCode = async (
       // unmount to dispose the window event listeners of the composable
       wrapper.unmount()
       // remove the copied hint so that the tests do not affect each other
-      document.querySelector('#message-container')?.remove()
+      document.querySelector('#vp-message-container')?.remove()
       restore()
       app.cleanup()
     },
@@ -151,7 +151,7 @@ describe('copy code behavior', () => {
 
       expect(copiedTexts).toStrictEqual(['pnpm install'])
       // the hint is disabled, so no message container is created at all
-      expect(document.querySelector('#message-container')).toBeNull()
+      expect(document.querySelector('#vp-message-container')).toBeNull()
     } finally {
       cleanup()
     }
@@ -170,7 +170,7 @@ describe('copy code behavior', () => {
       await flushPromises()
 
       expect(copiedTexts).toStrictEqual(['pnpm install'])
-      expect(document.querySelector('#message-container')).not.toBeNull()
+      expect(document.querySelector('#vp-message-container')).not.toBeNull()
     } finally {
       cleanup()
     }
