@@ -30,15 +30,29 @@ const checkYarnInstalled = (): boolean => {
 
 export type PackageManager = 'npm' | 'pnpm' | 'yarn'
 
-const availablePackageManagers: PackageManager[] = ['npm']
+// Probed on the first prompt and reused afterwards, so a single process only
+// pays for the detection once.
+let availablePackageManagers: PackageManager[] | undefined
 
-if (checkYarnInstalled()) availablePackageManagers.unshift('yarn')
-if (checkPnpmInstalled()) availablePackageManagers.unshift('pnpm')
+const getAvailablePackageManagers = (): PackageManager[] => {
+  if (availablePackageManagers) return availablePackageManagers
+
+  // `npm` ships with Node.js, so it is always offered. It goes last because the
+  // other package managers have to be installed explicitly.
+  const packageManagers: PackageManager[] = ['npm']
+
+  if (checkYarnInstalled()) packageManagers.unshift('yarn')
+  if (checkPnpmInstalled()) packageManagers.unshift('pnpm')
+
+  availablePackageManagers = packageManagers
+
+  return packageManagers
+}
 
 export const getPackageManager = (message: string): Promise<PackageManager> =>
   select<PackageManager>({
     message,
-    choices: availablePackageManagers.map((pm) => ({
+    choices: getAvailablePackageManagers().map((pm) => ({
       name: pm,
       value: pm,
     })),
