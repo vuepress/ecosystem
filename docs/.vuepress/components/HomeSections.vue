@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { RouteLink, useLang } from 'vuepress/client'
+import { RouteLink, useLang, useRouteLocale } from 'vuepress/client'
 
 interface HomeCard {
   title: string
@@ -11,6 +11,18 @@ interface HomeCard {
 
 const lang = useLang()
 const isZh = computed(() => lang.value.startsWith('zh'))
+const routeLocale = useRouteLocale()
+
+/**
+ * Resolve a path against the route locale of the current page
+ *
+ * 基于当前页面的路由语言解析路径
+ *
+ * @param path - Route path starting with `/` / 以 `/` 开头的路由路径
+ * @returns The locale-prefixed route path / 带语言前缀的路由路径
+ */
+const localeLink = (path: string): string =>
+  `${routeLocale.value}${path.replace(/^\//u, '')}`
 
 const themes = computed<HomeCard[]>(() => [
   {
@@ -133,7 +145,7 @@ const categories = computed<HomeCard[]>(() => [
           v-for="card in themes"
           :key="card.link"
           class="vp-home-card"
-          :to="card.link"
+          :to="localeLink(card.link)"
         >
           <VPIcon class="vp-home-card-icon" :icon="card.icon" />
           <h3 class="vp-home-card-title">
@@ -162,7 +174,7 @@ const categories = computed<HomeCard[]>(() => [
           v-for="card in categories"
           :key="card.link"
           class="vp-home-card"
-          :to="card.link"
+          :to="localeLink(card.link)"
         >
           <VPIcon class="vp-home-card-icon" :icon="card.icon" />
           <h3 class="vp-home-card-title">
