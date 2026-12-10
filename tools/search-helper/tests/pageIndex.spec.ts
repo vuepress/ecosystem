@@ -130,6 +130,46 @@ describe(generatePageIndex, () => {
     expect(section?.heading).toBe('foo bar')
   })
 
+  it('should index the content before an excerpt marker without page.data.excerpt', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/excerpt-marker.html',
+      title: 'Excerpt marker',
+      contentRendered:
+        '<p>Content before the marker.</p><!-- more --><h2 id="after">After</h2><p>Content after the marker.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(normalizeIndexIds(generatePageIndex(page, store))).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Excerpt marker',
+        text: ['Content before the marker.'],
+      },
+      { id: '0<nul>#after', heading: 'After' },
+    ])
+  })
+
+  it('should index only the auto-generated excerpt when indexContent is disabled', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/auto-excerpt.html',
+      title: 'Auto excerpt',
+      contentRendered:
+        '<p>Content of the whole page.</p><h2 id="details">Details</h2><p>More content.</p>',
+      data: { excerpt: '<p>Auto-generated excerpt.</p>' },
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(normalizeIndexIds(generatePageIndex(page, store))).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Auto excerpt',
+        text: ['Auto-generated excerpt.'],
+      },
+      { id: '0<nul>#details', heading: 'Details' },
+    ])
+  })
+
   it('should support customFields', () => {
     const store = new PathStore()
 

@@ -73,6 +73,13 @@ const CONTENT_INLINE_TAGS =
 const isExcerptMarker = (node: AnyNode): boolean =>
   node.type === 'comment' && node.data.trim() === 'more'
 
+const hasExcerptMarkerInNodes = (nodes: AnyNode[]): boolean =>
+  nodes.some(
+    (node) =>
+      isExcerptMarker(node) ||
+      (node.type === 'tag' && hasExcerptMarkerInNodes(node.children)),
+  )
+
 const isHeaderAnchor = (node: Element): boolean =>
   node.tagName === 'a' &&
   (node.attribs.class?.split(/\s+/u).includes('header-anchor') ?? false)
@@ -124,7 +131,10 @@ export const generatePageIndex = (
     preserveTags.map((tag) => tag.toLowerCase().replaceAll('-', '')),
   )
   const pageId = store.addPath(page.path).toString() as PageIndexId
-  const hasExcerpt = Boolean(page.data.excerpt)
+
+  // The types are not correct, null is returned if contentRendered is empty
+  const nodes = cheerio.parseHTML(page.contentRendered) ?? []
+  const hasExcerptMarker = hasExcerptMarkerInNodes(nodes)
 
   const pageIndex: PageIndexItem = {
     id: pageId,
@@ -133,7 +143,7 @@ export const generatePageIndex = (
   const results: IndexItem[] = [pageIndex]
 
   // Here are some variables holding the current state of the parser
-  let shouldIndexContent = hasExcerpt || indexContent
+  let shouldIndexContent = hasExcerptMarker || indexContent
   let sectionIndex: PageIndexItem | SectionIndexItem | null = null
   let indexedText = ''
   let foundFirstHeader = false
@@ -199,16 +209,16 @@ export const generatePageIndex = (
           : ' '
     } else if (
       // We are expecting to stop at excerpt marker if content is not indexed
-      hasExcerpt &&
+      hasExcerptMarker &&
       !indexContent &&
       isExcerptMarker(node)
     ) {
+      // The text right before the marker must not be left pending, otherwise it
+      // is never added to the index.
+      addTextToIndex()
       shouldIndexContent = false
     }
   }
-
-  // The types are not correct, null is returned if contentRendered is empty
-  const nodes = cheerio.parseHTML(page.contentRendered) ?? []
 
   // Get custom fields
   const customFields = fromEntries(
@@ -227,6 +237,20 @@ export const generatePageIndex = (
 
   // No content in page and no customFields
   if (nodes.length === 0 && keys(customFields).length === 0) return []
+
+  // An excerpt generated without an explicit marker (e.g. by the blog plugin)
+  // must be indexed instead of the whole page content when content is not
+  // indexed, otherwise `page.data.excerpt` would enable indexing the full page.
+  if (!indexContent && !hasExcerptMarker && page.data.excerpt) {
+    const excerptNodes = cheerio.parseHTML(page.data.excerpt) ?? []
+
+    shouldIndexContent = true
+    excerptNodes.forEach((node) => {
+      render(node)
+    })
+    addTextToIndex()
+    shouldIndexContent = false
+  }
 
   // Walk through nodes and extract indexes
   nodes.forEach((node) => {
