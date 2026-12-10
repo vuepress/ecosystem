@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { TEST_MODULES_KEY } from '../shared/keys.js'
@@ -72,6 +72,10 @@ const createModuleSource = (
  * resolves the module id to that generated file, so the import works in both
  * the `node` and the `happy-dom` environment.
  *
+ * The restore function also restores the generated file: it is rewritten with
+ * the previous exports when the module was already stubbed, and removed
+ * otherwise, so the module is no longer resolvable once it is restored.
+ *
  * Notice that Vite resolves imports when a module is transformed, which happens
  * before the test runs. Therefore the module that imports the stubbed module
  * must be imported dynamically after `stubModule()`, with `vi.resetModules()`
@@ -86,6 +90,8 @@ const createModuleSource = (
  *
  * `stubModule()` 会把给定值注册到 `globalThis`，并写入一个重新导出它们的生成 ESM 模块。本包的 Vite 插件会把该模块
  * id 解析到生成文件，因此在 `node` 与 `happy-dom` 环境下导入都能工作。
+ *
+ * 还原函数同时会还原生成的文件：模块此前已被打桩时会用先前的导出重写该文件，否则将其删除， 因此在还原后该模块不再可被解析。
  *
  * 注意：Vite 在模块被转换时解析导入，而这发生在测试运行之前。因此导入被打桩模块的模块，必须在 `stubModule()`
  * 之后动态导入，若它可能已被缓存还需配合 `vi.resetModules()`。
@@ -127,8 +133,13 @@ export const stubModule = (
   registry[id] = moduleExports
 
   return () => {
-    if (previous.existed) registry[id] = previous.value
-    else Reflect.deleteProperty(registry, id)
+    if (previous.existed) {
+      registry[id] = previous.value
+      writeFileSync(filePath, createModuleSource(id, previous.value))
+    } else {
+      Reflect.deleteProperty(registry, id)
+      rmSync(filePath, { force: true })
+    }
   }
 }
 

@@ -148,11 +148,11 @@ restoreReveal()
 
 `stubTempModule(name, ...)` is a shortcut for `stubModule('@temp/<name>/index.js', ...)`. Any module id can be stubbed, including a sub-path alias that only exists at build time, such as `@vuepress/plugin-comment/service` of `@vuepress/plugin-comment`.
 
-The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them.
+The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them. The returned restore function rewrites the generated file with the previous exports, or removes it when the module had no previous stub, so a restored module is no longer resolvable.
 
 ::: warning
 
-Vite resolves imports when a module is transformed, which happens before the test runs. The module that imports the stubbed module must therefore be imported dynamically after `stubModule()`, with `vi.resetModules()` when it may already be cached. A statically imported module cannot be stubbed.
+Vite resolves imports when a module is transformed, which happens before the test runs. The module that imports the stubbed module must therefore be imported dynamically after `stubModule()`, with `vi.resetModules()` when it may already be cached. A statically imported module cannot be stubbed. Parallel test files share the generated directory, so do not stub and restore the same module id in more than one test file: a restore removes the file for every worker.
 
 :::
 

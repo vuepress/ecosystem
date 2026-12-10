@@ -1,5 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs'
+
 import { describe, expect, it, vi } from 'vitest'
 
+import { getTestModuleFilePath } from '../../src/node/moduleDir.js'
 import {
   getStubbedModules,
   stubModule,
@@ -57,14 +60,62 @@ describe(stubModule, () => {
     expect(registry[INTERNAL_ID]).toBeUndefined()
   })
 
-  it('should fail with a clear message when the module is not stubbed', async () => {
+  it('should remove the generated file when a new module is restored', async () => {
+    const filePath = getTestModuleFilePath(INTERNAL_ID)
     const restore = stubModule(INTERNAL_ID, { fixtureValue: 'internal-value' })
+
+    expect(existsSync(filePath)).toBe(true)
 
     restore()
 
+    expect(existsSync(filePath)).toBe(false)
+
+    // the module cannot be imported again, as its generated file is gone
     await expect(loadConsumer()).rejects.toThrow(
-      /The module "@internal\/test-utils-fixture" is imported but has not been stubbed/u,
+      /Failed to resolve|Cannot find module|has not been stubbed/u,
     )
+  })
+
+  it('should rewrite the generated file when a previous stub is restored', () => {
+    const filePath = getTestModuleFilePath(INTERNAL_ID)
+    const restoreFirst = stubModule(INTERNAL_ID, { fixtureValue: 'first' })
+    const restoreSecond = stubModule(INTERNAL_ID, {
+      extraFixtureValue: 'second',
+      fixtureValue: 'second',
+    })
+
+    expect(readFileSync(filePath, 'utf8')).toContain('extraFixtureValue')
+
+    restoreSecond()
+
+    expect(readFileSync(filePath, 'utf8')).not.toContain('extraFixtureValue')
+
+    restoreFirst()
+
+    expect(existsSync(filePath)).toBe(false)
+  })
+
+  it('should fail with a clear message when the module is not stubbed', async () => {
+    const restoreInternal = stubModule(INTERNAL_ID, {
+      fixtureValue: 'internal-value',
+    })
+    const restoreTemp = stubTempModule('test-utils-fixture', {
+      default: 'temp-default',
+      fixtureNamed: () => 'temp-named',
+    })
+
+    // Keep the generated file but drop the stub, which simulates a module that
+    // is imported without being stubbed.
+    Reflect.deleteProperty(getStubbedModules(), INTERNAL_ID)
+
+    try {
+      await expect(loadConsumer()).rejects.toThrow(
+        /The module "@internal\/test-utils-fixture" is imported but has not been stubbed/u,
+      )
+    } finally {
+      restoreInternal()
+      restoreTemp()
+    }
   })
 
   it('should reject an export name that is not an identifier', () => {
