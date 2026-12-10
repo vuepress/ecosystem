@@ -43,14 +43,14 @@ export const LoadingIcon: FunctionalComponent<LoadingIconProps> = ({
 
   const icon = h('span', {
     style: `\
---loading-icon: url("${encodeSVG(LOADING_ICON)}");\
+--icon: url("${encodeSVG(LOADING_ICON)}");\
 --icon-size: ${getLength(size)};\
 display: inline-block;\
 width: var(--icon-size);\
 height: var(--icon-size);\
 background-color: currentcolor;\
--webkit-mask-image: var(--loading-icon);\
-mask-image: var(--loading-icon)\
+-webkit-mask-image: var(--icon);\
+mask-image: var(--icon)\
 `,
   })
 

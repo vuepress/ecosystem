@@ -35,7 +35,7 @@ describe('audio player', () => {
     expect(html).toContain('class="vp-audio-player"')
     // Video.js requires a DOM, so the media element is rendered after mounting
     expect(html).not.toContain('<audio-player')
-    expect(html).toContain('--loading-icon')
+    expect(html).toContain('--icon:')
   })
 })
 
@@ -46,7 +46,7 @@ describe('pdf viewer', () => {
     expect(html).toContain('class="vp-pdf-viewer"')
     // EmbedPDF relies on Canvas and WASM, so it is loaded after mounting
     expect(html).not.toContain('src="/files/a.pdf"')
-    expect(html).toContain('--loading-icon')
+    expect(html).toContain('--icon:')
   })
 })
 
@@ -57,6 +57,6 @@ describe('vimeo player', () => {
     expect(html).toContain('class="vp-vimeo-player"')
     // Video.js requires a DOM, so the media element is rendered after mounting
     expect(html).not.toContain('<video-player')
-    expect(html).toContain('--loading-icon')
+    expect(html).toContain('--icon:')
   })
 })
