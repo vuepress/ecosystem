@@ -44,4 +44,29 @@ describe(updatePackages, () => {
       process.cwd(),
     )
   })
+
+  it('should update every official tool package from the next tag', async () => {
+    const dependencies = Object.fromEntries(
+      [
+        '@vuepress/helper',
+        '@vuepress/highlighter-helper',
+        '@vuepress/search-helper',
+        '@vuepress/shiki-twoslash',
+        '@vuepress/test-utils',
+        '@vuepress/theme-helper',
+      ].map((name) => [name, '^2.0.0-rc.1']),
+    )
+
+    await updatePackages('pnpm', dependencies, TARGET_DIR)
+
+    for (const name of Object.keys(dependencies)) {
+      expect(getVersionMock).toHaveBeenCalledWith(
+        'pnpm',
+        name,
+        'next',
+        TARGET_DIR,
+      )
+      expect(dependencies[name]).toBe('2.0.0')
+    }
+  })
 })

@@ -18,6 +18,12 @@ export const OFFICIAL_PACKAGES = [
   '@vuepress/bundler-rspack',
   '@vuepress/bundler-vite',
   '@vuepress/bundler-webpack',
+  '@vuepress/helper',
+  '@vuepress/highlighter-helper',
+  '@vuepress/search-helper',
+  '@vuepress/shiki-twoslash',
+  '@vuepress/test-utils',
+  '@vuepress/theme-helper',
   'vuepress',
 ]
 

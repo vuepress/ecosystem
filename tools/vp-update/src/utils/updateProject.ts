@@ -9,7 +9,6 @@ import {
   getUpdateArgs,
 } from './packageManager.js'
 import type { PackageManager } from './packageManager.js'
-import { checkTaobaoRegistry } from './registry.js'
 import { updatePackages } from './updatePackage.js'
 
 const runCommand = (
@@ -84,8 +83,6 @@ export const updateProject = async (targetDir = ''): Promise<void> => {
   }
 
   const packageManager = getPackageManager(dir)
-
-  checkTaobaoRegistry(packageManager, dir)
 
   const content = await readFile(packageJSON, 'utf-8')
 
