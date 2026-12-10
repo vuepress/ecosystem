@@ -31,9 +31,9 @@ export const updatePackages = async (
 
       if (DEPRECATED_PACKAGES.includes(dependency)) {
         console.error(
-          `"${dependency}"is deprecated, please remove it from your dependencies and import "${dependency.slice(
+          `"${dependency}" is deprecated, please remove it from your dependencies and import from "${dependency.slice(
             1,
-          )}" directly.`,
+          )}" instead.`,
         )
 
         dependencies[dependency] = `^${await getVersion(
