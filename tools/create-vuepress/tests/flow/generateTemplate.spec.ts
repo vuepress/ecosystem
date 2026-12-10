@@ -438,31 +438,49 @@ describe(generateTemplate, () => {
 })
 
 describe(getWorkflowContent, () => {
-  it('should enable Corepack before setting up Node.js for yarn', () => {
-    const workflow = getWorkflowContent('yarn', 'en')
+  it('should install Yarn before setting up Node.js', () => {
+    const workflow = getWorkflowContent('yarn', 'en', '1.22.22')
 
     expect(workflow).toContain(
-      '      - name: Enable Corepack\n' +
-        '        run: corepack enable\n\n' +
+      '      - name: Install Yarn\n' +
+        '        run: npm install -g yarn@1.22.22\n\n' +
         '      - name: Setup Node.js',
     )
     expect(workflow).toContain('cache: yarn')
     expect(workflow).toContain('yarn install --frozen-lockfile')
     // `setup-node` resolves the Yarn cache from the binary on PATH, so the
-    // pinned Yarn version has to be active before the cache is computed.
-    expect(workflow.indexOf('corepack enable')).toBeLessThan(
+    // pinned Yarn version has to be installed before the cache is computed.
+    expect(workflow.indexOf('npm install -g yarn@1.22.22')).toBeLessThan(
       workflow.indexOf('cache: yarn'),
     )
   })
 
-  it('should not enable Corepack for npm and pnpm', () => {
+  it('should install Yarn Berry from its CLI package', () => {
+    const workflow = getWorkflowContent('yarn', 'en', '4.5.0')
+
+    // `yarn` on npm only ships Yarn Classic, so Yarn Berry comes from
+    // `@yarnpkg/cli-dist`
+    expect(workflow).toContain('npm install -g @yarnpkg/cli-dist@4.5.0')
+    expect(workflow).not.toContain('npm install -g yarn@4')
+    expect(workflow).toContain('cache: yarn')
+  })
+
+  it('should install Yarn Classic when the pinned version is unknown', () => {
+    expect(getWorkflowContent('yarn', 'en')).toContain('npm install -g yarn@1')
+  })
+
+  it('should not use Corepack for any package manager', () => {
     const npmWorkflow = getWorkflowContent('npm', 'en')
 
     expect(npmWorkflow).toContain('cache: npm')
-    expect(npmWorkflow).not.toContain('corepack enable')
+    expect(npmWorkflow).not.toContain('npm install -g yarn')
+    expect(npmWorkflow).not.toContain('corepack')
 
     // `pnpm/setup` installs the runtime itself, so there is no `setup-node`
     // step to cache for
-    expect(getWorkflowContent('pnpm', 'en')).not.toContain('corepack enable')
+    expect(getWorkflowContent('pnpm', 'en')).not.toContain('corepack')
+    expect(getWorkflowContent('yarn', 'en', '1.22.22')).not.toContain(
+      'corepack',
+    )
   })
 })

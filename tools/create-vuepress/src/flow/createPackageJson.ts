@@ -77,12 +77,19 @@ export const createPackageJson = async ({
     default: 'MIT',
   })
 
+  // npm is bundled with Node.js, so do not replace it
+  const localVersion =
+    packageManager === 'npm' ? '' : getLocalVersion(packageManager, targetDir)
+
   const packageContent = {
     name,
     description,
     version,
     license,
     type: 'module',
+    ...(localVersion
+      ? { packageManager: `${packageManager}@${localVersion}` }
+      : {}),
     scripts: {
       'docs:build': `vuepress build docs`,
       'docs:clean-dev': `vuepress dev docs --clean-cache`,
@@ -108,35 +115,14 @@ export const createPackageJson = async ({
     },
   }
 
+  // The `packageManager` field is written directly, because asking a package
+  // manager to pin itself also installs the dependencies before the registry
+  // and the workspace config are ready.
   writeFileSync(
     packageJsonPath,
     `${JSON.stringify(packageContent, null, 2)}\n`,
     'utf-8',
   )
-
-  // npm is bundled with Node.js, so do not replace it
-  if (packageManager !== 'npm') {
-    const localVersion = getLocalVersion(packageManager, targetDir)
-
-    if (localVersion) {
-      try {
-        execSync(`corepack use ${packageManager}@${localVersion}`, {
-          cwd: targetDir,
-          stdio: 'ignore',
-        })
-      } catch {
-        // Corepack is no longer bundled with Node.js 25+,
-        // so pin the version through the `packageManager` field ourselves
-        writeFileSync(
-          packageJsonPath,
-          `${JSON.stringify({ ...packageContent, packageManager: `${packageManager}@${localVersion}` }, null, 2)}\n`,
-          'utf-8',
-        )
-
-        console.warn(locale.hint.corepack(packageManager))
-      }
-    }
-  }
 
   if (packageManager === 'pnpm' && bundler === 'webpack') {
     writeFileSync(
