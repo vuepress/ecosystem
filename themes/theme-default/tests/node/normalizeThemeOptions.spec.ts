@@ -241,6 +241,22 @@ describe(normalizeThemeConfig, () => {
       expect(normalize({ editLink: true }).editLink).toBeUndefined()
     })
 
+    it('should inherit the edit link pattern of the root config in a locale', () => {
+      const config = normalize({
+        editLink: {
+          pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+        },
+        locales: {
+          '/ja/': { editLinkText: 'GitHub で編集する' },
+        },
+      })
+
+      expect(config.locales?.['/ja/']?.editLink).toStrictEqual({
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+        text: 'GitHub で編集する',
+      })
+    })
+
     it('should expand the classic edit link pattern at build time', () => {
       const { editLink } = normalize({
         docsBranch: 'master',

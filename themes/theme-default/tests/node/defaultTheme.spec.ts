@@ -1,5 +1,14 @@
 // oxlint-disable typescript/no-deprecated -- the classic theme syntax is asserted here
-import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { createTestApp, createTestPage } from '@vuepress/test-utils'
@@ -19,6 +28,30 @@ import type { ThemeOptions } from '../../src/node/defaultTheme.js'
 const createTheme = (
   options?: Parameters<typeof defaultTheme>[0],
 ): ThemeObject => defaultTheme(options)
+
+const hasGit = (): boolean => {
+  try {
+    execFileSync('git', ['--version'], { stdio: 'ignore' })
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+const runGit = (cwd: string, args: string[]): void => {
+  execFileSync('git', args, {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+    },
+    stdio: 'ignore',
+  })
+}
 
 describe(defaultTheme, () => {
   it('should create the theme with expected metadata', () => {
@@ -282,6 +315,176 @@ describe(defaultTheme, () => {
       pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/zh/:path',
     })
   })
+
+  it('should not override a disabled edit link of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: false,
+      locales: {
+        '/ja/': { editLinkText: 'GitHub で編集する', label: '日本語' },
+        '/zh/': { label: '简体中文' },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    // undefined and false are both effective when the client shallow merges
+    // the locale config over the root config
+    expect(themeData.locales['/zh/']?.editLink).toBeUndefined()
+    expect(themeData.locales['/ja/']?.editLink).toBe(false)
+  })
+
+  it('should keep an edit link that a locale explicitly configures', () => {
+    const localeEditLink = {
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/ja/:path',
+    }
+    const themeData = resolveThemeData({
+      editLink: false,
+      locales: {
+        '/ja/': { editLink: localeEditLink, label: '日本語' },
+      },
+    }) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual(localeEditLink)
+  })
+
+  it('should inherit the edit link pattern of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      },
+      locales: {
+        '/ja/': { editLinkText: 'GitHub で編集する', label: '日本語' },
+      },
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      text: 'GitHub で編集する',
+    })
+  })
+
+  it('should prefer the edit link pattern that a locale builds from its own repository', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      },
+      locales: {
+        '/ja/': { docsRepo: 'vuepress/ecosystem-ja', editLinkText: '編集する' },
+      },
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem-ja/edit/main/:path',
+      text: '編集する',
+    })
+  })
+
+  it('should not duplicate the edit link of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      },
+      locales: {
+        '/zh/': { label: '简体中文' },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as unknown as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/zh/']).not.toHaveProperty('editLink')
+  })
+
+  it('should not collect the contributors when the root config disables them', async () => {
+    const theme = createTheme({
+      contributors: false,
+      locales: { '/zh/': { label: '简体中文' } },
+    })
+    const app = await createTestApp({ theme })
+    const gitPluginObject = app.pluginApi.plugins.find(
+      (plugin) => plugin.name === '@vuepress/plugin-git',
+    )
+    const define = gitPluginObject?.define as
+      | { __GIT_CONTRIBUTORS__?: boolean }
+      | undefined
+
+    expect(define?.__GIT_CONTRIBUTORS__).toBe(false)
+  })
+
+  it('should collect the contributors when a locale enables them', async () => {
+    const theme = createTheme({
+      contributors: false,
+      locales: { '/zh/': { contributors: true } },
+    })
+    const app = await createTestApp({ theme })
+    const gitPluginObject = app.pluginApi.plugins.find(
+      (plugin) => plugin.name === '@vuepress/plugin-git',
+    )
+    const define = gitPluginObject?.define as
+      | { __GIT_CONTRIBUTORS__?: boolean }
+      | undefined
+
+    expect(define?.__GIT_CONTRIBUTORS__).toBe(true)
+  })
+
+  it.skipIf(!hasGit())(
+    'should collect the last updated time when a locale enables it',
+    async () => {
+      const source = realpathSync(
+        mkdtempSync(path.join(tmpdir(), 'vp-theme-default-git-')),
+      )
+
+      try {
+        mkdirSync(path.join(source, 'zh'), { recursive: true })
+        writeFileSync(path.join(source, 'README.md'), '# Home')
+        writeFileSync(path.join(source, 'zh', 'README.md'), '# 首页')
+
+        /* The theme applies the Git plugin when the app is created, so the
+         * commits must exist before creating the app. */
+        runGit(source, ['init', '-q'])
+        runGit(source, ['add', '.'])
+        runGit(source, ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'init'])
+
+        const theme = createTheme({
+          contributors: true,
+          lastUpdated: false,
+          locales: { '/zh/': { lastUpdated: true } },
+        })
+        const app = await createTestApp({
+          init: false,
+          locales: { '/': { lang: 'en-US' }, '/zh/': { lang: 'zh-CN' } },
+          source,
+          theme,
+        })
+
+        await app.init()
+
+        const zhPage = app.pages.find(
+          ({ path: pagePath }) => pagePath === '/zh/',
+        )
+
+        // The Git plugin collects the timestamp globally, while the locale data
+        // decides whether it is displayed.
+        expect(
+          (zhPage?.data.git as { updatedTime?: number } | undefined)
+            ?.updatedTime,
+        ).toBeTypeOf('number')
+        expect(
+          (zhPage?.data.git as { contributors?: { name?: string }[] })
+            ?.contributors,
+        ).toStrictEqual([expect.objectContaining({ name: 'Test' })])
+      } finally {
+        rmSync(source, { force: true, recursive: true })
+      }
+    },
+  )
 
   it('should keep the function values of the theme config', () => {
     const link = (page: { path: string }): string => page.path

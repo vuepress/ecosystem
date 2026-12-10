@@ -225,7 +225,21 @@ export const resolveHintLocales = (
 const resolveContributors = (themeData: ThemeConfig): boolean =>
   themeData.contributors !== false ||
   Object.values(themeData.locales ?? {}).some(
-    (locale) => locale.contributors !== false,
+    (locale) => (locale.contributors ?? themeData.contributors) !== false,
+  )
+
+/**
+ * Whether the Git plugin should collect the last updated time
+ *
+ * 判断是否需要让 Git 插件收集最后更新时间
+ *
+ * @param themeData - The theme data / 主题数据
+ * @returns Whether to collect the last updated time / 是否收集最后更新时间
+ */
+const shouldCollectLastUpdated = (themeData: ThemeConfig): boolean =>
+  (themeData.lastUpdated ?? true) !== false ||
+  Object.values(themeData.locales ?? {}).some(
+    (locale) => (locale.lastUpdated ?? themeData.lastUpdated ?? true) !== false,
   )
 
 /**
@@ -473,10 +487,7 @@ const resolveThemePlugins = (
     : [
         gitPlugin({
           createdTime: false,
-          updatedTime:
-            typeof themeData.lastUpdated === 'object'
-              ? true
-              : (themeData.lastUpdated ?? true),
+          updatedTime: shouldCollectLastUpdated(themeData),
           contributors: resolveContributors(themeData),
           changelog: false,
           ...(typeof plugins.git === 'object' ? plugins.git : {}),
