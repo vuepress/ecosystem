@@ -62,10 +62,8 @@ export const resolveTwoslashCompilerOptions = async (
 export const createTwoslashTransformer = async (
   options: ShikiTwoslashOptions = {},
 ): Promise<ShikiTransformer> => {
-  // oxlint-disable-next-line no-multi-assign
-  const explicitTrigger = (options.explicitTrigger ??= true)
-  // oxlint-disable-next-line no-multi-assign
-  const _twoslashOptions = (options.twoslashOptions ??= {})
+  const explicitTrigger = options.explicitTrigger ?? true
+  const _twoslashOptions = options.twoslashOptions ?? {}
 
   const { compilerOptions = {} } = _twoslashOptions
 
@@ -133,25 +131,28 @@ export const createTwoslashTransformer = async (
     twoslashOptions,
   })
 
-  const triggerRegExp =
-    explicitTrigger instanceof RegExp ? explicitTrigger : /\btwoslash\b/u
-
   return {
     name: 'vuepress:twoslash',
 
     ...twoslashTransformer,
 
     preprocess(code, preprocessOptions): string | void {
-      const { transformers } = preprocessOptions
+      // Twoslash decides whether the block is handled based on the language,
+      // the trigger and the transformer options, and sets `this.meta.twoslash`
+      // only for blocks it actually processes. The check must happen after the
+      // hook runs, otherwise plain or unsupported-language blocks would lose
+      // `v-pre` and `cleanup` without being rendered by twoslash.
+      const result = twoslashTransformer.preprocess!.call(
+        this,
+        code,
+        preprocessOptions,
+      )
 
-      // Only the blocks rendered by twoslash keep their `tabindex`, plain code
-      // blocks must still be cleaned up. The trigger check mirrors the v-pre
-      // one, so a block without the trigger marker is left untouched.
-      if (
-        transformers &&
-        (!explicitTrigger ||
-          preprocessOptions.meta?.__raw?.match(triggerRegExp))
-      ) {
+      if (this.meta.twoslash && preprocessOptions.transformers) {
+        const { transformers } = preprocessOptions
+
+        // Only the blocks rendered by twoslash keep their `tabindex`, plain code
+        // blocks must still be cleaned up.
         const cleanupIndex = transformers.findIndex(
           ({ name }) => name === 'vuepress:cleanup',
         )
@@ -166,7 +167,7 @@ export const createTwoslashTransformer = async (
         if (vPreIndex !== -1) transformers.splice(vPreIndex, 1)
       }
 
-      return twoslashTransformer.preprocess!.call(this, code, preprocessOptions)
+      return result
     },
 
     postprocess(html): string {
