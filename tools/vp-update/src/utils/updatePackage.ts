@@ -46,6 +46,10 @@ export const updatePackages = async (
         return
       }
 
+      // Official packages track the `next` tag and are pinned exactly: they are
+      // released in coordinated batches, and a range could float to a version
+      // the project is not tested against. `next` resolves to the newer of
+      // `next` and `latest`, so a stable release is never downgraded.
       if (
         OFFICIAL_PACKAGES.includes(dependency) ||
         OFFICIAL_PLUGINS_AND_THEMES_REGEXP.test(dependency)

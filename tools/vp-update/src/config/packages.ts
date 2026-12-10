@@ -14,6 +14,18 @@ export const VUE_RELATED_PACKAGES = [
   'vue-router',
 ]
 
+/**
+ * Official packages that are updated from the `next` tag and pinned to the
+ * exact version. The core `vuepress` package, the bundlers, and the tooling
+ * packages that do not match the plugin/theme prefix below are listed
+ * explicitly. The prefix covers every plugin and theme; it also matches the
+ * tooling package `@vuepress/theme-helper`, so that package is not listed
+ * here.
+ *
+ * 从 `next` tag 更新并固定为精确版本的官方包。核心 `vuepress`
+ * 包、打包器，以及不匹配下面插件/主题前缀的工具包在此单独列出；该前缀覆盖所有插件与主题，同时也会匹配工具包
+ * `@vuepress/theme-helper`，因此后者不需要列在这里。
+ */
 export const OFFICIAL_PACKAGES = [
   '@vuepress/bundler-rspack',
   '@vuepress/bundler-vite',
@@ -23,7 +35,6 @@ export const OFFICIAL_PACKAGES = [
   '@vuepress/search-helper',
   '@vuepress/shiki-twoslash',
   '@vuepress/test-utils',
-  '@vuepress/theme-helper',
   'vuepress',
 ]
 
