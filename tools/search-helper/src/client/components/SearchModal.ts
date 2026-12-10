@@ -40,17 +40,24 @@ import { SearchLoading } from './SearchLoading.js'
 
 import '../styles/search-modal.scss'
 
+const SearchResultLoading = defineComponent({
+  name: 'SearchResultLoading',
+
+  setup() {
+    const localeConfig = useLocale(getSearchClientConfig().locales)
+
+    return (): VNode =>
+      h(SearchLoading, {
+        class: 'vp-search-result-wrapper',
+        hint: localeConfig.value.loading,
+      })
+  },
+})
+
 const SearchResult = defineAsyncComponent({
   loader: () =>
     import(/* webpackChunkName: "vp-search-result" */ './SearchResult.js'),
-  loadingComponent: () => {
-    const localeConfig = useLocale(getSearchClientConfig().locales)
-
-    return h(SearchLoading, {
-      class: 'vp-search-result-wrapper',
-      hint: localeConfig.value.loading,
-    })
-  },
+  loadingComponent: SearchResultLoading,
 })
 
 const SUGGESTIONS_KEYCODE = new Set([
@@ -103,6 +110,8 @@ export default defineComponent({
     useEventListener(
       'keydown',
       (event: KeyboardEvent) => {
+        if (!isActive.value) return
+
         // handle suggestion keys
         if (hasSuggestions.value) {
           if (event.key === 'ArrowUp') activePreviousSuggestion()
@@ -123,19 +132,34 @@ export default defineComponent({
       showSuggestion.value = false
     })
 
-    watchImmediate(
-      input,
-      useDebounceFn(
-        async () => {
-          const result = await (
-            searchOptions.value.querySplitter ?? defaultQuerySplitter
-          )(input.value, lang.value)
+    let splitRunId = 0
 
+    const updateQueries = useDebounceFn(
+      async (value: string): Promise<void> => {
+        splitRunId += 1
+        const currentRunId = splitRunId
+        const result = await (
+          searchOptions.value.querySplitter ?? defaultQuerySplitter
+        )(value, lang.value)
+
+        if (currentRunId === splitRunId && value === input.value)
           queries.value = result.filter((item) => item.length)
-        },
-        Math.min(options.searchDelay, options.suggestDelay),
-      ),
+      },
+      enabledSuggestions
+        ? Math.min(options.searchDelay, options.suggestDelay)
+        : options.searchDelay,
     )
+
+    watchImmediate(input, (value) => {
+      if (!value) {
+        splitRunId += 1
+        updateQueries.cancel()
+        queries.value = []
+        return
+      }
+
+      void updateQueries(value)
+    })
 
     onMounted(() => {
       body.value = document.body
@@ -173,6 +197,8 @@ export default defineComponent({
     })
 
     onUnmounted(() => {
+      splitRunId += 1
+      updateQueries.cancel()
       isLocked.value = false
       // No search can reuse the worker after the modal is unmounted
       scheduleWorkerIdleTermination(options.workerIdleTimeout)
