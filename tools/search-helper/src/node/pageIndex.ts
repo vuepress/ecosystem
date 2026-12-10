@@ -41,7 +41,7 @@ export interface GeneratePageIndexOptions {
 }
 
 /** H1 is removed because it's the title of the page. */
-const HEADING_TAGS = 'h2,h3,h4,h5,h6'.split(',')
+const HEADING_TAGS = new Set('h2,h3,h4,h5,h6'.split(','))
 
 /**
  * Tags that separate words without containing text, so the words on both sides
@@ -53,10 +53,11 @@ const WORD_SEPARATOR_TAGS = new Set(['br', 'hr'])
  * Not all the block tags are included, because some of them shall not be
  * indexed
  */
-const CONTENT_BLOCK_TAGS =
+const CONTENT_BLOCK_TAGS = new Set(
   'header,nav,section,div,dd,dl,dt,figcaption,figure,picture,hr,li,main,ol,p,ul,caption,table,thead,tbody,tfoot,th,tr,td,datalist,fieldset,form,legend,optgroup,option,select,details,dialog,menu,menuitem,summary,blockquote,pre'.split(
     ',',
-  )
+  ),
+)
 
 /**
  * Not all the inline tags are included, because some of them shall not be
@@ -65,10 +66,11 @@ const CONTENT_BLOCK_TAGS =
  * Routelink and routerlink are added to the list, because they are link
  * components
  */
-const CONTENT_INLINE_TAGS =
+const CONTENT_INLINE_TAGS = new Set(
   'routelink,routerlink,a,b,abbr,bdi,bdo,cite,code,dfn,em,i,kbd,mark,q,rp,rt,ruby,s,samp,small,span,strong,sub,sup,time,u,var,wbr,del,ins,button,label,legend,meter,optgroup,option,output,progress,select'.split(
     ',',
-  )
+  ),
+)
 
 const isExcerptMarker = (node: AnyNode): boolean =>
   node.type === 'comment' && node.data.trim() === 'more'
@@ -163,7 +165,7 @@ export const generatePageIndex = (
 
   const render = (node: AnyNode, preserveSpace = false): void => {
     if (node.type === 'tag') {
-      if (HEADING_TAGS.includes(node.name)) {
+      if (HEADING_TAGS.has(node.name)) {
         const { id } = node.attribs
         const header = renderHeader(node)
 
@@ -181,7 +183,7 @@ export const generatePageIndex = (
         } else if (header) {
           ;((sectionIndex ?? pageIndex).text ??= []).push(header)
         }
-      } else if (CONTENT_BLOCK_TAGS.includes(node.name)) {
+      } else if (CONTENT_BLOCK_TAGS.has(node.name)) {
         addTextToIndex()
         node.childNodes.forEach((item) => {
           render(item, preserveSpace || node.name === 'pre')
@@ -192,7 +194,7 @@ export const generatePageIndex = (
         node.childNodes.forEach((item) => {
           render(item, preserveSpace)
         })
-      } else if (CONTENT_INLINE_TAGS.includes(node.name)) {
+      } else if (CONTENT_INLINE_TAGS.has(node.name)) {
         node.childNodes.forEach((item) => {
           render(item, preserveSpace)
         })

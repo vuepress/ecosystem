@@ -170,6 +170,31 @@ describe(generatePageIndex, () => {
     ])
   })
 
+  it('should index the tags of every tag table', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/tag-tables.html',
+      title: 'Tag tables',
+      contentRendered:
+        '<h3 id="h3-heading">H3 heading</h3><ul><li>List item with <strong>inline</strong> and <code>code</code></li></ul><blockquote><p>Quote in a block</p></blockquote>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(
+      normalizeIndexIds(generatePageIndex(page, store, { indexContent: true })),
+    ).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Tag tables',
+      },
+      {
+        id: '0<nul>#h3-heading',
+        heading: 'H3 heading',
+        text: ['List item with inline and code', 'Quote in a block'],
+      },
+    ])
+  })
+
   it('should support customFields', () => {
     const store = new PathStore()
 
