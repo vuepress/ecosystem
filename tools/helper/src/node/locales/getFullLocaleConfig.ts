@@ -72,7 +72,7 @@ export const getLocaleData = <Locale extends LocaleDataValue>(
 
     if (shortLocaleData) return shortLocaleData[1]
   }
-  ;(logger ?? console).warn(`${lang} is missing it's i18n config`)
+  ;(logger ?? console).warn(`${lang} is missing its i18n config`)
 
   return (
     // en-US

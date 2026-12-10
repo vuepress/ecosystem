@@ -20,7 +20,7 @@ export class Logger {
 
   private init(text: string): Ora {
     return ora({
-      prefixText: colors.blue(`${this.name}: `) || '',
+      prefixText: this.name ? colors.blue(`${this.name}: `) : '',
       text,
     })
   }
