@@ -1,6 +1,11 @@
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 
+/**
+ * A cyclic cursor over an array
+ *
+ * 数组上的循环游标
+ */
 export interface ArrayCycle<T> {
   index: Ref<number>
   item: Ref<T>
@@ -8,6 +13,17 @@ export interface ArrayCycle<T> {
   next: () => void
 }
 
+/**
+ * Create a cyclic cursor over an array
+ *
+ * 在数组上创建循环游标
+ *
+ * @default false
+ * @param target - Array to iterate / 要遍历的数组
+ * @param preserveIndexWhenChange - Whether to keep the current index when the
+ *   array changes / 数组变化时是否保留当前索引
+ * @returns The cyclic cursor / 循环游标
+ */
 export const useArrayCycle = <T>(
   target: Ref<T[]>,
   preserveIndexWhenChange = false,
