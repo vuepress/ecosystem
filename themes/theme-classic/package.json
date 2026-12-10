@@ -27,7 +27,7 @@
   "sideEffects": [
     "./dist/client/components/**/*.vue",
     "./dist/client/layouts/*.vue",
-    "./dist/client/styles/*.scss"
+    "./dist/client/styles/**/*.scss"
   ],
   "main": "./dist/node/index.js",
   "types": "./dist/node/index.d.ts",
