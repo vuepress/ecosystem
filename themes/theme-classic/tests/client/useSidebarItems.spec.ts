@@ -42,6 +42,22 @@ describe(resolveMultiSidebarItems, () => {
     expect(items[0]).toMatchObject({ link: '/guide/100%/' })
   })
 
+  it('should match the sidebar config of a key without a leading slash', () => {
+    const sidebar: SidebarObjectOptions = {
+      'guide/': ['foo.md'],
+    }
+
+    const items = resolveMultiSidebarItems(
+      sidebar,
+      createPage('/guide/foo.html'),
+      headers,
+      '/guide/foo.html',
+    )
+
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ link: '/guide/foo.html' })
+  })
+
   it('should keep the raw path when no sidebar config matches', () => {
     const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
