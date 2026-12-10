@@ -171,7 +171,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-helper 读取的主题配置由 `EditLinkThemeData` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。只支持模式形式的主题可以直接把模式传给 `resolveEditLinkUrl`。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
+helper 读取的主题配置由 `EditLinkThemeData` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。自定义的 `editLinkPattern` 会直接使用，因此无需设置仓库；未设置时会根据 `repo` / `docsRepo` 推导链接。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
 
 ### 扩展页面数据 {#extending-the-page-data}
 

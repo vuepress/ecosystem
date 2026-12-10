@@ -173,7 +173,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-The theme options the helper reads are typed by `EditLinkThemeData`, and the page frontmatter can override `editLink` and `editLinkPattern`. A theme that only supports the pattern form can call `resolveEditLinkUrl` with the pattern directly. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
+The theme options the helper reads are typed by `EditLinkThemeData`, and the page frontmatter can override `editLink` and `editLinkPattern`. A custom `editLinkPattern` is used as is, so it works without a repository; without it, the link is derived from `repo` / `docsRepo`. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
 
 ### Extending the page data
 
