@@ -1,4 +1,11 @@
-import { onUnmounted, readonly, type TemplateRef, ref, watch } from 'vue'
+import {
+  onUnmounted,
+  readonly,
+  type TemplateRef,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 
 import { inBrowser } from './inBrowser.js'
 
@@ -8,7 +15,8 @@ interface UseFlyoutOptions {
   onBlur?(): void
 }
 
-export const focusedElement = ref<HTMLElement>()
+// a DOM element must not be made deeply reactive, only its identity matters
+export const focusedElement = shallowRef<HTMLElement>()
 let active = false
 let listeners = 0
 
@@ -20,10 +28,10 @@ export const useFlyout = (options: UseFlyoutOptions) => {
 
     listeners++
     const unwatch = watch(focusedElement, (el) => {
-      if (el === options.el.value || options.el.value?.contains(el!)) {
+      if (el && (el === options.el.value || options.el.value?.contains(el))) {
         focus.value = true
         options.onFocus?.()
-      } else {
+      } else if (focus.value) {
         focus.value = false
         options.onBlur?.()
       }
