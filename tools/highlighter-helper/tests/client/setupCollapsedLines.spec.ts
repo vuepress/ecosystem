@@ -132,4 +132,29 @@ describe(setupCollapsedLines, () => {
     expect(event.defaultPrevented).toBe(false)
     expect(block.classList.contains('collapsed')).toBe(true)
   })
+
+  it('ignores events whose target is not an HTMLElement', () => {
+    const onError = vi.fn<() => void>()
+
+    window.addEventListener('error', onError)
+
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    })
+    const keydownEvent = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'Enter',
+    })
+
+    document.dispatchEvent(clickEvent)
+    document.dispatchEvent(keydownEvent)
+
+    window.removeEventListener('error', onError)
+
+    expect(onError).not.toHaveBeenCalled()
+    expect(clickEvent.defaultPrevented).toBe(false)
+    expect(keydownEvent.defaultPrevented).toBe(false)
+  })
 })
