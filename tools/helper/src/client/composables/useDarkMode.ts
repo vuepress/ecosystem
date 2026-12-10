@@ -36,16 +36,21 @@ const unobserve = (): void => {
 }
 
 const subscribe = (): void => {
-  subscriberCount += 1
+  // During SSR there is no DOM to observe, and Vue never disposes the scope of a
+  // server render, so counting a subscriber there would leak the count.
+  if (typeof document === 'undefined') return
+
+  // A consumer outside an effect scope has no lifecycle to disconnect from, so
+  // observing for it would keep the observer alive forever.
+  if (!getCurrentScope()) return
+
   observe()
+  subscriberCount += 1
+  onScopeDispose(() => {
+    subscriberCount -= 1
 
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      subscriberCount -= 1
-
-      if (subscriberCount === 0) unobserve()
-    })
-  }
+    if (subscriberCount === 0) unobserve()
+  })
 }
 
 /**
