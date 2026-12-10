@@ -155,7 +155,6 @@
   margin: 0;
   padding-block: 0.25rem;
   padding-inline: 2.5rem 2rem;
-  border: 0;
   border: 2px solid var(--vp-c-accent-bg);
   border-radius: 8px;
 
@@ -178,7 +177,6 @@
   inset: calc(100% + 4px) 0 auto;
   z-index: 20;
 
-  overflow: visible;
   overflow-y: auto;
 
   max-height: 50vh;
@@ -210,7 +208,7 @@
 
 .vp-search-auto-complete {
   display: none;
-  float: right;
+  float: inline-end;
 
   margin: 0 0.5rem;
   padding: 0.25rem;

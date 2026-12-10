@@ -20,7 +20,7 @@ $warn-icon: '<svg viewBox="0 0 6 3" xmlns="http://www.w3.org/2000/svg" enable-ba
   --twoslash-tag-warn-bg: var(--twoslash-warn-bg);
   --twoslash-tag-annotate-color: var(--vp-c-blue-text);
   --twoslash-tag-annotate-bg: var(--vp-c-blue-soft);
-  --twoslash-highlighted-bg: var(--vp-c-gray-soft);
+  --twoslash-highlighted-bg: var(--vp-c-grey-soft, var(--vp-c-gray-soft));
   --twoslash-highlighted-border: var(--vp-c-border);
   --twoslash-popup-bg: var(--vp-c-bg, inherit);
   --twoslash-popup-color: var(--vp-c-text);
@@ -360,7 +360,7 @@ $popper: v-popper;
     padding: 8px 12px !important;
 
     .twoslash-popup-docs-tag-name {
-      margin-right: 0.5em;
+      margin-inline-end: 0.5em;
       color: var(--twoslash-unmatched-color);
       font-family: var(--twoslash-code-font);
     }
