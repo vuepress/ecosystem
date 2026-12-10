@@ -21,9 +21,10 @@ import type { SidebarSorter } from '@vuepress/theme-helper'
 import type { Theme } from 'vuepress/core'
 import { isPlainObject, isString } from 'vuepress/shared'
 import type { TemplateRenderer } from 'vuepress/utils'
-import { fs, getDirname, path, templateRenderer } from 'vuepress/utils'
+import { getDirname, path, templateRenderer } from 'vuepress/utils'
 
 import type { ClassicThemeLocaleOptions } from '../shared/index.js'
+import { createClientAliases } from './clientAliases.js'
 import type { ClassicThemePluginsOptions } from './typings.js'
 import {
   assignDefaultLocaleOptions,
@@ -32,13 +33,6 @@ import {
 } from './utils/index.js'
 
 const __dirname = import.meta.dirname || getDirname(import.meta.url)
-
-// oxlint-disable-next-line node/no-top-level-await
-const [componentFiles, composableFiles, utilFiles] = await Promise.all([
-  fs.readdir(path.resolve(__dirname, '../client/components')),
-  fs.readdir(path.resolve(__dirname, '../client/composables')),
-  fs.readdir(path.resolve(__dirname, '../client/utils')),
-])
 
 /**
  * Create the build template renderer which injects the color mode options
@@ -134,33 +128,8 @@ export const classicTheme = ({
     templateBuildRenderer: createTemplateBuildRenderer(localeOptions),
 
     alias: {
-      // use alias to make all components replaceable
-      ...Object.fromEntries(
-        componentFiles
-          .filter((file) => file.endsWith('.vue'))
-          .map((file) => [
-            `@theme/${file}`,
-            path.resolve(__dirname, '../client/components', file),
-          ]),
-      ),
-      // use alias to make all composables replaceable
-      ...Object.fromEntries(
-        composableFiles
-          .filter((file) => file.endsWith('.js'))
-          .map((file) => [
-            `@theme/${file.slice(0, -3)}`,
-            path.resolve(__dirname, '../client/composables', file),
-          ]),
-      ),
-      // use alias to make all utils replaceable
-      ...Object.fromEntries(
-        utilFiles
-          .filter((file) => file.endsWith('.js'))
-          .map((file) => [
-            `@theme/${file.slice(0, -3)}`,
-            path.resolve(__dirname, '../client/utils', file),
-          ]),
-      ),
+      // use aliases to make all components, composables and utils replaceable
+      ...createClientAliases(),
     },
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
