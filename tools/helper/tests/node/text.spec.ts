@@ -99,6 +99,26 @@ describe(getText, () => {
   const createParagraphs = (count: number, size = 100): string =>
     `<p>${'a'.repeat(size)}</p>`.repeat(count)
 
+  it('should remove custom tags', () => {
+    expect(
+      getText('<p>first</p><section>section</section><p>second</p>', {
+        removedTags: ['section'],
+      }),
+    ).toBe('first\nsecond')
+  })
+
+  it('should replace the default removed tags with the custom list', () => {
+    expect(
+      getText('<p>first</p><pre><code>code</code></pre><p>second</p>', {
+        removedTags: ['table'],
+      }),
+    ).toBe('first\ncode\nsecond')
+
+    expect(
+      getText('<p>first</p><pre><code>code</code></pre><p>second</p>'),
+    ).toBe('first\nsecond')
+  })
+
   it('stops when the accumulated text reaches the length', () => {
     // each paragraph is shorter than the length, the loop must stop
     // once the accumulated text reaches it
