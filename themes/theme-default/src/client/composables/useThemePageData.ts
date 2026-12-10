@@ -100,7 +100,7 @@ export interface ThemeFeature {
   /** Title of the feature / 特性标题 */
   title: string
   /** Details of the feature / 特性详情 */
-  details: string
+  details: string | string[]
   /** Link of the feature / 特性链接 */
   link?: string
   /** Text of the link / 链接文本 */

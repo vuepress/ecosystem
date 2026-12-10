@@ -161,9 +161,9 @@ The icon of the card. It accepts:
 
 The title of the card. HTML is allowed.
 
-@`features[*].details` type=string required
+@`features[*].details` type=`string | string[]` required
 
-The description of the card. HTML is allowed.
+The description of the card. HTML is allowed. Pass an array to render the items as a list.
 
 @`features[*].link` type=string
 

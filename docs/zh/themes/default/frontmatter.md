@@ -161,9 +161,9 @@ Hero 的按钮。每个操作包含以下字段。
 
 卡片的标题。允许使用 HTML。
 
-@`features[*].details` type=string required
+@`features[*].details` type=`string | string[]` required
 
-卡片的描述。允许使用 HTML。
+卡片的描述。允许使用 HTML。传入数组时每一项渲染为一个列表项。
 
 @`features[*].link` type=string
 
