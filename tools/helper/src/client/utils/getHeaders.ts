@@ -24,9 +24,13 @@ export const resolveHeaders = (
       : levels === 'deep'
         ? [2, 6]
         : levels
-  const allowedHeaders = headers.filter(
-    (header) => header.level >= high && header.level <= low,
-  )
+  const cloneHeader = (header: HeaderItem): HeaderItem => ({
+    ...header,
+    children: [],
+  })
+  const allowedHeaders = headers
+    .filter((header) => header.level >= high && header.level <= low)
+    .map((header) => cloneHeader(header))
 
   const result: HeaderItem[] = []
 
