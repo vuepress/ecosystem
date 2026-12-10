@@ -171,7 +171,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-helper 读取的主题配置由 `EditLinkThemeData` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。自定义的 `editLinkPattern` 会直接使用，因此无需设置仓库；未设置时会根据 `repo` / `docsRepo` 推导链接。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
+helper 读取的主题配置由 `EditLinkThemeData` 定义，页面 frontmatter 可以覆盖 `editLink` 与 `editLinkPattern`。自定义的 `editLinkPattern` 优先级更高且无需设置仓库，但使用 `:repo` / `:branch` 占位符的模式仍需设置 `docsRepo`。未设置时会根据 `repo` / `docsRepo` 推导链接。支持的仓库的默认模式由 `EDIT_LINK_PATTERNS` 提供。
 
 ### 扩展页面数据 {#extending-the-page-data}
 
@@ -385,7 +385,7 @@ const editLink: ComputedRef<{ text: string; link: string } | null> =
   useEditLink()
 ```
 
-它从主题数据与页面 frontmatter 解析当前页面的编辑链接。编辑链接被禁用或无法解析时返回 `null`。
+它从主题数据与页面 frontmatter 解析当前页面的编辑链接。编辑链接被禁用或无法解析时返回 `null`。自定义的 `editLinkPattern` 无需设置 `docsRepo`，但使用 `:repo` / `:branch` 占位符的模式仍需设置它。
 
 ### resolveEditLink
 

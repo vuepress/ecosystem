@@ -173,7 +173,7 @@ import { useEditLink } from '@vuepress/theme-helper/client'
 const editLink = useEditLink()
 ```
 
-The theme options the helper reads are typed by `EditLinkThemeData`, and the page frontmatter can override `editLink` and `editLinkPattern`. A custom `editLinkPattern` is used as is, so it works without a repository; without it, the link is derived from `repo` / `docsRepo`. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
+The theme options the helper reads are typed by `EditLinkThemeData`, and the page frontmatter can override `editLink` and `editLinkPattern`. A custom `editLinkPattern` takes precedence and does not require a repository, but patterns using `:repo` / `:branch` still need `docsRepo`. Without a pattern, the link is derived from `repo` / `docsRepo`. The default patterns of the supported repositories are provided by `EDIT_LINK_PATTERNS`.
 
 ### Extending the page data
 
@@ -387,7 +387,7 @@ const editLink: ComputedRef<{ text: string; link: string } | null> =
   useEditLink()
 ```
 
-It resolves the edit link of the current page from the theme data and the page frontmatter. It returns `null` when the edit link is disabled or cannot be resolved.
+It resolves the edit link of the current page from the theme data and the page frontmatter. It returns `null` when the edit link is disabled or cannot be resolved. A custom `editLinkPattern` does not require `docsRepo`, but patterns using `:repo` / `:branch` still need it.
 
 ### resolveEditLink
 

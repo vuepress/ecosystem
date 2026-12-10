@@ -101,6 +101,18 @@ describe(useEditLink, () => {
     })
   })
 
+  it('should resolve a custom pattern when repo is null', () => {
+    expect(
+      resolve({
+        repo: null,
+        editLinkPattern: 'https://example.com/edit/:path',
+      }),
+    ).toStrictEqual({
+      text: 'Edit this page',
+      link: 'https://example.com/edit/guide/index.md',
+    })
+  })
+
   it('should resolve a custom frontmatter pattern without a repository', () => {
     state.theme = {}
     state.frontmatter = { editLinkPattern: 'https://example.com/page/:path' }
