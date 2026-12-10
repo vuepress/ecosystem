@@ -132,7 +132,10 @@ describe('@vuepress/plugin-shiki > mustache handling', () => {
   })
 
   describe('code block with twoslash', () => {
-    const createTwoslashMarkdown = async (): Promise<MarkdownIt> => {
+    const createTwoslashMarkdown = async (highlightOptions?: {
+      twoslash: true | { explicitTrigger?: boolean }
+    }): Promise<MarkdownIt> => {
+      const options = highlightOptions ?? { twoslash: true }
       const {
         highlighter: twoslashHighlighter,
         loadLang: twoslashLoadLang,
@@ -144,14 +147,14 @@ describe('@vuepress/plugin-shiki > mustache handling', () => {
               path.join(tmpdir(), 'vuepress-plugin-shiki-test', name),
           },
         } as unknown as App,
-        { twoslash: true },
+        options,
         true,
       )
       const md = markdownIt()
 
       md.options.highlight = getHighLightFunction(
         twoslashHighlighter,
-        { twoslash: true },
+        options,
         twoslashTransformers,
         twoslashLoadLang,
         createMarkdownFilePathGetter(md),
@@ -171,6 +174,44 @@ describe('@vuepress/plugin-shiki > mustache handling', () => {
       expect(result).not.toMatch(/<pre[^>]*\sv-pre/u)
       expect(result).not.toContain('<b>')
       expect(result).toContain('// {{ &quot;&lt;b&gt;&quot; }}')
+    })
+
+    it('keeps v-pre for a language that twoslash does not support', async () => {
+      const md = await createTwoslashMarkdown()
+      const result = md.render(
+        `${codeFence}python twoslash\n# {{ "<b>" }}\nprint("hello")\n${codeFence}\n`,
+      )
+
+      expect(result).toMatch(/<pre[^>]*\sv-pre/u)
+    })
+
+    it('keeps v-pre for a block with a disabling trigger', async () => {
+      const md = await createTwoslashMarkdown()
+      const result = md.render(
+        `${codeFence}ts no-twoslash\nconst a = 1\n${codeFence}\n`,
+      )
+
+      expect(result).toMatch(/<pre[^>]*\sv-pre/u)
+    })
+
+    it('keeps v-pre without a trigger when the language is unsupported', async () => {
+      const md = await createTwoslashMarkdown({
+        twoslash: { explicitTrigger: false },
+      })
+      const result = md.render(
+        `${codeFence}python\nprint("hello")\n${codeFence}\n`,
+      )
+
+      expect(result).toMatch(/<pre[^>]*\sv-pre/u)
+    })
+
+    it('removes v-pre without a trigger for a supported language', async () => {
+      const md = await createTwoslashMarkdown({
+        twoslash: { explicitTrigger: false },
+      })
+      const result = md.render(`${codeFence}ts\nconst a = 1\n${codeFence}\n`)
+
+      expect(result).not.toMatch(/<pre[^>]*\sv-pre/u)
     })
   })
 })
