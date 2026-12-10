@@ -17,6 +17,13 @@ export const useResults = (queries: Ref<string[]>): Results => {
   const { page, routeLocale } = useData()
   const searchOptions = useSearchOptions()
   const { options } = getSearchClientConfig()
+  const { suggestion = true } = options
+
+  let searchRunId = 0
+  const extraDelay = Math.max(
+    0,
+    suggestion ? options.searchDelay - options.suggestDelay : 0,
+  )
 
   const searchingProcessNumber = ref(0)
   const isSearching = computed(() => searchingProcessNumber.value > 0)
@@ -24,6 +31,8 @@ export const useResults = (queries: Ref<string[]>): Results => {
 
   const performSearch = useDebounceFn(
     (query: string): void => {
+      searchRunId += 1
+      const currentRunId = searchRunId
       const {
         resultsFilter = (items: SearchResult[]): SearchResult[] => items,
         querySplitter: _q,
@@ -41,7 +50,7 @@ export const useResults = (queries: Ref<string[]>): Results => {
           )
           .then((items) => {
             searchingProcessNumber.value -= 1
-            results.value = items
+            if (currentRunId === searchRunId) results.value = items
           })
           // oxlint-disable-next-line promise/prefer-await-to-callbacks
           .catch((err: unknown) => {
@@ -54,20 +63,30 @@ export const useResults = (queries: Ref<string[]>): Results => {
             // oxlint-disable-next-line no-console
             console.warn(err)
 
-            if (!searchingProcessNumber.value) results.value = []
+            if (currentRunId === searchRunId && !searchingProcessNumber.value)
+              results.value = []
           })
       } else {
         results.value = []
       }
     },
-    options.searchDelay - options.suggestDelay,
+    extraDelay,
     { maxWait: 5000 },
   )
 
   onMounted(() => {
-    watchImmediate([queries, routeLocale], ([newQueries]) =>
-      performSearch(newQueries.join(' ')),
-    )
+    watchImmediate([queries, routeLocale], ([newQueries]) => {
+      const query = newQueries.join(' ')
+
+      if (!query) {
+        searchRunId += 1
+        performSearch.cancel()
+        results.value = []
+        return
+      }
+
+      void performSearch(query)
+    })
   })
 
   // A pending search must not recreate the worker after the modal is closed

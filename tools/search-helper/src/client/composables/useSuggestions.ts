@@ -23,7 +23,11 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
     const { page, routeLocale } = useData()
     const searchOptions = useSearchOptions()
 
+    let suggestRunId = 0
+
     const performSuggestion = (query: string): void => {
+      suggestRunId += 1
+      const currentRunId = suggestRunId
       const {
         resultsFilter: _r,
         querySplitter: _q,
@@ -38,6 +42,8 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
             suggestionsFilter(items, query, routeLocale.value, page.value),
           )
           .then((items) => {
+            if (currentRunId !== suggestRunId) return
+
             suggestions.value = items.length
               ? startsWith(items[0], query) &&
                 !items[0].slice(query.length).includes(' ')
@@ -47,6 +53,8 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
           })
           // oxlint-disable-next-line promise/prefer-await-to-callbacks
           .catch((err: unknown) => {
+            if (currentRunId !== suggestRunId) return
+
             // The worker is destroyed after the modal is closed, so the
             // requests that are still pending are expected to be rejected
             if (isWorkerTerminatedError(err)) return
