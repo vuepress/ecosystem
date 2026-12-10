@@ -1,7 +1,6 @@
 import { useLocale } from '@vuepress/helper/client'
 import {
   onClickOutside,
-  useDebounceFn,
   useEventListener,
   useScrollLock,
   watchImmediate,
@@ -134,26 +133,20 @@ export default defineComponent({
 
     let splitRunId = 0
 
-    const updateQueries = useDebounceFn(
-      async (value: string): Promise<void> => {
-        splitRunId += 1
-        const currentRunId = splitRunId
-        const result = await (
-          searchOptions.value.querySplitter ?? defaultQuerySplitter
-        )(value, lang.value)
+    const updateQueries = async (value: string): Promise<void> => {
+      splitRunId += 1
+      const currentRunId = splitRunId
+      const result = await (
+        searchOptions.value.querySplitter ?? defaultQuerySplitter
+      )(value, lang.value)
 
-        if (currentRunId === splitRunId && value === input.value)
-          queries.value = result.filter((item) => item.length)
-      },
-      enabledSuggestions
-        ? Math.min(options.searchDelay, options.suggestDelay)
-        : options.searchDelay,
-    )
+      if (currentRunId === splitRunId && value === input.value)
+        queries.value = result.filter((item) => item.length)
+    }
 
     watchImmediate(input, (value) => {
       if (!value) {
         splitRunId += 1
-        updateQueries.cancel()
         queries.value = []
         return
       }
@@ -198,7 +191,6 @@ export default defineComponent({
 
     onUnmounted(() => {
       splitRunId += 1
-      updateQueries.cancel()
       isLocked.value = false
       // No search can reuse the worker after the modal is unmounted
       scheduleWorkerIdleTermination(options.workerIdleTimeout)

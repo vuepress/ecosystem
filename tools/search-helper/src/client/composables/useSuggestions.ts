@@ -1,7 +1,7 @@
 import { startsWith } from '@vuepress/helper/client'
-import { watchImmediate } from '@vueuse/core'
+import { useDebounceFn, watchImmediate } from '@vueuse/core'
 import type { Ref } from 'vue'
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useData } from 'vuepress/client'
 
 import { getSearchClientConfig } from '../define.js'
@@ -25,17 +25,17 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
 
     let suggestRunId = 0
 
-    const performSuggestion = (query: string): void => {
-      suggestRunId += 1
-      const currentRunId = suggestRunId
-      const {
-        resultsFilter: _r,
-        querySplitter: _q,
-        suggestionsFilter = (items: string[]): string[] => items,
-        ...options
-      } = searchOptions.value
+    const performSuggestion = useDebounceFn(
+      (query: string): void => {
+        suggestRunId += 1
+        const currentRunId = suggestRunId
+        const {
+          resultsFilter: _r,
+          querySplitter: _q,
+          suggestionsFilter = (items: string[]): string[] => items,
+          ...options
+        } = searchOptions.value
 
-      if (query.length >= 3) {
         getSearchWorker()
           .suggest(query, routeLocale.value, options)
           .then((items) =>
@@ -62,15 +62,30 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
             // oxlint-disable-next-line no-console
             console.error(err)
           })
-      } else {
-        suggestions.value = []
-      }
-    }
+      },
+      getSearchClientConfig().options.suggestDelay,
+      { maxWait: 5000 },
+    )
 
     onMounted(() => {
       watchImmediate([queries, routeLocale], ([newQueries]) => {
-        performSuggestion(newQueries.join(' '))
+        const query = newQueries.join(' ')
+
+        if (query.length < 3) {
+          suggestRunId += 1
+          performSuggestion.cancel()
+          suggestions.value = []
+          return
+        }
+
+        void performSuggestion(query)
       })
+    })
+
+    // A pending suggestion must not write back after the modal is closed
+    onUnmounted(() => {
+      suggestRunId += 1
+      performSuggestion.cancel()
     })
   }
 
