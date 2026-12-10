@@ -21,7 +21,8 @@ const { execSyncMock, selectMock, spawnMock, spawnSyncMock } = vi.hoisted(
         }) => Promise<string>
       >(),
     spawnMock: vi.fn<(...args: Parameters<Spawn>) => unknown>(),
-    spawnSyncMock: vi.fn<(command: string) => { status: number | null }>(),
+    spawnSyncMock:
+      vi.fn<(command: string, args: string[]) => { status: number | null }>(),
   }),
 )
 
@@ -72,10 +73,11 @@ describe('getPackageManager', () => {
     await expect(getPackageManager('Choose a package manager')).resolves.toBe(
       'pnpm',
     )
-    expect(spawnSyncMock.mock.calls.map(([command]) => command)).toStrictEqual([
-      'yarn --version',
-      'pnpm --version',
-    ])
+    expect(
+      spawnSyncMock.mock.calls.map(
+        ([command, args]) => `${command} ${args.join(' ')}`,
+      ),
+    ).toStrictEqual(['yarn --version', 'pnpm --version'])
 
     await getPackageManager('Choose a package manager again')
 

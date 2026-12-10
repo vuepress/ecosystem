@@ -2096,6 +2096,9 @@ importers:
         specifier: ^15.1.0
         version: 15.1.0
     devDependencies:
+      '@vuepress/helper':
+        specifier: workspace:*
+        version: link:../helper
       '@vuepress/plugin-blog':
         specifier: workspace:*
         version: link:../../plugins/blog/plugin-blog

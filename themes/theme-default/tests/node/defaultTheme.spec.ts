@@ -224,6 +224,33 @@ describe(defaultTheme, () => {
     warn.mockRestore()
   })
 
+  it('should not warn about the synthesized options of a locale config', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+
+    resolveThemeData({
+      locales: {
+        '/ko/': { colorMode: 'dark', label: '한국어' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    const warnings = vi
+      .mocked(warn)
+      .mock.calls.map(([message]) => String(message))
+
+    expect(
+      warnings.some((message) => message.includes("locales['/ko/'].colorMode")),
+    ).toBe(true)
+    // the deprecated `colorMode` is normalized once, the site-wide option
+    // warning must not be reported again for the synthesized `appearance`
+    expect(
+      warnings.some((message) =>
+        message.includes("locales['/ko/'].appearance"),
+      ),
+    ).toBe(false)
+
+    warn.mockRestore()
+  })
+
   it('should key the hint locales by the route locale path', () => {
     expect(
       resolveHintLocales({
