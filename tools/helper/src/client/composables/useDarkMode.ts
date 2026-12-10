@@ -3,8 +3,18 @@ import { getCurrentScope, inject, onScopeDispose, readonly, ref } from 'vue'
 
 import { getDarkMode } from '../utils/index.js'
 
+/**
+ * A reactive reference of the current dark mode state
+ *
+ * 当前暗色模式状态的响应式引用
+ */
 export type DarkModeRef = Ref<boolean>
 
+/**
+ * The injection key of the dark mode state
+ *
+ * 暗色模式状态的注入键
+ */
 export const darkModeSymbol: InjectionKey<
   ComputedRef<boolean> | Ref<boolean> | WritableComputedRef<boolean>
 > = Symbol(__VUEPRESS_DEV__ ? 'darkMode' : '')

@@ -35,6 +35,22 @@ export const getLocaleInfo = (
   })
 }
 
+/**
+ * Get the locale data of the given language
+ *
+ * 获取给定语言的本地化数据
+ *
+ * It prefers the exact language match, then the short language match (only when
+ * the language code contains a region), then `en-US` / `en`, and finally falls
+ * back to the first entry.
+ *
+ * 它优先匹配精确语言，其次匹配短语言（仅当语言代码包含地区时），然后是 `en-US` / `en`，最后回退到第一个条目。
+ *
+ * @param info - Default locale info / 默认本地化信息
+ * @param lang - Language code / 语言代码
+ * @param logger - Logger / 日志记录器
+ * @returns Locale data of the language / 该语言的本地化数据
+ */
 export const getLocaleData = <Locale extends LocaleDataValue>(
   info: DefaultLocaleInfo<Locale>,
   lang: string,
@@ -70,16 +86,39 @@ export const getLocaleData = <Locale extends LocaleDataValue>(
   )
 }
 
+/**
+ * Options for getting the final locale config
+ *
+ * 获取最终本地化配置的选项
+ */
 export interface GetLocaleConfigOption<
   Locale extends LocaleDataValue = LocaleDataValue,
 > {
-  /** VuePress Node app */
+  /**
+   * VuePress Node app
+   *
+   * VuePress Node 应用
+   */
   app: App
-  /** Default locale config */
+  /**
+   * Default locale info
+   *
+   * 默认本地化信息
+   */
   default: DefaultLocaleInfo<Locale>
-  /** User locale config */
+  /**
+   * User locale config
+   *
+   * 用户本地化配置
+   *
+   * @default {}
+   */
   config?: LocaleDataConfig<Locale> | undefined
-  /** Plugin name */
+  /**
+   * Plugin name, used as the logger name
+   *
+   * 插件名称，用作日志记录器名称
+   */
   name?: string
 }
 

@@ -6,6 +6,11 @@ import type { GetHeadersOptions } from '../../shared/index.js'
 import type { HeaderItem } from '../utils/index.js'
 import { getHeaders } from '../utils/index.js'
 
+/**
+ * A reactive reference of the page headers
+ *
+ * 页面标题的响应式引用
+ */
 export type HeadersRef = Ref<HeaderItem[]>
 
 /**

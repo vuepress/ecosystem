@@ -25,17 +25,39 @@ type RspackSetupMiddlewares = NonNullable<
   RspackBundlerOptions['devServerSetupMiddlewares']
 >
 
-/** Options for customizing VuePress Dev Server */
+/**
+ * Options for customizing VuePress Dev Server
+ *
+ * 自定义 VuePress 开发服务器的选项
+ */
 export interface DevServerOptions {
-  /** Path to be responded */
+  /**
+   * Path to be responded
+   *
+   * 需要响应的路径
+   */
   path: string
-  /** Respond handler */
+  /**
+   * Respond handler
+   *
+   * 响应处理函数
+   *
+   * @param request - Incoming request / 传入的请求
+   * @param response - Server response / 服务器响应
+   * @returns The response body / 响应内容
+   */
   response: (
     request: IncomingMessage,
     response: ServerResponse,
   ) => Promise<Buffer | string>
 
-  /** Error msg */
+  /**
+   * Error message sent when the handler rejects
+   *
+   * 处理函数失败时发送的错误信息
+   *
+   * @default 'The server encountered an error'
+   */
   errMsg?: string
 }
 

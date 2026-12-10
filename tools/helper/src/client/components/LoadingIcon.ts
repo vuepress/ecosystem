@@ -6,16 +6,43 @@ import { encodeSVG } from '../utils/index.js'
 const getLength = (size: number | string): string =>
   typeof size === 'number' ? `${size}px` : size
 
+/**
+ * Props of the loading icon component
+ *
+ * 加载图标组件的属性
+ */
 export interface LoadingIconProps {
-  /** The size of the loading icon, default to 48 */
+  /**
+   * The size of the loading icon, default to 48
+   *
+   * 加载图标的大小，默认为 48
+   *
+   * @default 48
+   */
   size?: number
-  /** The stroke width of the loading icon, default to 4 */
+  /**
+   * The stroke width of the loading icon, default to 4
+   *
+   * 加载图标的线条宽度，默认为 4
+   *
+   * @default 4
+   */
   stroke?: number
-  /** Whether to wrap the loading icon with a div, default to true */
+  /**
+   * Whether to wrap the loading icon with a div, default to true
+   *
+   * 是否使用 div 包裹加载图标，默认为 true
+   *
+   * @default true
+   */
   wrapper?: boolean
   /**
    * The height of the wrapper div, default to 2 times the size of the loading
    * icon
+   *
+   * 包裹 div 的高度，默认为加载图标大小的 2 倍
+   *
+   * @default 2 * size
    */
   height?: number | string
 }
@@ -31,7 +58,7 @@ export interface LoadingIconProps {
  * <LoadingIcon :size="64" :stroke="6" :wrapper="false" />
  * ```
  *
- * @returns A loading icon component
+ * @returns A loading icon component / 加载图标组件
  */
 export const LoadingIcon: FunctionalComponent<LoadingIconProps> = ({
   size = 48,

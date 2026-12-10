@@ -7,11 +7,35 @@ const DEFAULT_HEADER_SELECTOR = Array.from(
   (_, i) => `[vp-content] h${i + 1}`,
 ).join(',')
 
+/**
+ * A header item of the current page
+ *
+ * 当前页面的标题项
+ */
 export type HeaderItem = Omit<PageHeader, 'children'> & {
+  /**
+   * The heading element
+   *
+   * 标题元素
+   */
   element: HTMLHeadingElement
+  /**
+   * The headers nested under this one
+   *
+   * 嵌套在该标题下的标题
+   */
   children: HeaderItem[]
 }
 
+/**
+ * Resolve the headers into a tree by their levels
+ *
+ * 根据层级将标题解析为树形结构
+ *
+ * @param headers - The headers to resolve / 要解析的标题
+ * @param levels - The levels to keep / 要保留的层级
+ * @returns The resolved header tree / 解析后的标题树
+ */
 export const resolveHeaders = (
   headers: HeaderItem[],
   levels: HeaderLevels = 2,
@@ -71,6 +95,15 @@ const serializeHeader = (
   return text.trim()
 }
 
+/**
+ * Get the headers from the DOM
+ *
+ * 从 DOM 中获取标题
+ *
+ * @param selector - The selector of the headers / 标题的选择器
+ * @param ignore - The selectors to ignore within the headers / 标题中要忽略的选择器
+ * @returns The headers in the DOM / DOM 中的标题
+ */
 export const getHeadersFromDom = (
   selector = DEFAULT_HEADER_SELECTOR,
   ignore: string[] = [],
