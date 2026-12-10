@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
-import { withBase } from 'vuepress/client'
 
 import type { NotFoundOptions, ThemeConfig } from '../../shared/index.js'
+import VPLink from '../components/VPLink.vue'
 import { useThemeI18n, useThemeLocalePath } from '../composables/index.js'
 
 const i18n = useThemeI18n()
@@ -26,13 +26,13 @@ const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
     </blockquote>
 
     <div class="action">
-      <a
-        class="link"
-        :href="withBase(notFound.link ?? localePath)"
+      <VPLink
+        no-icon
+        :href="notFound.link ?? localePath"
         :aria-label="notFound.linkLabel || undefined"
       >
         <bdi>{{ i18n.notFoundLinkText }}</bdi>
-      </a>
+      </VPLink>
     </div>
   </div>
 </template>
