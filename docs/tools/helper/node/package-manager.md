@@ -52,7 +52,7 @@ const getPackageManager: (
 
 Get the `packageManager` field in the closest `package.json`.
 
-The result, including a miss, is cached per directory and `deep` value for the lifetime of the process.
+The result, including a miss, is cached per directory and `deep` value for the lifetime of the process. A package.json or lock file created later in the same process is not picked up.
 
 ```ts
 const getPackageManagerSetting: (
@@ -69,7 +69,7 @@ Get the type of the closest lock file.
 
 Within a directory, the lock files are checked in the same priority order: pnpm, yarn (Berry), bun, npm, and finally yarn1.
 
-The result, including a miss, is cached per directory and `deep` value for the lifetime of the process.
+The result, including a miss, is cached per directory and `deep` value for the lifetime of the process. A package.json or lock file created later in the same process is not picked up.
 
 ```ts
 const getTypeofLockFile: (

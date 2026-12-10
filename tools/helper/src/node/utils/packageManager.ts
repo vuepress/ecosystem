@@ -43,7 +43,9 @@ export const isPackageManagerInstalled = (
  * 获取 package.json 中的包管理器设置
  *
  * 优先检查 `cwd` 自己的 package.json。开启 `deep` 时会逐级向上搜索到根目录，第一个声明了 `packageManager` 的
- * package.json 生效。
+ * package.json 生效。结果（包括未找到）会在进程内缓存。
+ *
+ * The result, including a miss, is cached for the lifetime of the process.
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -62,6 +64,10 @@ export const getPackageManagerSetting = (
  * Get the type of lock file.
  *
  * 获取锁文件的类型
+ *
+ * The result, including a miss, is cached for the lifetime of the process.
+ *
+ * 结果（包括未找到）会在进程内缓存。
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索

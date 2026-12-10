@@ -78,8 +78,6 @@ describe(getPackageManagerSetting, () => {
   })
 
   it('should not search parent directories when deep is false', () => {
-    // The result is cached per directory once it is found, so the shallow
-    // lookup has to run before the deep one.
     expect(
       getPackageManagerSetting(path.resolve(fixtures, 'deep/child'), false),
     ).toBeNull()

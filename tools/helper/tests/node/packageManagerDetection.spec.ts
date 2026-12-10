@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -78,6 +78,22 @@ describe(getPackageManagerSetting, () => {
     writeFileSync(configPath, '{"packageManager":"pnpm@12.0.0"}')
 
     expect(getPackageManagerSetting(dir, false)).toBeNull()
+  })
+
+  it('should cache a missing setting in the parent directories', () => {
+    const parent = createTempDir('helper-pm-deep-setting-')
+    const child = path.join(parent, 'child')
+
+    mkdirSync(child)
+
+    expect(getPackageManagerSetting(child)).toBeNull()
+
+    writeFileSync(
+      path.join(parent, 'package.json'),
+      '{"packageManager":"pnpm@12.0.0"}',
+    )
+
+    expect(getPackageManagerSetting(child)).toBeNull()
   })
 })
 
@@ -160,6 +176,19 @@ describe(getTypeofLockFile, () => {
     expect(
       getTypeofLockFile(path.resolve(fixtures, 'deep-lock/child'), false),
     ).toBeNull()
+  })
+
+  it('should cache a missing lock file in the parent directories', () => {
+    const parent = createTempDir('helper-pm-deep-lock-')
+    const child = path.join(parent, 'child')
+
+    mkdirSync(child)
+
+    expect(getTypeofLockFile(child)).toBeNull()
+
+    writeFileSync(path.join(parent, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n')
+
+    expect(getTypeofLockFile(child)).toBeNull()
   })
 
   it('should cache a missing lock file', () => {
