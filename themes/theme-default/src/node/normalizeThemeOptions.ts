@@ -611,6 +611,7 @@ interface InheritedEditLinkOptions {
   docsBranch?: string | null
   docsDir?: string | null
   docsRepo?: string | null
+  editLink?: EditLink | boolean
   repo?: string | null
 }
 
@@ -661,8 +662,42 @@ const resolveEditLink = (
           ...(docsDir ? { dir: docsDir } : {}),
         })
       : undefined)
+  // the locale inherits the edit link of the root config through the runtime
+  // merge when it does not customize any edit link option itself, so it must
+  // not synthesize a pattern of its own
+  const hasOwnEditLinkOptions =
+    editLink !== undefined ||
+    editLinkPattern !== undefined ||
+    editLinkText !== undefined ||
+    config.docsBranch !== undefined ||
+    config.docsDir !== undefined ||
+    config.docsRepo !== undefined ||
+    config.repo !== undefined
+  const inheritedEditLink = inherited?.editLink
+
+  if (inherited && !hasOwnEditLinkOptions) return undefined
+
+  // the root config disables the edit link, a locale cannot enable it back by
+  // only customizing the text or the repository options
+  if (inheritedEditLink === false && editLink === undefined) return false
 
   if (editLink === false) return false
+  // the locale only customizes the text, so it keeps the edit link of the
+  // root config, including its pattern; a locale that provides a pattern
+  // source of its own keeps the pattern built from its own options
+  const hasOwnEditLinkPatternSource =
+    editLinkPattern !== undefined ||
+    config.docsRepo !== undefined ||
+    config.repo !== undefined
+
+  if (
+    editLink === undefined &&
+    isNonEmptyString(editLinkText) &&
+    inheritedEditLink &&
+    typeof inheritedEditLink === 'object' &&
+    !hasOwnEditLinkPatternSource
+  )
+    return { ...inheritedEditLink, text: editLinkText }
   // classic shows the edit link by default, it only has a target when a
   // repository is configured
   if (editLink === true || editLink === undefined) {
@@ -1196,6 +1231,7 @@ export const normalizeThemeConfig = (
                     docsBranch,
                     docsDir,
                     docsRepo,
+                    editLink,
                     repo,
                   },
                 ),
