@@ -69,4 +69,51 @@ describe('useDarkMode', () => {
 
     expect(darkmode?.value).toBe(false)
   })
+
+  it('should not leak subscribers during SSR', async () => {
+    const { createSSRApp, h } = await import('vue')
+    const { renderToString } = await import('vue/server-renderer')
+
+    vi.stubGlobal('document', undefined)
+
+    try {
+      const { useDarkMode } =
+        await import('../../src/client/composables/useDarkMode.js')
+      const app = createSSRApp({
+        setup: () => {
+          useDarkMode()
+
+          return (): VNode => h('div')
+        },
+      })
+
+      await renderToString(app)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+
+    const { createApp } = await import('vue')
+    const { useDarkMode } =
+      await import('../../src/client/composables/useDarkMode.js')
+
+    let darkmode: Readonly<Ref<boolean>> | undefined
+    const app = createApp({
+      setup: () => {
+        darkmode = useDarkMode()
+
+        return (): VNode => h('div')
+      },
+    })
+    const container = document.createElement('div')
+
+    document.body.append(container)
+    app.mount(container)
+    app.unmount()
+    container.remove()
+
+    document.documentElement.dataset.theme = 'dark'
+    await flush()
+
+    expect(darkmode?.value).toBe(false)
+  })
 })

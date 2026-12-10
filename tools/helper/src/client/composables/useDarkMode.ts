@@ -36,16 +36,22 @@ const unobserve = (): void => {
 }
 
 const subscribe = (): void => {
-  subscriberCount += 1
+  // Vue does not dispose the component scopes of an SSR render, so counting a
+  // subscriber there would leak the count for the lifetime of the process.
+  if (typeof document === 'undefined') return
+
   observe()
 
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      subscriberCount -= 1
+  // A consumer outside an effect scope has no lifecycle to unsubscribe from,
+  // so it must not keep the observer alive after the scoped consumers unmount.
+  if (!getCurrentScope()) return
 
-      if (subscriberCount === 0) unobserve()
-    })
-  }
+  subscriberCount += 1
+  onScopeDispose(() => {
+    subscriberCount -= 1
+
+    if (subscriberCount === 0) unobserve()
+  })
 }
 
 /**
