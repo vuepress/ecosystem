@@ -14,6 +14,12 @@ const forceReflow = (el: HTMLElement): void => {
   el.getBoundingClientRect()
 }
 
+/**
+ * A transition that fades the element in and out, and expands or collapses its
+ * size
+ *
+ * 淡入淡出元素并展开或收起其尺寸的过渡组件
+ */
 export const FadeInExpandTransition = defineComponent({
   name: 'FadeInExpandTransition',
 
