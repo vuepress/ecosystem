@@ -5,6 +5,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { confirm, select } from '@inquirer/prompts'
+import { getSpawnCommand } from '@vuepress/helper/packageManager'
 import type { Command } from 'commander'
 
 import {
@@ -142,11 +143,15 @@ const runThemeCommand = (
   themeCommand: string,
   targetDir: string,
 ): void => {
-  const { status, error } = spawnSync(
+  const { args, command, shell } = getSpawnCommand(
     packageManager,
     getThemeCommandArgs(packageManager, themeCommand, targetDir),
-    { stdio: 'inherit', shell: process.platform === 'win32' },
   )
+
+  const { status, error } = spawnSync(command, args, {
+    stdio: 'inherit',
+    shell,
+  })
 
   if (error) throw error
 

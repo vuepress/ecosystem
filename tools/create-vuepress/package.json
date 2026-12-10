@@ -49,6 +49,7 @@
     "commander": "^15.1.0"
   },
   "devDependencies": {
+    "@vuepress/helper": "workspace:*",
     "@vuepress/plugin-blog": "workspace:*",
     "@vuepress/theme-classic": "workspace:*",
     "@vuepress/theme-default": "workspace:*",

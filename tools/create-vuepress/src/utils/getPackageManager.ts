@@ -1,50 +1,26 @@
-import { spawnSync } from 'node:child_process'
-
 import { select } from '@inquirer/prompts'
+import { isPackageManagerInstalled } from '@vuepress/helper/packageManager'
+import type { PackageManager as HelperPackageManager } from '@vuepress/helper/packageManager'
 
-const checkPnpmInstalled = (): boolean => {
-  try {
-    return (
-      spawnSync('pnpm --version', [], {
-        stdio: 'ignore',
-        shell: true,
-      }).status === 0
-    )
-  } catch {
-    return false
-  }
-}
-
-const checkYarnInstalled = (): boolean => {
-  try {
-    return (
-      spawnSync('yarn --version', [], {
-        stdio: 'ignore',
-        shell: true,
-      }).status === 0
-    )
-  } catch {
-    return false
-  }
-}
-
-export type PackageManager = 'npm' | 'pnpm' | 'yarn'
-
-// Probed on the first prompt and reused afterwards, so a single process only
-// pays for the detection once.
-let availablePackageManagers: PackageManager[] | undefined
+/**
+ * Package managers supported by the scaffold
+ *
+ * The VuePress helper also supports `bun`, but the generated project does not,
+ * so it is excluded here.
+ *
+ * 脚手架支持的包管理器
+ *
+ * VuePress helper 还支持 `bun`，但生成的项目并不支持，因此这里将其排除。
+ */
+export type PackageManager = Exclude<HelperPackageManager, 'bun'>
 
 const getAvailablePackageManagers = (): PackageManager[] => {
-  if (availablePackageManagers) return availablePackageManagers
-
   // `npm` ships with Node.js, so it is always offered. It goes last because the
   // other package managers have to be installed explicitly.
   const packageManagers: PackageManager[] = ['npm']
 
-  if (checkYarnInstalled()) packageManagers.unshift('yarn')
-  if (checkPnpmInstalled()) packageManagers.unshift('pnpm')
-
-  availablePackageManagers = packageManagers
+  if (isPackageManagerInstalled('yarn')) packageManagers.unshift('yarn')
+  if (isPackageManagerInstalled('pnpm')) packageManagers.unshift('pnpm')
 
   return packageManagers
 }

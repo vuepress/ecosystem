@@ -1,6 +1,7 @@
-import { execSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 
 import { select } from '@inquirer/prompts'
+import { getSpawnCommand } from '@vuepress/helper/packageManager'
 
 import type { Lang } from '../i18n/index.js'
 import { checkYarnClassic } from './checkYarnClassic.js'
@@ -12,13 +13,28 @@ const getUserRegistry = (
   packageManager: PackageManager,
   isYarnModern: boolean,
   cwd?: string,
-): string =>
-  execSync(
-    `${packageManager} config get ${
-      isYarnModern ? 'npmRegistryServer' : 'registry'
-    }`,
-    { cwd, encoding: 'utf-8' },
-  ).trim()
+): string => {
+  const { args, command, shell } = getSpawnCommand(
+    packageManager === 'yarn' && !isYarnModern ? 'yarn1' : packageManager,
+    ['config', 'get', isYarnModern ? 'npmRegistryServer' : 'registry'],
+  )
+
+  const { error, status, stderr, stdout } = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf-8',
+    shell,
+  })
+
+  if (error) throw error
+
+  if (status !== 0) {
+    throw new Error(
+      stderr || `\`${command} ${args.join(' ')}\` failed with status ${status}`,
+    )
+  }
+
+  return stdout.trim()
+}
 
 export const getRegistry = async (
   packageManager: PackageManager,
