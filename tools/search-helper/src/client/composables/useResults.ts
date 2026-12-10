@@ -60,11 +60,12 @@ export const useResults = (queries: Ref<string[]>): Results => {
             // requests that are still pending are expected to be rejected
             if (isWorkerTerminatedError(err)) return
 
+            // Ignore the failure of a request that is no longer current
+            if (currentRunId !== searchRunId) return
+
             // oxlint-disable-next-line no-console
             console.warn(err)
-
-            if (currentRunId === searchRunId && !searchingProcessNumber.value)
-              results.value = []
+            results.value = []
           })
       } else {
         results.value = []

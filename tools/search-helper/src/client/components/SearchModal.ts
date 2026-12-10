@@ -142,7 +142,7 @@ export default defineComponent({
           searchOptions.value.querySplitter ?? defaultQuerySplitter
         )(value, lang.value)
 
-        if (currentRunId === splitRunId)
+        if (currentRunId === splitRunId && value === input.value)
           queries.value = result.filter((item) => item.length)
       },
       enabledSuggestions
@@ -197,6 +197,7 @@ export default defineComponent({
     })
 
     onUnmounted(() => {
+      splitRunId += 1
       updateQueries.cancel()
       isLocked.value = false
       // No search can reuse the worker after the modal is unmounted

@@ -151,4 +151,44 @@ describe('search modal async query updates', () => {
       cleanup(wrapper)
     }
   })
+
+  it('cancels a pending split when the modal closes before the debounce fires', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    const config = createConfig()
+
+    setSearchClientConfig({
+      ...config,
+      options: { ...config.options, suggestDelay: 100 },
+    })
+
+    const querySplitter = vi.fn<
+      (query: string, lang: string) => Promise<string[]>
+    >(() => Promise.resolve([]))
+
+    defineSearchConfig({ querySplitter })
+
+    const wrapper = await mountModal()
+
+    try {
+      const [, toggleActive] = useActiveState()
+
+      toggleActive(true)
+      await nextTick()
+      await nextTick()
+
+      await wrapper.get('#vp-search-input').setValue('a')
+
+      toggleActive(false)
+      await nextTick()
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(200)
+      await flushPromises()
+
+      expect(querySplitter).not.toHaveBeenCalled()
+      expect(searchMock).not.toHaveBeenCalled()
+    } finally {
+      cleanup(wrapper)
+    }
+  })
 })
