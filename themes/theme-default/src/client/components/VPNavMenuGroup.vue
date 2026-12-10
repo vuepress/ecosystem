@@ -102,7 +102,12 @@ const toggle = () => {
         <li v-else-if="'component' in child">
           <component :is="child.component" v-bind="child.props" screen-menu />
         </li>
-        <VPMenuGroup v-else :text="child.text" :items="child.items ?? []" />
+        <VPMenuGroup
+          v-else
+          :text="child.text"
+          :icon="child.icon"
+          :items="child.items ?? []"
+        />
       </template>
     </ul>
   </div>
