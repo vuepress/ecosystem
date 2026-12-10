@@ -180,20 +180,28 @@ const isH1Tag = (node: AnyNode): boolean =>
 /**
  * Get raw content of excerpt from page content
  *
+ * The content is parsed by `gray-matter` only when it contains the separator,
+ * so a page without an excerpt is not parsed again.
+ *
  * 从页面内容中获取摘要的原始内容
+ *
+ * 只有内容包含分隔符时才会用 `gray-matter` 解析，因此没有摘要的页面不会被重复解析。
  *
  * @param content - Raw content of page / 页面的原始内容
  * @param separator - Excerpt separator / 摘要分隔符
- * @returns Raw content of excerpt / 摘要的原始内容
+ * @returns Raw content of excerpt, or `undefined` when the separator is absent
+ *   / 摘要的原始内容，缺少分隔符时为 `undefined`
  */
 export const getPageRawExcerpt = (
   content: string,
   separator = '<!-- more -->',
 ): string | undefined =>
-  matter(content, {
-    excerpt: true,
-    excerpt_separator: separator,
-  }).excerpt
+  content.includes(separator)
+    ? matter(content, {
+        excerpt: true,
+        excerpt_separator: separator,
+      }).excerpt
+    : undefined
 
 /** Options for `getPageExcerpt` */
 export interface PageExcerptOptions {
