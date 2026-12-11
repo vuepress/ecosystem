@@ -11,7 +11,11 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { createTestApp, createTestPage } from '@vuepress/test-utils'
+import {
+  collectClientDefines,
+  createTestApp,
+  createTestPage,
+} from '@vuepress/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { ThemeObject } from 'vuepress/core'
 
@@ -408,14 +412,9 @@ describe(defaultTheme, () => {
       locales: { '/zh/': { label: '简体中文' } },
     })
     const app = await createTestApp({ theme })
-    const gitPluginObject = app.pluginApi.plugins.find(
-      (plugin) => plugin.name === '@vuepress/plugin-git',
-    )
-    const define = gitPluginObject?.define as
-      | { __GIT_CONTRIBUTORS__?: boolean }
-      | undefined
+    const defines = await collectClientDefines(app)
 
-    expect(define?.__GIT_CONTRIBUTORS__).toBe(false)
+    expect(defines.__GIT_CONTRIBUTORS__).toBe(false)
   })
 
   it('should collect the contributors when a locale enables them', async () => {
@@ -424,14 +423,9 @@ describe(defaultTheme, () => {
       locales: { '/zh/': { contributors: true } },
     })
     const app = await createTestApp({ theme })
-    const gitPluginObject = app.pluginApi.plugins.find(
-      (plugin) => plugin.name === '@vuepress/plugin-git',
-    )
-    const define = gitPluginObject?.define as
-      | { __GIT_CONTRIBUTORS__?: boolean }
-      | undefined
+    const defines = await collectClientDefines(app)
 
-    expect(define?.__GIT_CONTRIBUTORS__).toBe(true)
+    expect(defines.__GIT_CONTRIBUTORS__).toBe(true)
   })
 
   it.skipIf(!hasGit())(
