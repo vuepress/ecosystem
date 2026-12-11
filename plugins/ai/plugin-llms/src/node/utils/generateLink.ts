@@ -3,6 +3,22 @@ import { removeLeadingSlash } from 'vuepress/shared'
 import type { LLMState } from '../types.js'
 import { stripExt } from './stripExt.js'
 
+/**
+ * Prefix a link with the base path
+ *
+ * The link is returned as is when it already starts with the base.
+ *
+ * 为链接添加 base 前缀
+ *
+ * 当链接已经以 base 开头时，会原样返回。
+ *
+ * @example
+ *   withBase('/guide.html', '/docs/') // '/docs/guide.html'
+ *
+ * @param link - Link to prefix / 要添加前缀的链接
+ * @param base - Base path to prepend / 要添加的 base 路径
+ * @returns Link with the base path / 带有 base 路径的链接
+ */
 export const withBase = (link: string, base: string): string =>
   link.startsWith(base) ? link : `${base}${removeLeadingSlash(link)}`
 

@@ -15,6 +15,13 @@ import { logger } from './utils/index.js'
 /**
  * Plugin to generate LLM-friendly documentation files
  *
+ * It generates `llms.txt`, `llms-full.txt` and LLM-friendly Markdown pages
+ * during the build.
+ *
+ * 用于生成 LLM 友好文档文件的插件
+ *
+ * 它会在构建期间生成 `llms.txt`、`llms-full.txt` 以及 LLM 友好的 Markdown 页面。
+ *
  * @example
  *   import { llmsPlugin } from '@vuepress/plugin-llms'
  *
@@ -27,6 +34,9 @@ import { logger } from './utils/index.js'
  *       }),
  *     ],
  *   })
+ *
+ * @param options - Plugin options, `{}` by default / 插件选项，默认为 `{}`
+ * @returns VuePress plugin object / VuePress 插件对象
  */
 export const llmsPlugin =
   (options: LlmsPluginOptions = {}): Plugin =>

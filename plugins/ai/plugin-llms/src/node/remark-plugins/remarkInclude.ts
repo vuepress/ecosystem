@@ -360,19 +360,33 @@ const expandIncludeNode = async (
 }
 
 /**
- * Remark plugin for include, which is based on markdown-it-include
+ * Remark plugin to include the content of other files, based on
+ * markdown-it-include
  *
- * Remark 插件，用于包含其他文件内容，基于 markdown-it-include 实现
+ * Both the directive syntax `@include: path/to/file.md` and the comment syntax
+ * `<!-- @include: path/to/file.md -->` are supported. The included content can
+ * be limited by a `#region` name or a `{lineStart-lineEnd}` range. Relative
+ * paths are resolved from `cwd`, and the `resolvePath`, `deep`, `useComment`,
+ * `resolveLinkPath` and `resolveImagePath` options follow
+ * `@vuepress/plugin-markdown-include`.
  *
- * E.g.:
+ * 用于包含其他文件内容的 remark 插件，基于 markdown-it-include 实现
  *
- * ```md
- * <!-- @include: path/to/file.md -->
- * ```
+ * 同时支持 `@include: path/to/file.md` 指令语法和 HTML 注释语法，并可通过 `#region` 名称或
+ * `{lineStart-lineEnd}` 行范围限制包含的内容。相对路径从 `cwd`
+ * 解析，`resolvePath`、`deep`、`useComment`、`resolveLinkPath` 和 `resolveImagePath`
+ * 选项的行为与 `@vuepress/plugin-markdown-include` 一致。
  *
- * @param cwd - The current working directory, used to resolve relative paths
- * @param options - The options for the plugin
- * @returns A remark plugin
+ * @example
+ *   const plugin = remarkInclude(process.cwd(), options)
+ *   // In the markdown source, include a file or a region of it:
+ *   // <!-- @include: path/to/file.md -->
+ *   // <!-- @include: path/to/file.md#regionName -->
+ *
+ * @param cwd - Current working directory used to resolve relative paths /
+ *   用于解析相对路径的当前工作目录
+ * @param options - Options of the plugin / 插件配置项
+ * @returns A remark plugin / remark 插件
  */
 export const remarkInclude =
   (cwd: string, options: RemarkIncludeOptions) =>

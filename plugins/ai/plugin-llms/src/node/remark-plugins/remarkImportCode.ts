@@ -188,19 +188,38 @@ const normalizeDirectiveLinks = (paragraph: Paragraph): void => {
 }
 
 /**
- * Import code plugin for remark, convert syntax into actual content
+ * Remark plugin to import the content of files as code blocks
  *
- * E.g.:
+ * The directive can import a whole file, a line range, or a single line:
  *
  * - `@[code](filepath)`
- * - `@[code{lineStart-lineEnd} info}](filepath)`
+ * - `@[code{lineStart-lineEnd}](filepath)`
+ * - `@[code{line}](filepath)`
+ *
+ * An optional info string after the line range sets the language and the code
+ * block meta, e.g. `@[code{3-10} ts:no-line-numbers](filepath)`.
+ *
+ * 用于将文件内容导入为代码块的 remark 插件
+ *
+ * 指令可以导入整个文件、行范围或单行：
+ *
+ * - `@[code](filepath)`
+ * - `@[code{lineStart-lineEnd}](filepath)`
+ * - `@[code{line}](filepath)`
+ *
+ * 行范围之后可选的 info 字符串用于设置语言和代码块属性。
+ *
+ * @example
+ *   const plugin = remarkImportCode(process.cwd(), {
+ *     handleImportPath: (importPath) => importPath.replace('@src', 'src'),
+ *   })
  *
  * @param cwd - Current working directory to resolve import paths /
  *   用于解析导入路径的当前工作目录
  * @param handleImportPath - Optional function to handle import paths, e.g. for
  *   alias resolution / 可选的函数，用于处理导入路径，例如别名解析
- * @returns Unified plugin to transform import code syntax into actual code
- *   blocks in markdown AST / 将导入代码语法转换为 markdown AST 中实际代码块的 Unified 插件
+ * @returns Unified plugin transforming import directives into code blocks /
+ *   将导入指令转换为代码块的 Unified 插件
  */
 export const remarkImportCode =
   (

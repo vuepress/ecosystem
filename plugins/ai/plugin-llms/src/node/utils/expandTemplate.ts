@@ -17,20 +17,27 @@ const templateVariable = (key: string): RegExp =>
   new RegExp(`(\\n\\s*\\n)?\\{${key}\\}`, 'giu')
 
 /**
- * Replace template variable `{variable}` with provided value
+ * Replace a template variable `{variable}` with the provided value
  *
- * Falls back to fallback value if value is empty or undefined
+ * The fallback value is used when the value is empty or `undefined`. The
+ * placeholder is removed together with its leading blank line when neither is
+ * available.
+ *
+ * 将模板变量 `{variable}` 替换为给定的值
+ *
+ * 当值为空或为 `undefined` 时会使用回退值。两者都不可用时，占位符会连同其前面的空行一起被移除。
  *
  * @example
  *   const template = 'Hello {name}!'
  *   const result = replaceTemplateVariable(template, 'name', 'Alice', 'User')
  *   console.log(result) // 'Hello Alice!'
  *
- * @param content - Template string containing placeholders
- * @param variable - Template variable name to replace
- * @param value - Value to replace the variable with
- * @param fallback - Optional fallback value if `value` is empty
- * @returns String with template variable replaced
+ * @param content - Template string containing placeholders / 包含占位符的模板字符串
+ * @param variable - Template variable name to replace / 要替换的模板变量名
+ * @param value - Value to replace the variable with / 用于替换变量的值
+ * @param fallback - Optional fallback value used when `value` is empty /
+ *   可选的回退值，在 `value` 为空时使用
+ * @returns Template string with the variable replaced / 替换变量后的模板字符串
  */
 export const replaceTemplateVariable = (
   content: string,
@@ -44,11 +51,26 @@ export const replaceTemplateVariable = (
   })
 
 /**
- * Expand template string by replacing multiple variables with their values
+ * Expand a template by replacing every variable with its value
  *
- * @param template - Template string containing placeholders
- * @param variables - Object mapping variable names to their values
- * @returns String with all template variables replaced
+ * Variables are matched case-insensitively, and unknown variables are kept as
+ * they are. A placeholder on its own line is removed together with its blank
+ * line when its value is empty. Values are inserted as they are, so a
+ * placeholder inside a value is not expanded again.
+ *
+ * 展开模板，将所有变量替换为其对应的值
+ *
+ * 变量的匹配不区分大小写，未知变量会保持原样。当值为空时，独占一行的占位符会连同其空行一起被移除。插入的值会原样保留，其中的占位符不会被再次展开。
+ *
+ * @example
+ *   expandTemplate('# {title}\n\n{toc}', {
+ *     title: 'Docs',
+ *     toc: '- [Guide](/guide.md)',
+ *   })
+ *
+ * @param template - Template string containing placeholders / 包含占位符的模板字符串
+ * @param variables - Variable values keyed by their names / 以变量名为键的变量值
+ * @returns Expanded template / 展开后的模板
  */
 export const expandTemplate = (
   template: string,

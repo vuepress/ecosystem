@@ -5,6 +5,9 @@ import type { Markdown } from 'vuepress/markdown'
  *
  * 从 markdown 中移除 `<llm-only>` 标签包含的内容
  *
+ * @example
+ *   md.use(llmOnlyPlugin)
+ *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  */
 export const llmOnlyPlugin = (md: Markdown): void => {
