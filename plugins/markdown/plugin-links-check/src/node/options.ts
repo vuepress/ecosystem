@@ -1,5 +1,10 @@
 import type { AnchorsCheckMode } from './checkMarkdownLink.js'
 
+/**
+ * Options of the links check plugin
+ *
+ * 链接检查插件的选项
+ */
 export interface LinksCheckPluginOptions {
   /**
    * Whether check dead links in markdown in devServer
@@ -32,6 +37,8 @@ export interface LinksCheckPluginOptions {
    * the anchor) and as its path without the anchor.
    *
    * 检查锚点时，链接会同时以原样（含锚点）和去掉锚点的路径进行比较。
+   *
+   * @default [ ]
    */
   exclude?: (RegExp | string)[] | ((link: string, isDev: boolean) => boolean)
 

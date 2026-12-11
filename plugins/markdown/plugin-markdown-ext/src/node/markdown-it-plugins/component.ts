@@ -77,6 +77,11 @@ ${content}
  *
  * 组件代码块支持插件
  *
+ * @example
+ *   import { component } from '@vuepress/plugin-markdown-ext'
+ *
+ *   md.use(component)
+ *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  */
 export const component: PluginSimple = (md) => {

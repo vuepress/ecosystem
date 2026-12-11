@@ -1,6 +1,11 @@
 import type { ExactLocaleConfig } from '@vuepress/helper'
 import type { LocaleConfig } from 'vuepress/shared'
 
+/**
+ * Locale data for the markdown field plugin
+ *
+ * Markdown 字段容器插件的语言配置
+ */
 export interface MarkdownFieldPluginLocaleData {
   /**
    * Label text for the `default` attribute
@@ -31,6 +36,11 @@ export interface MarkdownFieldPluginLocaleData {
   deprecated: string
 }
 
+/**
+ * Locale config for the markdown field plugin
+ *
+ * Markdown 字段容器插件的国际化配置
+ */
 export type MarkdownFieldPluginLocaleConfig =
   ExactLocaleConfig<MarkdownFieldPluginLocaleData>
 
