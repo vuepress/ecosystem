@@ -155,9 +155,9 @@ export interface ThemePageFrontmatter {
   /**
    * Whether the page is a home page
    *
-   * @deprecated Use `type: 'home'` instead. / 请改用 `type: 'home'`。
-   *
    * 页面是否为首页
+   *
+   * @deprecated Use `type: 'home'` instead. / 请改用 `type: 'home'`。
    */
   home?: boolean
   /** Alternative text of the classic hero image / 经典主题 hero 图片的替代文本 */
@@ -257,6 +257,11 @@ export interface ThemePageFrontmatter {
  *
  * 当前页面的页面数据，包含主题添加的额外字段
  *
+ * @example
+ *   import { useThemePageData } from '@vuepress/theme-default/client'
+ *
+ *   const page = useThemePageData()
+ *
  * @returns The page data ref / 页面数据引用
  */
 export const useThemePageData = (): PageDataRef<ThemePageData> =>
@@ -266,6 +271,11 @@ export const useThemePageData = (): PageDataRef<ThemePageData> =>
  * Frontmatter of the current page
  *
  * 当前页面的 frontmatter
+ *
+ * @example
+ *   import { useThemePageFrontmatter } from '@vuepress/theme-default/client'
+ *
+ *   const frontmatter = useThemePageFrontmatter()
  *
  * @returns Computed frontmatter / 计算得到的 frontmatter
  */
@@ -295,6 +305,11 @@ const warnDeprecatedHome = (frontmatter: ThemePageFrontmatter): void => {
  * 默认类型为 `doc`。
  *
  * 使用已弃用的 `home` 字段的页面会被当作首页，并输出警告。
+ *
+ * @example
+ *   import { usePageType } from '@vuepress/theme-default/client'
+ *
+ *   const pageType = usePageType()
  *
  * @returns Computed page type / 计算得到的页面类型
  */
@@ -385,6 +400,11 @@ export const useHomeHero = (): ComputedRef<ThemeHero | undefined> => {
  *
  * 当前页面相对于源目录的路径
  *
+ * @example
+ *   import { usePageRelativePath } from '@vuepress/theme-default/client'
+ *
+ *   const relativePath = usePageRelativePath()
+ *
  * @returns Computed relative path / 计算得到的相对路径
  */
 export const usePageRelativePath = (): ComputedRef<string> => {
@@ -402,6 +422,11 @@ export const usePageRelativePath = (): ComputedRef<string> => {
  *
  * `@vuepress/plugin-git` 提供的时间优先于 frontmatter 中的数字配置；frontmatter 设为 `false`
  * 时不显示最后更新时间。
+ *
+ * @example
+ *   import { usePageLastUpdated } from '@vuepress/theme-default/client'
+ *
+ *   const lastUpdated = usePageLastUpdated()
  *
  * @returns Computed last update time / 计算得到的最后更新时间
  */
@@ -426,6 +451,11 @@ export const usePageLastUpdated = (): ComputedRef<number | undefined> => {
  * Whether the current page is the not found page
  *
  * 当前页面是否为 404 页面
+ *
+ * @example
+ *   import { usePageIsNotFound } from '@vuepress/theme-default/client'
+ *
+ *   const isNotFound = usePageIsNotFound()
  *
  * @returns Computed not found state / 计算得到的 404 状态
  */

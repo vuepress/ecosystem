@@ -40,6 +40,17 @@ import type {
  *
  * 将页面标题转换为侧边栏条目
  *
+ * @example
+ *   import { resolveSidebarPageHeader } from '@vuepress/theme-classic/client'
+ *
+ *   const item = resolveSidebarPageHeader({
+ *     level: 2,
+ *     title: 'Getting Started',
+ *     slug: 'getting-started',
+ *     link: '/getting-started.html#getting-started',
+ *     children: [],
+ *   })
+ *
  * @param header - Page header / 页面标题
  * @returns Sidebar item of the header / 标题对应的侧边栏条目
  */
@@ -57,6 +68,11 @@ export const resolveSidebarPageHeader = (
  *
  * 从页面标题获取侧边栏标题条目
  *
+ * @example
+ *   import { resolveSidebarPageHeaders } from '@vuepress/theme-classic/client'
+ *
+ *   const items = resolveSidebarPageHeaders()
+ *
  * @param headers - Page headers / 页面标题
  * @returns Sidebar header items / 侧边栏标题条目
  */
@@ -70,6 +86,14 @@ export const resolveSidebarPageHeaders = (
  * `heading`
  *
  * 当配置为 `heading` 时，将当前页面及其标题解析为侧边栏条目
+ *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveSidebarHeadingItem } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *
+ *   const items = resolveSidebarHeadingItem(page, [])
  *
  * @param page - Current page data / 当前页面数据
  * @param headers - Current page headers / 当前页面标题
@@ -158,6 +182,15 @@ const resolveStructureSidebarItems = (
  * Resolve sidebar items if the config is an array
  *
  * 当配置为数组时解析侧边栏条目
+ *
+ * @example
+ *   import { resolveArraySidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   const items = resolveArraySidebarItems(
+ *     [{ text: 'Guide', link: '/guide/' }],
+ *     [],
+ *     '/guide/',
+ *   )
  *
  * @param sidebarConfig - Sidebar config array / 侧边栏配置数组
  * @param headers - Current page headers / 当前页面标题
@@ -260,6 +293,19 @@ export const resolveArraySidebarItems = (
  *
  * 当配置为键值对象（路径前缀 -> 数组）时解析侧边栏条目
  *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveMultiSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *
+ *   const items = resolveMultiSidebarItems(
+ *     { '/guide/': [{ text: 'Guide', link: '/guide/' }] },
+ *     page,
+ *     [],
+ *     '/guide/',
+ *   )
+ *
  * @param sidebarConfig - Sidebar config object / 侧边栏配置对象
  * @param page - Current page data / 当前页面数据
  * @param headers - Current page headers / 当前页面标题
@@ -322,6 +368,11 @@ export const sidebarItemsSymbol: InjectionKey<SidebarItemsRef> =
  *
  * 注入侧边栏条目的全局计算属性
  *
+ * @example
+ *   import { useSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   const sidebarItems = useSidebarItems()
+ *
  * @returns The global computed of the sidebar items / 侧边栏条目的全局计算属性
  */
 export const useSidebarItems = (): SidebarItemsRef => {
@@ -340,6 +391,15 @@ export const useSidebarItems = (): SidebarItemsRef => {
  * 解析侧边栏条目的全局计算属性
  *
  * 只应解析并提供一次。
+ *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *   declare const sidebarConfig: false
+ *
+ *   const items = resolveSidebarItems(sidebarConfig, page, '/', '/', [])
  *
  * @param sidebarConfig - Sidebar config / 侧边栏配置
  * @param page - Current page data / 当前页面数据
@@ -378,6 +438,11 @@ export const resolveSidebarItems = (
  * Create the sidebar items ref and provide it as a global computed in setup
  *
  * 创建侧边栏条目引用，并在 setup 中作为全局计算属性提供
+ *
+ * @example
+ *   import { setupSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   setupSidebarItems()
  */
 export const setupSidebarItems = (): void => {
   const { frontmatter, page, routeLocale, themeLocale } = useData<

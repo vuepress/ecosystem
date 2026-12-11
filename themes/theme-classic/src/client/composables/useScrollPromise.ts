@@ -36,6 +36,11 @@ const scrollPromise: ScrollPromise = {
  *
  * 获取共享的滚动 promise
  *
+ * @example
+ *   import { useScrollPromise } from '@vuepress/theme-classic/client'
+ *
+ *   const scrollPromise = useScrollPromise()
+ *
  * @returns The shared scroll promise / 共享的滚动 promise
  */
 export const useScrollPromise = (): ScrollPromise => scrollPromise

@@ -35,6 +35,11 @@ const applyDarkModeToHTML = (isDarkMode: DarkModeRef): void => {
  *
  * 注入暗色模式全局计算属性
  *
+ * @example
+ *   import { useDarkMode } from '@vuepress/theme-classic/client'
+ *
+ *   const isDarkMode = useDarkMode()
+ *
  * @returns Dark mode ref / 暗色模式引用
  */
 export const useDarkMode = (): DarkModeRef => {
@@ -48,6 +53,11 @@ export const useDarkMode = (): DarkModeRef => {
  * Create the dark mode ref and provide it as a global computed in setup
  *
  * 创建暗色模式引用，并在 setup 中作为全局计算属性提供
+ *
+ * @example
+ *   import { setupDarkMode } from '@vuepress/theme-classic/client'
+ *
+ *   setupDarkMode()
  */
 export const setupDarkMode = (): void => {
   const { themeLocale } = useData()

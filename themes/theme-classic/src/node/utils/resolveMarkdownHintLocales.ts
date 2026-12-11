@@ -40,6 +40,14 @@ const resolveHintLabels = (
  *
  * 标题文案是面向用户的本地化文案，而不是结构配置，因此根级主题配置中的文案只用于根语言。语言配置只使用它自己声明的文案，其余情况使用插件内置的本地化文案。
  *
+ * @example
+ *   import { resolveMarkdownHintLocales } from '@vuepress/theme-classic'
+ *
+ *   const locales = resolveMarkdownHintLocales({
+ *     tip: 'TIP',
+ *     locales: { '/zh/': { tip: '提示' } },
+ *   })
+ *
  * @param localeOptions - Locales config from theme options / 主题配置中的语言配置
  * @returns Locales config for `@vuepress/plugin-markdown-hint` /
  *   `@vuepress/plugin-markdown-hint` 的语言配置

@@ -61,6 +61,13 @@ export const DEFAULT_LOCALE_DATA: ClassicThemeLocaleData = {
  *
  * 就地补全默认配置项与语言数据
  *
+ * @example
+ *   import { assignDefaultLocaleOptions } from '@vuepress/theme-classic'
+ *
+ *   const options = {}
+ *
+ *   assignDefaultLocaleOptions(options)
+ *
  * @param localeOptions - Locale options to fill / 要补全的语言配置项
  */
 export const assignDefaultLocaleOptions = (
