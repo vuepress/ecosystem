@@ -2,6 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { GitLocaleData } from '../shared/index.js'
 
+/**
+ * Default locale data of the git plugin
+ *
+ * Git 插件的默认多语言配置
+ */
 export const gitLocaleInfo: DefaultLocaleInfo<GitLocaleData> = [
   [
     ['en', 'en-US'],

@@ -7,6 +7,13 @@ import { VPHeader } from './VPHeader.js'
 
 import '../styles/contributors.scss'
 
+/**
+ * Contributor component
+ *
+ * 贡献者组件
+ *
+ * @returns The rendered contributor vnode / 渲染后的贡献者虚拟节点
+ */
 export const GitContributor: FunctionalComponent<GitContributorInfo> = ({
   name,
   url,
@@ -28,14 +35,29 @@ export const GitContributor: FunctionalComponent<GitContributorInfo> = ({
     ],
   )
 
+/**
+ * Contributors component
+ *
+ * 贡献者列表组件
+ */
 export const GitContributors = defineComponent({
   name: 'GitContributors',
 
   props: {
-    /** Contributor title */
+    /**
+     * Contributor title
+     *
+     * 贡献者的标题
+     */
     title: String,
 
-    /** Header level of contributor title */
+    /**
+     * Header level of contributor title
+     *
+     * 贡献者标题的标题级别
+     *
+     * @default 2
+     */
     headerLevel: {
       type: Number,
       default: 2,

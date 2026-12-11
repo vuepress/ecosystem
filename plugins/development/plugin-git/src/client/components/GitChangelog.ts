@@ -29,14 +29,29 @@ import '../styles/changelog.scss'
 const resolveLinkAttrs = (url?: string): Record<string, string> =>
   url ? { href: url, target: '_blank', rel: 'noreferrer' } : {}
 
+/**
+ * Changelog component
+ *
+ * 变更日志组件
+ */
 export const GitChangelog = defineComponent({
   name: 'GitChangelog',
 
   props: {
-    /** Title of changelog */
+    /**
+     * Title of changelog
+     *
+     * 变更日志的标题
+     */
     title: String,
 
-    /** Header level of changelog */
+    /**
+     * Header level of changelog
+     *
+     * 变更日志的标题级别
+     *
+     * @default 2
+     */
     headerLevel: {
       type: Number,
       default: 2,
