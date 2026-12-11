@@ -146,7 +146,7 @@ describe('toc registered component', () => {
         // the content is mounted before the headers are extracted
         await nextTick()
 
-        const toc = wrapper.find('nav.vuepress-toc')
+        const toc = wrapper.find('nav.vp-toc')
 
         expect(toc.text()).toContain('Third level')
         expect(toc.text()).not.toContain('Second level')
