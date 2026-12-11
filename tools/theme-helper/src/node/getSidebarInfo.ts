@@ -56,6 +56,11 @@ const INDEX_FILE_NAMES = ['readme.md', 'index.md']
  *
  * VuePress 会将 `README.md` 和 `index.md` 都作为目录的索引页发布，解析为目录的路径。
  *
+ * @example
+ *   import { isIndexFile } from '@vuepress/theme-helper'
+ *
+ *   isIndexFile('README.md') // true
+ *
  * @param filename - Name of the file / 文件名
  * @returns Whether the file is a directory index / 文件是否为目录索引页
  */
@@ -244,6 +249,15 @@ const getSidebarInfoFromStructure = (
  *
  * 此函数读取的 frontmatter 字段记录在 `SidebarFrontmatter` 中，它们只是默认约定，主题可以在自己的获取器中读取任何其它
  * frontmatter。
+ *
+ * @example
+ *   import { getSidebarInfo, getSidebarSorter } from '@vuepress/theme-helper'
+ *
+ *   const info = getSidebarInfo({
+ *     pages: app.pages,
+ *     sorters: getSidebarSorter('date-desc'),
+ *     scope: 'guide/',
+ *   })
  *
  * @param options - Options of the function / 函数的选项
  * @returns The normalized sidebar information / 规范化后的侧边栏信息

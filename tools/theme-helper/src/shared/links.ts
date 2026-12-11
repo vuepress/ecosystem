@@ -26,6 +26,11 @@ const INDEX_OR_EXT_RE =
  *
  * 判断链接是否指向站点外部
  *
+ * @example
+ *   import { isExternal } from '@vuepress/theme-helper'
+ *
+ *   isExternal('https://vuepress.vuejs.org') // true
+ *
  * @param path - The link to check / 要检查的链接
  * @returns Whether the link is external / 链接是否指向站点外部
  */
@@ -65,6 +70,11 @@ export const tryDecodePath = (path: string): string => tryDecodeURI(path)
  * 移除 hash、查询参数、`index` 文件名以及 `.md` / `.html` 扩展名，因此
  * `/guide/`、`/guide/index.html` 与 `/guide/README.md` 都会归一化为 `/guide/`。
  *
+ * @example
+ *   import { normalize } from '@vuepress/theme-helper'
+ *
+ *   normalize('/guide/README.md') // '/guide/'
+ *
  * @param path - The route path / 路由路径
  * @returns The normalized path / 归一化后的路径
  */
@@ -94,6 +104,11 @@ const testMatch = (pattern: string, path: string): boolean => {
  * Check whether a link matches the current route
  *
  * 判断链接是否匹配当前路由
+ *
+ * @example
+ *   import { isActive } from '@vuepress/theme-helper'
+ *
+ *   isActive('/guide/', '', '/guide/') // true
  *
  * @param currentPath - The current route path / 当前路由路径
  * @param currentHash - The current route hash / 当前路由 hash
@@ -142,6 +157,11 @@ export const isActive = (
  * 当前路径与链接都接受未规范化的页面路径：`index` / `README` 文件名、`.md` / `.html` 扩展名、查询参数与 hash
  * 都会在内部归一化，两者都可以省略前导斜杠。末尾斜杠会被保留，因此 `/guide/install` 与 `/guide/install/`
  * 是不同的路由。
+ *
+ * @example
+ *   import { isLinkActive } from '@vuepress/theme-helper'
+ *
+ *   isLinkActive('/guide/', '', '/guide/install') // true
  *
  * @param currentPath - The route path of the current page, unnormalized page
  *   paths are accepted / 当前页面的路由路径，接受未规范化的页面路径
@@ -239,6 +259,11 @@ const getChildren = (item: ActiveLinkItem): readonly ActiveLinkItem[] =>
  * Check whether the given sidebar item contains any active link
  *
  * 判断给定侧边栏条目是否包含激活的链接
+ *
+ * @example
+ *   import { hasActiveLink } from '@vuepress/theme-helper'
+ *
+ *   hasActiveLink('/guide/', '', [{ text: 'Guide', link: '/guide/' }]) // true
  *
  * @param path - The route path of the current page / 当前页面的路由路径
  * @param hash - The hash of the current route / 当前路由的 hash

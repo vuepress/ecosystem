@@ -7,10 +7,10 @@ import {
 /**
  * Options of the page edit link
  *
- * @deprecated Use {@link EditLinkThemeData} instead.
- *
  * 页面编辑链接选项
- * @deprecated 请改用 {@link EditLinkThemeData}。
+ *
+ * @deprecated Use {@link EditLinkThemeData} instead. / 请改用
+ *   {@link EditLinkThemeData}。
  */
 export type EditLinkOptions = EditLinkThemeData
 
@@ -168,6 +168,11 @@ export type RepoType = 'Bitbucket' | 'Gitee' | 'GitHub' | 'GitLab' | null
  * 从仓库链接解析仓库类型
  *
  * 没有完整链接的仓库会被视为托管在 GitHub。
+ *
+ * @example
+ *   import { resolveRepoType } from '@vuepress/theme-helper'
+ *
+ *   resolveRepoType('vuepress/ecosystem') // 'GitHub'
  *
  * @param repo - Repository link or `owner/repo` / 仓库链接或 `owner/repo`
  * @returns Type of the repository, or `null` if it is not recognized /
@@ -440,6 +445,15 @@ export interface ResolveEditLinkOptions {
  * 根据文档仓库解析页面的编辑链接
  *
  * 这是 {@link resolveEditLinkUrl} 的经典主题写法：始终根据文档仓库解析模式，仓库无法识别或页面没有相对路径时返回 `null`。
+ *
+ * @example
+ *   import { resolveEditLink } from '@vuepress/theme-helper'
+ *
+ *   resolveEditLink({
+ *     docsRepo: 'vuepress/docs',
+ *     filePathRelative: 'guide/getting-started.md',
+ *   })
+ *   // => 'https://github.com/vuepress/docs/edit/main/guide/getting-started.md'
  *
  * @param options - Options to resolve the edit link / 解析编辑链接的选项
  * @returns The edit link, or `null` if it cannot be resolved / 编辑链接，无法解析时为

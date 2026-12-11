@@ -22,6 +22,11 @@ import { resolveEditLinkUrl } from '../utils/index.js'
  *
  * 它会从主题多语言数据中读取编辑链接选项，页面 frontmatter 会覆盖主题选项。
  *
+ * @example
+ *   import { useEditLink } from '@vuepress/theme-helper/client'
+ *
+ *   const editLink = useEditLink()
+ *
  * @returns The edit link config, or `null` if the edit link is disabled or
  *   cannot be resolved / 编辑链接配置，编辑链接被禁用或无法解析时为 `null`
  */

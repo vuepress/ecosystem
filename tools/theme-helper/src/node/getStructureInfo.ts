@@ -77,6 +77,11 @@ export type StructureInfo = StructureDirInfo | StructureFileInfo
  *
  * 获取范围内页面的文件结构
  *
+ * @example
+ *   import { getStructureInfo } from '@vuepress/theme-helper'
+ *
+ *   getStructureInfo(app.pages, 'guide/')
+ *
  * @param pages - Pages of the site / 站点的页面
  * @param scope - File path scope, should have no leading slash and end with a
  *   slash, e.g. `guide/` or an empty string for the root directory /
