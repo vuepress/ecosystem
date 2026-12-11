@@ -6,7 +6,7 @@ import type {
   GitPluginFrontmatter,
   GitPluginPageData,
 } from '../../shared/index.js'
-import { useGitLocale } from './useGitLocales.js'
+import { useGitLocale } from './useGitLocale.js'
 
 /**
  * Last updated information
