@@ -76,9 +76,13 @@ const readingTimeLocale = useReadingTimeLocale() // { time: "1 minute", words: "
 ## 选项 {#options}
 
 :::: fields
-@`wordPerMinute` type=number default=`300`
+@`wordsPerMinute` type=number default=`300`
 
 每分钟阅读的字数。
+
+@`wordPerMinute` type=number deprecated
+
+`wordsPerMinute` 的弃用别名。它会打印一条警告，并将在 2.0.0 stable 中移除，在 2.0 rc 系列期间保持兼容。
 
 @`locales` type=`ReadingTimePluginLocaleConfig`
 

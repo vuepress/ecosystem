@@ -18,7 +18,7 @@ import type { ReadingTimePluginOptions } from './options.js'
  *   export default {
  *     plugins: [
  *       readingTimePlugin({
- *         wordPerMinute: 300,
+ *         wordsPerMinute: 300,
  *       }),
  *     ],
  *   }
@@ -26,9 +26,25 @@ import type { ReadingTimePluginOptions } from './options.js'
  * @param options - Plugin options
  * @returns VuePress plugin function
  */
-export const readingTimePlugin =
-  (options: ReadingTimePluginOptions = {}): PluginFunction =>
-  (app) => {
+const resolveWordsPerMinute = (options: ReadingTimePluginOptions): number => {
+  // oxlint-disable-next-line typescript/no-deprecated
+  if (options.wordPerMinute !== undefined) {
+    // oxlint-disable-next-line no-console
+    console.warn(
+      `[@vuepress/plugin-reading-time] The \`wordPerMinute\` option is deprecated and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series. Use \`wordsPerMinute\` instead.`,
+    )
+  }
+
+  // oxlint-disable-next-line typescript/no-deprecated
+  return options.wordsPerMinute ?? options.wordPerMinute ?? 300
+}
+
+export const readingTimePlugin = (
+  options: ReadingTimePluginOptions = {},
+): PluginFunction => {
+  const wordsPerMinute = resolveWordsPerMinute(options)
+
+  return (app) => {
     if (app.env.isDebug) logger.info('Options:', options)
 
     return {
@@ -44,10 +60,7 @@ export const readingTimePlugin =
       }),
 
       extendsPage: (page: Page<{ readingTime?: ReadingTime }>) => {
-        page.data.readingTime = getReadingTime(
-          page.content,
-          options.wordPerMinute ?? 300,
-        )
+        page.data.readingTime = getReadingTime(page.content, wordsPerMinute)
       },
 
       extendsBundlerOptions: (bundlerOptions: unknown) => {
@@ -55,3 +68,4 @@ export const readingTimePlugin =
       },
     }
   }
+}
