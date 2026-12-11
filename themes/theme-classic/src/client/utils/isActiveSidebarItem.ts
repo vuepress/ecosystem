@@ -16,6 +16,15 @@ import type { SidebarItem } from '../typings.js'
  * 链接匹配交给 `@vuepress/theme-helper/shared`，因此经典主题与默认主题共享 `activeMatch` 与 hash
  * 处理。侧边栏保持严格匹配，页面只会激活自己的条目，除非条目设置了 `exact: false`。
  *
+ * @example
+ *   import { useRoute } from 'vuepress/client'
+ *   import { isActiveSidebarItem } from '@vuepress/theme-classic/client'
+ *
+ *   const active = isActiveSidebarItem(
+ *     { text: 'Guide', link: '/guide/' },
+ *     useRoute(),
+ *   )
+ *
  * @param item - Sidebar item / 侧边栏条目
  * @param route - Current route / 当前路由
  * @returns Whether the item is active / 条目是否激活
