@@ -30,7 +30,9 @@ const site = {
 
 const routes = {
   '/': { pageData: { path: '/', title: 'Home' } },
+  '/guide/': { pageData: { path: '/guide/', title: 'Guide' } },
   '/zh/': { pageData: { path: '/zh/', title: '首页' } },
+  '/zh/guide/': { pageData: { path: '/zh/guide/', title: '指南' } },
 }
 
 const Page = defineComponent({
@@ -56,12 +58,13 @@ const resetRedirectState = async (languages: string[]): Promise<void> => {
 
 const createDirectClient = async (
   behaviorConfig: RedirectBehaviorConfig = config,
+  route = '/zh/',
 ): Promise<Awaited<ReturnType<typeof createTestClient>>> => {
   const client = await createTestClient({
     clientConfigs: [{ setup: (): void => setupRedirect(behaviorConfig) }],
     content: Page,
     page: { path: '/zh/' },
-    route: '/zh/',
+    route,
     routes,
     site,
   })
@@ -80,6 +83,14 @@ describe('direct locale redirect', () => {
     const client = await createDirectClient()
 
     expect(client.router.currentRoute.value.path).toBe('/')
+  })
+
+  it('preserves the query and hash of the current page', async () => {
+    await resetRedirectState(['en-US', 'en'])
+
+    const client = await createDirectClient(config, '/zh/guide/?foo=1#bar')
+
+    expect(client.router.currentRoute.value.fullPath).toBe('/guide/?foo=1#bar')
   })
 
   it('remembers the redirect in the session storage', async () => {

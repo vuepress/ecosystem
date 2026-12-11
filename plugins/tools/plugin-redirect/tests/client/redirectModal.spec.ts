@@ -83,12 +83,18 @@ const resetModalState = async (languages: string[]): Promise<void> => {
   sessionStorage.clear()
 }
 
-const createModal = async (): Promise<ModalFixture> => {
+const createModal = async (
+  route = '/zh/',
+  clientRoutes: Record<
+    string,
+    { pageData: { path: string; title: string } }
+  > = routes,
+): Promise<ModalFixture> => {
   const client = await createTestClient({
     page: { path: '/zh/' },
     rootComponent: ModalHost,
-    route: '/zh/',
-    routes,
+    route,
+    routes: clientRoutes,
     site,
   })
   const wrapper = await client.mount()
@@ -127,6 +133,22 @@ describe('redirect modal', () => {
     expect(client.router.currentRoute.value.path).toBe('/')
     expect(wrapper.find('.vp-redirect-modal-mask').exists()).toBe(false)
     expect(statusSessionStorage.value['/zh/']).toBe(true)
+  })
+
+  it('preserves the query and hash of the current page when switching', async () => {
+    await resetModalState(['en-US', 'en'])
+    const { client, wrapper } = await createModal('/zh/guide/?foo=1#bar', {
+      '/': { pageData: { path: '/', title: 'Home' } },
+      '/guide/': { pageData: { path: '/guide/', title: 'Guide' } },
+      '/zh/': { pageData: { path: '/zh/', title: '首页' } },
+      '/zh/guide/': { pageData: { path: '/zh/guide/', title: '指南' } },
+    })
+
+    await wrapper.find('.vp-redirect-modal-action.primary').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(client.router.currentRoute.value.fullPath).toBe('/guide/?foo=1#bar')
   })
 
   it('closes the modal without navigating when it is dismissed', async () => {

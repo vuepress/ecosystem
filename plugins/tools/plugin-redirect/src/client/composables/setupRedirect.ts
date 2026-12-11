@@ -1,5 +1,5 @@
 import { onMounted } from 'vue'
-import { useData, useRouter } from 'vuepress/client'
+import { useData, useRoute, useRouter } from 'vuepress/client'
 
 import type { RedirectBehaviorConfig } from '../../shared/index.js'
 import { statusSessionStorage } from '../utils/index.js'
@@ -41,7 +41,8 @@ export interface LocaleInfo {
  * @param behaviorConfig - Resolved behavior config / 解析后的行为配置
  */
 export const setupRedirect = (behaviorConfig: RedirectBehaviorConfig): void => {
-  const { routeLocale, routePath, site } = useData()
+  const { routeLocale, site } = useData()
+  const route = useRoute()
   const router = useRouter()
   const redirectLocation = useRedirectLocation(behaviorConfig)
   const warnedLocalePaths = new Set<string>()
@@ -67,7 +68,7 @@ export const setupRedirect = (behaviorConfig: RedirectBehaviorConfig): void => {
       isLocaleDefined(redirectLocation.value.localePath)
     ) {
       void router.replace(
-        routePath.value.replace(
+        route.fullPath.replace(
           routeLocale.value,
           redirectLocation.value.localePath,
         ),

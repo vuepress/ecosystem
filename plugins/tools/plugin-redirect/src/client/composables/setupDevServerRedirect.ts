@@ -39,6 +39,13 @@ export const setupDevServerRedirect = ({
   const routeLocale = useRouteLocale()
   const routePath = useRoutePath()
 
+  const redirectMapEntries = new Map(
+    entries(redirectMap).map(([from, to]) => [
+      normalizePath(from.toLowerCase()),
+      to,
+    ]),
+  )
+
   const isRootLocale = computed(() => routeLocale.value === '/')
 
   const handleLocaleRedirect = (): void => {
@@ -58,13 +65,15 @@ export const setupDevServerRedirect = ({
 
   watchImmediate(routePath, (path) => {
     // handle redirects
-    for (const [from, to] of entries(redirectMap)) {
-      if (normalizePath(path.toLowerCase()) === from.toLowerCase()) {
-        if (isLinkHttp(to)) window.location.replace(to)
-        else void router.replace(to)
+    const to = redirectMapEntries.get(normalizePath(path.toLowerCase()))
 
-        return
-      }
+    if (to !== undefined) {
+      const target = route.hash && !to.includes('#') ? `${to}${route.hash}` : to
+
+      if (isLinkHttp(target)) window.location.replace(target)
+      else void router.replace(target)
+
+      return
     }
 
     if (autoLocale && isRootLocale.value) handleLocaleRedirect()
