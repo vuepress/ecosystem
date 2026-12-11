@@ -24,6 +24,15 @@ import {
   preconnectToAlgolia,
 } from '../utils/index.js'
 
+/**
+ * DocSearch component
+ *
+ * DocSearch 组件
+ *
+ * Render the DocSearch search button and mount the DocSearch modal on demand.
+ *
+ * 渲染 DocSearch 搜索按钮，并按需挂载 DocSearch 弹窗。
+ */
 export const DocSearch = defineComponent({
   name: 'DocSearch',
 
