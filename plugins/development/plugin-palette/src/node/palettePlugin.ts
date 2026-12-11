@@ -30,21 +30,59 @@ export interface PalettePluginOptions {
   /**
    * File path of the user palette file, relative to source directory
    *
+   * The default value depends on the `preset` option:
+   *
+   * - `css`: `.vuepress/styles/palette.css`
+   * - `less`: `.vuepress/styles/palette.less`
+   * - `sass`: `.vuepress/styles/palette.scss`
+   * - `stylus`: `.vuepress/styles/palette.styl`
+   *
    * 用户调色板文件的路径，相对于源文件目录
+   *
+   * 默认值取决于 `preset` 选项：
+   *
+   * - `css`：`.vuepress/styles/palette.css`
+   * - `less`：`.vuepress/styles/palette.less`
+   * - `sass`：`.vuepress/styles/palette.scss`
+   * - `stylus`：`.vuepress/styles/palette.styl`
+   *
+   * @default Determined by the `preset` option
    */
   userPaletteFile?: string
 
   /**
    * File path of the generated palette temp file, relative to temp directory
    *
+   * The default value depends on the `preset` option:
+   *
+   * - `css`: `styles/palette.css`
+   * - `less`: `styles/palette.less`
+   * - `sass`: `styles/palette.scss`
+   * - `stylus`: `styles/palette.styl`
+   *
    * 生成的调色板临时文件的路径，相对于临时文件目录
+   *
+   * 默认值取决于 `preset` 选项：
+   *
+   * - `css`：`styles/palette.css`
+   * - `less`：`styles/palette.less`
+   * - `sass`：`styles/palette.scss`
+   * - `stylus`：`styles/palette.styl`
+   *
+   * @default Determined by the `preset` option
    */
   tempPaletteFile?: string
 
   /**
    * Function to generate import code
    *
+   * The default function depends on the `preset` option.
+   *
    * 生成引入代码的函数
+   *
+   * 默认函数取决于 `preset` 选项。
+   *
+   * @default Determined by the `preset` option
    */
   importCode?: (filePath: string) => string
 }
