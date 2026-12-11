@@ -475,6 +475,19 @@ const b = "https://example.com/assets/images/foo.png"
     )
   })
 
+  it('should preserve the quote delimiters of the matched asset', () => {
+    const source = `\
+const html = "<img src='/images/quote-single.png'>"
+<div style="background: url('/images/quote-paren.png')"></div>
+`
+
+    expect(unwrap(transformAssets(source, pattern, { rules, base: '/' })))
+      .toBe(`\
+const html = "<img src='https://example.com/assets/images/quote-single.png'>"
+<div style="background: url('https://example.com/assets/images/quote-paren.png')"></div>
+`)
+  })
+
   it('should strip a sub path base before matching', () => {
     const source = `\
 <img src="/docs/images/base-sub.png" />
