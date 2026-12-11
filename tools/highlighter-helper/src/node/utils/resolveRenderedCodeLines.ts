@@ -11,6 +11,16 @@
  * 自定义 fence 渲染器可以输出任意属性顺序与额外属性的 code 元素，因此按标签名定位 code 元素，
  * 而不是按固定的属性前缀定位。当渲染器完全不输出 code 元素时，回退到原始代码内容。
  *
+ * @example
+ *   import { resolveRenderedCodeLines } from '@vuepress/highlighter-helper'
+ *
+ *   resolveRenderedCodeLines(
+ *     '<pre><code class="language-ts">const a = 1</code></pre>',
+ *     'const a = 1',
+ *     false,
+ *   )
+ *   // ['const a = 1']
+ *
  * @param rawCode - The rendered code block HTML / 渲染后的代码块 HTML
  * @param rawContent - The raw code content of the fence token / fence token
  *   中的原始代码内容
