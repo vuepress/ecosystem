@@ -6,6 +6,11 @@ import { container } from '@mdit/plugin-container'
  *
  * `v-pre` 容器支持插件
  *
+ * @example
+ *   import { vPre } from '@vuepress/plugin-markdown-ext'
+ *
+ *   md.use(vPre)
+ *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  */
 export const vPre: PluginSimple = (md) => {
