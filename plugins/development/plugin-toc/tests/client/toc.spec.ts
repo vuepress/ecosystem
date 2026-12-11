@@ -1,3 +1,4 @@
+import { useHeaders } from '@vuepress/helper/client'
 import {
   collectClientDefines,
   createTestApp,
@@ -11,6 +12,15 @@ import type { PageHeader } from 'vuepress/client'
 
 import { Toc } from '../../src/client/components/Toc.js'
 import { tocPlugin } from '../../src/node/index.js'
+
+vi.mock(import('@vuepress/helper/client'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    useHeaders: vi.fn<typeof actual.useHeaders>(actual.useHeaders),
+  }
+})
 
 const headers: PageHeader[] = [
   {
@@ -186,6 +196,30 @@ describe('toc component', () => {
 
     // the deep link, its parent and its grandparent are all marked as active
     expect(html.match(/vp-toc-link active/gu)).toHaveLength(3)
+  })
+})
+
+describe('toc headers source', () => {
+  it('should not query the page headers when they are given', async () => {
+    vi.mocked(useHeaders).mockClear()
+
+    await renderVuePress({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createTocProbe({ headers }),
+    })
+
+    expect(useHeaders).not.toHaveBeenCalled()
+  })
+
+  it('should query the page headers when they are not given', async () => {
+    vi.mocked(useHeaders).mockClear()
+
+    await renderVuePress({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createTocProbe({}),
+    })
+
+    expect(useHeaders).toHaveBeenCalledTimes(1)
   })
 })
 

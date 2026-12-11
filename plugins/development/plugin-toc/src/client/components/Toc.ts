@@ -1,7 +1,7 @@
 import type { GetHeadersOptions } from '@vuepress/helper/client'
-import { useHeaders } from '@vuepress/helper/client'
-import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, toRefs } from 'vue'
+import { getHeaders, useHeaders } from '@vuepress/helper/client'
+import type { DefineComponent, PropType, VNode } from 'vue'
+import { computed, defineComponent, h, onMounted, toRef, toRefs } from 'vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { RouterLink } from 'vue-router'
 import type { PageHeader } from 'vuepress/client'
@@ -142,12 +142,78 @@ const renderHeaders = (
   ]
 }
 
+const resolveTocOptions = (
+  renderOptions?: TocRenderOptions,
+): Required<TocRenderOptions> => ({
+  containerTag: 'nav',
+  containerClass: 'vp-toc',
+  listClass: 'vp-toc-list',
+  itemClass: 'vp-toc-item',
+  linkTag: 'RouteLink',
+  linkClass: 'vp-toc-link',
+  linkActiveClass: 'active',
+  linkChildrenActiveClass: 'active',
+  ...renderOptions,
+})
+
+const renderToc = (
+  headers: PageHeader[],
+  options: Required<TocRenderOptions>,
+  route: RouteLocationNormalizedLoaded,
+): VNode | VNode[] => {
+  const renderedHeaders = renderHeaders(headers, options, route)
+
+  if (options.containerTag) {
+    return h(
+      options.containerTag,
+      {
+        class: options.containerClass,
+      },
+      renderedHeaders,
+    )
+  }
+
+  return renderedHeaders
+}
+
+/**
+ * TOC component that renders the headers of the current page
+ *
+ * 渲染当前页面标题的目录组件
+ */
+const TocFromPageHeaders = defineComponent({
+  name: 'TocFromPageHeaders',
+
+  props: {
+    headersOptions: Object as PropType<GetHeadersOptions>,
+    renderOptions: Object as PropType<TocRenderOptions>,
+  },
+
+  setup(props) {
+    const pageHeaders = useHeaders(toRef(props, 'headersOptions'))
+    const route = useRoute()
+    const options = computed<Required<TocRenderOptions>>(() =>
+      resolveTocOptions(props.renderOptions),
+    )
+
+    // `useHeaders` only refreshes the headers on content updates, read the
+    // current headers once too, so that a TOC mounted after the content has
+    // been rendered (e.g. when the `headers` prop is removed later) has them.
+    onMounted(() => {
+      pageHeaders.value = getHeaders(props.headersOptions)
+    })
+
+    return (): VNode | VNode[] =>
+      renderToc(pageHeaders.value, options.value, route)
+  },
+})
+
 /**
  * Table of Contents component
  *
  * 目录组件
  */
-export const Toc = defineComponent({
+export const Toc: DefineComponent<Partial<TocProps>> = defineComponent({
   name: 'Toc',
 
   props: {
@@ -174,41 +240,24 @@ export const Toc = defineComponent({
   },
 
   setup(props) {
-    const { headers, headersOptions, renderOptions } = toRefs(props)
-
-    const pageHeaders = useHeaders(headersOptions)
+    const { headers, renderOptions } = toRefs(props)
     const route = useRoute()
 
-    const options = computed<Required<TocRenderOptions>>(() => ({
-      containerTag: 'nav',
-      containerClass: 'vp-toc',
-      listClass: 'vp-toc-list',
-      itemClass: 'vp-toc-item',
-      linkTag: 'RouteLink',
-      linkClass: 'vp-toc-link',
-      linkActiveClass: 'active',
-      linkChildrenActiveClass: 'active',
-      ...renderOptions.value,
-    }))
+    const options = computed<Required<TocRenderOptions>>(() =>
+      resolveTocOptions(renderOptions.value),
+    )
 
     return (): VNode | VNode[] => {
-      const renderedHeaders = renderHeaders(
-        headers.value ?? pageHeaders.value,
-        options.value,
-        route,
-      )
+      // Query the page headers only when the caller does not pass them, so
+      // that a TOC with explicit headers does not register a redundant DOM
+      // observer. The header source is switched reactively: when the prop is
+      // removed later, the fallback component takes over the page headers.
+      if (headers.value) return renderToc(headers.value, options.value, route)
 
-      if (options.value.containerTag) {
-        return h(
-          options.value.containerTag,
-          {
-            class: options.value.containerClass,
-          },
-          renderedHeaders,
-        )
-      }
-
-      return renderedHeaders
+      return h(TocFromPageHeaders, {
+        headersOptions: props.headersOptions,
+        renderOptions: props.renderOptions,
+      })
     }
   },
 })
