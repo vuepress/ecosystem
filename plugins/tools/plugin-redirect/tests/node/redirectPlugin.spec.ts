@@ -73,6 +73,31 @@ describe('redirect plugin defines', () => {
     }
   })
 
+  it('skips the locale strings when no switch component is enabled', async () => {
+    const app = await createTestApp({ locales, plugins: [redirectPlugin()] })
+
+    try {
+      expect(
+        (await collectClientDefines(app)).__REDIRECT_LOCALES__,
+      ).toStrictEqual({})
+    } finally {
+      app.cleanup()
+    }
+
+    const directApp = await createTestApp({
+      locales,
+      plugins: [redirectPlugin({ switchLocale: 'direct' })],
+    })
+
+    try {
+      expect(
+        (await collectClientDefines(directApp)).__REDIRECT_LOCALES__,
+      ).toStrictEqual({})
+    } finally {
+      directApp.cleanup()
+    }
+  })
+
   it('builds the full locale strings for every locale of the site', async () => {
     const app = await createTestApp({
       locales,

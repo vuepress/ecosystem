@@ -7,14 +7,12 @@ import type { RedirectBehaviorConfig } from '../shared/index.js'
 import { setupDevServerRedirect, setupRedirect } from './composables/index.js'
 import type { RedirectPluginLocaleConfig } from './types.js'
 
-import './styles/vars.css'
-
 declare const __REDIRECT_COMPONENT__: boolean
 declare const __REDIRECT_CONFIG__: RedirectBehaviorConfig
 declare const __REDIRECT_LOCALES__: RedirectPluginLocaleConfig
 declare const __REDIRECT_DIRECT__: boolean
 
-export const config = __REDIRECT_CONFIG__
+const config = __REDIRECT_CONFIG__
 
 export default defineClientConfig({
   setup() {

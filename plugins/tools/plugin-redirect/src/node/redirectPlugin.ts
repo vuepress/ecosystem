@@ -45,12 +45,15 @@ export const redirectPlugin =
           options.switchLocale === 'modal' || options.switchLocale === 'popup',
         __REDIRECT_CONFIG__: behaviorConfig,
         __REDIRECT_DIRECT__: options.switchLocale === 'direct',
-        __REDIRECT_LOCALES__: getFullLocaleConfig({
-          app,
-          name: PLUGIN_NAME,
-          config: options.locales,
-          default: redirectLocaleInfo,
-        }),
+        __REDIRECT_LOCALES__:
+          options.switchLocale === 'modal' || options.switchLocale === 'popup'
+            ? getFullLocaleConfig({
+                app,
+                name: PLUGIN_NAME,
+                config: options.locales,
+                default: redirectLocaleInfo,
+              })
+            : {},
       },
 
       extendsBundlerOptions: (bundlerOptions: unknown) => {

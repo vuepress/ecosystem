@@ -11,6 +11,7 @@ import {
 import { useRedirect, propsOptions } from '../composables/index.js'
 
 import '@vuepress/helper/transition/fade-in-scale-up.css'
+import '../styles/vars.css'
 import '../styles/redirect-popup.scss'
 
 const AUTO_CLOSE_DELAY = 5000
