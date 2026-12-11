@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-copy-code`
+ *
+ * `@vuepress/plugin-copy-code` 的语言环境数据
+ */
 export interface CopyCodePluginLocaleData {
   /**
    * Copy text
