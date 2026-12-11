@@ -65,6 +65,6 @@ In most cases, the cache plugin could slow down the speed in CI.
 
 @`enableInCi` type=boolean deprecated
 
-Deprecated, use `enableInCI` instead.
+Deprecated, use `enableInCI` instead. It logs a warning when passed and will be removed in v3.0.
 
 :::
