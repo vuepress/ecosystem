@@ -120,4 +120,21 @@ describe(highlightCache, () => {
 
     expect(spy).toHaveBeenCalledTimes(2)
   })
+
+  it('should keep the results of a page with many code blocks', () => {
+    const spy = vi.fn<Highlight>((code) => `<pre>${code}</pre>`)
+    const md = setupHighlightCache(spy)
+    // A long page can contain more code blocks than the cache used to hold,
+    // and re-highlighting them on every render is what the cache prevents.
+    const codes = Array.from({ length: 100 }, (_, index) => `block ${index}`)
+
+    const firstPass = codes.map((code) => runHighlight(md, code, 'ts', ''))
+
+    expect(firstPass).toStrictEqual(codes.map((code) => `<pre>${code}</pre>`))
+
+    const secondPass = codes.map((code) => runHighlight(md, code, 'ts', ''))
+
+    expect(secondPass).toStrictEqual(firstPass)
+    expect(spy).toHaveBeenCalledTimes(codes.length)
+  })
 })
