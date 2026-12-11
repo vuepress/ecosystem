@@ -1,5 +1,10 @@
 import type { EChartsOption } from 'echarts'
 
+/**
+ * ECharts configuration registered by the site
+ *
+ * 由站点注册的 ECharts 配置
+ */
 export interface EChartsConfig {
   /**
    * ECharts global options
@@ -25,6 +30,18 @@ export interface EChartsConfig {
 
 let echartsConfig: EChartsConfig = {}
 
+/**
+ * Define the ECharts configuration, usually called in the client config file
+ *
+ * 定义 ECharts 配置，通常在客户端配置文件中调用
+ *
+ * @example
+ *   import { defineEChartsConfig } from '@vuepress/plugin-markdown-chart/client'
+ *
+ *   defineEChartsConfig({ option: { animation: false } })
+ *
+ * @param config - ECharts configuration / ECharts 配置
+ */
 export const defineEChartsConfig = (config: EChartsConfig): void => {
   echartsConfig = config
 }
