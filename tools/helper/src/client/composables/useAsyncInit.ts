@@ -180,6 +180,14 @@ const waitForDelay = (ms: number, signal: AbortSignal): Promise<void> =>
  * 会在下一次加载前执行，并在卸载时执行一次。组件卸载后不会再执行副作用或结果回调，过期运行的错误会被丢弃而不是成为未处理的
  * rejection，而清理失败仍会报告给 `onError`。
  *
+ * @example
+ *   const state = useAsyncInit({
+ *     load: async () => import('./module.js'),
+ *     setup: (module) => {
+ *       console.log(module)
+ *     },
+ *   })
+ *
  * @param options - Initialization options / 初始化选项
  * @returns Async initialization state / 异步初始化状态
  */

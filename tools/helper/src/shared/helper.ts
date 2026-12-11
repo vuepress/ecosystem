@@ -57,6 +57,9 @@ export const isNumber = (val: any): val is number => typeof val === 'number'
  *
  * 检查值是否为数组
  *
+ * @example
+ *   isArray<number>([1, 2, 3]) // true
+ *
  * @param val - The value to check / 要检查的值
  * @returns Whether the value is array / 值是否为数组
  */
@@ -146,6 +149,9 @@ export const { fromEntries } = Object
  * names
  *
  * 返回给定对象自身可枚举字符串键属性名组成的数组
+ *
+ * @example
+ *   keys({ a: 1, b: 2 }) // ['a', 'b']
  *
  * @param obj - The object to get the keys from / 要获取键的对象
  * @returns The keys of the object / 对象的键数组
