@@ -19,7 +19,27 @@ type Spawn = typeof spawn
 
 const FILE_COUNT = GIT_COMMAND_CONCURRENCY * 5
 
-const spawnState = vi.hoisted(() => ({ active: 0, max: 0, total: 0 }))
+const spawnState = vi.hoisted(() => ({
+  active: 0,
+  args: [] as string[][],
+  max: 0,
+  total: 0,
+}))
+
+const fsState = vi.hoisted(() => ({ realpathCalls: [] as string[] }))
+
+vi.mock(import('node:fs'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    realpathSync: ((...args: Parameters<typeof actual.realpathSync>) => {
+      fsState.realpathCalls.push(String(args[0]))
+
+      return actual.realpathSync(...args)
+    }) as typeof actual.realpathSync,
+  }
+})
 
 vi.mock(import('node:child_process'), async (importOriginal) => {
   const actual = await importOriginal()
@@ -29,6 +49,7 @@ vi.mock(import('node:child_process'), async (importOriginal) => {
     spawn: ((...args: Parameters<Spawn>) => {
       spawnState.active += 1
       spawnState.total += 1
+      spawnState.args.push(args[1] as string[])
       spawnState.max = Math.max(spawnState.max, spawnState.active)
 
       const child = actual.spawn(...args)
@@ -113,6 +134,103 @@ describe.skipIf(!hasGit())('get commits', () => {
       expect(commits).toHaveLength(1)
       expect(commits[0].filepaths).toHaveLength(FILE_COUNT)
       expect(spawnState.total).toBeGreaterThanOrEqual(FILE_COUNT)
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('should resolve the real path once per directory', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+
+    try {
+      fsState.realpathCalls = []
+
+      await getCommits(filepaths, dir, {
+        changelog: false,
+        contributors: false,
+      })
+
+      // every page lives in the same directory, so the directory and the
+      // repository root are resolved exactly once each
+      expect(fsState.realpathCalls).toHaveLength(2)
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('should only request the latest commit when only the update time is needed', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+    const [filepath] = filepaths
+
+    try {
+      writeFileSync(path.join(dir, filepath), '# updated\n')
+      commitAll(dir)
+
+      spawnState.args = []
+
+      const commits = await getCommits([filepath], dir, {
+        changelog: false,
+        contributors: false,
+        createdTime: false,
+      })
+
+      const logArgs = spawnState.args.find((args) => args[0] === 'log')
+
+      expect(logArgs).toContain('--max-count=1')
+      expect(logArgs).not.toContain('--follow')
+      expect(commits).toHaveLength(1)
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('should collect the whole history when the creation time is needed', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+    const [filepath] = filepaths
+
+    try {
+      writeFileSync(path.join(dir, filepath), '# updated\n')
+      commitAll(dir)
+
+      spawnState.args = []
+
+      const commits = await getCommits([filepath], dir, {
+        changelog: false,
+        contributors: false,
+        createdTime: true,
+      })
+
+      const logArgs = spawnState.args.find((args) => args[0] === 'log')
+
+      expect(logArgs).toContain('--max-count=-1')
+      expect(logArgs).toContain('--follow')
+      expect(commits).toHaveLength(2)
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('should keep the full history when the changelog needs it', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+    const [filepath] = filepaths
+
+    try {
+      writeFileSync(path.join(dir, filepath), '# updated\n')
+      commitAll(dir)
+
+      spawnState.args = []
+
+      const commits = await getCommits([filepath], dir, {
+        changelog: {},
+        contributors: false,
+        createdTime: false,
+      })
+
+      const logArgs = spawnState.args.find((args) => args[0] === 'log')
+
+      expect(logArgs).toContain('--max-count=-1')
+      expect(logArgs).toContain('--follow')
+      expect(commits).toHaveLength(2)
     } finally {
       cleanup()
     }

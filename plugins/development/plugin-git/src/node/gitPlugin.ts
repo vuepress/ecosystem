@@ -102,6 +102,7 @@ export const gitPlugin =
         const commits = await getCommits(filePaths, cwd, {
           contributors: (frontmatter.contributors ?? contributors) !== false,
           changelog: frontmatter.changelog ?? changelog,
+          createdTime,
         })
 
         if (commits.length === 0) return
