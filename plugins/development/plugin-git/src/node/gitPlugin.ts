@@ -62,20 +62,30 @@ export const gitPlugin =
     const cwd = app.dir.source()
     const isGitRepo = checkGitRepo(cwd)
     const gitProvider = isGitRepo ? inferGitProvider(cwd) : null
+
+    // a page may enable a feature through its frontmatter even when the
+    // plugin option is disabled, so the flags are collected while the pages
+    // are extended and read when the client config is prepared later
+    let isChangelogEnabled = Boolean(changelog)
+    let isContributorsEnabled = Boolean(contributors)
+
     return {
       name: PLUGIN_NAME,
 
-      define: {
-        __GIT_CHANGELOG__: Boolean(changelog),
-        __GIT_CONTRIBUTORS__: Boolean(contributors),
+      define: () => ({
+        __GIT_CHANGELOG__: isChangelogEnabled,
+        __GIT_CONTRIBUTORS__: isContributorsEnabled,
         __GIT_LOCALES__: getFullLocaleConfig({
           app,
           name: PLUGIN_NAME,
           default: gitLocaleInfo,
           config: locales,
         }),
-        __GIT_OPTIONS__: injectGitOptions(gitProvider, changelog),
-      },
+        __GIT_OPTIONS__: injectGitOptions(
+          gitProvider,
+          isChangelogEnabled ? changelog || true : false,
+        ),
+      }),
 
       extendsPage: async (
         page: Page<GitPluginPageData, GitPluginFrontmatter>,
@@ -89,14 +99,14 @@ export const gitPlugin =
         if (filter && !filter(page)) return
 
         const { frontmatter } = page
+        const pageContributors = frontmatter.contributors ?? contributors
+        const pageChangelog = frontmatter.changelog ?? changelog
+
+        if (pageContributors) isContributorsEnabled = true
+        if (pageChangelog) isChangelogEnabled = true
 
         // skip if all features are disabled
-        if (
-          !(frontmatter.contributors ?? contributors) &&
-          !(frontmatter.changelog ?? changelog) &&
-          !createdTime &&
-          !updatedTime
-        )
+        if (!pageContributors && !pageChangelog && !createdTime && !updatedTime)
           return
 
         const filePaths = [
@@ -107,8 +117,8 @@ export const gitPlugin =
         ]
 
         const commits = await getCommits(filePaths, cwd, {
-          contributors: (frontmatter.contributors ?? contributors) !== false,
-          changelog: frontmatter.changelog ?? changelog,
+          contributors: pageContributors !== false,
+          changelog: pageChangelog,
           createdTime,
         })
 
@@ -125,7 +135,7 @@ export const gitPlugin =
           ? { ...contributors }
           : {}
 
-        if (frontmatter.contributors ?? contributors) {
+        if (pageContributors) {
           contributorsOptions.transform ??= transformContributors
           page.data.git.contributors = resolveContributors(
             commits,
@@ -137,7 +147,7 @@ export const gitPlugin =
           )
         }
 
-        if (frontmatter.changelog ?? changelog) {
+        if (pageChangelog) {
           const changelogOptions = isPlainObject(changelog) ? changelog : {}
 
           page.data.git.changelog = resolveChangelog(
@@ -161,6 +171,9 @@ export const gitPlugin =
       },
 
       clientConfigFile: () =>
-        prepareClientConfigFile(app, { changelog, contributors }),
+        prepareClientConfigFile(app, {
+          changelog: isChangelogEnabled,
+          contributors: isContributorsEnabled,
+        }),
     }
   }
