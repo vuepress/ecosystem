@@ -97,11 +97,7 @@
         $root-variables: map.set($root-variables, $key, $light-color);
 
         @if $light-color != $dark-color {
-          $dark-variables: map.set(
-            $dark-variables,
-            $key,
-            get-color($value, true)
-          );
+          $dark-variables: map.set($dark-variables, $key, $dark-color);
         }
       }
     }
