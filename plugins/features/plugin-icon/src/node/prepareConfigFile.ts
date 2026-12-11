@@ -70,7 +70,7 @@ ${
 ${
   component
     ? `\
-    if(!hasGlobalComponent("${component}")) {
+    if(!hasGlobalComponent("${component}", app)) {
       app.component(
         "${component}",
         (props) =>
