@@ -1,5 +1,5 @@
 import { useToggle } from '@vueuse/core'
-import type { FunctionalComponent, VNode } from 'vue'
+import type { DefineComponent, FunctionalComponent, VNode } from 'vue'
 import { defineComponent, h, useId } from 'vue'
 
 import type { GitChangelogItem } from '../composables/index.js'
@@ -34,7 +34,10 @@ const resolveLinkAttrs = (url?: string): Record<string, string> =>
  *
  * 变更日志组件
  */
-export const GitChangelog = defineComponent({
+export const GitChangelog: DefineComponent<{
+  title?: string
+  headerLevel?: number
+}> = defineComponent({
   name: 'GitChangelog',
 
   props: {
