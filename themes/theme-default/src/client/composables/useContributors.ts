@@ -12,6 +12,11 @@ import {
  *
  * 解析当前页面的贡献者
  *
+ * @example
+ *   import { useContributors } from '@vuepress/theme-default/client'
+ *
+ *   const contributors = useContributors()
+ *
  * @returns The contributors of the page / 页面的贡献者
  */
 export const useContributors = (): ComputedRef<ThemeContributor[]> => {

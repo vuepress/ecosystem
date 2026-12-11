@@ -137,6 +137,10 @@ export interface NavbarGroupOptions {
   items?: (NavbarGroupOptions | NavItem | string)[]
 
   /**
+   * The children of the group
+   *
+   * 分组条目
+   *
    * @deprecated Use `items` instead.
    * @deprecated 请改用 `items`。
    */
@@ -146,6 +150,10 @@ export interface NavbarGroupOptions {
   base?: string
 
   /**
+   * The base path of the links
+   *
+   * 链接的基础路径
+   *
    * @deprecated Use `base` instead.
    * @deprecated 请改用 `base`。
    */
