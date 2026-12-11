@@ -21,6 +21,17 @@ declare const __BACK_TO_TOP_LOCALES__: ExactLocaleConfig<BackToTopPluginLocaleDa
 declare const __BACK_TO_TOP_PROGRESS__: boolean
 declare const __BACK_TO_TOP_THRESHOLD__: number
 
+/**
+ * Back to top component
+ *
+ * 返回顶部组件
+ *
+ * Render a button that scrolls back to the top of the page, with an optional
+ * scroll progress ring, and hide it until the page is scrolled past the
+ * threshold.
+ *
+ * 渲染返回页面顶部的按钮，可选显示滚动进度环，并在页面滚动超过阈值前隐藏。
+ */
 export const BackToTop = defineComponent({
   name: 'BackToTop',
 
