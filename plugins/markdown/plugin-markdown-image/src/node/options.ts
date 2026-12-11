@@ -1,6 +1,11 @@
 import type { MarkdownItFigureOptions } from '@mdit/plugin-figure'
 import type { MarkdownItImgMarkOptions } from '@mdit/plugin-img-mark'
 
+/**
+ * Options of the markdown image plugin
+ *
+ * Markdown 图片插件的选项
+ */
 export interface MarkdownImagePluginOptions {
   /**
    * Whether render figure with standalone image
@@ -48,11 +53,11 @@ export interface MarkdownImagePluginOptions {
   obsidianSize?: boolean
 
   /**
-   * @deprecated
-   *
    * Whether to enable legacy image size support
    *
    * 是否启用旧版图片大小支持。
+   *
+   * @deprecated
    * @default false
    */
   legacySize?: boolean
