@@ -1,3 +1,8 @@
+/**
+ * Options of `@vuepress/plugin-remove-pwa`
+ *
+ * `@vuepress/plugin-remove-pwa` 插件配置项
+ */
 export interface RemovePwaPluginOptions {
   /**
    * Cache patterns to be removed
