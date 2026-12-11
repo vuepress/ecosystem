@@ -751,12 +751,13 @@ importers:
       '@vueuse/core':
         specifier: 'catalog:'
         version: 15.1.0(vue@3.5.47(typescript@6.0.3))
-      vue:
-        specifier: 'catalog:'
-        version: 3.5.47(typescript@6.0.3)
       vuepress:
         specifier: 'catalog:'
         version: 2.0.0-rc.33(86879d327453d3ee5e754e6b2508e20a)
+    devDependencies:
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.47(typescript@6.0.3)
 
   plugins/development/plugin-git:
     dependencies:
