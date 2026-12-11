@@ -268,6 +268,32 @@ describe('active header links composable', () => {
     }
   })
 
+  it('should not replace the route when already at the top', async () => {
+    document.body.innerHTML = ''
+
+    const client = await createTestClient({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createProbe(probeOptions),
+      route: '/guide/',
+    })
+    const wrapper = await client.mount({ attachTo: document.body })
+    const replace = vi.spyOn(client.router, 'replace')
+
+    try {
+      setSectionTops(100, 200)
+
+      // the route has no hash yet, so clearing it would be a no-op navigation
+      setScrollMetrics({ innerHeight: 600, scrollHeight: 3000, scrollTop: 2 })
+      await triggerScroll()
+
+      expect(client.router.currentRoute.value.hash).toBe('')
+      expect(replace).not.toHaveBeenCalled()
+    } finally {
+      replace.mockRestore()
+      wrapper.unmount()
+    }
+  })
+
   it('should ignore anchors without a matching header link', async () => {
     document.body.innerHTML = ''
 

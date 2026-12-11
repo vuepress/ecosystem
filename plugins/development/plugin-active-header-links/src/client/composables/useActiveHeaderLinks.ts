@@ -111,7 +111,8 @@ export const useActiveHeaderLinks = ({
 
     // replace current route hash with empty string when scrolling back to the top
     if (isAtPageTop) {
-      void updateHash('')
+      // skip the redundant navigation when the route has no hash to clear
+      if (router.currentRoute.value.hash) void updateHash('')
 
       return
     }
