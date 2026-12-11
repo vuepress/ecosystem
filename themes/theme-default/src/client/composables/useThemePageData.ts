@@ -344,11 +344,6 @@ const normalizeHeroAction = (action: ThemeHeroAction): ThemeHeroAction => ({
  * 嵌套的 `hero` frontmatter 优先。未设置时，会使用经典主题的扁平首页 frontmatter（`heroText`、
  * `tagline`、`heroImage` 等），并以站点标题和描述作为默认值。
  *
- * @example
- *   import { useHomeHero } from '@vuepress/theme-default/client'
- *
- *   const hero = useHomeHero()
- *
  * @returns Computed hero section / 计算得到的 hero 区域
  */
 export const useHomeHero = (): ComputedRef<ThemeHero | undefined> => {

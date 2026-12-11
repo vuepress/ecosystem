@@ -139,7 +139,7 @@ export interface NavbarGroupOptions {
   /**
    * The children of the group
    *
-   * 分组条目
+   * 分组子项
    *
    * @deprecated Use `items` instead.
    * @deprecated 请改用 `items`。
