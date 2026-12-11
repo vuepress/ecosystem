@@ -80,12 +80,14 @@ const hasBlogDataChanged = (
 /**
  * Blog plugin for VuePress
  *
+ * Adds blog functionality including article collection, categorization, type
+ * filtering, and excerpt generation. The plugin creates the listing pages of
+ * every category and type, exposes their data through the client store, and
+ * injects the article info into the route meta.
+ *
  * VuePress 的博客插件
  *
- * Adds blog functionality including article collection, categorization, type
- * filtering, and excerpt generation
- *
- * 添加博客功能，包括文章收集、分类、类型过滤和摘要生成
+ * 添加博客功能，包括文章收集、分类、类型过滤和摘要生成。插件会创建分类与类型的列表页，通过客户端存储提供数据，并把文章信息注入路由元数据。
  *
  * @example
  *   import { blogPlugin } from '@vuepress/plugin-blog'
@@ -98,6 +100,9 @@ const hasBlogDataChanged = (
  *       }),
  *     ],
  *   }
+ *
+ * @param options - Plugin options / 插件选项
+ * @returns VuePress plugin function / VuePress 插件函数
  */
 export const blogPlugin =
   (options: BlogPluginOptions): PluginFunction =>

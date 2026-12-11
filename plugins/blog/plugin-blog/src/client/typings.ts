@@ -1,3 +1,8 @@
+/**
+ * An article of the blog, with its route path and meta info
+ *
+ * 博客文章，包含其路由路径与元信息
+ */
 export interface Article<
   Info extends Record<string, unknown> = Record<string, unknown>,
 > {
@@ -16,6 +21,11 @@ export interface Article<
   info: Info
 }
 
+/**
+ * Blog category data of current locale
+ *
+ * 当前语言环境的博客分类数据
+ */
 export interface BlogCategoryData<
   Info extends Record<string, unknown> = Record<string, unknown>,
 > {
@@ -63,6 +73,11 @@ export interface BlogCategoryData<
   >
 }
 
+/**
+ * Blog type data of current locale
+ *
+ * 当前语言环境的博客类型数据
+ */
 export interface BlogTypeData<
   Info extends Record<string, unknown> = Record<string, unknown>,
 > {
