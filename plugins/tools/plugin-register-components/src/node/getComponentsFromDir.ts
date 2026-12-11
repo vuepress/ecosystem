@@ -26,10 +26,12 @@ export const getComponentsFromDir = async ({
 > => {
   if (!componentsDir) return {}
 
-  // get all matched component files
-  const componentsDirFiles = await tinyglobby.glob(componentsPatterns, {
-    cwd: componentsDir,
-  })
+  // get all matched component files in a deterministic order
+  const componentsDirFiles = (
+    await tinyglobby.glob(componentsPatterns, {
+      cwd: componentsDir,
+    })
+  ).sort()
 
   // transform files to name => filepath map
   const componentsMap = new Map<string, string>()
