@@ -70,24 +70,80 @@ describe(useNavbarSelectLanguage, () => {
     )
   })
 
+  it('should resolve the matching page of a non-ASCII locale', async () => {
+    const html = await renderVuePress({
+      clientConfigs,
+      page: { path: '/%E4%B8%AD%E6%96%87/guide/', title: '指南' },
+      rootComponent: LanguageTree,
+      routes: { '/guide/': {}, '/%E4%B8%AD%E6%96%87/guide/': {} },
+      site: {
+        locales: {
+          '/': { lang: 'en-US', title: 'My Site' },
+          '/中文/': { lang: 'zh-CN', title: '我的站点' },
+        },
+        title: 'My Site',
+      },
+      themeData: {
+        locales: {
+          '/': { selectLanguageName: 'English' },
+          '/中文/': { selectLanguageName: '中文' },
+        },
+      },
+    })
+
+    // the locale path is decoded, while the current path of a hard refresh is
+    // percent-encoded, so the target path is decoded before being replaced
+    expect(html).toContain(
+      ['English | /guide/', '中文 | active | /%E4%B8%AD%E6%96%87/guide/'].join(
+        '\n',
+      ),
+    )
+  })
+
+  it('should link to the matching page of a non-ASCII target locale', async () => {
+    const html = await renderVuePress({
+      clientConfigs,
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: LanguageTree,
+      routes: { '/guide/': {}, '/%E4%B8%AD%E6%96%87/guide/': {} },
+      site: {
+        locales: {
+          '/': { lang: 'en-US', title: 'My Site' },
+          '/中文/': { lang: 'zh-CN', title: '我的站点' },
+        },
+        title: 'My Site',
+      },
+      themeData: {
+        locales: {
+          '/': { selectLanguageName: 'English' },
+          '/中文/': { selectLanguageName: '中文' },
+        },
+      },
+    })
+
+    // the target locale path is decoded, while the route table stores the
+    // percent-encoded page paths
+    expect(html).toContain(
+      ['English | active | /guide/', '中文 | /中文/guide/'].join('\n'),
+    )
+  })
+
   it('should find the matching page of a percent-encoded route path', async () => {
     const html = await renderVuePress({
       clientConfigs,
       page: { path: '/zh/%E6%8C%87%E5%8D%97/', title: '指南' },
       rootComponent: LanguageTree,
-      routes: { '/指南/': {} },
+      routes: { '/%E6%8C%87%E5%8D%97/': {} },
       site,
       themeData,
     })
 
-    // the route path of a hard refresh is percent-encoded, while the route
-    // table is decoded, so the matching page is found and the link keeps the
-    // encoded form of the current path
+    // the route path of a hard refresh and the route table are percent-encoded
+    // while the locale path is decoded, so the matching page is found
     expect(html).toContain(
-      [
-        'English | /%E6%8C%87%E5%8D%97/',
-        '中文 | active | /zh/%E6%8C%87%E5%8D%97/',
-      ].join('\n'),
+      ['English | /指南/', '中文 | active | /zh/%E6%8C%87%E5%8D%97/'].join(
+        '\n',
+      ),
     )
   })
 })
