@@ -13,7 +13,7 @@ export const generateAutoLocaleRedirectFiles = async (
   const rootPaths = new Set(
     app.pages
       .filter(({ pathLocale }) => pathLocale === '/')
-      .map(({ path: pagePath }) => pagePath),
+      .map(({ path: pagePath }) => pagePath.replace(/\/$/u, '/index.html')),
   )
   const localeRedirectMap: Record<string, string[]> = {}
 
