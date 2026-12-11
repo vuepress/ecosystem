@@ -87,6 +87,27 @@ export interface RegisterComponentsPluginOptions {
  *     ],
  *   }
  */
+/*
+ * `hash` stringifies a function from its source, so two plugin instances that
+ * create `getComponentName` from the same factory with different captured
+ * values would get the same hash and overwrite the temp file of each other.
+ * The identity of the function is used instead. The ids are local to this
+ * module instance, which is enough to keep plugin instances apart.
+ */
+const functionIds = new WeakMap<(filename: string) => string, number>()
+let nextFunctionId = 0
+
+const getFunctionId = (fn: (filename: string) => string): number => {
+  const existing = functionIds.get(fn)
+
+  if (existing !== undefined) return existing
+
+  nextFunctionId += 1
+  functionIds.set(fn, nextFunctionId)
+
+  return nextFunctionId
+}
+
 export const registerComponentsPlugin = ({
   components = {},
   componentsDir = null,
@@ -103,7 +124,10 @@ export const registerComponentsPlugin = ({
 
   // use options hash as the identifier of client app enhance file
   // to avoid conflicts when using this plugin multiple times
-  const optionsHash = hash(options)
+  const optionsHash = hash({
+    ...options,
+    getComponentName: getFunctionId(getComponentName),
+  })
 
   return {
     name: '@vuepress/plugin-register-components',
