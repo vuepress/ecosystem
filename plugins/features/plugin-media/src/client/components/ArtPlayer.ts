@@ -84,6 +84,16 @@ type ArtPlayerBooleanOptionKey =
 declare const ART_PLAYER_OPTIONS: ArtPlayerOptions
 declare const __VUEPRESS_DEV__: boolean
 
+/**
+ * ArtPlayer component
+ *
+ * ArtPlayer 组件
+ *
+ * Render a video with the ArtPlayer player, loading the player from the
+ * prepared client entry.
+ *
+ * 使用 ArtPlayer 播放器渲染视频，播放器由准备好的客户端入口加载。
+ */
 export const ArtPlayer = defineComponent({
   name: 'ArtPlayer',
 

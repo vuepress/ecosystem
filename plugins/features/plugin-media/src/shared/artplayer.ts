@@ -1,5 +1,15 @@
 import type { I18n, Option as ArtPlayerInitOptions } from 'artplayer'
 
+/**
+ * Options of an Artplayer instance
+ *
+ * Artplayer 实例的选项
+ *
+ * The keys managed by the component, e.g. the container, the URL and the
+ * control bars, are omitted.
+ *
+ * 组件管理的键（例如容器、链接与控制栏）已被排除。
+ */
 export type ArtPlayerOptions = Partial<
   Omit<
     ArtPlayerInitOptions,
@@ -84,6 +94,13 @@ export const getArtPlayerLang = (lang: string): string => {
  * Merge custom i18n into the bundled i18n
  *
  * 将自定义 i18n 合并到已打包的 i18n 中
+ *
+ * @example
+ *   mergeArtPlayerI18n(
+ *     { 'zh-cn': { play: '播放' } },
+ *     { 'zh-cn': { pause: '暂停' } },
+ *   )
+ *   // { 'zh-cn': { play: '播放', pause: '暂停' } }
  *
  * @param base - Bundled i18n / 已打包的 i18n
  * @param custom - Custom i18n, which takes precedence / 优先级更高的自定义 i18n

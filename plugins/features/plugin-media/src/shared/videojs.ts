@@ -162,6 +162,10 @@ const VIDEO_JS_LOCALE_MAP = new Map(
  *
  * 语言代码在 Video.js 中是否有语言包
  *
+ * @example
+ *   isVideoJsLocale('de') // true
+ *   isVideoJsLocale('xx') // false
+ *
  * @param tag - Locale tag / 语言代码
  * @returns Whether the locale is bundled / 是否为内置语言
  */
@@ -235,6 +239,10 @@ export type VideoJsProvider = (typeof VIDEO_JS_PROVIDERS)[number]
  *
  * 值是否为 Video.js 的提供方
  *
+ * @example
+ *   isVideoJsProvider('youtube') // true
+ *   isVideoJsProvider('unknown') // false
+ *
  * @param value - Value to check / 待检查的值
  * @returns Whether the value is a provider / 是否为提供方
  */
@@ -249,6 +257,10 @@ export const isVideoJsProvider = (value: string): value is VideoJsProvider =>
  * Spotify provides audio, all the other providers provide video.
  *
  * Spotify 提供音频，其余提供方提供视频。
+ *
+ * @example
+ *   getProviderElement('spotify') // 'spotify-audio'
+ *   getProviderElement('youtube') // 'youtube-video'
  *
  * @param provider - Video.js provider / Video.js 提供方
  * @returns Name of the element / 元素名称
