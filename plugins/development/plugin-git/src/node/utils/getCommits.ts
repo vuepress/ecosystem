@@ -117,11 +117,15 @@ const runGit = (args: string[], cwd: string): Promise<string> =>
  * This function runs `git rev-parse --show-toplevel` in the directory of the
  * target file to determine the top-level directory of the git repository.
  *
+ * 获取指定文件路径所属的 Git 仓库根目录。
+ *
+ * 该函数在目标文件所在目录执行 `git rev-parse --show-toplevel`，以确定 Git 仓库的顶级目录。
+ *
  * @param filePath - File path (relative or absolute) whose repository root is
- *   requested
- * @param cwd - Current working directory
+ *   requested / 要获取仓库根目录的文件路径（相对或绝对路径）
+ * @param cwd - Current working directory / 当前工作目录
  * @returns Promise that resolves to normalized git root path, or null if not in
- *   a git repository
+ *   a git repository / 解析为规范化 Git 根目录路径的 Promise，不在 Git 仓库中时为 null
  */
 export const getGitRepoRoot = async (
   filePath: string,
@@ -180,8 +184,12 @@ export const getGitRepoRoot = async (
 /**
  * Get raw commits for a specific file
  *
- * ${commit_hash} ${author_name} ${author_email} ${author_date} ${subject}
- * ${ref} ${body}
+ * The commits are formatted with the fields configured by the plugin options.
+ * See `getGitLogFormat` for the exact order and separator.
+ *
+ * 获取指定文件的原始提交记录
+ *
+ * 提交记录使用插件选项配置的字段格式化，具体的字段顺序与分隔符参见 `getGitLogFormat`。
  *
  * @param filepath - The file path to get commits for / 要获取提交记录的文件路径
  * @param cwd - The working directory to run git command / 运行 git 命令的工作目录

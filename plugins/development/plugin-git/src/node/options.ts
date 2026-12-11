@@ -19,6 +19,8 @@ export interface ContributorInfo {
    * Contributor name displayed on the page, default is `username`
    *
    * 贡献者显示在页面上的名字， 默认为 `username`
+   *
+   * @default username
    */
   name?: string
 
@@ -249,6 +251,8 @@ export interface GitPluginOptions {
    * Localization config
    *
    * 本地化配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<GitLocaleData>
 }
