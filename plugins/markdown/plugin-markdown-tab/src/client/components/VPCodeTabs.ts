@@ -12,6 +12,11 @@ const CODE_TAB_ACTIVATE_EVENT = 'vuepress:codeTabActivate'
 
 const codeTabStore = useStorage<Record<string, string>>(CODE_TAB_STORE_NAME, {})
 
+/**
+ * Code tabs component
+ *
+ * 代码选项卡组件
+ */
 export const VPCodeTabs = createTabsComponent({
   name: 'VPCodeTabs',
   classPrefix: 'vp-code-tab',
