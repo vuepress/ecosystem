@@ -67,9 +67,29 @@ const stripSpanTags = (content: string): string => {
   return result.join('')
 }
 
+/**
+ * Options for the comment notation marker rule
+ *
+ * 注释标记规则的选项
+ */
 export interface NotationCommentMarkerOption {
+  /**
+   * Map of notation markers to class lists
+   *
+   * 标记到类名列表的映射
+   */
   classMap: Record<string, string[] | string>
+  /**
+   * Class added to the `<pre>` tag when the notation applies
+   *
+   * 标记生效时添加到 `<pre>` 标签的类名
+   */
   classPre?: string
+  /**
+   * Notation kind name, used to handle special cases
+   *
+   * 标记类型名称，用于处理特殊情况
+   */
   notation?: string
 }
 

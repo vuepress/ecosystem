@@ -2,6 +2,11 @@ import type { Markdown } from 'vuepress/markdown'
 
 import { resolveLanguage } from '../utils/index.js'
 
+/**
+ * Options for the prismjs pre wrapper plugin
+ *
+ * Prismjs pre 包装插件选项
+ */
 export interface MarkdownItPreWrapperOptions {
   /**
    * Wrap the `<pre>` tag with an extra `<div>` or not. Do not disable it unless
@@ -12,6 +17,8 @@ export interface MarkdownItPreWrapperOptions {
    * 是否用额外的 `<div>` 包装 `<pre>` 标签。除非你了解它的作用，否则不要禁用它
    *
    * - 行号、标题显示和代码块折叠所必需
+   *
+   * @default true
    */
   preWrapper?: boolean
 }
