@@ -14,7 +14,10 @@ import './declare.js'
  * 注入 gtag.js 并配置 Google Analytics 4。 增强测量功能会自动追踪页面浏览和其他事件。 全局 `gtag()`
  * 函数可用于自定义事件追踪。
  *
- * @param options - Google Analytics plugin options
+ * @example
+ *   useGoogleAnalytics({ id: 'G-XXXXXXXXXX' })
+ *
+ * @param options - Google Analytics plugin options / Google Analytics 插件配置项
  * @see https://developers.google.com/analytics/devguides/collection/gtagjs
  * @see https://developers.google.com/analytics/devguides/collection/ga4/events
  * @see https://support.google.com/analytics/answer/9216061
