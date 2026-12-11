@@ -1,3 +1,8 @@
+/**
+ * Author of a feed item or channel
+ *
+ * Feed 项目或频道的作者
+ */
 export interface FeedAuthor {
   /**
    * Author name
@@ -16,24 +21,38 @@ export interface FeedAuthor {
   /**
    * Author site
    *
+   * Json format only
+   *
    * 作者网站
    *
-   * Json format only
+   * 仅 JSON 格式输出
    */
   url?: string
 
   /**
    * Author avatar
    *
+   * Json format only
+   *
    * 作者头像
    *
-   * Json format only
+   * 仅 JSON 格式输出
    */
   avatar?: string
 }
 
+/**
+ * Contributor of a feed item
+ *
+ * Feed 项目的贡献者
+ */
 export type FeedContributor = FeedAuthor
 
+/**
+ * Category of a feed item
+ *
+ * Feed 项目的分类
+ */
 export interface FeedCategory {
   /**
    * Category name
@@ -45,22 +64,31 @@ export interface FeedCategory {
   /**
    * A string that identifies a categorization taxonomy
    *
+   * Rss format only
+   *
    * 标识分类法的字符串
    *
-   * Rss format only
+   * 仅 RSS 格式输出
    */
   domain?: string
 
   /**
    * The categorization scheme via a URI
    *
+   * Atom format only
+   *
    * URI 标识的分类 scheme
    *
-   * Atom format only
+   * 仅 Atom 格式输出
    */
   scheme?: string
 }
 
+/**
+ * Enclosure (media attachment) of a feed item
+ *
+ * Feed 项目的附件
+ */
 export interface FeedEnclosure {
   /**
    * Enclosure link
@@ -93,6 +121,11 @@ export interface FeedEnclosure {
   length?: number
 }
 
+/**
+ * Channel of a feed, describing the whole site or one locale
+ *
+ * Feed 的频道信息，描述整个站点或某个语言环境
+ */
 export interface FeedChannelOptions {
   /**
    * Channel title
@@ -148,24 +181,42 @@ export interface FeedChannelOptions {
    *
    * It’s a number of minutes that indicates how long a channel can be cached
    * before refreshing from the source.
+   *
+   * 缓存时间。
+   *
+   * 表示频道在从源刷新之前可以被缓存多少分钟。
    */
   ttl?: number
 
-  /** Specifies a GIF, JPEG or PNG image that can be displayed with the channel. */
+  /**
+   * Specifies a GIF, JPEG or PNG image that can be displayed with the channel.
+   *
+   * 指定一个可与频道一同展示的 GIF、JPEG 或 PNG 图片。
+   */
   image?: string
 
   /**
    * Icon of the channel
    *
    * Probably your favicon
+   *
+   * 频道图标
+   *
+   * 通常为你的 favicon
    */
   icon?: string
 
-  /** Global Author */
+  /**
+   * Global author of the channel
+   *
+   * 频道的全局作者
+   */
   author?: FeedAuthor | FeedAuthor[]
 
   /**
    * Link for websub
+   *
+   * 用于 websub 的链接
    *
    * @see https://w3c.github.io/websub/#subscription-migration
    */
