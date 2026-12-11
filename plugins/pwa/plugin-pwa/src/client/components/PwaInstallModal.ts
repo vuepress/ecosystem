@@ -111,11 +111,16 @@ const scrollToRight = (): void => {
   }
 }
 
+/**
+ * Modal that explains how to install the PWA
+ *
+ * 介绍如何安装 PWA 的弹窗
+ */
 export const PwaInstallModal = defineComponent({
   name: 'PwaInstallModal',
 
   props: {
-    /** Locale data */
+    /** Locale data / 国际化配置数据 */
     locales: {
       type: Object as PropType<PwaPluginLocaleConfig>,
       required: true,
