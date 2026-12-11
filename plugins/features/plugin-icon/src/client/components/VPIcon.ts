@@ -60,6 +60,16 @@ const getFontAwesomeClasses = (icon: string): string[] => {
   return [familyClass || 'fas', ...classes]
 }
 
+/**
+ * Icon component
+ *
+ * 图标组件
+ *
+ * Render a FontAwesome, Iconify or Iconfont icon, or the icon image of the
+ * given link.
+ *
+ * 渲染 FontAwesome、Iconify 或 Iconfont 图标，或渲染给定链接的图标图片。
+ */
 export const VPIcon = defineComponent({
   name: 'VPIcon',
 
