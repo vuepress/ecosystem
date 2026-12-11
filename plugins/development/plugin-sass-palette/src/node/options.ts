@@ -1,3 +1,8 @@
+/**
+ * Options for `@vuepress/plugin-sass-palette`
+ *
+ * `@vuepress/plugin-sass-palette` 的选项
+ */
 export interface SassPalettePluginOptions {
   /**
    * Identifier for palette, used to avoid duplicate registration.
@@ -68,6 +73,8 @@ export interface SassPalettePluginOptions {
    * You may want to provide a `$theme-color-light` based on `$theme-color`.
    *
    * 你可能想要根据 `$theme-color` 的值提供一个 `$theme-color-light`。
+   *
+   * @default The packaged empty style file
    */
   generator?: string
 }
