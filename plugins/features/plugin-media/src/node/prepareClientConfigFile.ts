@@ -17,7 +17,7 @@ export const prepareClientConfigFile = (
     )
 
     enhance += `\
-if(!hasGlobalComponent("${component}")) app.component("${component}", ${component});
+if(!hasGlobalComponent("${component}", app)) app.component("${component}", ${component});
 `
   }
 
