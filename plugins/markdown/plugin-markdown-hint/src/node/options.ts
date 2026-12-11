@@ -1,6 +1,11 @@
 import type { ExactLocaleConfig } from '@vuepress/helper'
 import type { LocaleConfig } from 'vuepress/shared'
 
+/**
+ * Locale data of markdown hint plugin
+ *
+ * Markdown 提示插件的语言配置
+ */
 export interface MarkdownHintPluginLocaleData {
   /**
    * Default title text for important block
@@ -52,6 +57,11 @@ export interface MarkdownHintPluginLocaleData {
   details: string
 }
 
+/**
+ * Locale config of markdown hint plugin
+ *
+ * Markdown 提示插件的多语言配置
+ */
 export type MarkdownHintPluginLocaleConfig =
   ExactLocaleConfig<MarkdownHintPluginLocaleData>
 
