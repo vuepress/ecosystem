@@ -10,6 +10,11 @@ import type { RedirectPluginLocaleConfig } from '../types.js'
 import { statusLocalStorage, statusSessionStorage } from '../utils/index.js'
 import { useRedirectLocation } from './useRedirectLocation.js'
 
+/**
+ * Props of the redirect components
+ *
+ * 重定向组件的 props
+ */
 export const propsOptions = {
   config: {
     type: Object as PropType<RedirectBehaviorConfig>,
@@ -24,19 +29,65 @@ export const propsOptions = {
 
 type Props = ExtractPropTypes<typeof propsOptions>
 
+/**
+ * State and actions of the redirect components
+ *
+ * 重定向组件的状态与操作
+ */
 export interface Redirect {
+  /**
+   * Whether the component is displayed
+   *
+   * 是否显示组件
+   */
   showComponent: Ref<boolean>
+
+  /**
+   * Whether the visitor wants to remember the choice
+   *
+   * 访问者是否希望记住选择
+   */
   shouldRemember: Ref<boolean>
+
+  /**
+   * Texts of the component for the target and current locales
+   *
+   * `null` when no redirect is available.
+   *
+   * 目标语言与当前语言下的组件文案
+   *
+   * 无可用重定向时为 `null`。
+   */
   locale: ComputedRef<{
     hint: string[]
     switch: string
     cancel: string
     remember: string
   } | null>
+
+  /**
+   * Persist the visitor's choice and hide the component
+   *
+   * 持久化访问者的选择并隐藏组件
+   */
   persistUserAction: () => void
+
+  /**
+   * Redirect to the target locale and persist the choice
+   *
+   * 重定向到目标语言并持久化选择
+   */
   redirect: () => void
 }
 
+/**
+ * Resolve the state and actions of the redirect components
+ *
+ * 解析重定向组件的状态与操作
+ *
+ * @param props - Props of the redirect components / 重定向组件的 props
+ * @returns The state and actions / 状态与操作
+ */
 export const useRedirect = (props: Props): Redirect => {
   const { routeLocale, routePath } = useData()
   const redirectInfo = useRedirectLocation(props.config)
