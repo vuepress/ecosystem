@@ -138,6 +138,10 @@ The pattern for tag URLs.
 
 A function to filter pages. Git information will only be collected if this function returns `true`.
 
+@`transformContributors` type=`(contributors: GitContributorInfo[]) => GitContributorInfo[]` deprecated
+
+Deprecated and will be removed in 2.0 stable. It is kept until the 2.0 rc series ends. Use `contributors.transform` instead. A warning is logged when this option is passed.
+
 @`locales` type=`Record<string, GitLocaleData>`
 
 Locale configuration, primarily used by the [Git Components](#component).
