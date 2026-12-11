@@ -11,8 +11,10 @@ import { normalizeRepoUrl } from './inferGitProvider.js'
 import { logger } from './logger.js'
 import { clearRemoteUrlCache, getCachedRemoteUrl } from './remoteUrlCache.js'
 
-const INFO_SPLITTER = '[|]'
-const COMMIT_SPLITTER = String.raw`\|/`
+// control characters that cannot appear in a commit message, so content can
+// never be parsed as a separator
+const INFO_SPLITTER = '\u001F'
+const COMMIT_SPLITTER = '\u001E'
 const RE_CO_AUTHOR = /^ *Co-authored-by: ?(?<name>[^<]*)<(?<email>[^>]*)> */gimu
 
 const gitRepoRootResultCache = new Map<string, string | null>()

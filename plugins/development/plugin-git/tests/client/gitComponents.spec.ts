@@ -204,7 +204,11 @@ describe('git changelog component', () => {
         })
 
         expect(html).toContain('vp-changelog-item-tag')
+        expect(html).toContain('vp-changelog-item-commit')
         expect(html).toContain('v1.0.0')
+        // a tagged commit is also rendered as a normal commit
+        expect(html).toContain('12345')
+        expect(html).toContain('chore: release')
         // the release tag links to the tag url built from the pattern
         expect(html).toMatch(
           new RegExp(
@@ -212,6 +216,38 @@ describe('git changelog component', () => {
             'u',
           ),
         )
+      },
+    )
+  })
+
+  it('should render when the last updated time is unavailable', async () => {
+    await withGitClient(
+      { changelog: CHANGELOG_OPTIONS, contributors: false },
+      async ({ components, renderVuePress }) => {
+        const html = await renderVuePress({
+          page: {
+            data: {
+              git: {
+                changelog: [
+                  {
+                    author: 'Alice',
+                    email: 'alice@example.com',
+                    hash: 'abcdef1234567890',
+                    message: 'feat: add a feature',
+                    time: 0,
+                  },
+                ],
+              },
+            },
+            path: '/',
+            title: 'Home',
+          },
+          rootComponent: components.GitChangelog,
+          site: { lang: 'en-US', title: 'Site' },
+        })
+
+        expect(html).toContain('vp-changelog-header')
+        expect(html).toContain('abcdef1')
       },
     )
   })
