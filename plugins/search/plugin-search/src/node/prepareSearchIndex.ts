@@ -62,6 +62,11 @@ const removeEntryByPath = (searchIndex: SearchIndex, path: string): boolean => {
  *
  * 将搜索索引写入临时文件
  *
+ * @example
+ *   import { writeSearchIndex } from '@vuepress/plugin-search'
+ *
+ *   const tempFilePath = await writeSearchIndex(app, searchIndex)
+ *
  * @param app - VuePress app / VuePress 应用实例
  * @param searchIndex - Search index to write / 要写入的搜索索引
  * @returns Path of the temp file / 临时文件路径
@@ -120,7 +125,23 @@ export interface PrepareSearchIndexOptions {
  *
  * 从所有页面构建搜索索引并写入临时文件
  *
- * @param options - Options / 选项
+ * @example
+ *   import { prepareSearchIndex } from '@vuepress/plugin-search'
+ *
+ *   const searchIndex = []
+ *   const tempFilePath = await prepareSearchIndex({
+ *     app,
+ *     isSearchable: () => true,
+ *     getExtraFields: () => [],
+ *     searchIndex,
+ *   })
+ *
+ * @param app - VuePress app / VuePress 应用实例
+ * @param isSearchable - Function to determine whether a page should be indexed
+ *   / 用于确定页面是否应被索引的函数
+ * @param getExtraFields - Function to extract extra fields / 提取额外字段的函数
+ * @param searchIndex - In-memory search index, it is mutated in place /
+ *   内存中的搜索索引，会被就地修改
  * @returns Path of the temp file / 临时文件路径
  */
 export const prepareSearchIndex = async ({
@@ -171,7 +192,27 @@ export interface UpdateSearchIndexOptions extends PrepareSearchIndexOptions {
  *
  * 总是先移除旧版本的条目，因为页面的路由路径可能发生变化。
  *
- * @param options - Options / 选项
+ * @example
+ *   import { updateSearchIndex } from '@vuepress/plugin-search'
+ *
+ *   const tempFilePath = await updateSearchIndex({
+ *     app,
+ *     isSearchable: () => true,
+ *     getExtraFields: () => [],
+ *     searchIndex,
+ *     newPage,
+ *     oldPage: null,
+ *   })
+ *
+ * @param app - VuePress app / VuePress 应用实例
+ * @param isSearchable - Function to determine whether a page should be indexed
+ *   / 用于确定页面是否应被索引的函数
+ * @param getExtraFields - Function to extract extra fields / 提取额外字段的函数
+ * @param searchIndex - In-memory search index, it is mutated in place /
+ *   内存中的搜索索引，会被就地修改
+ * @param newPage - New revision of the page / 页面的新版本
+ * @param oldPage - Previous revision of the page, `null` when the page is
+ *   created / 页面的旧版本，页面被创建时为 `null`
  * @returns Path of the temp file / 临时文件路径
  */
 export const updateSearchIndex = async ({
@@ -223,7 +264,19 @@ export interface RemoveSearchIndexOptions {
  *
  * 移除已删除页面的搜索索引条目
  *
- * @param options - Options / 选项
+ * @example
+ *   import { removeSearchIndex } from '@vuepress/plugin-search'
+ *
+ *   const tempFilePath = await removeSearchIndex({
+ *     app,
+ *     searchIndex,
+ *     page,
+ *   })
+ *
+ * @param app - VuePress app / VuePress 应用实例
+ * @param searchIndex - In-memory search index, it is mutated in place /
+ *   内存中的搜索索引，会被就地修改
+ * @param page - Page that has been removed / 已被移除的页面
  * @returns Path of the temp file / 临时文件路径
  */
 export const removeSearchIndex = async ({

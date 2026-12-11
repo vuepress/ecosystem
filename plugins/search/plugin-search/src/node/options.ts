@@ -14,6 +14,8 @@ export interface SearchPluginOptions {
    * Locales config for search box
    *
    * 搜索框的多语言配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<SearchPluginLocaleData>
 
