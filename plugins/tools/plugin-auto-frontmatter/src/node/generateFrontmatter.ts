@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import matter from 'gray-matter'
 import { dump } from 'js-yaml'
 import pMap from 'p-map'
-import { fs, hash as getHash, path } from 'vuepress/utils'
+import { fs, path } from 'vuepress/utils'
 
 import { createFilter } from './createFilter.js'
 import {
@@ -202,16 +202,18 @@ const cloneData = (data: AutoFrontmatterData): AutoFrontmatterData => {
  *   frontmatter 文本
  * @param before - Frontmatter data before handling / 处理前的 frontmatter 数据
  * @param result - Frontmatter data after handling / 处理后的 frontmatter 数据
+ * @param eol - Line ending of the output, defaults to the one of `matterText` /
+ *   输出的换行符。默认为 `matterText` 的换行符
  * @returns New frontmatter text without delimiters / 不含分隔符的新 frontmatter 文本
  */
 export const patchFrontmatter = (
   matterText: string,
   before: AutoFrontmatterData,
   result: AutoFrontmatterData,
+  eol: string = getEol(matterText),
 ): string => {
   if (Object.keys(result).length === 0) return ''
 
-  const eol = getEol(matterText)
   // `matter` keeps the `\r` of the CRLF right before the closing delimiter
   const lines = matterText.replace(/\r$/u, '').split(/\r?\n/u)
 
@@ -324,15 +326,18 @@ const generateFileFrontmatterWithCache = async (
     } = await (cache?.get(filepath) ?? getMarkdownInfo(filepath, cwd))
     // the handler mutates `data` in place, keep a copy to know what changed
     const before = cloneData(data)
-    const beforeHash = getHash(data)
     const result = await handle(data, context)
-    const afterHash = getHash(result)
 
     // data not changed, skip writing
-    if (beforeHash === afterHash) return
+    if (isDeepStrictEqual(before, result)) return
 
-    const formatted = patchFrontmatter(matterText, before, result)
-    const eol = getEol(matterText)
+    /*
+     * A file without frontmatter has no `matterText` to take the line ending
+     * from, so it is derived from the content, otherwise a CRLF file would be
+     * written with a mixed one.
+     */
+    const eol = getEol(matterText || content)
+    const formatted = patchFrontmatter(matterText, before, result, eol)
 
     await fs.promises.writeFile(
       context.filepath,
