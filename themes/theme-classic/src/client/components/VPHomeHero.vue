@@ -158,7 +158,10 @@ const HomeHeroImage: FunctionalComponent = () => {
 
   font-size: 1.2rem;
 
-  transition: background-color border-color color var(--vp-t-color);
+  transition:
+    background-color var(--vp-t-color),
+    border-color var(--vp-t-color),
+    color var(--vp-t-color);
 
   @media (max-width: $MQMobileNarrow) {
     padding: 0.6rem 1.2rem;

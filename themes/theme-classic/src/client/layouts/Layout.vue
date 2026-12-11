@@ -177,8 +177,7 @@ onContentUpdated((reason) => {
 
 .vp-sidebar-mask {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 9;
 
   display: none;
