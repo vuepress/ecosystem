@@ -1,5 +1,5 @@
 import { useScrollLock, watchImmediate } from '@vueuse/core'
-import type { VNode } from 'vue'
+import type { DefineComponent, ExtractPropTypes, VNode } from 'vue'
 import { TransitionGroup, defineComponent, h, onMounted, ref } from 'vue'
 
 import { useRedirect, propsOptions } from '../composables/index.js'
@@ -8,7 +8,9 @@ import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '../styles/vars.css'
 import '../styles/redirect-modal.scss'
 
-export default defineComponent({
+type RedirectModalProps = ExtractPropTypes<typeof propsOptions>
+
+const RedirectModal: DefineComponent<RedirectModalProps> = defineComponent({
   name: 'RedirectModal',
 
   props: propsOptions,
@@ -99,3 +101,5 @@ export default defineComponent({
       )
   },
 })
+
+export default RedirectModal
