@@ -42,7 +42,8 @@ export interface CachePluginOptions {
   enableInCI?: boolean
 
   /**
-   * @deprecated Use `enableInCI` instead.
+   * @deprecated Use `enableInCI` instead. It logs a warning and will be
+   *   removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
    *
    * Whether to enable the cache in CI environment.
    *
@@ -70,12 +71,21 @@ export interface CachePluginOptions {
  *     ],
  *   }
  */
-export const cachePlugin = ({
-  type,
-  // oxlint-disable-next-line typescript/no-deprecated
-  enableInCi,
-  enableInCI = enableInCi ?? false,
-}: CachePluginOptions = {}): Plugin => {
+export const cachePlugin = (options: CachePluginOptions = {}): Plugin => {
+  const {
+    type,
+    // oxlint-disable-next-line typescript/no-deprecated
+    enableInCi,
+    enableInCI = enableInCi ?? false,
+  } = options
+
+  if (Object.hasOwn(options, 'enableInCi')) {
+    // oxlint-disable-next-line no-console
+    console.warn(
+      '[@vuepress/plugin-cache] `enableInCi` is deprecated and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series. Use `enableInCI` instead.',
+    )
+  }
+
   const plugin: Plugin = {
     name: '@vuepress/plugin-cache',
   }
