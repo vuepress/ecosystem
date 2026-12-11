@@ -64,7 +64,7 @@ export const gitLocaleInfo: DefaultLocaleInfo<GitLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       contributors: 'Учасники',
       changelog: 'Історія змін',
