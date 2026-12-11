@@ -78,9 +78,6 @@ describe(cachePlugin, () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
     const cacheDir = path.join(source, '.vuepress/.cache/markdown/rendered')
 
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(cacheDir)
-
     const plugin = cachePlugin({ enableInCI: true }) as PluginObject
     const app = await createTestApp({ plugins: [plugin], source })
 
@@ -108,9 +105,6 @@ describe(cachePlugin, () => {
 
   it('should cache the render result of the app markdown', async () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
-
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(path.join(source, '.vuepress/.cache/markdown/rendered'))
 
     const app = await createTestApp({
       plugins: [cachePlugin({ enableInCI: true })],
@@ -148,9 +142,6 @@ describe(cachePlugin, () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
     const files = { 'a.md': '---\ntitle: Hello\n---\n\n# hi\n' }
     const plugins = [cachePlugin({ enableInCI: true })]
-
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(path.join(source, '.vuepress/.cache/markdown/rendered'))
 
     try {
       const firstApp = await createTestApp({ files, plugins, source })
