@@ -4,6 +4,8 @@ import { availableParallelism } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 
+import { createLimiter } from '@vuepress/helper'
+
 import type { AutoFrontmatterContext, AutoFrontmatterData } from '../types.js'
 
 /*
@@ -23,39 +25,7 @@ const execFileAsync = promisify(execFile)
  * concurrent git processes is bounded like in `@vuepress/plugin-git`.
  */
 const GIT_CONCURRENCY = Math.max(1, Math.min(availableParallelism(), 8))
-
-let availableGitSlots = GIT_CONCURRENCY
-const pendingGitProcesses: (() => void)[] = []
-
-const releaseGitSlot = (): void => {
-  // The slot is handed over to the next waiting task instead of being released
-  // first, so a new task cannot take it before the waiting one resumes and push
-  // the number of processes over the limit.
-  const next = pendingGitProcesses.shift()
-
-  if (next) {
-    next()
-    return
-  }
-
-  availableGitSlots += 1
-}
-
-const runGitProcess = async <T>(task: () => Promise<T>): Promise<T> => {
-  if (availableGitSlots > 0) {
-    availableGitSlots -= 1
-  } else {
-    await new Promise<void>((resolve) => {
-      pendingGitProcesses.push(resolve)
-    })
-  }
-
-  try {
-    return await task()
-  } finally {
-    releaseGitSlot()
-  }
-}
+const runGitProcess = createLimiter(GIT_CONCURRENCY)
 
 const padZero = (num: number, length = 2): string =>
   num.toString().padStart(length, '0')
