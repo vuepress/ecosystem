@@ -44,6 +44,12 @@ export interface ResolveShareLinkOptions {
  * 变量使用 `[` 与 `]` 包裹，可以使用 `|` 分隔候选项，例如 `[description|summary]`
  * 会在描述存在时使用描述，否则使用综述。
  *
+ * @example
+ *   resolveShareLink('https://x.com/share?url=[url]&text=[title]', {
+ *     url: 'https://example.com',
+ *     title: 'Example',
+ *   })
+ *
  * @param link - Share link template / 分享链接模板
  * @param data - Page data / 页面数据
  * @param options - Options / 配置

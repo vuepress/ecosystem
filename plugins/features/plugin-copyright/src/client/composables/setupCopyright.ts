@@ -19,6 +19,22 @@ import type {
 } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
 
+/**
+ * Setup the copyright behavior in the client app
+ *
+ * 在客户端应用中设置版权行为
+ *
+ * @example
+ *   import { setupCopyright } from '@vuepress/plugin-copyright/client'
+ *
+ *   setupCopyright(
+ *     { global: true },
+ *     { '/': { author: 'Mr.Hope', license: 'MIT', link: 'Link' } },
+ *   )
+ *
+ * @param options - Client options of the plugin / 插件的客户端选项
+ * @param locales - Locale data of the plugin / 插件的语言环境数据
+ */
 export const setupCopyright = (
   options: CopyrightPluginClientOptions,
   locales: ExactLocaleConfig<CopyrightPluginLocaleData>,

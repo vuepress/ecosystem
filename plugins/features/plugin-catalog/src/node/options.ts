@@ -3,6 +3,11 @@ import type { LocaleConfig, PageFrontmatter } from 'vuepress/shared'
 
 import type { CatalogPluginLocaleData } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-catalog`
+ *
+ * `@vuepress/plugin-catalog` 的选项
+ */
 export interface CatalogPluginOptions {
   /**
    * Max depth of catalog items.
@@ -31,6 +36,7 @@ export interface CatalogPluginOptions {
    *
    * 生成页面的 Frontmatter 获取器。
    *
+   * @default () => ({})
    * @param path Path to be generated / 当前生成的路径名称
    * @param app VuePress app instance / VuePress 应用实例
    * @returns Page frontmatter / 页面 Frontmatter
@@ -61,6 +67,8 @@ export interface CatalogPluginOptions {
    * to the name of your component.
    *
    * 默认情况下，插件将注册一个 `<Catalog />` 组件并使用该组件。如果你想使用自己的组件，可以将此选项设置为你的组件的名称。
+   *
+   * @default 'Catalog'
    */
   component?: string
 
@@ -68,6 +76,8 @@ export interface CatalogPluginOptions {
    * Catalog locales
    *
    * 目录组件国际化配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<CatalogPluginLocaleData>
 }

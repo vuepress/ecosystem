@@ -12,6 +12,18 @@ import type { WatermarkOptions } from '../helper/index.js'
  *
  * 设置水印功能
  *
+ * The watermark is re-created when the options or the enabled state change, and
+ * destroyed when the effect scope is disposed.
+ *
+ * 当选项或启用状态变化时会重新创建水印，并在副作用作用域销毁时销毁水印。
+ *
+ * @example
+ *   import { setupWatermark } from '@vuepress/plugin-watermark/client'
+ *   import { ref } from 'vue'
+ *
+ *   const enabled = ref(true)
+ *   setupWatermark({ content: 'VuePress' }, enabled)
+ *
  * @param options - Watermark options / 水印选项
  * @param enabled - Whether watermark is enabled / 是否启用水印
  */

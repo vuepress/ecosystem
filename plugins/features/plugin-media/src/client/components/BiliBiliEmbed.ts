@@ -9,6 +9,15 @@ import '../styles/bili-bili-embed.scss'
 
 const BILIBILI_PLAYER_LINK = 'https://player.bilibili.com/player.html'
 
+/**
+ * BiliBili embed component
+ *
+ * 哔哩哔哩嵌入组件
+ *
+ * Render the official BiliBili iframe player, which needs no extra package.
+ *
+ * 渲染哔哩哔哩官方的 iframe 播放器，无需额外安装依赖。
+ */
 export const BiliBiliEmbed = defineComponent({
   name: 'BiliBiliEmbed',
 

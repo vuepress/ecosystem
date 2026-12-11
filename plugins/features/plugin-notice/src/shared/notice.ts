@@ -1,3 +1,8 @@
+/**
+ * Action of a notice
+ *
+ * 通知的操作
+ */
 export interface NoticeActionOption {
   /**
    * Action text
@@ -23,6 +28,11 @@ export interface NoticeActionOption {
   type?: 'default' | 'primary'
 }
 
+/**
+ * Fields of a notice shared by every match type
+ *
+ * 所有匹配类型共享的通知字段
+ */
 export interface NoticeItemOptions {
   /**
    * Notice title
@@ -104,6 +114,11 @@ export interface NoticeItemOptions {
   actions?: NoticeActionOption[]
 }
 
+/**
+ * Notice that matches the pages by path prefix
+ *
+ * 按路径前缀匹配页面的通知
+ */
 export interface NoticePathOptions extends NoticeItemOptions {
   /**
    * Path prefix to match
@@ -113,6 +128,11 @@ export interface NoticePathOptions extends NoticeItemOptions {
   path: string
 }
 
+/**
+ * Notice that matches the pages by a regular expression
+ *
+ * 按正则表达式匹配页面的通知
+ */
 export interface NoticeMatchOptions extends NoticeItemOptions {
   /**
    * A regexp matching notice path
@@ -122,7 +142,17 @@ export interface NoticeMatchOptions extends NoticeItemOptions {
   match: RegExp
 }
 
+/**
+ * Notice configuration
+ *
+ * 通知配置
+ */
 export type NoticeOptions = NoticeMatchOptions | NoticePathOptions
+/**
+ * Notice options serialized onto the page attribute
+ *
+ * 序列化到页面属性上的通知选项
+ */
 export type NoticeAttrOptions =
   | (Omit<
       NoticeMatchOptions,

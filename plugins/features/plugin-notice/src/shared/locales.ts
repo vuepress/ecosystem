@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-notice`
+ *
+ * `@vuepress/plugin-notice` 的语言环境数据
+ */
 export interface NoticePluginLocaleData {
   /**
    * Close button label text

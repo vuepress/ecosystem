@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-copyright`
+ *
+ * `@vuepress/plugin-copyright` 的语言环境数据
+ */
 export interface CopyrightPluginLocaleData {
   /**
    * Author text

@@ -12,6 +12,16 @@ import '../styles/nprogress.scss'
  * Use nprogress
  *
  * 使用 nprogress
+ *
+ * Show a progress bar for the navigation to a page that is loaded for the first
+ * time.
+ *
+ * 为首次加载的页面导航显示进度条。
+ *
+ * @example
+ *   import { useNprogress } from '@vuepress/plugin-nprogress/client'
+ *
+ *   useNprogress()
  */
 export const useNprogress = (): void => {
   // get vue-router instance

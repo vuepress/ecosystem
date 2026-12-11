@@ -2,6 +2,11 @@ import type { LocaleConfig } from 'vuepress/shared'
 
 import type { CopyCodePluginLocaleData } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-copy-code`
+ *
+ * `@vuepress/plugin-copy-code` 的选项
+ */
 export interface CopyCodePluginOptions {
   /**
    * Code block selector
@@ -48,6 +53,8 @@ export interface CopyCodePluginOptions {
    * Locale config
    *
    * 国际化配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<CopyCodePluginLocaleData>
 
