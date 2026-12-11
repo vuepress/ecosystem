@@ -29,7 +29,7 @@ export interface SassPalettePluginOptions {
    *
    * 这是你应该通过 `!default` 来提供默认样式变量的文件。
    *
-   * @default '@vuepress/plugin-sass-palette/styles/default/config.scss'
+   * @default The packaged empty style file
    */
   defaultConfig?: string
 

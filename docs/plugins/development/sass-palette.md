@@ -203,7 +203,7 @@ The path of the user config file, relative to the source directory.
 
 See also: [Config](#config).
 
-@`defaultConfig` type=string default="@vuepress/plugin-sass-palette/styles/default/config.scss"
+@`defaultConfig` type=string default="The packaged empty style file"
 
 The absolute path of the default config file.
 

@@ -51,10 +51,7 @@ export const sassPalettePlugin =
       // oxlint-disable-next-line typescript/no-useless-default-assignment
       id = '',
       config = `.vuepress/styles/${getIdPrefix(id)}config.scss`,
-      defaultConfig = path.resolve(
-        __dirname,
-        '../../styles/default/config.scss',
-      ),
+      defaultConfig = EMPTY_FILE,
       palette = `.vuepress/styles/${getIdPrefix(id)}palette.scss`,
       defaultPalette,
       generator = EMPTY_FILE,
@@ -157,7 +154,7 @@ export const sassPalettePlugin =
         }),
 
       onWatched: (_, watchers) => {
-        const configWatcher = watch(userConfig, {
+        const configWatcher = watch(config, {
           cwd: app.dir.source(),
           ignoreInitial: true,
         })
@@ -176,21 +173,18 @@ export const sassPalettePlugin =
 
         watchers.push(configWatcher)
 
-        const paletteWatcher = watch(userPalette, {
+        const paletteWatcher = watch(palette, {
           cwd: app.dir.source(),
           ignoreInitial: true,
         })
 
         const updatePalette = (): Promise<void> =>
-          Promise.all([
-            prepareConfigSass(app, id, defaultConfig, userConfig),
-            preparePaletteSass(app, {
-              id,
-              defaultPalette,
-              generator,
-              userPalette,
-            }),
-          ]).then(() => {
+          preparePaletteSass(app, {
+            id,
+            defaultPalette,
+            generator,
+            userPalette,
+          }).then(() => {
             if (app.env.isDebug) logger.info(`Style file for ${id} updated`)
           })
 

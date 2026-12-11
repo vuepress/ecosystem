@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url'
+
 import { Logger } from '@vuepress/helper'
 import { fs, path } from 'vuepress/utils'
 
@@ -11,6 +13,9 @@ export const logger = new Logger(PLUGIN_NAME)
 
 export const getPath = (filePath: string): string =>
   fs.pathExistsSync(filePath) ? filePath : EMPTY_FILE
+
+export const getFileUrl = (filePath: string): string =>
+  pathToFileURL(getPath(filePath)).href
 
 export const getIdPrefix = (id: string): string => (id ? `${id}-` : '')
 
