@@ -10,6 +10,7 @@ export default tsdownConfig(
     'client/index',
   ],
   {
+    isolatedDeclarations: true,
     neverBundle: ['@vuepress/plugin-redirect/component'],
   },
 )
