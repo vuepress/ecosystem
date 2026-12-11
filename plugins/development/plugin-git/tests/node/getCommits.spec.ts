@@ -150,8 +150,9 @@ describe.skipIf(!hasGit())('get commits', () => {
         contributors: false,
       })
 
-      // every page lives in the same directory, so the resolution is shared
-      expect(fsState.realpathCalls.length).toBeLessThanOrEqual(3)
+      // every page lives in the same directory, so the directory and the
+      // repository root are resolved exactly once each
+      expect(fsState.realpathCalls).toHaveLength(2)
     } finally {
       cleanup()
     }
@@ -197,6 +198,32 @@ describe.skipIf(!hasGit())('get commits', () => {
         changelog: false,
         contributors: false,
         createdTime: true,
+      })
+
+      const logArgs = spawnState.args.find((args) => args[0] === 'log')
+
+      expect(logArgs).toContain('--max-count=-1')
+      expect(logArgs).toContain('--follow')
+      expect(commits).toHaveLength(2)
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('should keep the full history when the changelog needs it', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+    const [filepath] = filepaths
+
+    try {
+      writeFileSync(path.join(dir, filepath), '# updated\n')
+      commitAll(dir)
+
+      spawnState.args = []
+
+      const commits = await getCommits([filepath], dir, {
+        changelog: {},
+        contributors: false,
+        createdTime: false,
       })
 
       const logArgs = spawnState.args.find((args) => args[0] === 'log')
