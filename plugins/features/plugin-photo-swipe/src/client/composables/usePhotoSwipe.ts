@@ -103,7 +103,12 @@ const resolveSlideData = (
  *     fullscreen: true,
  *   })
  *
- * @param options - PhotoSwipe options / PhotoSwipe 选项
+ * @param selector - Image selector / 图片选择器
+ * @param locales - Locale data / 多语言数据
+ * @param download - Whether to enable the download button / 是否启用下载按钮
+ * @param fullscreen - Whether to enable the fullscreen button / 是否启用全屏按钮
+ * @param scrollToClose - Whether to close the current image when scrolling /
+ *   是否在滚动时关闭当前图片
  */
 export const usePhotoSwipe = ({
   selector,

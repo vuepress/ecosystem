@@ -103,7 +103,11 @@ const getDataSource = (
  *   state.open(0)
  *
  * @param images - Image links / 图片链接
- * @param options - PhotoSwipe options / PhotoSwipe 选项
+ * @param scrollToClose - Whether to close the current image when scrolling /
+ *   是否在滚动时关闭当前图片
+ * @param download - Whether to enable the download button / 是否启用下载按钮
+ * @param fullscreen - Whether to enable the fullscreen button / 是否启用全屏按钮
+ * @param photoSwipeOptions - Rest PhotoSwipe options / 其余 PhotoSwipe 选项
  * @returns PhotoSwipe state / 可操作的 PhotoSwipe 状态
  */
 export const createPhotoSwipe = async (

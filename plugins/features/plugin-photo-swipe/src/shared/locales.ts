@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-photo-swipe`
+ *
+ * `@vuepress/plugin-photo-swipe` 的语言环境数据
+ */
 export interface PhotoSwipePluginLocaleData {
   /**
    * Close button label text
