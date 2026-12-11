@@ -18,6 +18,11 @@ export interface ArtalkPluginOptions extends Omit<
   Partial<ArtalkOptions>,
   'avatarURLBuilder' | 'imgUploader'
 > {
+  /**
+   * Comment provider
+   *
+   * 评论服务
+   */
   provider: 'Artalk'
 }
 
@@ -27,6 +32,11 @@ export interface ArtalkPluginOptions extends Omit<
  * Giscus 评论插件选项
  */
 export interface GiscusPluginOptions extends Partial<GiscusOptions> {
+  /**
+   * Comment provider
+   *
+   * 评论服务
+   */
   provider: 'Giscus'
 }
 
@@ -36,6 +46,11 @@ export interface GiscusPluginOptions extends Partial<GiscusOptions> {
  * Twikoo 评论插件选项
  */
 export interface TwikooPluginOptions extends Partial<TwikooOptions> {
+  /**
+   * Comment provider
+   *
+   * 评论服务
+   */
   provider: 'Twikoo'
 }
 
@@ -48,6 +63,11 @@ export interface WalinePluginOptions extends Omit<
   Partial<WalineOptions>,
   'highlighter' | 'imageUploader' | 'search' | 'texRenderer'
 > {
+  /**
+   * Comment provider
+   *
+   * 评论服务
+   */
   provider: 'Waline'
 
   /**
