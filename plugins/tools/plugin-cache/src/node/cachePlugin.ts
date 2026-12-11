@@ -8,15 +8,25 @@ import {
   renderCacheWithMemory,
 } from './renderCache.js'
 
+/**
+ * Options for `@vuepress/plugin-cache`
+ *
+ * `@vuepress/plugin-cache` 的选项
+ */
 export interface CachePluginOptions {
   /**
    * Cache type
    *
    * - Using memory caching can achieve the best optimization effects, but the
-   *   cost increases as the project grows, occupying more content, suitable for
+   *   cost increases as the project grows, occupying more memory, suitable for
    *   projects with fewer pages.
    * - For complex projects with many pages, it is recommended to use file
    *   caching.
+   *
+   * 缓存类型
+   *
+   * - `'memory'`：内存缓存，可以获得最佳的优化效果，但随着项目规模增长会占用更多内存，适合页面较少的项目。
+   * - `'filesystem'`：文件系统缓存，建议用于包含许多页面的复杂项目。
    *
    * @default 'memory'
    */
@@ -41,10 +51,24 @@ export interface CachePluginOptions {
   enableInCi?: boolean
 }
 /**
- * Cache markdown rendering, optimize compilation speed.
+ * Cache markdown rendering to speed up subsequent builds
+ *
+ * 缓存 Markdown 渲染结果，以加快后续构建
  *
  * This plugin is recommended to be placed after all other plugins to ensure
  * maximum utilization of the cache.
+ *
+ * 建议将该插件放在所有其他插件之后，以确保最大程度地利用缓存。
+ *
+ * @example
+ *   import { cachePlugin } from '@vuepress/plugin-cache'
+ *
+ *   export default {
+ *     plugins: [
+ *       // ... other plugins
+ *       cachePlugin(),
+ *     ],
+ *   }
  */
 export const cachePlugin = ({
   type,
