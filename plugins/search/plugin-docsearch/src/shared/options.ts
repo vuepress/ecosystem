@@ -30,6 +30,8 @@ export interface DocSearchOptions extends DocSearchLocaleOptions {
    * Locale options
    *
    * 多语言选项
+   *
+   * @default {}
    */
   locales?: LocaleConfig<DocSearchLocaleOptions>
 }

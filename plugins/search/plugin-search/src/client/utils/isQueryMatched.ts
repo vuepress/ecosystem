@@ -12,6 +12,25 @@ const splitWords = (content: string): string[] =>
 const escapeRegExp = (str: string): string =>
   str.replaceAll(/[/\\^$*+?.()|[\]{}]/gu, String.raw`\$&`)
 
+/**
+ * Whether a query is matched by the given strings
+ *
+ * A query containing non-ASCII characters is matched by words, while an ASCII
+ * query is matched by whole words, except the last one which may be a prefix.
+ *
+ * 给定的字符串是否匹配某个查询
+ *
+ * 包含非 ASCII 字符的查询按单词匹配，纯 ASCII 查询按完整单词匹配，但最后一个单词可以是前缀。
+ *
+ * @example
+ *   import { isQueryMatched } from '@vuepress/plugin-search/client'
+ *
+ *   isQueryMatched('vue', ['VuePress']) // true
+ *
+ * @param query - Search query / 搜索词
+ * @param toMatch - Strings to match against / 用于匹配的字符串
+ * @returns Whether the query is matched / 查询是否匹配
+ */
 export const isQueryMatched = (query: string, toMatch: string[]): boolean => {
   const toMatchStr = toMatch.join(' ')
   const words = splitWords(query)

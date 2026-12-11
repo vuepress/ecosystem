@@ -14,6 +14,8 @@ export interface SlimSearchIndexOptions {
    * Function to tokenize the index field item.
    *
    * 用于对索引字段项进行分词的函数。
+   *
+   * @default The tokenizer of the locale language
    */
   tokenize?: (text: string, fieldName?: string) => string[]
 
@@ -21,6 +23,8 @@ export interface SlimSearchIndexOptions {
    * Function to process or normalize terms in the index field.
    *
    * 用于处理或规范索引字段中的术语的函数。
+   *
+   * @default undefined
    */
   processTerm?: (term: string) => string[] | string | false | null | undefined
 }
@@ -134,6 +138,8 @@ export interface SlimSearchPluginOptions extends SearchPluginOptions {
    * Locales config
    *
    * 多语言选项
+   *
+   * @default {}
    */
   locales?: LocaleConfig<SearchLocaleData>
 
@@ -157,6 +163,8 @@ export interface SlimSearchPluginOptions extends SearchPluginOptions {
    * Create Index option
    *
    * 创建索引选项
+   *
+   * @default {}
    */
   indexOptions?: SlimSearchIndexOptions
 
@@ -164,6 +172,8 @@ export interface SlimSearchPluginOptions extends SearchPluginOptions {
    * Create Index option per locale
    *
    * 按语言的创建索引选项
+   *
+   * @default {}
    */
   indexLocaleOptions?: Record<string, SlimSearchIndexOptions>
 }

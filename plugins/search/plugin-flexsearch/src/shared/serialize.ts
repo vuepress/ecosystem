@@ -52,6 +52,11 @@ const languages = new WeakMap<SearchIndex, string>()
  *
  * 获取索引的语言。
  *
+ * @example
+ *   import { createIndex, getIndexLanguage } from '@vuepress/plugin-flexsearch'
+ *
+ *   getIndexLanguage(createIndex('zh-CN')) // 'zh-CN'
+ *
  * @param index - FlexSearch index FlexSearch 索引
  * @returns Language of the index 索引的语言
  */
@@ -69,6 +74,14 @@ export const getIndexLanguage = (index: SearchIndex): string =>
  * 获取索引的分词器。
  *
  * 查询必须使用其匹配的索引的分词器进行分词，因此没有分词器的索引是程序缺陷而不是需要兜底的情况：回退到新建的分词器会让查询与索引的分词方式静默地不一致。
+ *
+ * @example
+ *   import {
+ *     createIndex,
+ *     getIndexTokenizer,
+ *   } from '@vuepress/plugin-flexsearch'
+ *
+ *   getIndexTokenizer(createIndex('zh-CN'))
  *
  * @param index - FlexSearch index FlexSearch 索引
  * @returns Tokenizer of the index 索引的分词器
@@ -94,6 +107,11 @@ export const getIndexTokenizer = (index: SearchIndex): SearchTokenizer => {
  * 创建全新的 FlexSearch 索引，可选地还原序列化的分块。
  *
  * 分词器无法被序列化，因此会根据语言重新创建。
+ *
+ * @example
+ *   import { createIndex } from '@vuepress/plugin-flexsearch'
+ *
+ *   const index = createIndex('zh-CN')
  *
  * @param lang - Language of the index 索引的语言
  * @param chunks - Serialized chunks of the index 索引的序列化分块
@@ -132,6 +150,11 @@ export const createIndex = (
  *
  * 将实时的 FlexSearch 索引导出为其可序列化的分块。
  *
+ * @example
+ *   import { createIndex, serializeIndex } from '@vuepress/plugin-flexsearch'
+ *
+ *   const data = serializeIndex(createIndex('zh-CN'))
+ *
  * @param index - FlexSearch index FlexSearch 索引
  * @returns Serialized index 序列化的索引
  */
@@ -156,6 +179,11 @@ export const serializeIndex = (index: SearchIndex): SerializedIndex => {
  *
  * 该 base64 字符串可嵌入临时文件或生产环境中的 Worker，后续可通过 `decodeIndex` 解码。
  *
+ * @example
+ *   import { createIndex, encodeIndex } from '@vuepress/plugin-flexsearch'
+ *
+ *   const encoded = encodeIndex(createIndex('zh-CN'))
+ *
  * @param index - FlexSearch index FlexSearch 索引
  * @returns Base64-encoded index 编码后的 base64 索引
  */
@@ -167,6 +195,15 @@ export const encodeIndex = (index: SearchIndex): string =>
  * index.
  *
  * 将 `encodeIndex` 生成的 base64 字符串解码回实时的 FlexSearch 索引。
+ *
+ * @example
+ *   import {
+ *     createIndex,
+ *     decodeIndex,
+ *     encodeIndex,
+ *   } from '@vuepress/plugin-flexsearch'
+ *
+ *   const index = decodeIndex(encodeIndex(createIndex('zh-CN')))
  *
  * @param encoded - Base64-encoded index base64 编码的索引
  * @returns Restored FlexSearch index 还原后的 FlexSearch 索引

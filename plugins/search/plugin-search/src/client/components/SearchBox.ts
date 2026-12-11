@@ -12,6 +12,16 @@ import {
 } from '../composables/index.js'
 import type { SearchPluginLocaleConfig } from '../types.js'
 
+/**
+ * Search box component
+ *
+ * 搜索框组件
+ *
+ * Render the search input and its suggestion list, and navigate to the selected
+ * suggestion.
+ *
+ * 渲染搜索输入框及其建议列表，并跳转到选中的建议项。
+ */
 export const SearchBox = defineComponent({
   name: 'SearchBox',
 
