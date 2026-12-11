@@ -2,10 +2,40 @@ import { tryDecodeURIComponent } from '@vuepress/helper/shared'
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { useRouter, withoutScrollRestoration } from 'vuepress/client'
 
+/**
+ * Options for `useActiveHeaderLinks`
+ *
+ * `useActiveHeaderLinks` 的选项
+ */
 export interface UseActiveHeaderLinksOptions {
+  /**
+   * Selector of the header link
+   *
+   * 标题链接的选择器
+   */
   headerLinkSelector: string
+
+  /**
+   * Selector of the header anchor
+   *
+   * 标题锚点的选择器
+   */
   headerAnchorSelector: string
+
+  /**
+   * Debounce delay of the scroll event listener in milliseconds
+   *
+   * 滚动事件监听器的防抖延迟，单位为毫秒
+   */
   delay: number
+
+  /**
+   * Offset in pixels used to determine whether a header anchor is active
+   *
+   * 判定标题锚点是否为激活状态时使用的偏移量，单位为像素
+   *
+   * @default 5
+   */
   offset?: number
 }
 
@@ -29,6 +59,23 @@ const warnDeprecatedScrollBehavior = (scrollBehavior: unknown): void => {
   )
 }
 
+/**
+ * Track the page scroll position and update the route hash to the active header
+ * anchor
+ *
+ * 监听页面滚动位置，并将路由哈希更新为当前激活的标题锚点
+ *
+ * @example
+ *   import { useActiveHeaderLinks } from '@vuepress/plugin-active-header-links/client'
+ *
+ *   useActiveHeaderLinks({
+ *     headerLinkSelector: 'a.vp-sidebar-item',
+ *     headerAnchorSelector: '.header-anchor',
+ *     delay: 200,
+ *   })
+ *
+ * @param options - Options for the composable / 组合式函数的选项
+ */
 export const useActiveHeaderLinks = ({
   headerLinkSelector,
   headerAnchorSelector,
