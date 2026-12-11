@@ -12,7 +12,10 @@ import './declare.js'
  *
  * 注入 Umami 追踪脚本并配置追踪行为。 全局 `umami.track()` 函数可用于自定义事件追踪。
  *
- * @param options - Umami Analytics options
+ * @example
+ *   useUmamiAnalytics({ id: 'your-umami-website-id' })
+ *
+ * @param options - Umami Analytics options / Umami Analytics 配置项
  * @see https://umami.is/docs/tracker-functions
  * @see https://umami.is/docs/tracker-configuration
  */
