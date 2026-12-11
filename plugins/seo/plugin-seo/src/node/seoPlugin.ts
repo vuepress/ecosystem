@@ -8,6 +8,22 @@ import { generateRobotsTxt } from './generateRobotsTxt.js'
 import type { SeoPluginOptions } from './options.js'
 import { PLUGIN_NAME, logger } from './utils/index.js'
 
+/**
+ * VuePress plugin to generate SEO information
+ *
+ * VuePress 插件，用于生成 SEO 信息
+ *
+ * @example
+ *   import { seoPlugin } from '@vuepress/plugin-seo'
+ *
+ *   export default {
+ *     plugins: [
+ *       seoPlugin({
+ *         hostname: 'https://example.com',
+ *       }),
+ *     ],
+ *   }
+ */
 export const seoPlugin =
   (options: SeoPluginOptions): PluginFunction =>
   (app) => {

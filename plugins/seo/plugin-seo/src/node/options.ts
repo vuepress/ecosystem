@@ -9,6 +9,11 @@ import type {
   WebPageSchema,
 } from '../typings/index.js'
 
+/**
+ * Options of `@vuepress/plugin-seo`
+ *
+ * `@vuepress/plugin-seo` 插件配置项
+ */
 export interface SeoPluginOptions {
   /**
    * Deploy hostname
@@ -31,7 +36,7 @@ export interface SeoPluginOptions {
    *
    * 内容分级情况
    *
-   * 内容的年龄分级，格式为`[int]+`，如`"13+"`
+   * 内容的年龄分级，格式为 `[int]+`，如 `"13+"`
    */
   restrictions?: string
 
@@ -45,7 +50,7 @@ export interface SeoPluginOptions {
   autoDescription?: boolean
 
   /**
-   * Fallback Image link when no image are found
+   * Fallback image link when no image is found
    *
    * Should be full or absolute links, probably your site favicon
    *
@@ -75,6 +80,11 @@ export interface SeoPluginOptions {
     >,
     ExtraPageFields extends Record<string, unknown> = Record<string, never>,
   >(
+    /**
+     * Page object
+     *
+     * 页面对象
+     */
     page: ExtendPage<ExtraPageData, ExtraPageFrontmatter, ExtraPageFields>,
   ) => boolean
 
@@ -103,7 +113,11 @@ export interface SeoPluginOptions {
      * 页面对象
      */
     page: ExtendPage<ExtraPageData, ExtraPageFrontmatter, ExtraPageFields>,
-    /** VuePress App */
+    /**
+     * VuePress app
+     *
+     * VuePress 应用实例
+     */
     app: App,
   ) => SeoContent
 
@@ -132,7 +146,11 @@ export interface SeoPluginOptions {
      * 页面对象
      */
     page: ExtendPage<ExtraPageData, ExtraPageFrontmatter, ExtraPageFields>,
-    /** VuePress App */
+    /**
+     * VuePress app
+     *
+     * VuePress 应用实例
+     */
     app: App,
   ) => ArticleSchema | BlogPostingSchema | WebPageSchema
 
@@ -161,7 +179,11 @@ export interface SeoPluginOptions {
      * 页面对象
      */
     page: ExtendPage<ExtraPageData, ExtraPageFrontmatter, ExtraPageFields>,
-    /** VuePress App */
+    /**
+     * VuePress app
+     *
+     * VuePress 应用实例
+     */
     app: App,
   ) => void
 
@@ -180,6 +202,11 @@ export interface SeoPluginOptions {
         >,
         ExtraPageFields extends Record<string, unknown> = Record<string, never>,
       >(
+        /**
+         * Page object
+         *
+         * 页面对象
+         */
         page: ExtendPage<ExtraPageData, ExtraPageFrontmatter, ExtraPageFields>,
       ) => string | null)
 }
