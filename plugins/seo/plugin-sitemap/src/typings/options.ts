@@ -3,6 +3,19 @@ import type { App, Page } from 'vuepress/core'
 
 import type { SitemapChangeFrequency } from './index.js'
 
+/**
+ * Getter of the last modified time of a page
+ *
+ * The returned value is used as the `<lastmod>` value of the page entry.
+ *
+ * 页面最后修改时间的获取函数
+ *
+ * 返回值会用作页面条目的 `<lastmod>` 值。
+ *
+ * @param page - Page object / 页面对象
+ * @param app - VuePress app / VuePress 应用实例
+ * @returns Last modified time of the page / 页面最后修改时间
+ */
 export type PageModifyTimeGetter = <
   ExtraPageData extends Record<string, unknown> & {
     git?: GitData
@@ -14,6 +27,11 @@ export type PageModifyTimeGetter = <
   app: App,
 ) => string
 
+/**
+ * Options of `@vuepress/plugin-sitemap`
+ *
+ * `@vuepress/plugin-sitemap` 插件配置项
+ */
 export interface SitemapPluginOptions {
   /**
    * Domain which to be deployed to
@@ -102,12 +120,21 @@ export interface SitemapPluginOptions {
    */
   devHostname?: string
 
-  /** XML namespaces to turn on - all by default */
+  /**
+   * XML namespaces to turn on, all of them are enabled by default
+   *
+   * 启用的 XML 命名空间，默认全部启用
+   */
   xmlNameSpace?: {
+    /** News namespace / 新闻命名空间 */
     news: boolean
+    /** Video namespace / 视频命名空间 */
     video: boolean
+    /** XHTML namespace / XHTML 命名空间 */
     xhtml: boolean
+    /** Image namespace / 图片命名空间 */
     image: boolean
+    /** Custom namespaces / 自定义命名空间 */
     custom?: string[]
   }
 }

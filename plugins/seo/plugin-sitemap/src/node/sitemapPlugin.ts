@@ -9,6 +9,22 @@ import { getSiteMapTemplate } from './getSitemapTemplate.js'
 import { PLUGIN_NAME, logger } from './logger.js'
 import { outputSitemap } from './outputSitemap.js'
 
+/**
+ * VuePress plugin to generate a sitemap
+ *
+ * VuePress 插件，用于生成 Sitemap
+ *
+ * @example
+ *   import { sitemapPlugin } from '@vuepress/plugin-sitemap'
+ *
+ *   export default {
+ *     plugins: [
+ *       sitemapPlugin({
+ *         hostname: 'https://example.com',
+ *       }),
+ *     ],
+ *   }
+ */
 export const sitemapPlugin =
   (options: SitemapPluginOptions): PluginFunction =>
   (app) => {
