@@ -78,7 +78,7 @@ const readingTimeLocale = useReadingTimeLocale() // { time: "1 minute", words: "
 :::: fields
 @`wordsPerMinute` type=number default=`300`
 
-每分钟阅读的字数。
+每分钟阅读的字数。非正值会回退到 `300`。
 
 @`wordPerMinute` type=number deprecated
 
