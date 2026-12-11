@@ -87,7 +87,7 @@ const createOriginalState = (): {
  * 使用 RTL 功能的组合式函数
  *
  * @example
- *   import { useRtl } from '@vuepress/plugin-rtl'
+ *   import { useRtl } from '@vuepress/plugin-rtl/client'
  *
  *   // Use in client side
  *   useRtl(['/ar/', '/he/'], {
@@ -95,9 +95,9 @@ const createOriginalState = (): {
  *     body: { class: 'rtl-layout' },
  *   })
  *
- * @default selectorOptions { html: { dir: 'rtl' } }
- * @param rtlLocalePaths - RTL locale paths
- * @param selectorOptions - RTL selector options
+ * @default { html: { dir: 'rtl' } }
+ * @param rtlLocalePaths - RTL locale paths / RTL 语言路径
+ * @param selectorOptions - RTL selector options / RTL 选择器选项
  */
 export const useRtl = (
   rtlLocalePaths: string[],
