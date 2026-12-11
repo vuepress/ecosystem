@@ -101,11 +101,44 @@ const resolveFromSidebarItems = (
   return null
 }
 
+/**
+ * The previous and the next links of the current page
+ *
+ * 当前页面的上一页与下一页链接
+ */
 interface RelatedLinks {
+  /**
+   * Previous link of the page
+   *
+   * 页面的上一页链接
+   */
   prevLink: ComputedRef<AutoLinkOptions | null>
+
+  /**
+   * Next link of the page
+   *
+   * 页面的下一页链接
+   */
   nextLink: ComputedRef<AutoLinkOptions | null>
 }
 
+/**
+ * Resolve the previous and the next links of the current page
+ *
+ * The frontmatter takes precedence over the locale config, and the locale
+ * config takes precedence over the sidebar order.
+ *
+ * 解析当前页面的上一页与下一页链接
+ *
+ * Frontmatter 优先于语言配置，语言配置优先于侧边栏顺序。
+ *
+ * @example
+ *   import { useRelatedLinks } from '@vuepress/theme-classic/client'
+ *
+ *   const { prevLink, nextLink } = useRelatedLinks()
+ *
+ * @returns The related links of the page / 页面的相关链接
+ */
 export const useRelatedLinks = (): RelatedLinks => {
   const { frontmatter, themeLocale } = useData()
   const sidebarItems = useSidebarItems()

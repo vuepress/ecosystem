@@ -4,6 +4,11 @@ import { onMounted } from 'vue'
 
 import cssVariables from '../styles/_variables.module.scss'
 
+/**
+ * Device types detected by the theme
+ *
+ * 主题检测的设备类型
+ */
 export enum DeviceType {
   Mobile = 'mobile',
 }
@@ -13,7 +18,9 @@ const DeviceTypeMap = {
 }
 
 /**
- * Add listener to detect screen though device type
+ * Add listeners to detect the screen by device type
+ *
+ * 添加监听器，通过设备类型检测屏幕
  *
  * @param deviceType - Device type to detect / 要检测的设备类型
  * @param callback - Callback function to call when device status changes /
