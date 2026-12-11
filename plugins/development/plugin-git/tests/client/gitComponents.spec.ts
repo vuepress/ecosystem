@@ -206,8 +206,9 @@ describe('git changelog component', () => {
         expect(html).toContain('vp-changelog-item-tag')
         expect(html).toContain('vp-changelog-item-commit')
         expect(html).toContain('v1.0.0')
-        // a tagged commit is also rendered as a normal commit
-        expect(html).toContain('12345')
+        // a tagged commit is also rendered as a normal commit, with its own
+        // link unlike the tag item
+        expect(html).toContain(`href="${REPO_URL}/commit/1234567890abcdef"`)
         expect(html).toContain('chore: release')
         // the release tag links to the tag url built from the pattern
         expect(html).toMatch(

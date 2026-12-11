@@ -11,8 +11,8 @@ import { normalizeRepoUrl } from './inferGitProvider.js'
 import { logger } from './logger.js'
 import { clearRemoteUrlCache, getCachedRemoteUrl } from './remoteUrlCache.js'
 
-// control characters that cannot appear in a commit message, so content can
-// never be parsed as a separator
+// control characters used as log separators; a commit message would have to
+// contain a typed U+001F or U+001E to collide, which only garbles that record
 const INFO_SPLITTER = '\u001F'
 const COMMIT_SPLITTER = '\u001E'
 const RE_CO_AUTHOR = /^ *Co-authored-by: ?(?<name>[^<]*)<(?<email>[^>]*)> */gimu
