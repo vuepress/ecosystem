@@ -146,6 +146,7 @@ export const transformAssets = (
   let str: MagicString | undefined
   let matched: RegExpExecArray | null
 
+  pattern.lastIndex = 0
   while ((matched = pattern.exec(code))) {
     const assetUrl =
       matched[6] ||
