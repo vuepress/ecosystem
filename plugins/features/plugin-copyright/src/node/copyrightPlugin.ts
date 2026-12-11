@@ -15,6 +15,11 @@ import type { CopyrightPluginOptions } from './options.js'
 
 const PLUGIN_NAME = '@vuepress/plugin-copyright'
 
+/**
+ * Logger of `@vuepress/plugin-copyright`
+ *
+ * `@vuepress/plugin-copyright` 的日志记录器
+ */
 export const logger: Logger = new Logger(PLUGIN_NAME)
 
 const __dirname = import.meta.dirname

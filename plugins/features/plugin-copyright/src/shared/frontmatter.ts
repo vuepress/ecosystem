@@ -1,6 +1,19 @@
 import type { PageFrontmatter } from 'vuepress/shared'
 
+/**
+ * Frontmatter of `@vuepress/plugin-copyright`
+ *
+ * `@vuepress/plugin-copyright` 的 Frontmatter
+ */
 export interface CopyrightPluginFrontmatter extends PageFrontmatter {
+  /**
+   * Whether to enable copyright for the current page, or the copy options of
+   * the current page
+   *
+   * 是否为当前页面启用版权，或当前页面的复制选项
+   *
+   * @default undefined
+   */
   copy?:
     | boolean
     | {
