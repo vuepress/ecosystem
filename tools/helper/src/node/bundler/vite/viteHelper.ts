@@ -11,6 +11,9 @@ import { mergeViteConfig } from './mergeViteConfig.js'
  *
  * 添加 Vite 配置
  *
+ * @example
+ *   addViteConfig(bundlerOptions, app, { resolve: { alias: {} } })
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param config - Vite config / Vite 配置
@@ -34,6 +37,9 @@ export const addViteConfig = (
  * Add modules to Vite `optimizeDeps.include` list
  *
  * 将模块添加到 Vite `optimizeDeps.include` 列表
+ *
+ * @example
+ *   addViteOptimizeDepsInclude(bundlerOptions, app, 'vue')
  *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
@@ -66,6 +72,9 @@ export const addViteOptimizeDepsInclude = (
  *
  * 将模块添加到 Vite `optimizeDeps.exclude` 列表
  *
+ * @example
+ *   addViteOptimizeDepsExclude(bundlerOptions, app, 'some-package')
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param module - Module name(s) to exclude / 要排除的模块名称
@@ -86,6 +95,9 @@ export const addViteOptimizeDepsExclude = (
  * Add modules to Vite `optimizeDeps.needsInterop` list
  *
  * 将模块添加到 Vite `optimizeDeps.needsInterop` 列表
+ *
+ * @example
+ *   addViteOptimizeDepsNeedsInterop(bundlerOptions, app, 'some-package')
  *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
@@ -108,6 +120,9 @@ export const addViteOptimizeDepsNeedsInterop = (
  *
  * 将模块添加到 Vite `ssr.external` 列表
  *
+ * @example
+ *   addViteSsrExternal(bundlerOptions, app, 'some-package')
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param module - Module name(s) to externalize / 要外部化的模块名称
@@ -128,6 +143,9 @@ export const addViteSsrExternal = (
  * Add modules to Vite `ssr.noExternal` list
  *
  * 将模块添加到 Vite `ssr.noExternal` 列表
+ *
+ * @example
+ *   addViteSsrNoExternal(bundlerOptions, app, 'some-package')
  *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用

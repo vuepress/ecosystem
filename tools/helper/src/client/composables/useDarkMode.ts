@@ -68,6 +68,9 @@ const subscribe = (): void => {
  *
  * 获取暗色模式状态
  *
+ * @example
+ *   const isDark = useDarkMode()
+ *
  * @returns Readonly darkmode ref / 只读的暗色模式响应式引用
  */
 

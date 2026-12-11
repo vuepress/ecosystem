@@ -7,6 +7,9 @@ import type { KeyOptions } from '../../shared/index.js'
  *
  * 检查键盘事件是否匹配提供的任何热键
  *
+ * @example
+ *   const matched = isKeyMatched(event, [{ key: 'k', ctrl: true }, 'Escape'])
+ *
  * @param event - Keyboard event / 键盘事件
  * @param hotKeys - Array of hotkey configurations / 热键配置数组
  * @returns Whether the event matches any hotkey / 事件是否匹配任何热键

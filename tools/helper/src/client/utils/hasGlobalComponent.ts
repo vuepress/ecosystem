@@ -6,6 +6,9 @@ import { camelize, capitalize, getCurrentInstance } from 'vue'
  *
  * 检查给定名称的全局组件是否存在
  *
+ * @example
+ *   const hasButton = hasGlobalComponent('VpButton')
+ *
  * @param name - Component name / 组件名称
  * @param app - Vue app instance / Vue 应用实例
  * @returns Whether the global component exists / 全局组件是否存在

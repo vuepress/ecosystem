@@ -26,6 +26,9 @@ const toPackageManager = (type: DetectedPackageManager): PackageManager =>
  *
  * 检查包管理器是否已全局安装
  *
+ * @example
+ *   isPackageManagerInstalled('pnpm')
+ *
  * @param packageManager - Package manager / 包管理器
  * @returns Whether the package manager is installed / 包管理器是否已安装
  */
@@ -46,6 +49,9 @@ export const isPackageManagerInstalled = (
  * package.json 生效。结果（包括未找到）会在进程内缓存。
  *
  * The result, including a miss, is cached for the lifetime of the process.
+ *
+ * @example
+ *   getPackageManagerSetting()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -69,6 +75,9 @@ export const getPackageManagerSetting = (
  *
  * 结果（包括未找到）会在进程内缓存。
  *
+ * @example
+ *   getTypeofLockFile()
+ *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
  * @returns The type of lock file / 锁文件类型
@@ -86,6 +95,9 @@ export const getTypeofLockFile = (
  * Detect the package manager used in the current project.
  *
  * 检测当前项目使用的包管理器
+ *
+ * @example
+ *   getPackageManager()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索

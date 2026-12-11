@@ -32,6 +32,9 @@ export type HeaderItem = Omit<PageHeader, 'children'> & {
  *
  * 根据层级将标题解析为树形结构
  *
+ * @example
+ *   const headers = resolveHeaders(rawHeaders, 2)
+ *
  * @param headers - The headers to resolve / 要解析的标题
  * @param levels - The levels to keep / 要保留的层级
  * @returns The resolved header tree / 解析后的标题树
@@ -104,6 +107,9 @@ const serializeHeader = (
  *
  * 从 DOM 中获取标题
  *
+ * @example
+ *   const headers = getHeadersFromDom('.vp-page')
+ *
  * @param selector - The selector of the headers / 标题的选择器
  * @param ignore - The selectors to ignore within the headers / 标题中要忽略的选择器
  * @returns The headers in the DOM / DOM 中的标题
@@ -127,6 +133,9 @@ export const getHeadersFromDom = (
  * Get headers of current page.
  *
  * 获取当前页面的标题
+ *
+ * @example
+ *   const headers = getHeaders({ levels: 2 })
  *
  * @param {GetHeadersOptions} options - Options for getting headers / 获取标题的选项
  * @returns Array of header items / 标题项数组

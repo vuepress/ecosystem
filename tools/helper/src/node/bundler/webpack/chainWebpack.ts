@@ -11,6 +11,11 @@ import { getBundlerName } from '../getBundlerName.js'
  *
  * 链式配置 webpack
  *
+ * @example
+ *   chainWebpack(bundlerOptions, app, (config, isServer) => {
+ *     console.log(config, isServer)
+ *   })
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param chain - Chain function / 链式配置函数
