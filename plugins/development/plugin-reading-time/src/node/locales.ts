@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { ReadingTimePluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-reading-time` */
+/**
+ * Default locale info for `@vuepress/plugin-reading-time`
+ *
+ * `@vuepress/plugin-reading-time` 的默认多语言配置
+ */
 export const readingTimeLocaleInfo: DefaultLocaleInfo<ReadingTimePluginLocaleData> =
   [
     [
