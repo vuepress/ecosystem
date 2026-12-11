@@ -14,6 +14,11 @@ import type { WatermarkOptions as WatermarkRawOptions } from 'watermark-js-plus'
 
 import type { WatermarkPluginFrontmatter } from '../../shared/index.js'
 
+/**
+ * Watermark options used in the client
+ *
+ * 客户端使用的水印选项
+ */
 export type WatermarkOptions = Partial<WatermarkRawOptions>
 
 const watermarkSymbol: InjectionKey<Ref<WatermarkOptions>> = Symbol(
@@ -73,6 +78,16 @@ export const defineWatermarkConfig = (
  *
  * 从多个来源获取水印选项
  *
+ * The options are merged from the base options, the global configuration and
+ * the frontmatter, in that order, so the frontmatter wins.
+ *
+ * 选项按基础选项、全局配置与 frontmatter 的顺序合并，因此 frontmatter 优先级最高。
+ *
+ * @example
+ *   import { useWatermarkOptions } from '@vuepress/plugin-watermark/client'
+ *
+ *   const options = useWatermarkOptions({ content: 'VuePress' })
+ *
  * @param options - Base watermark options / 基础水印选项
  * @returns Computed watermark options / 计算后的水印选项
  */
@@ -97,6 +112,11 @@ export const useWatermarkOptions = (
  * Inject watermark configuration into Vue application
  *
  * 向 Vue 应用注入水印配置
+ *
+ * @example
+ *   import { injectWatermarkConfig } from '@vuepress/plugin-watermark/client'
+ *
+ *   injectWatermarkConfig(app)
  *
  * @param app - Vue application instance / Vue 应用实例
  */
