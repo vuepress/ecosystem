@@ -33,6 +33,26 @@ export interface GoogleTagManagerPluginOptions {
   id: string
 }
 
+/**
+ * Google Tag Manager plugin
+ *
+ * Google 跟踪代码管理器插件
+ *
+ * Inject the Google Tag Manager container script into the site
+ *
+ * 将 Google 跟踪代码管理器容器脚本注入站点
+ *
+ * @example
+ *   import { googleTagManagerPlugin } from '@vuepress/plugin-google-tag-manager'
+ *
+ *   export default {
+ *     plugins: [
+ *       googleTagManagerPlugin({
+ *         id: 'GTM-XXXXXXXXXX',
+ *       }),
+ *     ],
+ *   }
+ */
 export const googleTagManagerPlugin =
   (options: GoogleTagManagerPluginOptions): Plugin =>
   (app) => {
