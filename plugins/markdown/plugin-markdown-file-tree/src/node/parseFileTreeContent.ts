@@ -18,8 +18,13 @@ const TAB_WIDTH = 4
  *
  * 解析单个节点的信息字符串以提取属性，如文件名、注释和类型。
  *
- * @param rawInfo Node description string. 节点描述字符串
- * @returns File tree node attributes. 文件树节点属性
+ * @example
+ *   parseFileTreeNodeInfo('src/index.ts # entry file')
+ *   parseFileTreeNodeInfo('**README.md**')
+ *   parseFileTreeNodeInfo('++ src/')
+ *
+ * @param rawInfo - Node description string / 节点描述字符串
+ * @returns File tree node attributes / 文件树节点属性
  */
 export const parseFileTreeNodeInfo = (rawInfo: string): FileTreeNodeProps => {
   let filename = ''
@@ -83,8 +88,15 @@ const getIndentWidth = (indent: string): number => {
  *
  * 解析原始文件树内容，将其转换为节点树结构。
  *
- * @param content The original text content of the file tree. 文件树的原始文本内容
- * @returns An array of file tree nodes. 文件树节点数组
+ * @example
+ *   parseFileTreeContent(`
+ *   - src/
+ *     - index.ts
+ *   - **README.md** # docs
+ *   `)
+ *
+ * @param content - The original text content of the file tree / 文件树的原始文本内容
+ * @returns An array of file tree nodes / 文件树节点数组
  */
 export const parseFileTreeContent = (content: string): FileTreeNode[] => {
   const root: FileTreeNode = {
