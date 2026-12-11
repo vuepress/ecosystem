@@ -13,6 +13,11 @@ import type { ThemeData } from '../../shared/index.js'
 export type ThemeLocaleDataRef<T extends LocaleData = LocaleData> =
   ComputedRef<T>
 
+/**
+ * Injection key of the theme locale data ref
+ *
+ * 主题多语言数据响应式引用的注入键
+ */
 export const themeLocaleDataSymbol: InjectionKey<ThemeLocaleDataRef> = Symbol(
   __VUEPRESS_DEV__ ? 'themeLocaleData' : '',
 )

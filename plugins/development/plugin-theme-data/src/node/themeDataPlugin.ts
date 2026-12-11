@@ -24,6 +24,23 @@ export interface ThemeDataPluginOptions {
  * Theme data plugin
  *
  * 主题数据插件
+ *
+ * Generate theme data and provide it to the client side.
+ *
+ * 生成主题数据并将其提供给客户端。
+ *
+ * @example
+ *   import { themeDataPlugin } from '@vuepress/plugin-theme-data'
+ *
+ *   export default {
+ *     plugins: [
+ *       themeDataPlugin({
+ *         themeData: {
+ *           // theme data
+ *         },
+ *       }),
+ *     ],
+ *   }
  */
 export const themeDataPlugin = ({
   themeData,

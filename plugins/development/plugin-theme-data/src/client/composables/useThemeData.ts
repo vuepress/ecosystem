@@ -14,6 +14,11 @@ declare const __VUE_HMR_RUNTIME__: Record<string, unknown>
  */
 export type ThemeDataRef<T extends ThemeData = ThemeData> = Ref<T>
 
+/**
+ * Reactive theme data
+ *
+ * 响应式主题数据
+ */
 export const themeData: ThemeDataRef = ref(themeDataRaw)
 
 /**
