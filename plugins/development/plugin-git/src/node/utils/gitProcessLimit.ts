@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os'
 
-import { createLimiter } from './createLimiter.js'
+import { createLimiter } from '@vuepress/helper'
 
 /**
  * Maximum number of git processes that run at the same time. Spawning one
