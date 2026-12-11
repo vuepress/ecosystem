@@ -31,8 +31,8 @@ import { injectSearchConfig } from './helpers/index.js'
  *       }),
  *   })
  *
- * @param config - Config of the search client 搜索客户端的配置
- * @returns Client config 客户端配置
+ * @param config - Config of the search client / 搜索客户端的配置
+ * @returns Client config / 客户端配置
  */
 export const createSearchClientConfig = (
   config: SearchClientConfig,

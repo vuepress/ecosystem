@@ -71,7 +71,7 @@ export const terminateSearchWorker = (): void => {
  * 待执行的计时器会被替换。`0` 表示立即终止工作线程，正数表示等待搜索弹窗关闭相应毫秒数，超过计时器最大延时的值（`Infinity`
  * 在客户端入口中以此形式注入）表示工作线程永不终止。
  *
- * @param timeout - Idle timeout in milliseconds 空闲超时（毫秒）
+ * @param timeout - Idle timeout in milliseconds / 空闲超时（毫秒）
  */
 export const scheduleWorkerIdleTermination = (
   timeout: number = getSearchClientConfig().options.workerIdleTimeout ??

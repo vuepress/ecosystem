@@ -93,9 +93,9 @@ export type WorkerRequestType = 'all' | 'search' | 'suggest'
  *
  *   getOwnEntry({ '/': loader }, 'constructor') // undefined
  *
- * @param record - Lookup table 查找表
- * @param key - Key to look up 需要查找的键
- * @returns Entry, or `undefined` when the table has none 条目，表中不存在时返回
+ * @param record - Lookup table / 查找表
+ * @param key - Key to look up / 需要查找的键
+ * @returns Entry, or `undefined` when the table has none / 条目，表中不存在时返回
  *   `undefined`
  */
 export const getOwnEntry = <TValue>(
@@ -155,10 +155,10 @@ export interface WorkerSearchHandlers<TIndex, TOptions> {
    *
    * 获取搜索词的建议
    *
-   * @param query - Search query 搜索词
-   * @param localeIndex - Locale search index 语言搜索索引
-   * @param options - Search options 搜索选项
-   * @returns Search suggestions 搜索建议
+   * @param query - Search query / 搜索词
+   * @param localeIndex - Locale search index / 语言搜索索引
+   * @param options - Search options / 搜索选项
+   * @returns Search suggestions / 搜索建议
    */
   getSuggestions: (
     query: string,
@@ -171,11 +171,11 @@ export interface WorkerSearchHandlers<TIndex, TOptions> {
    *
    * 获取搜索词的结果
    *
-   * @param query - Search query 搜索词
-   * @param localeIndex - Locale search index 语言搜索索引
-   * @param options - Search options 搜索选项
-   * @param sortStrategy - Strategy to sort the results 结果的排序策略
-   * @returns Search results 搜索结果
+   * @param query - Search query / 搜索词
+   * @param localeIndex - Locale search index / 语言搜索索引
+   * @param options - Search options / 搜索选项
+   * @param sortStrategy - Strategy to sort the results / 结果的排序策略
+   * @returns Search results / 搜索结果
    */
   getSearchResults: (
     query: string,
@@ -212,12 +212,12 @@ export interface WorkerSearchHandlers<TIndex, TOptions> {
  *     ),
  *   )
  *
- * @param data - Data of the request 请求的数据
+ * @param data - Data of the request / 请求的数据
  * @param localeIndex - Index of the requested locale, `undefined` when it has
- *   none 所请求语言环境的索引，不存在时为 `undefined`
- * @param handlers - Handlers of the search engine 搜索引擎的处理函数
- * @param sortStrategy - Strategy to sort the results 结果的排序策略
- * @returns Response to post back to the client 需要回传给客户端的响应
+ *   none / 所请求语言环境的索引，不存在时为 `undefined`
+ * @param handlers - Handlers of the search engine / 搜索引擎的处理函数
+ * @param sortStrategy - Strategy to sort the results / 结果的排序策略
+ * @returns Response to post back to the client / 需要回传给客户端的响应
  */
 export const createWorkerResponse = <TIndex, TOptions>(
   { id, options, query, type = 'all' }: WorkerMessageData<TOptions>,

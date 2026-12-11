@@ -70,7 +70,7 @@ export type WordTokenizer = (text: string) => string[]
  *
  * 它在 Chrome 87+、Edge 87+、Safari 14.1+ 与 Firefox 125+ 中可用。
  *
- * @returns Whether `Intl.Segmenter` is available `Intl.Segmenter` 是否可用
+ * @returns Whether `Intl.Segmenter` is available / `Intl.Segmenter` 是否可用
  */
 export const isSegmenterAvailable = (): boolean =>
   typeof Intl?.Segmenter === 'function'
@@ -85,8 +85,8 @@ export const isSegmenterAvailable = (): boolean =>
  *
  * 当给定语言缺失或不是合法的语言标签时，会改用回退语言。
  *
- * @param language - Language tag 语言标签
- * @returns Segmenter, or `null` when unavailable 分词器，不可用时返回 `null`
+ * @param language - Language tag / 语言标签
+ * @returns Segmenter, or `null` when unavailable / 分词器，不可用时返回 `null`
  */
 export const createSegmenter = (language: string): Intl.Segmenter | null => {
   if (!isSegmenterAvailable()) return null
@@ -123,10 +123,10 @@ export const createSegmenter = (language: string): Intl.Segmenter | null => {
  *
  *   segmentWords('Hello, World!', createSegmenter('en-US')) // ['Hello', 'World']
  *
- * @param text - Text to split 需要拆分的文本
- * @param segmenter - Segmenter of the language, `null` when unavailable
+ * @param text - Text to split / 需要拆分的文本
+ * @param segmenter - Segmenter of the language, `null` when unavailable /
  *   语言的分词器，不可用时为 `null`
- * @returns Words of the text 文本中的单词
+ * @returns Words of the text / 文本中的单词
  */
 export const segmentWords = (
   text: string,
@@ -166,8 +166,8 @@ export const segmentWords = (
  *   foldToken('Café') // 'cafe'
  *   foldToken('です') // 'です'
  *
- * @param token - Token to fold 需要折叠的词条
- * @returns Folded token 折叠后的词条
+ * @param token - Token to fold / 需要折叠的词条
+ * @returns Folded token / 折叠后的词条
  */
 export const foldToken = (token: string): string =>
   token.replaceAll(GRAPHEME_REGEXP, (grapheme) => {
@@ -205,8 +205,8 @@ export const foldToken = (token: string): string =>
  *
  *   createWordTokenizer('en-US')('Hello, World!') // ['hello', 'world']
  *
- * @param language - Language of the locale (e.g. `zh-CN`) 语言环境的语言（如 `zh-CN`）
- * @returns Tokenizer of the language 该语言的分词器
+ * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
+ * @returns Tokenizer of the language / 该语言的分词器
  */
 export const createWordTokenizer = (language: string): WordTokenizer => {
   const segmenter = createSegmenter(language)
