@@ -1,6 +1,6 @@
 .vp-redirect-popup {
   position: fixed;
-  right: 5rem;
+  inset-inline-end: 5rem;
   bottom: 2.5rem;
   z-index: 1500;
 
@@ -13,8 +13,8 @@
 
 .vp-redirect-close-button {
   position: absolute;
+  inset-inline-end: -0.75rem;
   top: -0.75rem;
-  right: -0.75rem;
 
   width: 1.75rem;
   height: 1.75rem;

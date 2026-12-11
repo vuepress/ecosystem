@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { RedirectPluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-redirect` */
+/**
+ * Default locale info for `@vuepress/plugin-redirect`
+ *
+ * `@vuepress/plugin-redirect` 的默认多语言信息
+ */
 export const redirectLocaleInfo: DefaultLocaleInfo<RedirectPluginLocaleData> = [
   [
     ['en', 'en-US'],
@@ -65,7 +69,7 @@ export const redirectLocaleInfo: DefaultLocaleInfo<RedirectPluginLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       name: 'Українська',
       hint: 'Вашою основною мовою є $1, чи бажаєте ви переключитися на неї?',
@@ -118,7 +122,7 @@ export const redirectLocaleInfo: DefaultLocaleInfo<RedirectPluginLocaleData> = [
     ['sk', 'sk-SK'],
     {
       name: 'Slovenčina',
-      hint: 'Vašou hlavnou jazykom je $1, chcete prepnúť naň?',
+      hint: 'Vaším hlavným jazykom je $1, chcete naň prepnúť?',
       switch: 'Prepnúť na $1',
       cancel: 'Zrušiť',
       remember: 'Zapamätať si moju voľbu',
@@ -198,8 +202,8 @@ export const redirectLocaleInfo: DefaultLocaleInfo<RedirectPluginLocaleData> = [
     ['hu', 'hu-HU'],
     {
       name: 'Magyar',
-      hint: 'A fő nyelvét $1, szeretné váltani?',
-      switch: 'Váltás $1',
+      hint: 'Az elsődleges nyelve $1, szeretne átváltani rá?',
+      switch: 'Váltás erre: $1',
       cancel: 'Mégse',
       remember: 'Emlékezzen a választásomra',
     },
