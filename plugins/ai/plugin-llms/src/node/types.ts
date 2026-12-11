@@ -91,6 +91,18 @@ export interface LLMState {
   allLocales: boolean
 }
 
+/**
+ * Getter resolving one template variable of the `llms.txt` file
+ *
+ * 解析 `llms.txt` 模板变量的取值函数
+ *
+ * @example
+ *   const getter: TemplateGetter = (pages) => `${pages.length} pages`
+ *
+ * @param pages - LLM pages of the current locale / 当前语言环境的 LLM 页面
+ * @param state - LLM generation state / LLM 生成状态
+ * @returns Markdown content of the variable / 变量的 Markdown 内容
+ */
 export type TemplateGetter = (pages: LLMPage[], state: LLMState) => string
 
 export interface TemplateGetterOptions {
@@ -143,6 +155,10 @@ export interface TemplateGetterOptions {
    */
   toc?: TemplateGetter | string
 
-  /** Any custom variable */
+  /**
+   * Any custom variable
+   *
+   * 任意自定义变量
+   */
   [key: string]: TemplateGetter | string | undefined
 }

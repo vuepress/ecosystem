@@ -73,13 +73,16 @@ export interface LlmsPluginOptions {
   filter?: (page: Page) => boolean
 
   /**
-   * Page markdown transform function
+   * Transform the markdown content of a page before generating the files
    *
    * 页面 Markdown 转换函数
    *
-   * @param markdown Page original markdown content
-   * @param page Current llms page
-   * @returns Transformed markdown
+   * 在生成文件之前转换页面的 Markdown 内容
+   *
+   * @default (markdown) => markdown
+   * @param markdown - Original markdown content of the page / 页面的原始 Markdown 内容
+   * @param page - Current page / 当前页面
+   * @returns Transformed markdown / 转换后的 Markdown
    */
   transformMarkdown?: (markdown: string, page: Page) => string
 
@@ -92,9 +95,9 @@ export interface LlmsPluginOptions {
    * ```md
    * # {title}
    *
-   * > {description}
+   * {description}
    *
-   * {details}
+   * {alternateLinks}{details}
    *
    * ## Table of Contents
    *
@@ -107,7 +110,16 @@ export interface LlmsPluginOptions {
    * Custom variables for
    * {@link LlmsPluginOptions.llmsTxtTemplate | `llmsTxtTemplate`}
    *
+   * Each variable is either a getter function or a plain string. The built-in
+   * `title`, `description`, `alternateLinks`, `details` and `toc` getters can
+   * be replaced by providing a variable with the same name.
+   *
    * {@link LlmsPluginOptions.llmsTxtTemplate | `llmsTxtTemplate`} 的自定义变量
+   *
+   * 每个变量可以是取值函数或普通字符串。提供同名变量即可替换内置的 `title`、
+   * `description`、`alternateLinks`、`details` 和 `toc` 取值函数。
+   *
+   * @default {}
    */
   llmsTxtTemplateGetter?: TemplateGetterOptions
 }

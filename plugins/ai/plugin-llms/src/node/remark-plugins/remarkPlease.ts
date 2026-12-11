@@ -193,13 +193,23 @@ const stripLeftoverTag = (
 }
 
 /**
- * Creates a remark plugin that either removes or unwraps specified HTML tags
- * from markdown AST.
+ * Create a remark plugin that either removes or unwraps the specified HTML tags
  *
- * @param intent - Specifies whether to 'remove' the tag and its content
- *   completely, or 'unwrap' to keep the content but remove the tags
- * @param tag - The HTML tag name to process (e.g., 'div', 'span', etc.)
- * @returns A function that can be used as a remark plugin
+ * With the `remove` intent the tags and their content are dropped, while with
+ * the `unwrap` intent only the tags are removed and the content is kept. A tag
+ * without a counterpart is stripped, keeping the content it wraps.
+ *
+ * 创建用于移除或解包指定 HTML 标签的 remark 插件
+ *
+ * 使用 `remove` 时，标签及其内容都会被删除；使用 `unwrap` 时，只会移除标签并保留其内容。没有配对的标签会被去除，同时保留其包裹的内容。
+ *
+ * @example
+ *   const plugin = remarkPlease('remove', 'llm-exclude')
+ *
+ * @param intent - Whether to `remove` the tag with its content, or `unwrap` it
+ *   and keep the content / 是 `remove`（移除标签及其内容）， 还是 `unwrap`（移除标签并保留内容）
+ * @param tag - HTML tag name to process (e.g. `div`) / 要处理的 HTML 标签名（如 `div`）
+ * @returns A function usable as a remark plugin / 可作为 remark 插件使用的函数
  */
 export const remarkPlease =
   (intent: 'remove' | 'unwrap', tag: string) =>
