@@ -2,6 +2,11 @@ import type { LocaleConfig } from 'vuepress/shared'
 
 import type { PhotoSwipePluginLocaleData } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-photo-swipe`
+ *
+ * `@vuepress/plugin-photo-swipe` 的选项
+ */
 export interface PhotoSwipePluginOptions {
   /**
    * Image selector
@@ -43,6 +48,8 @@ export interface PhotoSwipePluginOptions {
    * Locale config
    *
    * 国际化配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<PhotoSwipePluginLocaleData>
 }
