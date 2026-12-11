@@ -84,8 +84,8 @@ export type SearchIndexStore<T = unknown> = Record<string, T>
  *
  * 该索引项是否为自定义字段。
  *
- * @param item - Index item 索引项
- * @returns Whether it is a custom field 是否为自定义字段
+ * @param item - Index item / 索引项
+ * @returns Whether it is a custom field / 是否为自定义字段
  */
 export const isCustomFieldIndexItem = (
   item: IndexItem,
@@ -96,8 +96,8 @@ export const isCustomFieldIndexItem = (
  *
  * 该索引项是否为页面的段落。
  *
- * @param item - Index item 索引项
- * @returns Whether it is a section 是否为段落
+ * @param item - Index item / 索引项
+ * @returns Whether it is a section / 是否为段落
  */
 export const isSectionIndexItem = (item: IndexItem): item is SectionIndexItem =>
   item.id.includes(`${INDEX_ID_SEPARATOR}#`)
@@ -136,8 +136,8 @@ export interface ParsedIndexId {
  *   parseIndexId('0\u0000#anchor') // { pageId: 0, kind: 'section', info: 'anchor' }
  *   parseIndexId('0\u0000@1') // { pageId: 0, kind: 'customField', info: '1' }
  *
- * @param id - Index id 索引 id
- * @returns Parsed index id 解析后的索引 id
+ * @param id - Index id / 索引 id
+ * @returns Parsed index id / 解析后的索引 id
  */
 export const parseIndexId = (id: string): ParsedIndexId => {
   const [pageId, rest = ''] = id.split(INDEX_ID_SEPARATOR)
