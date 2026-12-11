@@ -1,4 +1,4 @@
-import type { FunctionalComponent, VNode } from 'vue'
+import type { DefineComponent, FunctionalComponent, VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
 import type { GitContributorInfo } from '../../shared/index.js'
@@ -40,7 +40,10 @@ export const GitContributor: FunctionalComponent<GitContributorInfo> = ({
  *
  * 贡献者列表组件
  */
-export const GitContributors = defineComponent({
+export const GitContributors: DefineComponent<{
+  title?: string
+  headerLevel?: number
+}> = defineComponent({
   name: 'GitContributors',
 
   props: {
