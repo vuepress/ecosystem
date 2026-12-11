@@ -24,6 +24,13 @@ describe('plugin-replace-assets > utils', () => {
       expect(createAssetPattern('/[^/]').test(`"./images/foo.jpg"`)).toBe(false)
       expect(createAssetPattern('/[^/]').test(`"images/foo.jpg"`)).toBe(false)
     })
+
+    it('should not match across adjacent string literals', () => {
+      const pattern = createAssetPattern('/[^/]')
+      const source = `const a = "foo '/bar"; const b = '/images/foo.jpg'`
+
+      expect(pattern.exec(source)?.[0]).toBe(`'/images/foo.jpg'`)
+    })
   })
 
   describe(normalizeUrl, () => {

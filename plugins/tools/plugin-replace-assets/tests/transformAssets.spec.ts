@@ -586,6 +586,19 @@ const html = "<img src='https://example.com/assets/images/quote-single.png'>"
       ),
     ).toBe(source)
   })
+
+  it('should not match across adjacent string literals', () => {
+    const source = `const a = "foo '/bar"; const b = '/images/quote-bridge.jpg'\n`
+
+    const result = unwrap(
+      transformAssets(source, pattern, { rules, base: '/' }),
+    )
+
+    expect(result).toContain(`const a = "foo '/bar"; `)
+    expect(result).toContain(
+      'https://example.com/assets/images/quote-bridge.jpg',
+    )
+  })
 })
 
 describe('plugin-replace-assets > unplugin', () => {
