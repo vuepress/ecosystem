@@ -13,7 +13,7 @@ import { readingTimePlugin } from './readingTimePlugin.js'
  *
  *   export default (options) => (app) => {
  *     useReadingTimePlugin(app, {
- *       wordPerMinute: 250,
+ *       wordsPerMinute: 250,
  *     })
  *
  *     return {

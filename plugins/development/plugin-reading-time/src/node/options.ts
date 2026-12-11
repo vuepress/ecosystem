@@ -15,7 +15,7 @@ export interface ReadingTimePluginOptions {
    *
    * @default 300
    */
-  wordPerMinute?: number
+  wordsPerMinute?: number
 
   /**
    * Locales config
@@ -26,4 +26,17 @@ export interface ReadingTimePluginOptions {
    * @see https://ecosystem.vuejs.press/plugins/zh/reading-time.html#locales
    */
   locales?: LocaleConfig<ReadingTimePluginLocaleData>
+
+  // TODO: Remove in 2.0.0 stable
+  /**
+   * Reading speed (words per minute)
+   *
+   * 每分钟阅读的字数
+   *
+   * @deprecated Use `wordsPerMinute` instead. It logs a warning and will be
+   *   removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
+   *
+   * 已弃用，请改用 `wordsPerMinute`。它会打印一条警告，并将在 2.0.0 stable 中移除，在 2.0 rc 系列期间保持兼容。
+   */
+  wordPerMinute?: number
 }

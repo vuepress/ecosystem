@@ -76,9 +76,13 @@ const readingTimeLocale = useReadingTimeLocale() // { time: "1 minute", words: "
 ## Options
 
 :::: fields
-@`wordPerMinute` type=number default=`300`
+@`wordsPerMinute` type=number default=`300`
 
 Reading speed in words per minute.
+
+@`wordPerMinute` type=number deprecated
+
+Deprecated alias of `wordsPerMinute`. It logs a warning and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
 
 @`locales` type=`ReadingTimePluginLocaleConfig`
 
