@@ -15,20 +15,30 @@ declare const __BLOG_META_SCOPE__: string
 
 const typeMapRef = shallowRef(typesMap)
 
+/**
+ * Map of type keys to their locale configurations, generated at build time
+ *
+ * 构建时生成的类型键到其语言环境配置的映射
+ */
 export const blogTypeMap: DeepReadonly<ShallowRef<TypesMap>> =
   readonly(typeMapRef)
 
 /**
- * Use blog type data
+ * Get the blog type data of the current page or of a type key
  *
- * 使用博客类型数据
+ * The items are read from the blog store and resolved with the current route
+ * locale. The key falls back to the `blog` frontmatter of the current page, and
+ * a warning is logged with an empty result when both are missing.
  *
- * Get blog type data for current page or specified key
+ * 获取当前页面或某个类型键的博客类型数据
  *
- * 获取当前页面或指定键的博客类型数据
+ * 项目会从博客存储中读取，并按当前路由语言环境解析。类型键会回退到当前页面的 `blog` frontmatter，两者都缺失时会打印警告并返回空数据。
+ *
+ * @example
+ *   const blogType = useBlogType('article')
  *
  * @param key - Type key to get data for / 要获取数据的类型键
- * @returns Computed blog type data / 返回计算的博客类型数据
+ * @returns Computed blog type data / 计算得到的博客类型数据
  */
 export const useBlogType = <
   Info extends Record<string, unknown> = Record<string, unknown>,

@@ -2,8 +2,18 @@ import type { PageFrontmatter } from 'vuepress/core'
 
 import type { FeedAuthor, FeedCategory, FeedContributor } from './feed.js'
 
+/**
+ * Author name in the page frontmatter
+ *
+ * 页面 frontmatter 中的作者姓名
+ */
 export type AuthorName = string
 
+/**
+ * Author information in the page frontmatter
+ *
+ * 页面 frontmatter 中的作者信息
+ */
 export interface AuthorInfo {
   /**
    * Author name
@@ -27,46 +37,93 @@ export interface AuthorInfo {
   email?: string
 }
 
+/**
+ * Author(s) in the page frontmatter
+ *
+ * 页面 frontmatter 中的作者
+ */
 export type FrontmatterAuthor =
   | AuthorInfo
   | AuthorInfo[]
   | AuthorName
   | AuthorName[]
 
+/**
+ * Feed options in the page frontmatter
+ *
+ * 页面 frontmatter 中的 Feed 选项
+ */
 export interface FeedFrontmatterOption {
-  /** Feed title */
+  /**
+   * Feed title of the page
+   *
+   * 页面的 Feed 标题
+   */
   title?: string
 
   /**
-   * Feed description
+   * Feed description of the page
    *
    * Should be plain text
+   *
+   * 页面的 Feed 描述
+   *
+   * 应为纯文本
    */
   description?: string
 
   /**
-   * Feed summary
+   * Feed summary of the page
    *
-   * Should be html content
+   * Should be HTML content
+   *
+   * 页面的 Feed 摘要
+   *
+   * 应为 HTML 内容
    */
   summary?: string
 
-  /** Feed content */
+  /**
+   * Feed content of the page
+   *
+   * 页面的 Feed 内容
+   */
   content?: string
 
-  /** Feed author */
+  /**
+   * Feed author of the page
+   *
+   * 页面的 Feed 作者
+   */
   author?: FeedAuthor | FeedAuthor[]
 
-  /** Feed contributor */
+  /**
+   * Feed contributor of the page
+   *
+   * 页面的 Feed 贡献者
+   */
   contributor?: FeedContributor | FeedContributor[]
 
-  /** Feed category */
+  /**
+   * Feed category of the page
+   *
+   * 页面的 Feed 分类
+   */
   category?: FeedCategory | FeedCategory[]
 
-  /** Guid should be unique globally */
+  /**
+   * Feed GUID, which should be unique globally
+   *
+   * Feed 的 GUID，应在全局唯一
+   */
   guid?: string
 }
 
+/**
+ * Feed frontmatter of a page, with the feed specific fields
+ *
+ * 页面的 Feed frontmatter，包含 Feed 专用字段
+ */
 export interface FeedPluginFrontmatter extends PageFrontmatter {
   /**
    * Feed plugin options
@@ -88,6 +145,11 @@ export interface FeedPluginFrontmatter extends PageFrontmatter {
    * 页面分类
    */
   category?: string[] | string
+  /**
+   * Page Category(ies)
+   *
+   * 页面分类
+   */
   categories?: string[]
 
   /**

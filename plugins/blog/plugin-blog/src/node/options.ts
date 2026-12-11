@@ -2,6 +2,11 @@
 import type { PageExcerptOptions } from '@vuepress/helper'
 import type { Page } from 'vuepress/core'
 
+/**
+ * Options of a blog category
+ *
+ * 博客分类的配置项
+ */
 export interface BlogCategoryOptions<
   ExtraPageData extends Record<any, any> = Record<string, unknown>,
   ExtraPageFrontmatter extends Record<any, any> = Record<string, unknown>,
@@ -95,6 +100,11 @@ export interface BlogCategoryOptions<
   ) => Record<string, unknown>
 }
 
+/**
+ * Options of a blog type
+ *
+ * 博客类型的配置项
+ */
 export interface BlogTypeOptions<
   ExtraPageData extends Record<any, any> = Record<string, unknown>,
   ExtraPageFrontmatter extends Record<any, any> = Record<string, unknown>,
@@ -152,6 +162,11 @@ export interface BlogTypeOptions<
   frontmatter?: (localePath: string) => Record<string, unknown>
 }
 
+/**
+ * Page data added by the blog plugin
+ *
+ * 博客插件为页面添加的数据
+ */
 export interface BlogPluginPageData {
   /**
    * Page excerpt content
@@ -161,6 +176,11 @@ export interface BlogPluginPageData {
   excerpt?: string
 }
 
+/**
+ * Options of the blog plugin
+ *
+ * 博客插件的配置项
+ */
 export interface BlogPluginOptions extends Pick<
   PageExcerptOptions,
   'isCustomElement' | 'keepFenceDom' | 'keepPageTitle'

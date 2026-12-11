@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { WalineLocaleData } from '../shared/index.js'
 
-/** Default locale info for Waline */
+/**
+ * Default locale info for Waline
+ *
+ * Waline 的默认本地化信息
+ */
 export const walineLocalesInfo: DefaultLocaleInfo<WalineLocaleData> = [
   [
     ['en', 'en-US'],
