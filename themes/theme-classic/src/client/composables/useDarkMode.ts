@@ -5,6 +5,11 @@ import { computed, inject, onMounted, onUnmounted, provide } from 'vue'
 
 import { useData } from '@theme/useData'
 
+/**
+ * Ref of the dark mode state
+ *
+ * 暗色模式状态的引用
+ */
 export type DarkModeRef = WritableComputedRef<boolean>
 
 const update = (value: boolean): void => {
@@ -39,7 +44,11 @@ export const useDarkMode = (): DarkModeRef => {
   return isDarkMode
 }
 
-/** Create dark mode ref and provide as global computed in setup */
+/**
+ * Create the dark mode ref and provide it as a global computed in setup
+ *
+ * 创建暗色模式引用，并在 setup 中作为全局计算属性提供
+ */
 export const setupDarkMode = (): void => {
   const { themeLocale } = useData()
   const isDarkPreferred = usePreferredDark()

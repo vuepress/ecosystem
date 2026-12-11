@@ -3,6 +3,11 @@ import type {
   ClassicThemeLocaleOptions,
 } from '../../shared/index.js'
 
+/**
+ * Default locale options of the classic theme
+ *
+ * 经典主题的默认语言配置项
+ */
 export const DEFAULT_LOCALE_OPTIONS: ClassicThemeLocaleOptions = {
   // color mode
   colorMode: 'auto',
@@ -41,15 +46,22 @@ export const DEFAULT_LOCALE_OPTIONS: ClassicThemeLocaleOptions = {
   toggleSidebar: 'toggle sidebar',
 }
 
+/**
+ * Default locale data of the classic theme
+ *
+ * 经典主题的默认语言数据
+ */
 export const DEFAULT_LOCALE_DATA: ClassicThemeLocaleData = {
   // navbar
   selectLanguageName: 'English',
 }
 
 /**
- * Assign default options
+ * Assign the default options and locale data in place
  *
- * @param localeOptions - Locale options to assign default options
+ * 就地补全默认配置项与语言数据
+ *
+ * @param localeOptions - Locale options to fill / 要补全的语言配置项
  */
 export const assignDefaultLocaleOptions = (
   localeOptions: ClassicThemeLocaleOptions,

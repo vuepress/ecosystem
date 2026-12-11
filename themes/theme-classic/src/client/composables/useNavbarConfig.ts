@@ -37,6 +37,18 @@ const resolveNavbarItem = (
   return linkItem
 }
 
+/**
+ * Resolve the navbar config of the current locale
+ *
+ * 解析当前语言的导航栏配置
+ *
+ * @example
+ *   import { useNavbarConfig } from '@vuepress/theme-classic/client'
+ *
+ *   const navbarConfig = useNavbarConfig()
+ *
+ * @returns Resolved navbar items / 解析后的导航栏条目
+ */
 export const useNavbarConfig = (): ComputedRef<NavbarItem[]> => {
   const { themeLocale } = useData()
 

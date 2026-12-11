@@ -9,9 +9,16 @@ import { useData } from '@theme/useData'
 import type { NavbarItem } from '../typings.js'
 
 /**
- * Get navbar config of select language dropdown
+ * Get the navbar config of the language selection dropdown
  *
- * @returns Navbar config of select language dropdown
+ * 获取语言选择下拉框的导航栏配置
+ *
+ * @example
+ *   import { useNavbarSelectLanguage } from '@vuepress/theme-classic/client'
+ *
+ *   const selectLanguageNavbar = useNavbarSelectLanguage()
+ *
+ * @returns Resolved navbar items of the dropdown / 解析后的下拉框导航栏条目
  */
 export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
   const route = useRoute()

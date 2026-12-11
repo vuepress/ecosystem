@@ -14,6 +14,11 @@ import '@vuepress/helper/colors.css'
 import '@vuepress/helper/normalize.css'
 import './styles/index.scss'
 
+/**
+ * Client config of the classic theme
+ *
+ * 经典主题的客户端配置
+ */
 export const clientConfig: ClientConfig = defineClientConfig({
   enhance({ app }) {
     if (!hasGlobalComponent('Badge')) app.component('Badge', Badge)

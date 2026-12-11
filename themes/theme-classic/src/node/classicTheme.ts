@@ -70,8 +70,21 @@ const createTemplateBuildRenderer =
       context,
     )
 
+/**
+ * Options of the classic theme
+ *
+ * 经典主题的配置项
+ */
 export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
-  /** Deployed hostname */
+  /**
+   * Deployed hostname of the site
+   *
+   * It enables the SEO and sitemap plugins, which require an absolute URL.
+   *
+   * 站点的部署域名
+   *
+   * 它会启用 SEO 与站点地图插件，这两个插件需要绝对 URL。
+   */
   hostname?: string
 
   /**
@@ -87,7 +100,16 @@ export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
    */
   sidebarSorter?: SidebarSorter
 
-  /** To avoid confusion with the root `plugins` option, we use `themePlugins` */
+  /**
+   * Options of the plugins wired by the theme
+   *
+   * It is named `themePlugins` to avoid confusion with the root `plugins`
+   * option.
+   *
+   * 主题接入的插件配置项
+   *
+   * 命名为 `themePlugins` 以避免与根配置的 `plugins` 混淆。
+   */
   themePlugins?: ClassicThemePluginsOptions
 }
 
