@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import fs from 'node:fs'
+import { availableParallelism } from 'node:os'
 import path from 'node:path'
-import process from 'node:process'
 import { promisify } from 'node:util'
 
 import type { AutoFrontmatterContext, AutoFrontmatterData } from '../types.js'
@@ -13,6 +13,49 @@ import type { AutoFrontmatterContext, AutoFrontmatterData } from '../types.js'
  */
 // oxlint-disable-next-line typescript/strict-void-return
 const execFileAsync = promisify(execFile)
+
+/*
+ * `git log` is spawned once per file, and the files are handled with a
+ * concurrency of 64, so without a limit the build can run dozens of git
+ * processes at the same time. Under that contention a git process is more
+ * likely to hit the timeout of `getGitCreateDate`, which silently falls back to
+ * the file system date and writes it into the source file, so the number of
+ * concurrent git processes is bounded like in `@vuepress/plugin-git`.
+ */
+const GIT_CONCURRENCY = Math.max(1, Math.min(availableParallelism(), 8))
+
+let availableGitSlots = GIT_CONCURRENCY
+const pendingGitProcesses: (() => void)[] = []
+
+const releaseGitSlot = (): void => {
+  // The slot is handed over to the next waiting task instead of being released
+  // first, so a new task cannot take it before the waiting one resumes and push
+  // the number of processes over the limit.
+  const next = pendingGitProcesses.shift()
+
+  if (next) {
+    next()
+    return
+  }
+
+  availableGitSlots += 1
+}
+
+const runGitProcess = async <T>(task: () => Promise<T>): Promise<T> => {
+  if (availableGitSlots > 0) {
+    availableGitSlots -= 1
+  } else {
+    await new Promise<void>((resolve) => {
+      pendingGitProcesses.push(resolve)
+    })
+  }
+
+  try {
+    return await task()
+  } finally {
+    releaseGitSlot()
+  }
+}
 
 const padZero = (num: number, length = 2): string =>
   num.toString().padStart(length, '0')
@@ -85,7 +128,14 @@ const getGitCreateDate = async (
   filepath: string,
 ): Promise<Date | undefined> => {
   try {
-    const cwd = process.cwd()
+    /*
+     * `git` discovers the repository from its working directory, so the
+     * directory of the file is used instead of `process.cwd()`. The plugin also
+     * runs when VuePress is started from outside the repository of the source
+     * directory, for example from a parent directory or from a docs folder that
+     * belongs to another repository, and `process.cwd()` makes git fail there.
+     */
+    const cwd = path.dirname(filepath)
 
     // The path is derived from a file in the source directory, so any
     // contributor controls it through the name of a Markdown file submitted in
@@ -105,23 +155,28 @@ const getGitCreateDate = async (
     // The call is asynchronous on purpose: the caller runs inside a concurrency
     // pool, so a blocking `execFileSync` would stall the event loop instead of
     // letting the git processes of the other files run in parallel.
-    const { stdout } = await execFileAsync(
-      'git',
-      [
-        '--no-pager',
-        '--literal-pathspecs',
-        'log',
-        '--follow',
-        '--diff-filter=A',
-        '--format=%at',
-        '--',
-        path.relative(cwd, filepath),
-      ],
-      {
-        cwd,
-        encoding: 'utf-8',
-        timeout: 5000,
-      },
+    //
+    // `runGitProcess` caps how many of those processes run at once, so that the
+    // concurrency of the pool cannot make git builds time out.
+    const { stdout } = await runGitProcess(() =>
+      execFileAsync(
+        'git',
+        [
+          '--no-pager',
+          '--literal-pathspecs',
+          'log',
+          '--follow',
+          '--diff-filter=A',
+          '--format=%at',
+          '--',
+          path.relative(cwd, filepath),
+        ],
+        {
+          cwd,
+          encoding: 'utf-8',
+          timeout: 5000,
+        },
+      ),
     )
     // `git log` prints one timestamp per add commit, newest first, so a path
     // that was removed and added again yields several lines and the creation

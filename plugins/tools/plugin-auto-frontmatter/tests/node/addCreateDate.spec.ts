@@ -164,7 +164,7 @@ const withTempFile = async (
   execFileSyncMock.mockReset()
 
   try {
-    await run(filepath, path.relative(process.cwd(), filepath))
+    await run(filepath, path.basename(filepath))
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
@@ -219,7 +219,7 @@ describe('addCreateDate git creation date', () => {
       ])
       expect(args.at(-1)).toBe(relativePath)
       expect(options).toStrictEqual({
-        cwd: process.cwd(),
+        cwd: path.dirname(filepath),
         encoding: 'utf-8',
         timeout: 5000,
       })
