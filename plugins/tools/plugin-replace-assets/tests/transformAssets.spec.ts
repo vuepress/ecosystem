@@ -551,6 +551,16 @@ const html = "<img src='https://example.com/assets/images/quote-single.png'>"
     ).toBe('<img src="https://example.com/assets/images/base-cxx.png" />')
   })
 
+  it('should reset the lastIndex of a stateful pattern', () => {
+    const statefulPattern = createAssetPattern('/[^/]')
+    const source = 'const a = "/images/stateful-last-index.jpg"\n'
+    statefulPattern.lastIndex = source.length - 1
+
+    expect(
+      unwrap(transformAssets(source, statefulPattern, { rules, base: '/' })),
+    ).toContain('https://example.com/assets/images/stateful-last-index.jpg')
+  })
+
   it('should not affect root-relative assets with an empty base', () => {
     const source = '<img src="/images/base-empty.png" />'
 
@@ -609,5 +619,17 @@ describe('plugin-replace-assets > unplugin', () => {
     const source = 'const a = 1\n'
 
     expect(transform(source, '/project/src/index.js')).toBe(source)
+  })
+
+  it('should exclude modules from node_modules', () => {
+    const plugin = createVitePluginReplaceAssets()(options) as unknown as {
+      transform: { filter: { id: { exclude: RegExp[] } } }
+    }
+
+    expect(
+      plugin.transform.filter.id.exclude.some((regexp) =>
+        regexp.test('/project/node_modules/vue/dist/vue.esm-bundler.js'),
+      ),
+    ).toBe(true)
   })
 })
