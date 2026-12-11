@@ -25,6 +25,23 @@ import {
 } from './prepare.js'
 import { CLIENT_FOLDER, PLUGIN_NAME, logger } from './utils.js'
 
+/**
+ * Create a SlimSearch search plugin
+ *
+ * 创建 SlimSearch 搜索插件
+ *
+ * The index is built from the pages of the site, serialized into the client
+ * bundle and searched by a shared worker in the browser.
+ *
+ * 索引由站点页面构建，序列化到客户端包中，并在浏览器中由共享的 Worker 进行搜索。
+ *
+ * @example
+ *   import { slimsearchPlugin } from '@vuepress/plugin-slimsearch'
+ *
+ *   export default {
+ *     plugins: [slimsearchPlugin({ suggestion: true })],
+ *   }
+ */
 export const slimsearchPlugin =
   (options: SlimSearchPluginOptions = {}): PluginFunction =>
   (app) => {
