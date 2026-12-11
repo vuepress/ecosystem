@@ -13,7 +13,8 @@ import type {
   GitPluginPageData,
 } from '../../src/shared/index.js'
 
-const { mockCommits } = vi.hoisted(() => ({
+const { mockCommits, mockGetCommits } = vi.hoisted(() => ({
+  mockGetCommits: vi.fn<(...args: unknown[]) => void>(),
   mockCommits: [
     {
       author: 'Alice',
@@ -48,7 +49,11 @@ vi.mock(import('../../src/node/utils/index.js'), async (importOriginal) => {
   return {
     ...actual,
     checkGitRepo: (): boolean => true,
-    getCommits: (): Promise<typeof mockCommits> => Promise.resolve(mockCommits),
+    getCommits: (...args: unknown[]): Promise<typeof mockCommits> => {
+      mockGetCommits(...args)
+
+      return Promise.resolve(mockCommits)
+    },
     inferGitProvider: (): 'github' => 'github',
   }
 })
@@ -85,6 +90,23 @@ const runExtendsPage = async (
 }
 
 describe('git plugin options', () => {
+  it('should pass the created time option to the commits collector', async () => {
+    mockGetCommits.mockClear()
+
+    await runExtendsPage({
+      changelog: false,
+      contributors: false,
+      createdTime: false,
+      updatedTime: true,
+    })
+
+    expect(mockGetCommits).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.any(String),
+      expect.objectContaining({ createdTime: false }),
+    )
+  })
+
   it('should not mutate the contributors options passed by the caller', async () => {
     const contributors: ContributorsOptions = { avatar: true }
 

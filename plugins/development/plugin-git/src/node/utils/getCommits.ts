@@ -17,6 +17,25 @@ const RE_CO_AUTHOR = /^ *Co-authored-by: ?(?<name>[^<]*)<(?<email>[^>]*)> */gimu
 
 const gitRepoRootResultCache = new Map<string, string | null>()
 const gitRepoRootTaskCache = new Map<string, Promise<string | null>>()
+const realDirCache = new Map<string, string | null>()
+
+// Resolving the real path of a directory is expensive, and all pages share
+// their directory, so the result is cached per directory instead of per file.
+const resolveRealDir = (dir: string): string | null => {
+  if (realDirCache.has(dir)) return realDirCache.get(dir) ?? null
+
+  try {
+    const realDir = realpathSync(dir)
+
+    realDirCache.set(dir, realDir)
+
+    return realDir
+  } catch {
+    realDirCache.set(dir, null)
+
+    return null
+  }
+}
 
 const getCoAuthorsFromCommitBody = (
   body: string,
@@ -112,17 +131,14 @@ export const getGitRepoRoot = async (
     ? filePath
     : path.resolve(cwd, filePath)
 
-  // Resolve symlinks to use real path as cache key, preventing collisions
-  // when the same directory is accessed via different symlink chains
-  let realPath: string
-  try {
-    realPath = realpathSync(absFilePath)
-  } catch {
-    // File does not exist or cannot be resolved; skip safely
-    return null
-  }
+  // Resolve symlinks of the directory to use the real path as the cache key,
+  // preventing collisions when the same directory is accessed via different
+  // symlink chains
+  const realDir = resolveRealDir(path.dirname(absFilePath))
 
-  const dir = path.normalize(path.dirname(realPath))
+  if (realDir == null) return null
+
+  const dir = path.normalize(realDir)
 
   if (gitRepoRootResultCache.has(dir))
     return gitRepoRootResultCache.get(dir) ?? null
@@ -203,13 +219,21 @@ export const getRawCommits = async (
       }
     }
 
+    // when neither the creation time nor the changelog nor the contributors
+    // are needed, only the latest commit is used to compute the update time
+    const onlyLatestCommit =
+      options.createdTime === false &&
+      !options.contributors &&
+      !options.changelog
+
     const stdout = await runGit(
       [
         'log',
-        '--max-count=-1',
+        `--max-count=${onlyLatestCommit ? '1' : '-1'}`,
         `--format=${format}${COMMIT_SPLITTER}`,
         '--date=unix',
-        '--follow',
+        // following renames is only needed when the whole history is parsed
+        ...(onlyLatestCommit ? [] : ['--follow']),
         '--',
         repoRelativeFilePath,
       ],
@@ -322,5 +346,6 @@ export const getCommits = async (
 export const clearGitRepoRootCache = (): void => {
   gitRepoRootResultCache.clear()
   gitRepoRootTaskCache.clear()
+  realDirCache.clear()
   clearRemoteUrlCache()
 }
