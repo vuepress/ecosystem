@@ -11,6 +11,14 @@ coverage/
 # E2E temp files
 e2e/playwright-report/
 e2e/test-results/
+
+# e2e fixtures generated from `e2e/fixtures/auto-frontmatter/README.md`, because
+# the auto-frontmatter plugin writes frontmatter back into the source file
+e2e/docs/auto-frontmatter/README.md
+
+# Temporary config files written by the VuePress CLI while loading `config.ts`.
+# It removes them in a `finally` block, so an interrupted run can leave one.
+e2e/docs*/.vuepress/config.ts.*.mjs
 # Node modules
 node_modules/
 
