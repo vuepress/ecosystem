@@ -19,6 +19,8 @@ export interface NoticePluginOptions {
    * Notice locales
    *
    * 通知插件的多语言配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<NoticePluginLocaleData>
 }

@@ -72,6 +72,16 @@ const rememberNoticeClosed = (key: string, showOnce?: boolean): void => {
   }
 }
 
+/**
+ * Notice component
+ *
+ * 通知组件
+ *
+ * Render the notices matching the current route, with optional confirmation and
+ * fullscreen layouts, and remember the notices that should only be shown once.
+ *
+ * 渲染与当前路由匹配的通知，可选确认与全屏布局，并记录只应显示一次的通知。
+ */
 export const Notice = defineComponent({
   name: 'Notice',
 
