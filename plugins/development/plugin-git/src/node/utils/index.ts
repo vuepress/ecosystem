@@ -1,7 +1,6 @@
 export * from './checkGithubUsername.js'
 export * from './checkGitRepo.js'
 export * from './digestMD5.js'
-export * from './digestSHA256.js'
 export * from './getCommits.js'
 export * from './getContributorInfo.js'
 export * from './getUserNameWithNoreplyEmail.js'
