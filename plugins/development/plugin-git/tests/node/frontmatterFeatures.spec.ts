@@ -113,4 +113,30 @@ describe('plugin-git frontmatter feature flags', () => {
       app.cleanup()
     }
   })
+
+  it('should ignore the frontmatter when the plugin filter excludes the page', async () => {
+    const app = await createPluginApp(
+      {
+        changelog: false,
+        contributors: false,
+        filter: () => false,
+      },
+      '---\nchangelog: true\ncontributors: true\n---\n# Home\n',
+    )
+
+    try {
+      const defines = await collectClientDefines(app)
+      const clientConfig = await readClientConfig(app)
+      const pageData = app.pages[0].data as unknown as GitPluginPageData
+
+      expect(defines.__GIT_CHANGELOG__).toBe(false)
+      expect(defines.__GIT_CONTRIBUTORS__).toBe(false)
+      expect(clientConfig).not.toContain('GitChangelog')
+      expect(clientConfig).not.toContain('GitContributors')
+      expect(pageData.git?.changelog).toBeUndefined()
+      expect(pageData.git?.contributors).toBeUndefined()
+    } finally {
+      app.cleanup()
+    }
+  })
 })
