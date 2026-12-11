@@ -116,24 +116,24 @@ The rendered TOC component with default options looks like:
 ```vue
 <template>
   <!-- container -->
-  <nav class="vuepress-toc">
+  <nav class="vp-toc">
     <!-- list -->
-    <ul class="vuepress-toc-list">
+    <ul class="vp-toc-list">
       <!-- item -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link -->
-        <RouteLink class="vuepress-toc-link" to="#foo">Foo</RouteLink>
+        <RouteLink class="vp-toc-link" to="#foo">Foo</RouteLink>
       </li>
       <!-- item with children -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link (children active) -->
-        <RouteLink class="vuepress-toc-link active" to="#bar">Bar</RouteLink>
+        <RouteLink class="vp-toc-link active" to="#bar">Bar</RouteLink>
         <!-- list (children) -->
-        <ul class="vuepress-toc-list">
+        <ul class="vp-toc-list">
           <!-- item -->
-          <li class="vuepress-toc-item">
+          <li class="vp-toc-item">
             <!-- link (active) -->
-            <RouteLink class="vuepress-toc-link active" to="#bar-child">
+            <RouteLink class="vp-toc-link active" to="#bar-child">
               Bar Child
             </RouteLink>
           </li>
@@ -148,15 +148,15 @@ The rendered TOC component with default options looks like:
 
 Container tag name. If the `containerTag` is set to an empty string `''`, the `<nav>` container will be removed totally.
 
-@@`renderOptions.containerClass` type=string default=`'vuepress-toc'`
+@@`renderOptions.containerClass` type=string default=`'vp-toc'`
 
 Container class name.
 
-@@`renderOptions.listClass` type=string default=`'vuepress-toc-list'`
+@@`renderOptions.listClass` type=string default=`'vp-toc-list'`
 
 List class name.
 
-@@`renderOptions.itemClass` type=string default=`'vuepress-toc-item'`
+@@`renderOptions.itemClass` type=string default=`'vp-toc-item'`
 
 Item class name.
 
@@ -164,7 +164,7 @@ Item class name.
 
 Link tag type.
 
-@@`renderOptions.linkClass` type=string default=`'vuepress-toc-link'`
+@@`renderOptions.linkClass` type=string default=`'vp-toc-link'`
 
 Link class name.
 

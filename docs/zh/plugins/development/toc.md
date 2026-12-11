@@ -116,24 +116,24 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 ```vue
 <template>
   <!-- container -->
-  <nav class="vuepress-toc">
+  <nav class="vp-toc">
     <!-- list -->
-    <ul class="vuepress-toc-list">
+    <ul class="vp-toc-list">
       <!-- item -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link -->
-        <RouteLink class="vuepress-toc-link" to="#foo">Foo</RouteLink>
+        <RouteLink class="vp-toc-link" to="#foo">Foo</RouteLink>
       </li>
       <!-- item with children -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link (children active) -->
-        <RouteLink class="vuepress-toc-link active" to="#bar">Bar</RouteLink>
+        <RouteLink class="vp-toc-link active" to="#bar">Bar</RouteLink>
         <!-- list (children) -->
-        <ul class="vuepress-toc-list">
+        <ul class="vp-toc-list">
           <!-- item -->
-          <li class="vuepress-toc-item">
+          <li class="vp-toc-item">
             <!-- link (active) -->
-            <RouteLink class="vuepress-toc-link active" to="#bar-child">
+            <RouteLink class="vp-toc-link active" to="#bar-child">
               Bar Child
             </RouteLink>
           </li>
@@ -148,15 +148,15 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 
 容器标签名。如果 `containerTag` 设置为空字符串 `''`，那么最外层的 `<nav>` Container 会被完全移除。
 
-@@`renderOptions.containerClass` type=string default=`'vuepress-toc'`
+@@`renderOptions.containerClass` type=string default=`'vp-toc'`
 
 容器类名。
 
-@@`renderOptions.listClass` type=string default=`'vuepress-toc-list'`
+@@`renderOptions.listClass` type=string default=`'vp-toc-list'`
 
 列表类名。
 
-@@`renderOptions.itemClass` type=string default=`'vuepress-toc-item'`
+@@`renderOptions.itemClass` type=string default=`'vp-toc-item'`
 
 列表项类名。
 
@@ -164,7 +164,7 @@ Markdown 语法 `[[toc]]` 仅能在 Markdown 文件中使用。它是由 markdow
 
 链接标签类型。
 
-@@`renderOptions.linkClass` type=string default=`'vuepress-toc-link'`
+@@`renderOptions.linkClass` type=string default=`'vp-toc-link'`
 
 链接类名。
 

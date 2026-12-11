@@ -181,11 +181,11 @@ export const Toc = defineComponent({
 
     const options = computed<Required<TocRenderOptions>>(() => ({
       containerTag: 'nav',
-      containerClass: 'vuepress-toc',
-      listClass: 'vuepress-toc-list',
-      itemClass: 'vuepress-toc-item',
+      containerClass: 'vp-toc',
+      listClass: 'vp-toc-list',
+      itemClass: 'vp-toc-item',
       linkTag: 'RouteLink',
-      linkClass: 'vuepress-toc-link',
+      linkClass: 'vp-toc-link',
       linkActiveClass: 'active',
       linkChildrenActiveClass: 'active',
       ...renderOptions.value,

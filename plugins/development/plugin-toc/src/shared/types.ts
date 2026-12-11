@@ -18,7 +18,7 @@ export interface TocRenderOptions {
    *
    * 容器类名
    *
-   * @default 'vuepress-toc'
+   * @default 'vp-toc'
    */
   containerClass?: string
 
@@ -27,7 +27,7 @@ export interface TocRenderOptions {
    *
    * 列表类名
    *
-   * @default 'vuepress-toc-list'
+   * @default 'vp-toc-list'
    */
   listClass?: string
 
@@ -36,7 +36,7 @@ export interface TocRenderOptions {
    *
    * 列表项类名
    *
-   * @default 'vuepress-toc-item'
+   * @default 'vp-toc-item'
    */
   itemClass?: string
 
@@ -54,7 +54,7 @@ export interface TocRenderOptions {
    *
    * 链接类名
    *
-   * @default 'vuepress-toc-link'
+   * @default 'vp-toc-link'
    */
   linkClass?: string
 
