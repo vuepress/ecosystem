@@ -41,8 +41,6 @@ declare module 'vuepress/markdown' {
  *       }),
  *     ],
  *   }
- *
- * @param mathOptions.type - Math renderer type / 数学渲染器类型
  */
 export const markdownMathPlugin =
   (options: MarkdownMathPluginOptions = {}): Plugin =>
