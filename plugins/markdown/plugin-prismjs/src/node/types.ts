@@ -1,3 +1,8 @@
+/**
+ * Light themes provided by Prism.js
+ *
+ * Prism.js 提供的亮色主题
+ */
 export type PrismjsLightTheme =
   | 'ateliersulphurpool-light'
   | 'coldark-cold'
@@ -9,6 +14,11 @@ export type PrismjsLightTheme =
   | 'one-light'
   | 'vs'
 
+/**
+ * Dark themes provided by Prism.js
+ *
+ * Prism.js 提供的暗色主题
+ */
 export type PrismjsDarkTheme =
   | 'atom-dark'
   | 'cb'
@@ -37,8 +47,18 @@ export type PrismjsDarkTheme =
   | 'xonokai'
   | 'z-touch'
 
+/**
+ * Prism.js theme
+ *
+ * Prism.js 主题
+ */
 export type PrismjsTheme = PrismjsDarkTheme | PrismjsLightTheme
 
+/**
+ * Prism.js highlight options
+ *
+ * Prism.js 高亮选项
+ */
 export interface PrismjsHighlightOptions {
   /**
    * Single theme
@@ -55,7 +75,17 @@ export interface PrismjsHighlightOptions {
    * 双主题
    */
   themes?: {
+    /**
+     * Light theme
+     *
+     * 亮色主题
+     */
     light: PrismjsTheme
+    /**
+     * Dark theme
+     *
+     * 暗色主题
+     */
     dark: PrismjsTheme
   }
 

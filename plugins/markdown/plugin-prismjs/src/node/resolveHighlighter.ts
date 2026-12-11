@@ -18,6 +18,11 @@ const docLangMap: Record<string, string> = {
   typescript: 'jsdoc',
 }
 
+/**
+ * Syntax highlighter for a language
+ *
+ * 某个语言的语法高亮器
+ */
 export type Highlighter = (code: string) => string
 
 /**
