@@ -42,7 +42,7 @@ describe(cachePlugin, () => {
       const plugin = cachePlugin({ enableInCi: true }) as PluginObject
 
       expect(warn).toHaveBeenCalledWith(
-        '[@vuepress/plugin-cache] The `enableInCi` option is deprecated and will be removed in v3.0. Use `enableInCI` instead.',
+        '[@vuepress/plugin-cache] `enableInCi` is deprecated and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series. Use `enableInCI` instead.',
       )
       // the alias still enables the cache in CI
       expect(plugin).toHaveProperty('extendsMarkdown')
