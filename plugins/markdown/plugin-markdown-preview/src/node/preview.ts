@@ -4,9 +4,9 @@ import type { MarkdownItDemoOptions } from '@mdit/plugin-demo'
 import { demo } from '@mdit/plugin-demo'
 
 /**
- * Preview fence support plugin
+ * `preview` container support plugin
  *
- * 预览代码块支持插件
+ * `preview` 容器支持插件
  *
  * @example
  *   import { preview } from '@vuepress/plugin-markdown-preview'
