@@ -26,6 +26,11 @@ import { normalizeScriptEndTags } from '../utils/normalizeScriptEndTags.js'
 
 import '../styles/reveal-js.scss'
 
+/**
+ * Reveal.js presentation component
+ *
+ * Reveal.js 演示组件
+ */
 export const RevealJs = defineComponent({
   name: 'RevealJs',
 
