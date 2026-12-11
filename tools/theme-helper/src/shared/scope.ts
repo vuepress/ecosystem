@@ -15,6 +15,11 @@ import {
  *
  * 绝对链接、外部链接、协议链接、哈希与查询链接保持原样，只有相对路径会放入所属分组的作用域。
  *
+ * @example
+ *   import { isScopedLink } from '@vuepress/theme-helper'
+ *
+ *   isScopedLink('/guide/') // true
+ *
  * @param link - The link to check / 需要判断的链接
  * @returns Whether the link needs no scope / 链接是否无需作用域
  */

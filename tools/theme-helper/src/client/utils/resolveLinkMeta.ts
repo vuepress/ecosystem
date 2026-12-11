@@ -5,6 +5,11 @@ import { resolveRoute } from 'vuepress/client'
  *
  * 从页面元数据解析链接的文本与图标
  *
+ * @example
+ *   import { resolveLinkMeta } from '@vuepress/theme-helper/client'
+ *
+ *   resolveLinkMeta('/guide/')
+ *
  * @param link - The link to resolve / 要解析的链接
  * @param currentPath - The current route path / 当前路由路径
  * @returns Resolved text and icon, empty when the page is not found /
