@@ -130,6 +130,9 @@ export {
  *
  * 返回给定对象自身可枚举字符串键属性的 `[键, 值]` 对数组
  *
+ * @example
+ *   entries({ a: 1, b: 2 }) // [['a', 1], ['b', 2]]
+ *
  * @param obj - The object to get the entries from / 要获取键值对的对象
  * @returns The entries of the object / 对象的键值对数组
  */
@@ -138,6 +141,9 @@ export const { entries } = Object
  * Returns a new object from an array of `[key, value]` pairs
  *
  * 根据 `[键, 值]` 对数组创建新对象
+ *
+ * @example
+ *   fromEntries([['a', 1], ['b', 2]]) // { a: 1, b: 2 }
  *
  * @param entries - The entries to create the object from / 用于创建对象的键值对
  * @returns The created object / 创建的对象
@@ -168,6 +174,9 @@ export const keys = <ObjectType extends object>(
  * values
  *
  * 返回给定对象自身可枚举字符串键属性值组成的数组
+ *
+ * @example
+ *   values({ a: 1, b: 2 }) // [1, 2]
  *
  * @param obj - The object to get the values from / 要获取值的对象
  * @returns The values of the object / 对象的值数组
