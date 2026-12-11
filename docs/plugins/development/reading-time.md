@@ -78,7 +78,7 @@ const readingTimeLocale = useReadingTimeLocale() // { time: "1 minute", words: "
 :::: fields
 @`wordsPerMinute` type=number default=`300`
 
-Reading speed in words per minute.
+Reading speed in words per minute. Non-positive values fall back to `300`.
 
 @`wordPerMinute` type=number deprecated
 

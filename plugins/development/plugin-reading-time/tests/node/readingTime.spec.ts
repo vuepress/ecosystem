@@ -205,6 +205,12 @@ describe('reading Time Test', () => {
       words: 133,
     })
   })
+
+  it('should fall back to the default speed for non-positive speeds', () => {
+    expect(getReadingTime('one two three', 0).minutes).toBe(0.01)
+    expect(getReadingTime('one two three', -300).minutes).toBe(0.01)
+    expect(getReadingTime('one two three', Number.NaN).minutes).toBe(0.01)
+  })
 })
 
 describe('without Intl.Segmenter', () => {
