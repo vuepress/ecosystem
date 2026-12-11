@@ -1,7 +1,7 @@
+// @vitest-environment happy-dom
 import { flushPromises } from '@vue/test-utils'
 import { createTestClient } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
-// @vitest-environment happy-dom
 import type { VNode } from 'vue'
 import { defineComponent, h, nextTick } from 'vue'
 
