@@ -70,8 +70,8 @@ const getComplexWordNumber = (content: string): number => {
  *   getWordNumber('日本語のテスト') // 7
  *   getWordNumber('안녕하세요 세계') // 2
  *
- * @param content - Content to count words
- * @returns Word count
+ * @param content - Content to count words / 用于统计字数的内容
+ * @returns Word count / 字数
  */
 export const getWordNumber = (content: string): number => {
   const wordContent = content
@@ -103,10 +103,10 @@ export const getWordNumber = (content: string): number => {
  *   getReadingTime('Hello world', 300)
  *   // { minutes: 0.01, words: 2 }
  *
- * @default wordsPerMinute 300
- * @param content - Content to calculate reading time
- * @param wordsPerMinute - Reading speed in words per minute
- * @returns Reading time information
+ * @param content - Content to calculate reading time / 用于计算阅读时间的内容
+ * @param wordsPerMinute - Reading speed in words per minute, defaults to `300`
+ *   / 每分钟阅读的字数，默认为 `300`
+ * @returns Reading time information / 阅读时间信息
  */
 export const getReadingTime = (
   content: string,

@@ -25,5 +25,10 @@ export interface ReadingTime {
  * 阅读时间插件页面数据
  */
 export interface ReadingTimePluginPageData {
+  /**
+   * Reading time of the page
+   *
+   * 页面的阅读时间
+   */
   readingTime: ReadingTime
 }

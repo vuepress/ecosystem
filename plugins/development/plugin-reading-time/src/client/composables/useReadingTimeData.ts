@@ -18,7 +18,8 @@ import type {
  *   const readingTimeData = useReadingTimeData()
  *   // { minutes: 1.1, words: 100 } or null
  *
- * @returns Reading time data or null if plugin is disabled
+ * @returns Reading time data or null if plugin is disabled / 阅读时间数据，插件被禁用时为
+ *   null
  */
 export const useReadingTimeData = (): ComputedRef<ReadingTime | null> => {
   const page = usePage<Partial<ReadingTimePluginPageData>>()

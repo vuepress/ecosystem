@@ -19,9 +19,9 @@ import type {
  *   )
  *   // { time: "3 min", words: "500 words" }
  *
- * @param readingTime - Reading time data
- * @param locale - Locale config
- * @returns Localized reading time text
+ * @param readingTime - Reading time data / 阅读时间数据
+ * @param locale - Locale config / 多语言配置
+ * @returns Localized reading time text / 本地化的阅读时间文本
  */
 export const getReadingTimeLocale = (
   readingTime: ReadingTime,
