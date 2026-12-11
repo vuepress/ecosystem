@@ -141,16 +141,31 @@ describe(renderCacheWithMemory, () => {
     }
   })
 
-  it('should not wrap the render without a cache in build mode', async () => {
+  it('should cache renders in build mode when the cache does not exist yet', async () => {
     const app = await createTestApp()
 
     try {
-      const original = (): string => '<p>rendered</p>'
-      const md = { render: original } as unknown as Markdown
+      let calls = 0
+      const md = createCountedMarkdown(() => {
+        calls += 1
+      })
 
-      await renderCacheWithMemory(md, app)
+      const controller = await renderCacheWithMemory(md, app)
 
-      expect(md.render).toBe(original)
+      expect(controller).not.toBeNull()
+
+      expect(md.render('# a', { filePathRelative: 'a.md' })).toBe(
+        '<p>rendered</p>',
+      )
+
+      await controller?.flush()
+
+      const cache = (await fs.readJSON(
+        `${app.dir.cache(CACHE_DIR)}/_cache.json`,
+      )) as Record<string, { content: string }>
+
+      expect(cache['a.md'].content).toBe('<p>rendered</p>')
+      expect(calls).toBe(1)
     } finally {
       app.cleanup()
     }
@@ -1280,16 +1295,27 @@ describe(renderCacheWithFilesystem, () => {
     }
   })
 
-  it('should not wrap the render without a cache in build mode', async () => {
+  it('should cache renders in build mode when the cache does not exist yet', async () => {
     const app = await createTestApp()
 
     try {
-      const original = (): string => '<p>rendered</p>'
-      const md = { render: original } as unknown as Markdown
+      const md = createCountedMarkdown(() => {
+        busyWait(20)
+      })
 
-      await renderCacheWithFilesystem(md, app)
+      const controller = await renderCacheWithFilesystem(md, app)
 
-      expect(md.render).toBe(original)
+      expect(controller).not.toBeNull()
+
+      md.render('# a', { filePathRelative: 'a.md' })
+
+      await controller?.flush()
+
+      const metadata = (await fs.readJSON(
+        `${app.dir.cache(CACHE_DIR)}/${META_FILE}`,
+      )) as Record<string, string>
+
+      expect(Object.keys(metadata)).toStrictEqual(['a.md'])
     } finally {
       app.cleanup()
     }

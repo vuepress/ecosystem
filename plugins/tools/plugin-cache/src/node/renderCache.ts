@@ -361,8 +361,6 @@ export const renderCacheWithMemory = async (
 ): Promise<RenderCacheController | null> => {
   const cacheDir = app.dir.cache(CACHE_DIR)
 
-  if (app.env.isBuild && !(await fs.pathExists(cacheDir))) return null
-
   const resolveConfigFingerprint = createConfigFingerprintResolver(app)
 
   const metaFilepath = `${cacheDir}/${META_FILE}`
@@ -476,8 +474,6 @@ export const renderCacheWithFilesystem = async (
   md: Markdown,
   app: App,
 ): Promise<RenderCacheController | null> => {
-  if (app.env.isBuild && !fs.existsSync(app.dir.cache(CACHE_DIR))) return null
-
   const resolveConfigFingerprint = createConfigFingerprintResolver(app)
 
   const cacheDir = app.dir.cache(CACHE_DIR)
