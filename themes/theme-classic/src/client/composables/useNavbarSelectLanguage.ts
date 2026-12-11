@@ -1,4 +1,5 @@
 import { useRoutePaths } from '@vuepress/helper/client'
+import { tryDecodePath } from '@vuepress/theme-helper/shared'
 import { useMounted } from '@vueuse/core'
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
@@ -23,7 +24,7 @@ import type { NavbarItem } from '../typings.js'
 export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
   const route = useRoute()
   const routePaths = useRoutePaths()
-  const { routeLocale, site, siteLocale, theme, themeLocale } = useData()
+  const { routeLocale, site, theme, themeLocale } = useData()
 
   const isMounted = useMounted()
 
@@ -34,6 +35,9 @@ export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
 
     const currentPath = route.path
     const currentFullPath = route.fullPath
+    // the route path of a hard refresh is percent-encoded, while the route
+    // locale and the route table are decoded
+    const decodedPath = tryDecodePath(currentPath)
 
     const languageDropdown: NavbarItem = {
       text: `${themeLocale.value.selectLanguageText}`,
@@ -49,9 +53,9 @@ export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
 
         const text = targetThemeLocale.selectLanguageName ?? targetLang
 
-        // if the target language is current language
+        // if the target locale is the current locale
         // stay at current link
-        if (targetLang === siteLocale.value.lang) {
+        if (targetLocalePath === routeLocale.value) {
           return {
             text,
             activeMatch: '.',
@@ -62,7 +66,7 @@ export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
         // if the target language is not current language
         // try to link to the corresponding page of current page
         // or fallback to homepage
-        const targetLocalePage = currentPath.replace(
+        const targetLocalePage = decodedPath.replace(
           routeLocale.value,
           targetLocalePath,
         )
@@ -70,7 +74,11 @@ export const useNavbarSelectLanguage = (): ComputedRef<NavbarItem[]> => {
         return {
           text,
           // try to keep current hash and params across languages
-          link: routePaths.value.some((item) => item === targetLocalePage)
+          // the route table stores percent-encoded page paths, while the
+          // target path is decoded
+          link: routePaths.value.some(
+            (path) => tryDecodePath(path) === targetLocalePage,
+          )
             ? isMounted.value
               ? currentFullPath.replace(currentPath, targetLocalePage)
               : targetLocalePage

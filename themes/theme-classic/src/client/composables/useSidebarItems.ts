@@ -1,4 +1,9 @@
-import { isLinkRelative, keys, startsWith } from '@vuepress/helper/client'
+import {
+  ensureLeadingSlash,
+  isLinkRelative,
+  keys,
+  startsWith,
+} from '@vuepress/helper/client'
 import type { SidebarStructureItem } from '@vuepress/theme-helper/client'
 import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 import { tryDecodePath } from '@vuepress/theme-helper/shared'
@@ -274,7 +279,11 @@ export const resolveMultiSidebarItems = (
 
   // Find matching config
   for (const base of sidebarRoutes) {
-    if (startsWith(decodedPath, base)) {
+    // a sidebar key may be written without the leading slash, while the route
+    // path always has it
+    const basePath = ensureLeadingSlash(base)
+
+    if (startsWith(decodedPath, basePath)) {
       const matched = sidebarConfig[base]
 
       return matched === false
@@ -282,8 +291,8 @@ export const resolveMultiSidebarItems = (
         : matched === 'heading'
           ? resolveSidebarHeadingItem(page, headers)
           : matched === 'structure'
-            ? resolveStructureSidebarItems(base, path, headers)
-            : resolveArraySidebarItems(matched, headers, path, base)
+            ? resolveStructureSidebarItems(basePath, path, headers)
+            : resolveArraySidebarItems(matched, headers, path, basePath)
     }
   }
 
