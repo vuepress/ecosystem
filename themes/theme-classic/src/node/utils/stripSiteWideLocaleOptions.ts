@@ -43,11 +43,14 @@ const warnSiteWideOption = (option: string): void => {
  * 站点级配置只从根主题配置中读取，语言配置中的值不会生效。
  *
  * @example
+ *   import type { ClassicThemeLocaleOptions } from '@vuepress/theme-classic'
  *   import { stripSiteWideLocaleOptions } from '@vuepress/theme-classic'
  *
+ *   // `sidebarSorter` is a site-wide option: it is removed from the locale
+ *   // config and a warning is logged.
  *   const themeData = stripSiteWideLocaleOptions({
- *     locales: { '/zh/': { colorMode: 'dark' } },
- *   })
+ *     locales: { '/zh/': { sidebarSorter: 'date' } },
+ *   } as ClassicThemeLocaleOptions)
  *
  * @param themeData - The theme data with the root and the locale options /
  *   包含根配置与语言配置的主题数据
