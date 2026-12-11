@@ -1,7 +1,9 @@
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { createTestApp } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import type { FSWatcher } from 'chokidar'
+import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
 import { fs } from 'vuepress/utils'
 
@@ -11,9 +13,22 @@ import {
   prepareInjectSass,
   preparePaletteSass,
 } from '../../src/node/prepare/index.js'
+import type { prepareConfigSass as prepareConfigSassFn } from '../../src/node/prepare/index.js'
 import { sassPalettePlugin } from '../../src/node/sassPalettePlugin.js'
 import { useSassPalettePlugin } from '../../src/node/useSassPalettePlugin.js'
 import { getIdPrefix, PLUGIN_NAME } from '../../src/node/utils.js'
+
+const prepareConfigSassSpy = vi.hoisted(() =>
+  vi.fn<typeof prepareConfigSassFn>(),
+)
+
+vi.mock(import('../../src/node/prepare/index.js'), async (importOriginal) => {
+  const mod = await importOriginal()
+
+  prepareConfigSassSpy.mockImplementation(mod.prepareConfigSass)
+
+  return { ...mod, prepareConfigSass: prepareConfigSassSpy }
+})
 
 const EMPTY_FILE = path.resolve(import.meta.dirname, '../../styles/empty.scss')
 const HELPER_FILE = path.resolve(
@@ -44,7 +59,7 @@ describe(prepareConfigSass, () => {
       )
 
       await expect(fs.readFile(filepath, 'utf-8')).resolves.toBe(
-        `@import "file:///${EMPTY_FILE}";\n@import "file:///${userConfig}";\n`,
+        `@import "${pathToFileURL(EMPTY_FILE).href}";\n@import "${pathToFileURL(userConfig).href}";\n`,
       )
     } finally {
       app.cleanup()
@@ -63,7 +78,7 @@ describe(prepareConfigSass, () => {
       )
 
       await expect(fs.readFile(filepath, 'utf-8')).resolves.toBe(
-        `@import "file:///${EMPTY_FILE}";\n@import "file:///${EMPTY_FILE}";\n`,
+        `@import "${pathToFileURL(EMPTY_FILE).href}";\n@import "${pathToFileURL(EMPTY_FILE).href}";\n`,
       )
     } finally {
       app.cleanup()
@@ -87,7 +102,7 @@ describe(preparePaletteSass, () => {
       })
 
       await expect(fs.readFile(filepath, 'utf-8')).resolves.toBe(
-        `@import "file:///${EMPTY_FILE}";\n@import "file:///${userPalette}";\n@import "file:///${HELPER_FILE}";\n`,
+        `@import "${pathToFileURL(EMPTY_FILE).href}";\n@import "${pathToFileURL(userPalette).href}";\n@import "${pathToFileURL(HELPER_FILE).href}";\n`,
       )
     } finally {
       app.cleanup()
@@ -106,7 +121,7 @@ describe(preparePaletteSass, () => {
 
       // the first line is empty because the default palette import is omitted
       await expect(fs.readFile(filepath, 'utf-8')).resolves.toBe(
-        `\n@import "file:///${EMPTY_FILE}";\n@import "file:///${HELPER_FILE}";\n`,
+        `\n@import "${pathToFileURL(EMPTY_FILE).href}";\n@import "${pathToFileURL(HELPER_FILE).href}";\n`,
       )
     } finally {
       app.cleanup()
@@ -214,6 +229,27 @@ describe(sassPalettePlugin, () => {
     }
   })
 
+  it('should use the packaged empty file as the default config', async () => {
+    const app = await createTestApp({
+      files: { '.vuepress/styles/config.scss': '$color: red;' },
+    })
+    const plugin = sassPalettePlugin({ id: '' })(app)
+
+    try {
+      await plugin.onInitialized?.(app)
+
+      await expect(
+        fs.readFile(app.dir.temp('sass-palette/config.scss'), 'utf-8'),
+      ).resolves.toBe(
+        `@import "${pathToFileURL(EMPTY_FILE).href}";\n@import "${
+          pathToFileURL(app.dir.source('.vuepress/styles/config.scss')).href
+        }";\n`,
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should write the config, inject and palette files on initialized', async () => {
     const app = await createTestApp()
     const plugin = sassPalettePlugin({ id: 'hope' })(app)
@@ -231,6 +267,55 @@ describe(sassPalettePlugin, () => {
         fs.pathExists(app.dir.temp('sass-palette/hope-palette.scss')),
       ).resolves.toBe(true)
     } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should only regenerate the palette styles when the palette file changes', async () => {
+    const app = await createTestApp({
+      files: { '.vuepress/styles/config.scss': '$color: red;' },
+    })
+    const plugin = sassPalettePlugin({ id: '' })(app)
+    const watchers: FSWatcher[] = []
+    const userPalette = app.dir.source('.vuepress/styles/palette.scss')
+
+    try {
+      await plugin.onInitialized?.(app)
+
+      prepareConfigSassSpy.mockClear()
+
+      const configFile = app.dir.temp('sass-palette/config.scss')
+
+      await fs.writeFile(configFile, '// untouched')
+
+      void plugin.onWatched?.(app, watchers, () => Promise.resolve())
+
+      await Promise.all(
+        watchers.map(
+          (watcher) =>
+            new Promise<void>((resolve) => {
+              watcher.once('ready', resolve)
+            }),
+        ),
+      )
+
+      await fs.writeFile(userPalette, '$x: 1;')
+
+      await vi.waitFor(
+        async () => {
+          await expect(
+            fs.readFile(app.dir.temp('sass-palette/palette.scss'), 'utf-8'),
+          ).resolves.toContain(`@import "${pathToFileURL(userPalette).href}";`)
+        },
+        { timeout: 5000 },
+      )
+
+      expect(prepareConfigSassSpy).not.toHaveBeenCalled()
+      await expect(fs.readFile(configFile, 'utf-8')).resolves.toBe(
+        '// untouched',
+      )
+    } finally {
+      await Promise.all(watchers.map((watcher) => watcher.close()))
       app.cleanup()
     }
   })
