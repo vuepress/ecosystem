@@ -28,25 +28,42 @@ const __dirname = import.meta.dirname
  *     ],
  *   }
  */
-export const tocPlugin = ({
-  componentName = 'Toc',
-  // oxlint-disable-next-line typescript/no-deprecated
-  headerOptions = {},
-  // oxlint-disable-next-line typescript/no-deprecated
-  defaultPropsOptions,
-  // oxlint-disable-next-line typescript/no-deprecated
-  propsOptions = {},
-  // oxlint-disable-next-line typescript/no-deprecated
-  headersOptions = headerOptions,
-  renderOptions = defaultPropsOptions ?? propsOptions,
-}: TocPluginOptions = {}): Plugin => ({
-  name: '@vuepress/plugin-toc',
+export const tocPlugin = (options: TocPluginOptions = {}): Plugin => {
+  const {
+    componentName = 'Toc',
+    // oxlint-disable-next-line typescript/no-deprecated
+    headerOptions = {},
+    // oxlint-disable-next-line typescript/no-deprecated
+    defaultPropsOptions,
+    // oxlint-disable-next-line typescript/no-deprecated
+    propsOptions = {},
+    // oxlint-disable-next-line typescript/no-deprecated
+    headersOptions = headerOptions,
+    renderOptions = defaultPropsOptions ?? propsOptions,
+  } = options
 
-  clientConfigFile: path.resolve(__dirname, '../client/config.js'),
+  for (const [legacy, replacement] of [
+    ['headerOptions', 'headersOptions'],
+    ['defaultPropsOptions', 'renderOptions'],
+    ['propsOptions', 'renderOptions'],
+  ] as const) {
+    if (Object.hasOwn(options, legacy)) {
+      // oxlint-disable-next-line no-console
+      console.warn(
+        `[@vuepress/plugin-toc] \`${legacy}\` is deprecated and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series. Use \`${replacement}\` instead.`,
+      )
+    }
+  }
 
-  define: {
-    __TOC_COMPONENT_NAME__: componentName,
-    __TOC_HEADERS_OPTIONS__: headersOptions,
-    __TOC_RENDER_OPTIONS__: renderOptions,
-  },
-})
+  return {
+    name: '@vuepress/plugin-toc',
+
+    clientConfigFile: path.resolve(__dirname, '../client/config.js'),
+
+    define: {
+      __TOC_COMPONENT_NAME__: componentName,
+      __TOC_HEADERS_OPTIONS__: headersOptions,
+      __TOC_RENDER_OPTIONS__: renderOptions,
+    },
+  }
+}
