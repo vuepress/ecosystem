@@ -8,8 +8,18 @@ import { generateLink, logger } from './utils/index.js'
 /**
  * Generate LLM-friendly documentation files for each page
  *
- * @param llmPages - Array of LLM pages to process
- * @param state - State object containing generation options
+ * A Markdown file is written next to the HTML file of every page, with the page
+ * `url` and description stored as frontmatter.
+ *
+ * 为每个页面生成 LLM 友好的文档文件
+ *
+ * 会在每个页面的 HTML 文件旁写入一个 Markdown 文件，并将页面的 `url` 和描述作为 frontmatter 保存。
+ *
+ * @example
+ *   await generateLLMFriendlyDocs(llmPages, state)
+ *
+ * @param llmPages - LLM pages to process / 要处理的 LLM 页面
+ * @param state - LLM generation state / LLM 生成状态
  */
 export const generateLLMFriendlyDocs = async (
   llmPages: LLMPage[],

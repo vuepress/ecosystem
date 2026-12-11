@@ -14,11 +14,25 @@ type GenerateLLMsTxtOptions = Required<
 >
 
 /**
- * Generate `llms.txt` file with table of contents
+ * Generate the `llms.txt` file with the table of contents
  *
- * @param pages - Array of LLM pages to include
- * @param state - State object containing generation options
- * @param options - Template and template getter options
+ * The template is expanded with the variables provided by the template getters,
+ * and the file is written to the locale directory when generating for all
+ * locales.
+ *
+ * 生成包含目录的 `llms.txt` 文件
+ *
+ * 使用模板取值函数提供的变量展开模板；当为所有语言环境生成时，文件会写入对应的语言环境目录。
+ *
+ * @example
+ *   await generateLLMsTxt(llmPages, state, {
+ *     llmsTxtTemplate: DEFAULT_LLMSTXT_TEMPLATE,
+ *     llmsTxtTemplateGetter: {},
+ *   })
+ *
+ * @param pages - LLM pages to include / 要包含的 LLM 页面
+ * @param state - LLM generation state / LLM 生成状态
+ * @param options - Template and template getter options / 模板与模板取值函数配置项
  */
 export const generateLLMsTxt = async (
   pages: LLMPage[],
