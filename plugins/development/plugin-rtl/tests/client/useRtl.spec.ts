@@ -320,6 +320,57 @@ describe(useRtl, () => {
     wrapper.unmount()
   })
 
+  it('should support space-separated classes', async () => {
+    resetDocument()
+
+    const selector = { html: { class: 'rtl layout' } }
+
+    runInNewContext(getRtlScript(selector), { document, window })
+
+    expect(document.documentElement.classList.contains('rtl')).toBe(true)
+    expect(document.documentElement.classList.contains('layout')).toBe(true)
+    expect(document.documentElement.dataset.vpRtlOriginals).toBeDefined()
+
+    expect(
+      JSON.parse(String(document.documentElement.dataset.vpRtlOriginals))
+        .classes.html,
+    ).toStrictEqual({ rtl: false, layout: false })
+
+    const client = await createRtlClient(['/ar/'], selector)
+    const wrapper = await client.mount()
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.classList.contains('rtl')).toBe(false)
+    expect(document.documentElement.classList.contains('layout')).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('should not re-parse originals on later toggles', async () => {
+    resetDocument()
+    document.documentElement.dataset.vpRtlOriginals = JSON.stringify({
+      attrs: { html: { dir: 'auto' } },
+      classes: {},
+      direction: 'ltr',
+    })
+
+    const client = await createRtlClient(['/ar/'], { html: { dir: 'rtl' } })
+    const wrapper = await client.mount()
+
+    // Replace the attribute with invalid JSON: later toggles must use the
+    // originals cached on the first toggle instead of parsing it again.
+    document.documentElement.dataset.vpRtlOriginals = 'invalid'
+
+    await client.router.push('/en/')
+    await flushPromises()
+
+    expect(document.documentElement.getAttribute('dir')).toBe('auto')
+
+    wrapper.unmount()
+  })
+
   it('should keep toggling after repeated navigations', async () => {
     resetDocument()
 
