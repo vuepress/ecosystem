@@ -16,7 +16,12 @@ import type { App } from 'vuepress'
 import type { Markdown } from 'vuepress/markdown'
 import { hash } from 'vuepress/utils'
 
-const cache = new LRUCache<string, string>({ max: 64 })
+/*
+ * A single page can contain hundreds of code blocks. A small cap thrashes on a
+ * long page, where every render evicts entries that the same render then asks
+ * for again; each entry is only the highlighted HTML of one block.
+ */
+const cache = new LRUCache<string, string>({ max: 1000 })
 
 /*
  * Build the cache key of a highlight call.
