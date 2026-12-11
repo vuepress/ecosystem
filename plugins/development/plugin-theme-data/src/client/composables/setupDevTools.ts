@@ -86,16 +86,19 @@ export const setupDevTools = (
 
           // root nodes state
           if (payload.nodeId === INSPECTOR_THEME_DATA_ID) {
-            payload.state[INSPECTOR_THEME_DATA_LABEL].push(
-              {
-                key: 'themeData',
-                value: themeData.value,
-              },
-              {
-                key: 'themeLocaleData',
-                value: themeLocaleData.value,
-              },
-            )
+            payload.state = {
+              ...payload.state,
+              [INSPECTOR_THEME_DATA_LABEL]: [
+                {
+                  key: 'themeData',
+                  value: themeData.value,
+                },
+                {
+                  key: 'themeLocaleData',
+                  value: themeLocaleData.value,
+                },
+              ],
+            }
           }
 
           // root nodes children state
