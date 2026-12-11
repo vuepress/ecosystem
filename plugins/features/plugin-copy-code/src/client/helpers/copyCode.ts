@@ -25,11 +25,31 @@ const DEFAULT_INLINE_SELECTOR = '[vp-content] :not(pre) > code'
  * 运行时使用的复制代码选项
  */
 export interface ResolvedCopyCodeOptions {
+  /** Selector of code blocks / 代码块选择器 */
   selector: string
+
+  /** Selector of elements to ignore when copying / 复制时忽略的元素选择器 */
   ignoreSelector: string
+
+  /**
+   * Selector of inline code, empty when inline copying is disabled /
+   * 行内代码选择器，禁用行内复制时为空
+   */
   inlineSelector: string
+
+  /** Duration of the prompt message in milliseconds / 提示消息的显示时间（毫秒） */
   duration: number
+
+  /** Whether to display the copy button on mobile / 是否在移动端显示复制按钮 */
   showInMobile: boolean
+
+  /**
+   * Transform the `<pre>` element before copying
+   *
+   * 复制前转换 `<pre>` 元素
+   *
+   * @param preElement - `<pre>` clone node / `<pre>` 克隆节点
+   */
   transform?: (preElement: HTMLPreElement) => void
 }
 
@@ -100,6 +120,11 @@ export const defineCopyCodeConfig = (
  * Resolve copy code options
  *
  * 解析复制代码选项
+ *
+ * @example
+ *   import { useCopyCodeOptions } from '@vuepress/plugin-copy-code/client'
+ *
+ *   const options = useCopyCodeOptions({ selector: 'pre' })
  *
  * @param options - Copy code options from Node / Node 中定义的复制代码选项
  * @returns Resolved copy code options / 解析后的复制代码选项

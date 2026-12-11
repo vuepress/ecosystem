@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { CopyCodePluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-copy-code` */
+/**
+ * Default locale info for `@vuepress/plugin-copy-code`
+ *
+ * `@vuepress/plugin-copy-code` 的默认语言环境信息
+ */
 export const copyCodeLocaleInfo: DefaultLocaleInfo<CopyCodePluginLocaleData> = [
   [['en', 'en-US'], { copy: 'Copy code', copied: 'Copied' }],
   [['zh', 'zh-CN', 'zh-Hans'], { copy: '复制代码', copied: '已复制' }],
