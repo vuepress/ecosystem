@@ -54,9 +54,9 @@ export const readingTimeLocaleInfo: DefaultLocaleInfo<ReadingTimePluginLocaleDat
       },
     ],
     [
-      ['uk'],
+      ['uk', 'uk-UA'],
       {
-        word: 'Про $word слова',
+        word: 'Приблизно $word слів',
         subMinute: 'Менше 1 хвилини',
         time: 'Приблизно $time хв',
       },
