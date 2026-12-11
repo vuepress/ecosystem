@@ -3,6 +3,18 @@ import { escapeHtml } from '@mdit/helper'
 import type { MarkdownItDemoOptions } from '@mdit/plugin-demo'
 import { demo } from '@mdit/plugin-demo'
 
+/**
+ * Preview fence support plugin
+ *
+ * 预览代码块支持插件
+ *
+ * @example
+ *   import { preview } from '@vuepress/plugin-markdown-preview'
+ *
+ *   md.use(preview)
+ *
+ * @param md - MarkdownIt instance / MarkdownIt 实例
+ */
 export const preview: PluginSimple = (md) => {
   const demoOptions: MarkdownItDemoOptions = {
     openRenderer: (tokens, index) =>
