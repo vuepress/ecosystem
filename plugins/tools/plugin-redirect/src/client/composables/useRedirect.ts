@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ComputedRef, ExtractPropTypes, PropType, Ref } from 'vue'
-import { useData, useRouter } from 'vuepress/client'
+import { useData, useRoute, useRouter } from 'vuepress/client'
 
 import type {
   RedirectBehaviorConfig,
@@ -39,6 +39,7 @@ export interface Redirect {
 
 export const useRedirect = (props: Props): Redirect => {
   const { routeLocale, routePath } = useData()
+  const route = useRoute()
   const redirectInfo = useRedirectLocation(props.config)
   const router = useRouter()
 
@@ -100,7 +101,7 @@ export const useRedirect = (props: Props): Redirect => {
     if (!redirectTarget.value) return
 
     void router.replace(
-      routePath.value.replace(
+      route.fullPath.replace(
         routeLocale.value,
         redirectTarget.value.localePath,
       ),
