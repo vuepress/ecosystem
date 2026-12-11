@@ -115,6 +115,38 @@ describe('git plugin options', () => {
     expect(contributors).toStrictEqual({ avatar: true })
   })
 
+  it('should warn when the deprecated transformContributors option is passed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      await runExtendsPage({
+        // oxlint-disable-next-line typescript/no-deprecated
+        transformContributors: (list) => list,
+      })
+
+      const [[message]] = warn.mock.calls
+
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(message).toContain('deprecated and will be removed in 2.0 stable')
+      expect(message).toContain('kept until the 2.0 rc series ends')
+      expect(message).toContain('contributors.transform')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('should not warn about transformContributors by default', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      await runExtendsPage({})
+
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   it('should not leak the deprecated transform into the caller options', async () => {
     const contributors: ContributorsOptions = {}
     const transformContributors = (

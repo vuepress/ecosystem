@@ -138,6 +138,10 @@ Tag url 模式。
 
 页面过滤器。如果返回 `true`，则该页面将收集 git 信息。
 
+@`transformContributors` type=`(contributors: GitContributorInfo[]) => GitContributorInfo[]` deprecated
+
+已弃用，将在 2.0 stable 中移除；2.0 rc 系列结束前暂时保留。请改用 `contributors.transform`。传入该选项时会输出警告。
+
 @`locales` type=`Record<string, GitLocaleData>`
 
 多语言配置，用于 [Git 组件](#component)。

@@ -232,8 +232,14 @@ export interface GitPluginOptions {
   changelog?: ChangelogOptions | boolean
 
   /**
-   * @deprecated use `contributors.transform` instead
-   * Functions to transform contributors, e.g. remove duplicates ones and sort them
+   * Functions to transform contributors, e.g. remove duplicates ones and sort
+   * them
+   *
+   * 用于转换贡献者列表，例如去重和排序
+   *
+   * @deprecated Use `contributors.transform` instead. It will be removed in
+   *   2.0 stable and is kept until the 2.0 rc series ends. / 请改用
+   *   `contributors.transform`，该选项将在 2.0 stable 中移除，2.0 rc 系列结束前暂时保留。
    */
   transformContributors?: (
     contributors: GitContributorInfo[],

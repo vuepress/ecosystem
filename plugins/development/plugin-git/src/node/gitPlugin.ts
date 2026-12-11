@@ -52,6 +52,13 @@ export const gitPlugin =
     locales = {},
   }: GitPluginOptions = {}): Plugin =>
   (app) => {
+    if (transformContributors) {
+      // oxlint-disable-next-line no-console
+      console.warn(
+        `${PLUGIN_NAME}: The \`transformContributors\` option is deprecated and will be removed in 2.0 stable. It is kept until the 2.0 rc series ends. Use \`contributors.transform\` instead.`,
+      )
+    }
+
     const cwd = app.dir.source()
     const isGitRepo = checkGitRepo(cwd)
     const gitProvider = isGitRepo ? inferGitProvider(cwd) : null
