@@ -17,6 +17,9 @@ const isPalettePlugin = (plugin: PluginObject, id: string): boolean =>
  * @example
  *   // Remove palette plugin with id "hope"
  *   removePalettePlugin(app, 'hope')
+ *
+ * @param app - VuePress app instance / VuePress 应用实例
+ * @param id - Identifier of the palette plugin / 调色板插件的 ID
  */
 export const removePalettePlugin = (app: App, id: string): void => {
   const { plugins } = app.pluginApi

@@ -19,6 +19,9 @@ import { PLUGIN_NAME } from './utils.js'
  *     id: 'hope',
  *     config: '.vuepress/styles/config.scss',
  *   })
+ *
+ * @param app - VuePress app instance / VuePress 应用实例
+ * @param options - Options for the sass palette plugin / Sass 调色板插件的选项
  */
 export const useSassPalettePlugin = (
   app: App,
