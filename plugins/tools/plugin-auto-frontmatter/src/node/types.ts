@@ -1,3 +1,8 @@
+/**
+ * Frontmatter data of a Markdown file
+ *
+ * Markdown 文件的 frontmatter 数据
+ */
 export type AutoFrontmatterData = Record<string, unknown>
 
 /**
@@ -44,6 +49,11 @@ export type AutoFrontmatterHandle<
   context: AutoFrontmatterContext,
 ) => DataType | Promise<DataType>
 
+/**
+ * Rule that matches the files to process and handles their frontmatter
+ *
+ * 匹配要处理的文件并处理其 frontmatter 的规则
+ */
 export interface AutoFrontmatterRule {
   /**
    * File filter, matches the relative path of the file
@@ -72,6 +82,16 @@ export interface AutoFrontmatterRule {
   handle: AutoFrontmatterHandle
 }
 
+/**
+ * Options of the auto frontmatter plugin
+ *
+ * A single handler applies to every Markdown file, while a rule or an array of
+ * rules only applies to the files matched by the rule filters.
+ *
+ * 自动 frontmatter 插件的选项
+ *
+ * 单个处理函数会应用于所有 Markdown 文件，而单条规则或规则数组只会应用于被规则过滤器匹配的文件。
+ */
 export type AutoFrontmatterPluginOptions =
   | AutoFrontmatterHandle
   | AutoFrontmatterRule

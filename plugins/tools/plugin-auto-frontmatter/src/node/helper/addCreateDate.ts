@@ -148,6 +148,11 @@ const getFileCreateDate = (filepath: string): Date => {
   return stats.birthtime.getFullYear() === 1970 ? stats.atime : stats.birthtime
 }
 
+/**
+ * Options of `addCreateDate`
+ *
+ * `addCreateDate` 的选项
+ */
 export interface AddCreateDateOptions {
   /**
    * Frontmatter key to use when add date
@@ -198,9 +203,9 @@ export interface AddCreateDateOptions {
  * @param data - Frontmatter data / Frontmatter 数据
  * @param context - Auto frontmatter context / 自动 frontmatter 上下文
  * @param options - Options for adding create date / 添加创建日期的选项
- * @param option.key - Frontmatter key to use when add date / 添加时间时使用的
+ * @param options.key - Frontmatter key to use when add date / 添加时间时使用的
  *   frontmatter 键名
- * @param option.format - Format of the date value when add date / 添加时间时使用的日期格式
+ * @param options.format - Format of the date value when add date / 添加时间时使用的日期格式
  * @returns A promise that resolves once the date has been added, or immediately
  *   when the key already holds a value / 添加日期完成后兑现的 Promise，键已有值时立即兑现
  */
