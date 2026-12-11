@@ -19,11 +19,16 @@ import { UpdateIcon } from './icons.js'
 import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '../styles/popup.scss'
 
+/**
+ * Popup shown when new content is found
+ *
+ * 发现新内容时显示的提示弹窗
+ */
 export const PwaFoundPopup = defineComponent({
   name: 'PwaFoundPopup',
 
   props: {
-    /** Locale data */
+    /** Locale data / 国际化配置数据 */
     locales: {
       type: Object as PropType<PwaPluginLocaleConfig>,
       required: true,

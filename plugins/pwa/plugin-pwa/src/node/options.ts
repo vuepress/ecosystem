@@ -3,6 +3,11 @@ import type { GenerateSWOptions } from 'workbox-build'
 
 import type { AppManifest, PwaPluginLocaleData } from '../shared/index.js'
 
+/**
+ * Options of the Apple-specific tags
+ *
+ * 苹果专用标签的选项
+ */
 interface ApplePwaOptions {
   /**
    * Path of icon used on apple devices
@@ -18,21 +23,28 @@ interface ApplePwaOptions {
   /**
    * Safari mask icon
    *
-   * Safari 图标
+   * Safari 遮罩图标
    */
   maskIcon?: string
 
   /**
-   * @deprecated Related tag is unstandardized so you should avoid declaring it.
-   *
    * Color of status bar
    *
    * 状态栏的颜色
+   *
+   * @deprecated Related tag is unstandardized so you should avoid declaring it.
+   *
+   * 相关标签未标准化，因此应避免声明。
    * @default 'default'
    */
   statusBarColor?: 'black-translucent' | 'black' | 'default'
 }
 
+/**
+ * Options of `@vuepress/plugin-pwa`
+ *
+ * `@vuepress/plugin-pwa` 插件配置项
+ */
 export interface PwaPluginOptions {
   /**
    * Service Worker file path
@@ -53,7 +65,7 @@ export interface PwaPluginOptions {
   showInstall?: boolean
 
   /**
-   * Manifest file Config
+   * Manifest file config
    *
    * Manifest 文件设置
    */
@@ -103,7 +115,7 @@ export interface PwaPluginOptions {
   cacheImage?: boolean
 
   /**
-   * Max size which allows to cache, with KB unit
+   * Max size of images which allows to cache, with KB unit
    *
    * 图片允许缓存的最大大小，单位 KB
    *
@@ -165,6 +177,9 @@ export interface PwaPluginOptions {
   /**
    * Workbox-build’s [generateSW
    * config](https://developers.google.com/web/tools/workbox/modules/workbox-build#full_generatesw_config)
+   *
+   * Workbox-build 的 [generateSW
+   * 配置](https://developers.google.com/web/tools/workbox/modules/workbox-build#full_generatesw_config)
    */
   generateSWConfig?: Partial<GenerateSWOptions>
 
