@@ -1,4 +1,5 @@
 export * from './cheerio.js'
+export * from './createLimiter.js'
 export * from './isModuleAvailable.js'
 export * from './getModulePath.js'
 export * from './isPathInside.js'
