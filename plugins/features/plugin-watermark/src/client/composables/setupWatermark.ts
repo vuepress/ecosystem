@@ -5,7 +5,7 @@ import { isRef, onScopeDispose, toValue } from 'vue'
 import { useSiteLocale, withBase } from 'vuepress/client'
 import { Watermark } from 'watermark-js-plus'
 
-import type { WatermarkOptions } from '../helper/index.js'
+import type { WatermarkOptions } from '../helpers/index.js'
 
 /**
  * Setup watermark functionality
