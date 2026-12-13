@@ -199,10 +199,12 @@ export const usePhotoSwipe = ({
     resolveSlide(images.indexOf(el))
   }
 
-  useEventListener('click', initPhotoSwipe, { passive: true })
-  useEventListener('wheel', () => {
+  const onWheel = (): void => {
     if (options.value.scrollToClose) photoSwipe?.close()
-  })
+  }
+
+  useEventListener('click', initPhotoSwipe, { passive: true })
+  useEventListener('wheel', onWheel, { passive: true })
 
   onMounted(() => {
     if (__VUEPRESS_SSR__) return
