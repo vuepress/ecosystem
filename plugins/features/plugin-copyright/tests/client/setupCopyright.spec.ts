@@ -187,6 +187,81 @@ describe('copyright client config', () => {
     }
   })
 
+  it('should enable the plugin with the `copyright` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', triggerLength: 1 },
+      { frontmatter: { copyright: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Copyright by Alice'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should read the copyright options from the `copyright` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', global: true, triggerLength: 1 },
+      { frontmatter: { copyright: { disableCopy: true } } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { event, setData } = dispatchCopy(context.appElement)
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(setData).not.toHaveBeenCalled()
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should keep supporting the legacy `copy` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', triggerLength: 1 },
+      { frontmatter: { copy: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Copyright by Alice'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should prefer the `copyright` frontmatter key over `copy`', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', global: true, triggerLength: 1 },
+      { frontmatter: { copyright: false, copy: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).not.toHaveBeenCalled()
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
   it('should prevent the copy when copying is disabled', async () => {
     const context = await mountCopyright({
       author: 'Alice',
