@@ -88,6 +88,7 @@
 }
 
 .vp-share-popup-leave {
+  // Keep the duration in sync with `POPUP_LEAVE_FALLBACK_DELAY` in `../utils/popup.ts`
   animation: vp-share-popup-out 0.2s ease-in forwards;
 }
 
