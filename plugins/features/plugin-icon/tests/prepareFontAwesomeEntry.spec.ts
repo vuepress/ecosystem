@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
+import { fs } from 'vuepress/utils'
 
 import { prepareFontAwesomeEntry } from '../src/node/prepareFontAwesomeEntry.js'
 
@@ -28,14 +29,21 @@ vi.mock(
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url))
 
 const createApp = (
-  pages: { contentRendered?: string; template?: string }[] = [],
+  pages: {
+    contentRendered?: string
+    frontmatter?: Record<string, unknown>
+    template?: string
+  }[] = [],
 ): App => {
   const app = {
     dir: { source: (): string => PACKAGE_DIR },
-    pages: pages.map(({ contentRendered = '', template }) => ({
-      contentRendered,
-      sfcBlocks: { template: template ? { content: template } : null },
-    })),
+    pages: pages.map(
+      ({ contentRendered = '', frontmatter = {}, template }) => ({
+        contentRendered,
+        frontmatter,
+        sfcBlocks: { template: template ? { content: template } : null },
+      }),
+    ),
     writeTemp: vi.fn<(filePath: string, content: string) => Promise<string>>(
       (filePath, content) => {
         app.output = content
@@ -110,6 +118,37 @@ describe(prepareFontAwesomeEntry, () => {
       '@fortawesome/free-regular-svg-icons/faClock',
     )
     expect(getAppOutput(app)).toContain('library.add(faClock, faHouse);')
+  })
+
+  it('should probe an icon used by several pages only once', async () => {
+    const pathExistsSync = vi.spyOn(fs, 'pathExistsSync')
+    // the icon is both used by the content and scanned from the front matter,
+    // so it reaches the entry more than once
+    const app = createApp([
+      {
+        contentRendered: '<VPIcon icon="bell" />',
+        frontmatter: { icon: 'bell' },
+      },
+      {
+        contentRendered: '<VPIcon icon="bell" />',
+        frontmatter: { icon: 'bell' },
+      },
+      {
+        contentRendered: '<VPIcon icon="bell" />',
+        frontmatter: { icon: 'bell' },
+      },
+    ])
+
+    try {
+      await prepareFontAwesomeEntry(app, { offline: true }, false)
+
+      expect(getAppOutput(app)).toContain('library.add(faBell);')
+      // the file of the icon is checked once, no matter how often the icon is
+      // used by the site
+      expect(pathExistsSync).toHaveBeenCalledTimes(1)
+    } finally {
+      pathExistsSync.mockRestore()
+    }
   })
 
   it('should ignore what the scanner returns wrongly', async () => {

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { fs } from 'vuepress/utils'
 
 import {
   getFontAwesomeOfflineCode,
@@ -136,6 +137,59 @@ describe(isFontAwesomeIconAvailable, () => {
     expect(isFontAwesomeIconAvailable('solid', 'not-an-icon')).toBe(false)
     // the icon only exists in another style
     expect(isFontAwesomeIconAvailable('solid', 'apple')).toBe(false)
+  })
+})
+
+describe('isFontAwesomeIconAvailable cache', () => {
+  it('should probe an icon only once', () => {
+    const pathExistsSync = vi.spyOn(fs, 'pathExistsSync')
+
+    try {
+      // an icon is repeated by the pages of a site, the file is only checked
+      // when the result is not known yet
+      expect(isFontAwesomeIconAvailable('solid', 'user')).toBe(true)
+      expect(isFontAwesomeIconAvailable('solid', 'user')).toBe(true)
+
+      expect(pathExistsSync).toHaveBeenCalledTimes(1)
+    } finally {
+      pathExistsSync.mockRestore()
+    }
+  })
+
+  it('should probe the styles and the names separately', () => {
+    const pathExistsSync = vi.spyOn(fs, 'pathExistsSync')
+
+    try {
+      // the style is part of the cache key, as an icon is looked up in the
+      // package of its style
+      expect(isFontAwesomeIconAvailable('brands', 'github')).toBe(true)
+      expect(isFontAwesomeIconAvailable('solid', 'github')).toBe(false)
+      expect(isFontAwesomeIconAvailable('brands', 'github')).toBe(true)
+      expect(isFontAwesomeIconAvailable('solid', 'github')).toBe(false)
+
+      expect(pathExistsSync).toHaveBeenCalledTimes(2)
+    } finally {
+      pathExistsSync.mockRestore()
+    }
+  })
+
+  it('should cache the icons that the style package does not provide', () => {
+    const pathExistsSync = vi.spyOn(fs, 'pathExistsSync')
+
+    try {
+      // the packages live in the `node_modules` next to the plugin, so the
+      // result cannot change while the process is running
+      expect(isFontAwesomeIconAvailable('solid', 'unknown-cache-icon')).toBe(
+        false,
+      )
+      expect(isFontAwesomeIconAvailable('solid', 'unknown-cache-icon')).toBe(
+        false,
+      )
+
+      expect(pathExistsSync).toHaveBeenCalledTimes(1)
+    } finally {
+      pathExistsSync.mockRestore()
+    }
   })
 })
 
