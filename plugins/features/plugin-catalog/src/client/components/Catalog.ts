@@ -23,9 +23,56 @@ import '../styles/catalog.scss'
 
 declare const __CATALOG_LOCALES__: ExactLocaleConfig<CatalogPluginLocaleData>
 
+/**
+ * Catalog component props
+ *
+ * 目录组件属性
+ */
+/**
+ * Catalog component props
+ *
+ * 目录组件属性
+ */
 export interface CatalogProps {
+  /**
+   * Catalog Base
+   *
+   * 目录的基础路径
+   *
+   * @default current route base
+   */
   base?: string
+
+  /**
+   * Max level of catalog
+   *
+   * Only 1,2,3 are supported
+   *
+   * Catalog 的最大层级
+   *
+   * 目前仅支持 1,2,3
+   *
+   * @default 3
+   */
   level?: 1 | 2 | 3
+
+  /**
+   * Whether to show index for catalog
+   *
+   * 目录是否显示索引
+   *
+   * @default false
+   */
+  index?: boolean
+
+  /**
+   * Whether to hide catalog title
+   *
+   * 是否隐藏目录标题
+   *
+   * @default false
+   */
+  hideHeading?: boolean
 }
 
 interface CatalogData extends CatalogInfo {
@@ -121,16 +168,18 @@ export default defineComponent({
     },
 
     /**
-     * Whether show index for catalog
+     * Whether to show index for catalog
      *
      * 目录是否显示索引
+     *
+     * @default false
      */
     index: Boolean,
 
     /**
-     * Whether hide `Category` title
+     * Whether to hide catalog title
      *
-     * 是否隐藏 `目录` 标题
+     * 是否隐藏目录标题
      *
      * @default false
      */
