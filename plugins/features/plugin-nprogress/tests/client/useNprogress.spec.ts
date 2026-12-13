@@ -16,6 +16,7 @@ const setup = async (): Promise<{
   doneSpy: ReturnType<typeof vi.spyOn>
   startSpy: ReturnType<typeof vi.spyOn>
   unmount: () => void
+  unmountApp: () => void
 }> => {
   const startSpy = vi.spyOn(nprogress, 'start')
   const doneSpy = vi.spyOn(nprogress, 'done')
@@ -26,13 +27,22 @@ const setup = async (): Promise<{
     routes: { '/api/': {}, '/guide/': {} },
   })
   const wrapper = await client.mount()
+  let unmounted = false
+
+  const unmountApp = (): void => {
+    if (unmounted) return
+
+    unmounted = true
+    wrapper.unmount()
+  }
 
   return {
     client,
     doneSpy,
     startSpy,
+    unmountApp,
     unmount: (): void => {
-      wrapper.unmount()
+      unmountApp()
       startSpy.mockRestore()
       doneSpy.mockRestore()
       nprogress.remove()
@@ -268,6 +278,56 @@ describe('nprogress client config', () => {
       expect(doneSpy).toHaveBeenCalledTimes(1)
       expect(nprogress.isStarted()).toBe(false)
     } finally {
+      unmount()
+    }
+  })
+
+  it('should unregister its router hooks when it is unmounted', async () => {
+    const { client, doneSpy, startSpy, unmount, unmountApp } = await setup()
+
+    try {
+      await client.router.push('/guide/')
+
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+
+      // a re-mounted client would still be tracked by a stale hook, which
+      // doubles every call
+      unmountApp()
+
+      await client.router.push('/api/')
+
+      expect(startSpy).toHaveBeenCalledTimes(1)
+      expect(doneSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      unmount()
+    }
+  })
+
+  it('should finish the bar when it is unmounted during a navigation', async () => {
+    const { client, unmount, unmountApp } = await setup()
+    const gate = createGate()
+    const entered = createGate()
+
+    client.router.beforeEach(async () => {
+      entered.open()
+      await gate.gate
+    })
+
+    const navigation = client.router.push('/guide/')
+
+    try {
+      await entered.gate
+
+      expect(nprogress.isStarted()).toBe(true)
+
+      unmountApp()
+
+      // the bar of the pending navigation must not be left running
+      expect(nprogress.isStarted()).toBe(false)
+    } finally {
+      gate.open()
+      await navigation
       unmount()
     }
   })
