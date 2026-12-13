@@ -1,4 +1,4 @@
-import type { Plugin } from 'vuepress/core'
+import type { PluginFunction } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
 const __dirname = import.meta.dirname
@@ -15,7 +15,7 @@ const __dirname = import.meta.dirname
  *     plugins: [nprogressPlugin()],
  *   }
  */
-export const nprogressPlugin = (): Plugin => ({
+export const nprogressPlugin = (): PluginFunction => ({
   name: '@vuepress/plugin-nprogress',
 
   clientConfigFile: path.resolve(__dirname, '../client/config.js'),
