@@ -14,7 +14,7 @@ export const catalogLocaleInfo: DefaultLocaleInfo<CatalogPluginLocaleData> = [
   [['de', 'de-DE'], { title: 'Katalog', empty: 'Kein Katalog' }],
   [['de-AT'], { title: 'Katalog', empty: 'Kein Katalog' }],
   [['vi', 'vi-VN'], { title: 'Danh mục', empty: 'Không có danh mục' }],
-  [['uk'], { title: 'Каталог', empty: 'Немає каталогу' }],
+  [['uk', 'uk-UA'], { title: 'Каталог', empty: 'Немає каталогу' }],
   [['ru', 'ru-RU'], { title: 'Каталог', empty: 'Нет каталога' }],
   [['pt', 'pt-PT'], { title: 'Catálogo', empty: 'Sem catálogo' }],
   [['pt-BR'], { title: 'Catálogo', empty: 'Nenhum catálogo' }],
