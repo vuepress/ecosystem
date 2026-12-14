@@ -1,5 +1,9 @@
 import { extractInfo, icon, stringifyAttrs } from '@mdit/plugin-icon'
-import { addCustomElement, addViteSsrNoExternal } from '@vuepress/helper'
+import {
+  addCustomElement,
+  addViteSsrNoExternal,
+  escapeHtmlAttribute,
+} from '@vuepress/helper'
 import type { PluginFunction } from 'vuepress/core'
 
 import { getAssetsType } from './getAssetsType.js'
@@ -71,7 +75,7 @@ export const iconPlugin = (options: IconPluginOptions = {}): PluginFunction => {
               if (color && !attrs.color) attrs.color = color
               if (size && !attrs.size) attrs.size = size
 
-              return `<${options.component ?? 'VPIcon'} icon="${content}"${stringifyAttrs(attrs)} />`
+              return `<${options.component ?? 'VPIcon'} icon="${escapeHtmlAttribute(content)}"${stringifyAttrs(attrs)} />`
             },
           })
         }

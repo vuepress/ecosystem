@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { App, PluginObject } from 'vuepress/core'
+import { createMarkdown } from 'vuepress/markdown'
+import type { Markdown } from 'vuepress/markdown'
 
 import { iconPlugin } from '../src/node/index.js'
 import type { IconPluginOptions } from '../src/node/index.js'
@@ -27,6 +29,22 @@ const resolvePlugin = (
     env: { isDebug },
   } as App)
 
+/**
+ * Create a markdown instance with the icon markdown extension applied
+ *
+ * 创建已应用图标 Markdown 扩展的 Markdown 实例
+ *
+ * @param options - The plugin options to resolve / 待解析的插件配置
+ * @returns The markdown instance / Markdown 实例
+ */
+const createIconMarkdown = (options: IconPluginOptions = {}): Markdown => {
+  const md = createMarkdown()
+
+  void resolvePlugin(options).extendsMarkdown?.(md, {} as App)
+
+  return md
+}
+
 describe('icon plugin', () => {
   it('should log the options in debug mode', () => {
     const infoSpy = vi.spyOn(logger, 'info').mockImplementation(() => {})
@@ -52,5 +70,15 @@ describe('icon plugin', () => {
     } finally {
       infoSpy.mockRestore()
     }
+  })
+
+  it('should escape quotes and ampersands in the rendered icon attribute', () => {
+    const html = createIconMarkdown().render('::mdi:home"&foo::', {})
+
+    expect(html).toContain('<VPIcon icon="mdi:home&quot;&amp;foo" />')
+    expect(html).not.toContain('icon="mdi:home"&foo"')
+    expect(/icon="(?<value>[^"]*)"/u.exec(html)?.groups?.value).toBe(
+      'mdi:home&quot;&amp;foo',
+    )
   })
 })
