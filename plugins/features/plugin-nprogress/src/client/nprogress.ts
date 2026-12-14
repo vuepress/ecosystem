@@ -58,6 +58,17 @@ const cancelFadeOut = (): boolean => {
   return true
 }
 
+// The trickle loop reschedules itself, so a restarted progress must take over
+// the pending timeout instead of leaving it to spawn a second loop.
+let trickleTimer: ReturnType<typeof setTimeout> | null = null
+
+const clearTrickle = (): void => {
+  if (trickleTimer == null) return
+
+  clearTimeout(trickleTimer)
+  trickleTimer = null
+}
+
 const camelCase = (content: string): string =>
   content
     .replace(/^-ms-/u, 'ms-')
@@ -168,6 +179,9 @@ export const nprogress: NProgress = {
 
     nprogress.percent = newPercent === 1 ? null : newPercent
 
+    // a finished progress must not be trickled anymore
+    if (newPercent === 1) clearTrickle()
+
     const nprogressElement = nprogress.render(!inProgress)
     const barElement = nprogressElement.querySelector<HTMLElement>(
       SETTINGS.barSelector,
@@ -227,8 +241,13 @@ export const nprogress: NProgress = {
   start: () => {
     if (!nprogress.percent) nprogress.set(0)
 
+    // a progress that is still running has a pending trickle timeout, and two
+    // loops would double the trickle rate
+    clearTrickle()
+
     const work = (): void => {
-      setTimeout(() => {
+      trickleTimer = setTimeout(() => {
+        trickleTimer = null
         if (!nprogress.percent) return
         nprogress.trickle()
         work()
@@ -298,6 +317,7 @@ export const nprogress: NProgress = {
   },
 
   remove: () => {
+    clearTrickle()
     removeClass(document.documentElement, 'nprogress-busy')
     removeClass(
       document.querySelector(SETTINGS.parent)!,

@@ -1,4 +1,5 @@
-import type { Plugin } from 'vuepress/core'
+import { addViteSsrNoExternal } from '@vuepress/helper'
+import type { PluginFunction } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
 const __dirname = import.meta.dirname
@@ -15,8 +16,12 @@ const __dirname = import.meta.dirname
  *     plugins: [nprogressPlugin()],
  *   }
  */
-export const nprogressPlugin = (): Plugin => ({
+export const nprogressPlugin = (): PluginFunction => (app) => ({
   name: '@vuepress/plugin-nprogress',
+
+  extendsBundlerOptions: (bundlerOptions: unknown) => {
+    addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+  },
 
   clientConfigFile: path.resolve(__dirname, '../client/config.js'),
 })

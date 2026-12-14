@@ -187,6 +187,9 @@ const isH1Tag = (node: AnyNode): boolean =>
  *
  * 只有内容包含分隔符时才会用 `gray-matter` 解析，因此没有摘要的页面不会被重复解析。
  *
+ * @example
+ *   const rawExcerpt = getPageRawExcerpt(pageContent)
+ *
  * @param content - Raw content of page / 页面的原始内容
  * @param separator - Excerpt separator / 摘要分隔符
  * @returns Raw content of excerpt, or `undefined` when the separator is absent
@@ -203,7 +206,11 @@ export const getPageRawExcerpt = (
       }).excerpt
     : undefined
 
-/** Options for `getPageExcerpt` */
+/**
+ * Options for `getPageExcerpt`
+ *
+ * `getPageExcerpt` 的选项
+ */
 export interface PageExcerptOptions {
   /**
    * Excerpt separator
@@ -236,6 +243,8 @@ export interface PageExcerptOptions {
    * 被认为是自定义元素的标签
    *
    * 用于判断一个标签是否是自定义元素，因为在摘要中，所有的未知标签都会被移除。
+   *
+   * @default () => false
    */
   isCustomElement?: (tagName: string) => boolean
 
@@ -262,6 +271,9 @@ export interface PageExcerptOptions {
  * Get excerpt content of a page
  *
  * 获取页面的摘要内容
+ *
+ * @example
+ *   const excerpt = getPageExcerpt(app, page, { length: 200 })
  *
  * @param app - VuePress App / VuePress 应用
  * @param page - VuePress Page / VuePress 页面

@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { CatalogPluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-catalog` */
+/**
+ * Default locale info for `@vuepress/plugin-catalog`
+ *
+ * `@vuepress/plugin-catalog` 的默认多语言信息
+ */
 export const catalogLocaleInfo: DefaultLocaleInfo<CatalogPluginLocaleData> = [
   [['en', 'en-US'], { title: 'Catalog', empty: 'No catalog' }],
   [['zh', 'zh-CN', 'zh-Hans'], { title: '目录', empty: '暂无目录' }],
@@ -10,7 +14,7 @@ export const catalogLocaleInfo: DefaultLocaleInfo<CatalogPluginLocaleData> = [
   [['de', 'de-DE'], { title: 'Katalog', empty: 'Kein Katalog' }],
   [['de-AT'], { title: 'Katalog', empty: 'Kein Katalog' }],
   [['vi', 'vi-VN'], { title: 'Danh mục', empty: 'Không có danh mục' }],
-  [['uk'], { title: 'Каталог', empty: 'Немає каталогу' }],
+  [['uk', 'uk-UA'], { title: 'Каталог', empty: 'Немає каталогу' }],
   [['ru', 'ru-RU'], { title: 'Каталог', empty: 'Нет каталога' }],
   [['pt', 'pt-PT'], { title: 'Catálogo', empty: 'Sem catálogo' }],
   [['pt-BR'], { title: 'Catálogo', empty: 'Nenhum catálogo' }],

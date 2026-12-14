@@ -93,12 +93,20 @@ export interface SidebarItemOptions extends Omit<SidebarItem, 'items'> {
   items?: (SidebarItemOptions | string)[]
 
   /**
+   * The children of the item
+   *
+   * 条目子项
+   *
    * @deprecated Use `items` instead.
    * @deprecated 请改用 `items`。
    */
   children?: (SidebarItemOptions | string)[] | 'structure'
 
   /**
+   * The base path prepended to the relative links of the item and its children
+   *
+   * 拼接在条目自身及其子项的相对链接前的基路径
+   *
    * @deprecated Use `base` instead.
    * @deprecated 请改用 `base`。
    */

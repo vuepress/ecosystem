@@ -162,6 +162,11 @@ export interface GitChangelogInfo {
    */
   coAuthors?: CoAuthorInfo[]
 
+  /**
+   * Information about the submodule the commit belongs to
+   *
+   * 提交所属的子模块信息
+   */
   submodule?: SubmoduleInfo
 }
 
@@ -171,6 +176,11 @@ export interface GitChangelogInfo {
  * Git 插件 frontmatter
  */
 export interface GitPluginFrontmatter extends PageFrontmatter {
+  /**
+   * Extra files whose git history is also collected for the page
+   *
+   * 计算页面数据时一并收集其 Git 历史的额外文件
+   */
   gitInclude?: string[]
 
   /**
@@ -179,10 +189,19 @@ export interface GitPluginFrontmatter extends PageFrontmatter {
    * - If the value is `false`, it will be ignored
    * - If the value is `string[]`, it will be used as the list of extra
    *   contributors
+   *
+   * 是否收集页面的贡献者
+   *
+   * - 值为 `false` 时不收集贡献者
+   * - 值为 `string[]` 时作为额外的贡献者列表
    */
   contributors?: string[] | boolean
 
-  /** Whether to get the changelog of a page */
+  /**
+   * Whether to get the changelog of a page
+   *
+   * 是否收集页面的变更日志
+   */
   changelog?: boolean
 }
 
@@ -192,6 +211,11 @@ export interface GitPluginFrontmatter extends PageFrontmatter {
  * Git 插件页面数据
  */
 export interface GitPluginPageData extends Record<string, unknown> {
+  /**
+   * Git information of the page
+   *
+   * 页面的 Git 信息
+   */
   git: GitData
 }
 
@@ -201,16 +225,32 @@ export interface GitPluginPageData extends Record<string, unknown> {
  * Git 数据
  */
 export interface GitData {
-  /** Unix timestamp in milliseconds of the first commit */
+  /**
+   * Unix timestamp in milliseconds of the first commit
+   *
+   * 第一次提交的 Unix 时间戳，单位毫秒
+   */
   createdTime?: number
 
-  /** Unix timestamp in milliseconds of the last commit */
+  /**
+   * Unix timestamp in milliseconds of the last commit
+   *
+   * 最后一次提交的 Unix 时间戳，单位毫秒
+   */
   updatedTime?: number
 
-  /** Contributors of all commits */
+  /**
+   * Contributors of all commits
+   *
+   * 所有提交的贡献者
+   */
   contributors?: GitContributorInfo[]
 
-  /** Changelog of a page */
+  /**
+   * Changelog of a page
+   *
+   * 页面的变更日志
+   */
   changelog?: GitChangelogInfo[]
 }
 
@@ -220,30 +260,65 @@ export interface GitData {
  * Git 多语言数据
  */
 export interface GitLocaleData {
-  /** Contributors title */
+  /**
+   * Contributors title
+   *
+   * 贡献者标题
+   */
   contributors: string
 
-  /** Changelog title */
+  /**
+   * Changelog title
+   *
+   * 变更日志标题
+   */
   changelog: string
 
-  /** Word to represent a commit "on" a time */
+  /**
+   * Word to represent a commit "on" a time
+   *
+   * 用于表示提交时间“在”某时的词语
+   */
   timeOn: string
 
-  /** Changelog button */
+  /**
+   * Changelog button
+   *
+   * 查看变更日志按钮的文字
+   */
   viewChangelog: string
 
-  /** Latest updated */
+  /**
+   * Latest updated
+   *
+   * 最近更新的文字
+   */
   latestUpdateAt: string
 }
 
 /**
  * Git URL pattern
  *
- * Git URL 模式
+ * Git 访问地址模式
  */
 export interface GitUrlPattern {
+  /**
+   * Issue url pattern
+   *
+   * Issue 访问地址模式
+   */
   issue?: string
+  /**
+   * Tag url pattern
+   *
+   * Tag 访问地址模式
+   */
   tag?: string
+  /**
+   * Commit url pattern
+   *
+   * 提交记录访问地址模式
+   */
   commit?: string
 }
 
@@ -253,7 +328,22 @@ export interface GitUrlPattern {
  * Git 注入选项
  */
 export interface GitInjectOptions {
+  /**
+   * Git provider
+   *
+   * Git 提供商
+   */
   provider?: KnownGitProvider | null
+  /**
+   * The url of the git repository
+   *
+   * Git 仓库的访问地址
+   */
   repo?: string
+  /**
+   * Git url patterns
+   *
+   * Git 访问地址模式
+   */
   pattern?: GitUrlPattern
 }

@@ -21,7 +21,10 @@ import {
 } from 'vue'
 import { useRoutePath, useRouter } from 'vuepress/client'
 
-import type { NoticePluginLocaleData } from '../../shared/index.js'
+import type {
+  NoticeAttrOptions,
+  NoticePluginLocaleData,
+} from '../../shared/index.js'
 import { useNoticeOptions } from '../composables/index.js'
 import { CloseIcon } from './CloseIcon.js'
 
@@ -87,11 +90,33 @@ export const Notice = defineComponent({
     const wrapperEl = ref<HTMLElement | null>(null)
     let lastFocused: HTMLElement | null = null
 
+    // The options are stable between route changes, so each regexp is
+    // compiled once per option instead of once per route.
+    const regexpCache = new WeakMap<NoticeAttrOptions, RegExp>()
+
+    const isNoticeMatched = (
+      item: NoticeAttrOptions,
+      pathname: string,
+    ): boolean => {
+      if (!('match' in item)) return startsWith(pathname, item.path)
+
+      let regexp = regexpCache.get(item)
+
+      if (!regexp) {
+        regexp = new RegExp(item.match, item.matchFlags)
+        regexpCache.set(item, regexp)
+      }
+
+      // `test` advances the index of a global or sticky regexp, while a
+      // freshly created one always starts from the beginning.
+      regexp.lastIndex = 0
+
+      return regexp.test(pathname)
+    }
+
     const matchedConfig = computed(() => {
       const option = noticeOptions.value.find((item) =>
-        'match' in item
-          ? new RegExp(item.match, item.matchFlags).test(routePath.value)
-          : startsWith(routePath.value, item.path),
+        isNoticeMatched(item, routePath.value),
       )
 
       if (!option) return null

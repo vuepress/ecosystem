@@ -110,4 +110,55 @@ describe('nprogress', () => {
       cleanup(nprogress)
     }
   })
+
+  it('should keep a single trickle loop when it is started again', async () => {
+    vi.useFakeTimers()
+
+    const nprogress = await importNprogress()
+    const trickleSpy = vi.spyOn(nprogress, 'trickle')
+
+    try {
+      nprogress.start()
+
+      // a second navigation starts before the first trickle of the first loop
+      await vi.advanceTimersByTimeAsync(400)
+      nprogress.start()
+
+      // 1500ms after the restart only the loop of the restart may have
+      // trickled once (at 800ms); the stale loop would have trickled at 400ms
+      // and 1200ms as well
+      await vi.advanceTimersByTimeAsync(1500)
+
+      expect(trickleSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      trickleSpy.mockRestore()
+      cleanup(nprogress)
+      vi.useRealTimers()
+    }
+  })
+
+  it('should not keep the trickle loop of a finished progress', async () => {
+    vi.useFakeTimers()
+
+    const nprogress = await importNprogress()
+    const trickleSpy = vi.spyOn(nprogress, 'trickle')
+
+    try {
+      nprogress.start()
+      nprogress.done(true)
+
+      // the bar of the finished progress is fading out
+      await vi.advanceTimersByTimeAsync(400)
+
+      // a new navigation starts while the finished progress is still fading out
+      nprogress.start()
+      await vi.advanceTimersByTimeAsync(1500)
+
+      expect(trickleSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      trickleSpy.mockRestore()
+      cleanup(nprogress)
+      vi.useRealTimers()
+    }
+  })
 })

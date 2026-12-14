@@ -29,27 +29,27 @@ export const prepareConfigFile = (
   return app.writeTemp(
     `icon/config.js`,
     `\
-import { hasGlobalComponent } from "${resolveModule(
-      '@vuepress/helper/client',
-    )}";
+import { hasGlobalComponent } from ${JSON.stringify(
+      resolveModule('@vuepress/helper/client'),
+    )};
 ${
   linksInfo.some(({ type }) => type === 'script')
     ? `\
-import { useScriptTag } from "${resolveModule('@vueuse/core')}";
+import { useScriptTag } from ${JSON.stringify(resolveModule('@vueuse/core'))};
 `
     : ''
 }\
 ${
   linksInfo.some(({ type }) => type === 'style')
     ? `\
-import { useStyleTag } from "${resolveModule('@vueuse/core')}";
+import { useStyleTag } from ${JSON.stringify(resolveModule('@vueuse/core'))};
 `
     : ''
 }\
 ${offlineType === 'fontawesome' ? `import { setupFontAwesome } from "@temp/icon/fontawesome.js";\n` : ''}\
 ${offlineType === 'iconify' ? `import { setupIconify } from "@temp/icon/iconify.js";\n` : ''}\
 import { h } from "vue";
-import { VPIcon } from "${CLIENT_FOLDER}index.js"
+import { VPIcon } from ${JSON.stringify(`${CLIENT_FOLDER}index.js`)}
 
 export default {
   enhance: ({ app }) => {
@@ -70,13 +70,13 @@ ${
 ${
   component
     ? `\
-    if(!hasGlobalComponent("${component}", app)) {
+    if (!hasGlobalComponent(${JSON.stringify(component)}, app)) {
       app.component(
-        "${component}",
+        ${JSON.stringify(component)},
         (props) =>
           h(VPIcon, {
-            type: "${iconType}",
-            prefix: "${iconPrefix}",
+            type: ${JSON.stringify(iconType)},
+            prefix: ${JSON.stringify(iconPrefix)},
             ...props,
           })
       )

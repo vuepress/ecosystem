@@ -15,6 +15,11 @@ declare const __GIT_CONTRIBUTORS__: boolean
  *
  * 贡献者组合式函数
  *
+ * @example
+ *   import { useContributors } from '@vuepress/plugin-git/client'
+ *
+ *   const contributors = useContributors()
+ *
  * @param enabled - Whether to enable contributors / 是否启用贡献者
  * @returns The contributors information / 贡献者信息
  */

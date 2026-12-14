@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { ReadingTimePluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-reading-time` */
+/**
+ * Default locale info for `@vuepress/plugin-reading-time`
+ *
+ * `@vuepress/plugin-reading-time` 的默认多语言配置
+ */
 export const readingTimeLocaleInfo: DefaultLocaleInfo<ReadingTimePluginLocaleData> =
   [
     [
@@ -54,9 +58,9 @@ export const readingTimeLocaleInfo: DefaultLocaleInfo<ReadingTimePluginLocaleDat
       },
     ],
     [
-      ['uk'],
+      ['uk', 'uk-UA'],
       {
-        word: 'Про $word слова',
+        word: 'Приблизно $word слів',
         subMinute: 'Менше 1 хвилини',
         time: 'Приблизно $time хв',
       },

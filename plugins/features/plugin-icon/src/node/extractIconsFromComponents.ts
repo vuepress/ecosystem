@@ -36,6 +36,27 @@ export const parseComponentField = (field: string): ComponentField | null => {
 }
 
 /**
+ * Parse the component fields
+ *
+ * 解析组件属性
+ *
+ * An invalid field is skipped silently, so that a typo in the option does not
+ * break the scan.
+ *
+ * 无效的字段会被静默跳过，因此选项中的笔误不会中断扫描。
+ *
+ * @param fields - Component fields, e.g. `['VPCustom.icon']` / 组件属性，例如
+ *   `['VPCustom.icon']`
+ * @returns Parsed component fields / 解析出的组件属性
+ */
+export const parseComponentFields = (
+  fields: readonly string[],
+): ComponentField[] =>
+  fields
+    .map((field) => parseComponentField(field))
+    .filter((field): field is ComponentField => field != null)
+
+/**
  * Decode the HTML entities of an attribute value
  *
  * 解码属性值中的 HTML 实体

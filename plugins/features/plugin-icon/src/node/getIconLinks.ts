@@ -27,7 +27,7 @@ const getFontAwesomeLink = (link: string): LinkInfo => ({
   type: 'script',
   content: `\
 useScriptTag(
-  \`${link}\`,
+  ${JSON.stringify(link)},
   () => {},
   { attrs: { "data-auto-replace-svg": "nest" } }
 );
@@ -53,7 +53,7 @@ const getIconLink = (asset?: string): LinkInfo[] => {
         {
           type: 'script',
           content: `\
-useScriptTag(\`https://cdn.jsdelivr.net/npm/iconify-icon@2\`);\
+useScriptTag(${JSON.stringify('https://cdn.jsdelivr.net/npm/iconify-icon@2')});\
 `,
         },
       ]
@@ -66,14 +66,14 @@ useScriptTag(\`https://cdn.jsdelivr.net/npm/iconify-icon@2\`);\
         : `//${asset}`
 
     if (endsWith(actualLink, '.css')) {
+      // the URL is embedded in a CSS string, where the JSON escaped form of a
+      // string is valid as well, so the generated CSS cannot break out
+      const css = `\n@import url(${JSON.stringify(actualLink)});\n`
+
       return [
         {
           type: 'style',
-          content: `\
-useStyleTag(\`\\
-@import url("${actualLink}");
-\`);\
-`,
+          content: `useStyleTag(${JSON.stringify(css)});`,
         },
       ]
     }
@@ -84,9 +84,7 @@ useStyleTag(\`\\
       return [
         {
           type: 'script',
-          content: `\
-          useScriptTag(\`${actualLink}\`);\
-          `,
+          content: `useScriptTag(${JSON.stringify(actualLink)});`,
         },
       ]
     }

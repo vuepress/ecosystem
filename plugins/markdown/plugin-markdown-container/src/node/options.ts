@@ -46,6 +46,7 @@ export interface MarkdownItContainerOptions {
  * @param options - Options object / 配置对象
  * @param env - Markdown environment / Markdown 环境
  * @param self - Renderer instance / 渲染器实例
+ * @returns Rendered HTML string / 渲染后的 HTML 字符串
  */
 export type MarkdownItContainerRenderFunction = (
   tokens: Token[],
@@ -61,6 +62,7 @@ export type MarkdownItContainerRenderFunction = (
  * 渲染容器部分的函数
  *
  * @param info - Container info string / 容器信息字符串
+ * @returns Rendered HTML string / 渲染后的 HTML 字符串
  */
 export type RenderPlaceFunction = (info: string) => string
 

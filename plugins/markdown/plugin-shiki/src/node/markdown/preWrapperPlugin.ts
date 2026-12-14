@@ -135,6 +135,12 @@ export interface MarkdownItPreWrapperOptions {
    * you understand what's it for
    *
    * - Required for line numbers, title display and code block collapsing
+   *
+   * 是否使用额外的 `<div>` 包装 `<pre>` 标签。除非你了解它的用途，否则不要禁用它
+   *
+   * - 行号、标题显示和代码块折叠需要它
+   *
+   * @default true
    */
   preWrapper?: boolean
 }

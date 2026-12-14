@@ -53,6 +53,13 @@ const useSharedIsDesktop = createSharedComposable(() =>
  *
  * 状态包括页面是否为主页、页面的侧边栏条目与分组、是否有侧边栏、侧边栏是否启用、是否有侧边区域、侧边区域是否在左侧、页面的大纲标题，以及页面是否有本地导航。
  *
+ * @example
+ *   import { useLayout } from '@vuepress/theme-default/client'
+ *
+ *   const layout = useLayout()
+ *
+ *   console.log(layout.hasSidebar.value)
+ *
  * @returns The layout state of the current page / 当前页面的布局状态
  */
 export const useLayout = (): ThemeLayout => {

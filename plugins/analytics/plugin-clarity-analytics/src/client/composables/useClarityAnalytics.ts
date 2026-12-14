@@ -12,7 +12,10 @@ import './declare.js'
  *
  * 注入 Clarity 追踪脚本并配置追踪行为。 全局 `clarity` 函数可用于自定义事件追踪。
  *
- * @param options - Clarity Analytics options
+ * @example
+ *   useClarityAnalytics({ id: 'your-clarity-project-id' })
+ *
+ * @param options - Clarity Analytics options / Clarity Analytics 配置项
  * @see https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-api
  */
 export const useClarityAnalytics = ({

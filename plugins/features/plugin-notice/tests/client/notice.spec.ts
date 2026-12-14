@@ -153,6 +153,36 @@ describe('notice component', () => {
     expect(wrapper.find('.vp-notice-wrapper').exists()).toBe(false)
   })
 
+  it('should match a stateful regexp on every route change', async () => {
+    await setup()
+
+    mountedWrapper?.unmount()
+    resetStorage()
+
+    state.value = getNoticeOptions([
+      { match: /^\/guide\//gu, title: 'Notice Title', content: 'Content' },
+    ])
+
+    const client = await createTestClient({
+      rootComponent: Notice,
+      route: '/guide/',
+      routes: {
+        '/guide/intro/': { pageData: { path: '/guide/intro/' } },
+      },
+    })
+
+    mountedWrapper = await client.mount()
+
+    expect(mountedWrapper.find('.vp-notice-wrapper').exists()).toBe(true)
+
+    // The index of a global regexp advances after a successful match, so the
+    // notice must still be matched after a route change.
+    await client.router.push('/guide/intro/')
+    await flushPromises()
+
+    expect(mountedWrapper.find('.vp-notice-wrapper').exists()).toBe(true)
+  })
+
   it('should close the notice and remember it in the session storage', async () => {
     const wrapper = await mountNotice([
       { path: '/', title: 'Notice Title', content: 'Notice Content' },

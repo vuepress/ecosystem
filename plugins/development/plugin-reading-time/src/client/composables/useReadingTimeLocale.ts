@@ -23,7 +23,8 @@ const readingTimeLocales =
  *
  * 获取阅读时间多语言配置
  *
- * @returns Reading time locale config or null if plugin is disabled
+ * @returns Reading time locale config or null if plugin is disabled /
+ *   阅读时间多语言配置，插件被禁用时为 null
  */
 export const useReadingTimeLocaleConfig =
   (): ComputedRef<ReadingTimePluginLocaleData | null> =>
@@ -61,7 +62,7 @@ export interface ReadingTimeLocale {
  *   const readingTimeLocale = useReadingTimeLocale()
  *   // { time: "1 minute", words: "100 words" }
  *
- * @returns Reading time locale data
+ * @returns Reading time locale data / 阅读时间本地化数据
  */
 export const useReadingTimeLocale = (): ComputedRef<ReadingTimeLocale> => {
   if (readingTimeLocales == null) return computed(() => DEFAULT_LOCALE)

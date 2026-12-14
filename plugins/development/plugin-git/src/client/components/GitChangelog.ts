@@ -29,14 +29,29 @@ import '../styles/changelog.scss'
 const resolveLinkAttrs = (url?: string): Record<string, string> =>
   url ? { href: url, target: '_blank', rel: 'noreferrer' } : {}
 
+/**
+ * Changelog component
+ *
+ * 变更日志组件
+ */
 export const GitChangelog = defineComponent({
   name: 'GitChangelog',
 
   props: {
-    /** Title of changelog */
+    /**
+     * Title of changelog
+     *
+     * 变更日志的标题
+     */
     title: String,
 
-    /** Header level of changelog */
+    /**
+     * Header level of changelog
+     *
+     * 变更日志的标题级别
+     *
+     * @default 2
+     */
     headerLevel: {
       type: Number,
       default: 2,
@@ -64,7 +79,11 @@ export const GitChangelog = defineComponent({
         [
           h('span', { class: 'vp-latest-updated' }, [
             h('span', { class: 'vp-changelog-icon' }),
-            h('span', { 'data-allow-mismatch': '' }, lastUpdated.value!.text),
+            h(
+              'span',
+              { 'data-allow-mismatch': '' },
+              lastUpdated.value?.text ?? '',
+            ),
           ]),
           h('span', [
             h('span', { class: 'vp-changelog-menu-icon' }),
@@ -137,7 +156,13 @@ export const GitChangelog = defineComponent({
                 h('ul', { class: 'vp-changelog-list', id: listId }, [
                   changelog.value.map((item) =>
                     item.tag
-                      ? h(ReleaseTag, { item, key: item.tag })
+                      ? [
+                          h(ReleaseTag, {
+                            item,
+                            key: `${item.hash}-tag`,
+                          }),
+                          h(Commit, { item, key: item.hash }),
+                        ]
                       : h(Commit, { item, key: item.hash }),
                   ),
                 ]),

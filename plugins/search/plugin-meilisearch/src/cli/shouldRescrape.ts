@@ -10,7 +10,7 @@ import { getWorkspaceStatus } from './utils.js'
  * Returns true if workspace is clean and the most recent commit message
  * contains [full-scrape]
  *
- * @param cwd Current working directory
+ * @param cwd - Current working directory
  * @returns Whether a full rescrape should be performed
  */
 export const shouldRescrape = (cwd = process.cwd()): boolean => {

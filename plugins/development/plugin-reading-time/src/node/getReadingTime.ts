@@ -11,7 +11,7 @@ const HAN_KANA_REGEX =
 // Other scripts are counted by whitespace-separated words.
 // \p{Mark} keeps decomposed diacritics attached to their base letter.
 // . @ / : keep emails and URLs in one piece.
-const WORD_REGEX = /[\p{Letter}\p{Mark}\p{Nd}_\s.@/:]+/gu
+const WORD_REGEX = /[\p{Letter}\p{Mark}\p{Nd}_.@/:]+/gu
 
 const HAN_REGEX = /\p{Script=Han}/gu
 const KANA_REGEX = /[\p{Script=Hiragana}\p{Script=Katakana}\u30FC]/gu
@@ -70,8 +70,8 @@ const getComplexWordNumber = (content: string): number => {
  *   getWordNumber('日本語のテスト') // 7
  *   getWordNumber('안녕하세요 세계') // 2
  *
- * @param content - Content to count words
- * @returns Word count
+ * @param content - Content to count words / 用于统计字数的内容
+ * @returns Word count / 字数
  */
 export const getWordNumber = (content: string): number => {
   const wordContent = content
@@ -79,15 +79,8 @@ export const getWordNumber = (content: string): number => {
     .replaceAll(HAN_KANA_REGEX, ' ')
 
   return (
-    (getWords(wordContent)?.reduce(
-      (accumulator, word) =>
-        accumulator +
-        word
-          .trim()
-          .split(/\s+/u)
-          .filter((part) => WORD_CHARACTER_REGEX.test(part)).length,
-      0,
-    ) ?? 0) +
+    (getWords(wordContent)?.filter((part) => WORD_CHARACTER_REGEX.test(part))
+      .length ?? 0) +
     (content.match(HAN_REGEX)?.length ?? 0) +
     (content.match(KANA_REGEX)?.length ?? 0) +
     getComplexWordNumber(content)
@@ -104,18 +97,20 @@ export const getWordNumber = (content: string): number => {
  *   // { minutes: 0.01, words: 2 }
  *
  * @default wordsPerMinute 300
- * @param content - Content to calculate reading time
- * @param wordsPerMinute - Reading speed in words per minute
- * @returns Reading time information
+ * @param content - Content to calculate reading time / 用于计算阅读时间的内容
+ * @param wordsPerMinute - Reading speed in words per minute, defaults to `300`;
+ *   non-positive values fall back to `300` / 每分钟阅读的字数，默认为 `300`；非正值回退到 `300`
+ * @returns Reading time information / 阅读时间信息
  */
 export const getReadingTime = (
   content: string,
   wordsPerMinute = 300,
 ): ReadingTime => {
   const words = getWordNumber(content || '')
+  const speed = wordsPerMinute > 0 ? wordsPerMinute : 300
 
   return {
-    minutes: Math.round((words / wordsPerMinute) * 100) / 100,
+    minutes: Math.round((words / speed) * 100) / 100,
     words,
   }
 }

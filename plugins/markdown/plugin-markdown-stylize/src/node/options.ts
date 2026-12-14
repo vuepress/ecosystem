@@ -11,6 +11,11 @@ export type * from '@mdit/plugin-stylize'
  */
 export type MarkdownStylizeWindowStyle = 'mac' | 'windows'
 
+/**
+ * Options of the markdown stylize plugin
+ *
+ * Markdown 样式化插件的选项
+ */
 export interface MarkdownStylizePluginOptions {
   /**
    * Whether to enable align support

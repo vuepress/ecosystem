@@ -157,6 +157,11 @@ const handleNodes = (
   return result
 }
 
+/**
+ * Options for `getText`
+ *
+ * `getText` 的选项
+ */
 export interface PageTextOptions {
   /**
    * Whether convert text to single line content
@@ -204,6 +209,9 @@ const resolveText = (text: string, singleLine?: boolean): string =>
  * Get plain text from html content
  *
  * 从 HTML 内容中获取纯文本
+ *
+ * @example
+ *   const text = getText('<p>Hello VuePress</p>')
  *
  * @param html - HTML content / HTML 内容
  * @param options - Options for getting text / 获取文本的选项
@@ -255,6 +263,9 @@ export const getText = (
  * Get plain text of page content
  *
  * 获取页面内容的纯文本
+ *
+ * @example
+ *   const text = getPageText(page, { singleLine: true })
  *
  * @param page - VuePress Page / VuePress 页面
  * @param options - Options for getting text / 获取文本的选项

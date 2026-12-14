@@ -13,7 +13,10 @@ import './declare.js'
  *
  * 注入百度统计脚本并自动追踪页面浏览。 全局 `_hmt` 数组可用于自定义事件追踪。
  *
- * @param id - Baidu Analytics tracking ID
+ * @example
+ *   useBaiduAnalytics('your-baidu-analytics-id')
+ *
+ * @param id - Baidu Analytics tracking ID / 百度统计的追踪 ID
  * @see https://tongji.baidu.com/
  * @see https://tongji.baidu.com/holmes/Analytics/%E6%8A%80%E6%9C%AF%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97/JS%20API/JS%20API%20%E6%A6%82%E8%BF%B0
  */

@@ -74,6 +74,11 @@ export const isFixedAppearance = (
  *
  * 选项可以是 getter，从而让根主题配置中站点级的 `appearance` 作用于初始值。
  *
+ * @example
+ *   import { createDarkModeRef } from '@vuepress/theme-default/client'
+ *
+ *   const isDarkMode = createDarkModeRef('dark')
+ *
  * @param appearance - Appearance option, or a getter of it / 外观配置或其 getter
  * @returns The writable dark mode ref / 可写暗色模式引用
  */
@@ -127,6 +132,11 @@ export const createDarkModeRef = (
  * Inject the dark mode ref of the theme
  *
  * 注入主题的暗色模式引用
+ *
+ * @example
+ *   import { useDarkMode } from '@vuepress/theme-default/client'
+ *
+ *   const isDarkMode = useDarkMode()
  *
  * @returns Writable dark mode ref / 可写暗色模式引用
  */

@@ -1,4 +1,4 @@
-import { Message, useLocale } from '@vuepress/helper/client'
+import { Message, escapeHtmlText, useLocale } from '@vuepress/helper/client'
 import {
   useClipboard,
   useEventListener,
@@ -70,6 +70,8 @@ export const useCopyCode = ({
   const options = useCopyCodeOptions(baseOptions)
   const enabled = computed(() => !isMobile.value || options.value.showInMobile)
 
+  // The locale follows the route locale, and navigating to another locale
+  // replaces the page content, so a new page always gets its own buttons.
   const locale = useLocale(locales)
 
   const insertCopyButton = (codeBlockElement: HTMLElement): void => {
@@ -147,9 +149,16 @@ export const useCopyCode = ({
   useEventListener(
     'click',
     (event) => {
-      const el = event.target as HTMLElement
+      const { target } = event
 
-      if (!enabled.value || !el.matches('button.vp-copy-code-button')) return
+      if (
+        !enabled.value ||
+        !(target instanceof HTMLElement) ||
+        !target.matches('button.vp-copy-code-button')
+      )
+        return
+
+      const el = target
 
       const codeContainer = el.parentElement as HTMLDivElement | null
       const codeBlock = el.nextElementSibling as HTMLElement | null
@@ -174,11 +183,17 @@ export const useCopyCode = ({
   useEventListener(
     'dblclick',
     (event) => {
-      const el = event.target as HTMLElement
+      const { target } = event
       const { duration, inlineSelector } = options.value
 
-      if (!enabled.value || !inlineSelector || !el.matches(inlineSelector))
+      if (!enabled.value || !inlineSelector || !(target instanceof Element))
         return
+
+      // The double click may land on an element inside the inline code, such as
+      // a syntax highlighting token, so the closest inline code is copied.
+      const el = target.closest<HTMLElement>(inlineSelector)
+
+      if (!el) return
 
       const selection = window.getSelection()
 
@@ -193,7 +208,7 @@ export const useCopyCode = ({
       // `duration: 0` disables the hint, which applies to inline code too
       if (duration > 0) {
         ;(message ??= new Message()).pop(
-          `${CHECK_ICON}<span>${locale.value.copied} </span>`,
+          `${CHECK_ICON}<span>${escapeHtmlText(locale.value.copied)} </span>`,
           duration,
         )
       }

@@ -10,7 +10,7 @@ interface PhotoSwipeInstance {
   options: Record<string, unknown>
   close: () => void
   destroy: () => void
-  emit: (event: string) => void
+  emit: (event: string, payload?: unknown) => void
   isDestroying: boolean
   refreshSlideContent: (index: number) => void
 }
@@ -28,11 +28,11 @@ vi.mock(import('photoswipe'), () => {
     })
     getNumItems = vi.fn<() => number>(() => 0)
     goTo = vi.fn<(index: number) => void>()
-    handlers = new Map<string, (() => void)[]>()
+    handlers = new Map<string, ((payload?: unknown) => void)[]>()
     init = vi.fn<() => void>()
     isDestroying = false
     isOpened = false
-    on = vi.fn<(event: string, handler: () => void) => void>(
+    on = vi.fn<(event: string, handler: (payload?: unknown) => void) => void>(
       (event, handler) => {
         this.handlers.set(event, [...(this.handlers.get(event) ?? []), handler])
       },
@@ -44,10 +44,10 @@ vi.mock(import('photoswipe'), () => {
       mocks.instances.push(this)
     }
 
-    emit(event: string): void {
+    emit(event: string, payload?: unknown): void {
       if (event === 'openingAnimationEnd') this.isOpened = true
 
-      for (const handler of this.handlers.get(event) ?? []) handler()
+      for (const handler of this.handlers.get(event) ?? []) handler(payload)
     }
   }
 
@@ -139,11 +139,69 @@ describe('create photo swipe', () => {
       expect(dataSource[0].html).toBe(
         '<div class="vp-photo-swipe-error"><div class="pswp__error-msg">The image is broken</div></div>',
       )
+      // the second image is only resolved when PhotoSwipe asks for it
+      expect(dataSource[1]).toStrictEqual({
+        html: LOADING_ICON,
+        msrc: 'https://example.com/b.png',
+      })
+
+      instance.emit('gettingData', { index: 1 })
+
+      await flushPromises()
+
       expect(dataSource[1].src).toBe('https://example.com/b.png')
       expect(instance.refreshSlideContent).toHaveBeenCalledWith(0)
       expect(instance.refreshSlideContent).toHaveBeenCalledWith(1)
     } finally {
       warn.mockRestore()
+    }
+  })
+
+  it('should only resolve the opened image until another one is requested', async () => {
+    mocks.instances.length = 0
+
+    const resolvers: (() => void)[] = []
+    const decode = vi
+      .spyOn(HTMLImageElement.prototype, 'decode')
+      .mockImplementation(() => {
+        const promise = new Promise<void>((resolve) => {
+          resolvers.push(resolve)
+        })
+
+        return promise
+      })
+
+    try {
+      const instance = await openPhotoSwipe([
+        'https://example.com/a.png',
+        'https://example.com/b.png',
+      ])
+      const dataSource = instance.options.dataSource as {
+        html?: string
+        src?: string
+      }[]
+
+      // only the opened image is being resolved
+      expect(decode).toHaveBeenCalledTimes(1)
+      expect(resolvers).toHaveLength(1)
+
+      // PhotoSwipe asks for the data of a slide when it is created
+      instance.emit('gettingData', { index: 1 })
+
+      expect(decode).toHaveBeenCalledTimes(2)
+
+      for (const resolve of resolvers) resolve()
+
+      await flushPromises()
+
+      expect(dataSource[0]).toMatchObject({
+        src: 'https://example.com/a.png',
+      })
+      expect(dataSource[1]).toMatchObject({
+        src: 'https://example.com/b.png',
+      })
+    } finally {
+      decode.mockRestore()
     }
   })
 

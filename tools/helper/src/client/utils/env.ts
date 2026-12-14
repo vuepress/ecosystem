@@ -20,6 +20,9 @@ const getUA = (): string => navigator.userAgent
  *
  * 检查用户设备是否为 iPhone 或 iPod。
  *
+ * @example
+ *   const isPhone = isiPhone()
+ *
  * @returns Whether it's iPhone or iPod / 是否为 iPhone 或 iPod
  */
 export const isiPhone = (): boolean => /\biPhone\b/iu.test(getPlatform())
@@ -28,6 +31,9 @@ export const isiPhone = (): boolean => /\biPhone\b/iu.test(getPlatform())
  * Check if the user device is Windows.
  *
  * 检查用户设备是否为 Windows。
+ *
+ * @example
+ *   const isWin = isWindows()
  *
  * @returns Whether it's Windows / 是否为 Windows
  */
@@ -39,6 +45,9 @@ export const isWindows = (): boolean =>
  *
  * 检查用户设备是否为 iPad。
  *
+ * @example
+ *   const isPad = isiPad()
+ *
  * @returns Whether it's iPad / 是否为 iPad
  */
 export const isiPad = (): boolean => /\biPad\b/iu.test(getPlatform())
@@ -46,6 +55,9 @@ export const isiPad = (): boolean => /\biPad\b/iu.test(getPlatform())
  * Check if the user device is iOS (iPhone, iPad, or iPod).
  *
  * 检查用户设备是否为 iOS (iPhone, iPad, iPod)。
+ *
+ * @example
+ *   const isAppleMobile = isIOS()
  *
  * @returns Whether it's iOS / 是否为 iOS
  */
@@ -57,6 +69,9 @@ export const isIOS = (): boolean =>
  * Check if the user device is macOS.
  *
  * 检查用户设备是否为 macOS。
+ *
+ * @example
+ *   const isMac = isMacOS()
  *
  * @returns Whether it's macOS / 是否为 macOS
  */
@@ -73,6 +88,9 @@ export const isMacOS = (): boolean => {
  * Check if the user device is a mobile device.
  *
  * 检查用户设备是否为移动设备。
+ *
+ * @example
+ *   const isPhone = isMobile()
  *
  * @returns Whether it's a mobile device / 是否为移动设备
  */
@@ -92,6 +110,9 @@ export const isMobile = (): boolean => {
  * Check if the user device is Safari.
  *
  * 检查用户设备是否为 Safari。
+ *
+ * @example
+ *   const isSafariBrowser = isSafari()
  *
  * @returns Whether it's Safari / 是否为 Safari
  */

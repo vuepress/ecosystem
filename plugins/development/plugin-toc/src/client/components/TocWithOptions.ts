@@ -1,9 +1,9 @@
 import type { GetHeadersOptions } from '@vuepress/helper/client'
-import type { PropType, VNode } from 'vue'
+import type { DefineComponent, PropType, VNode } from 'vue'
 import { computed, defineComponent, h } from 'vue'
 
 import type { TocRenderOptions } from '../../shared/index.js'
-import type { TocPropsHeaders } from './Toc.js'
+import type { TocProps, TocPropsHeaders } from './Toc.js'
 import { Toc } from './Toc.js'
 
 declare const __TOC_HEADERS_OPTIONS__: GetHeadersOptions
@@ -19,31 +19,32 @@ declare const __TOC_RENDER_OPTIONS__: TocRenderOptions
  *
  * 它显式声明 props，使模板中的 kebab-case 属性解析为相同的选项，并且仅在选项变化时合并选项。
  */
-export const TocWithOptions = defineComponent({
-  name: 'TocWithOptions',
+export const TocWithOptions: DefineComponent<Partial<TocProps>> =
+  defineComponent({
+    name: 'TocWithOptions',
 
-  props: {
-    headers: Array as PropType<TocPropsHeaders>,
-    headersOptions: Object as PropType<GetHeadersOptions>,
-    renderOptions: Object as PropType<TocRenderOptions>,
-  },
+    props: {
+      headers: Array as PropType<TocPropsHeaders>,
+      headersOptions: Object as PropType<GetHeadersOptions>,
+      renderOptions: Object as PropType<TocRenderOptions>,
+    },
 
-  setup(props) {
-    const headersOptions = computed<GetHeadersOptions>(() => ({
-      ...__TOC_HEADERS_OPTIONS__,
-      ...props.headersOptions,
-    }))
+    setup(props) {
+      const headersOptions = computed<GetHeadersOptions>(() => ({
+        ...__TOC_HEADERS_OPTIONS__,
+        ...props.headersOptions,
+      }))
 
-    const renderOptions = computed<TocRenderOptions>(() => ({
-      ...__TOC_RENDER_OPTIONS__,
-      ...props.renderOptions,
-    }))
+      const renderOptions = computed<TocRenderOptions>(() => ({
+        ...__TOC_RENDER_OPTIONS__,
+        ...props.renderOptions,
+      }))
 
-    return (): VNode =>
-      h(Toc, {
-        headers: props.headers,
-        headersOptions: headersOptions.value,
-        renderOptions: renderOptions.value,
-      })
-  },
-})
+      return (): VNode =>
+        h(Toc, {
+          headers: props.headers,
+          headersOptions: headersOptions.value,
+          renderOptions: renderOptions.value,
+        })
+    },
+  })

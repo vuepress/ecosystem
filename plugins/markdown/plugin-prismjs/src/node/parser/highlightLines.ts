@@ -1,5 +1,10 @@
 import type { CodeParser } from './getCodeParser.js'
 
+/**
+ * A range of highlighted lines, both ends included
+ *
+ * 高亮行范围，包含首尾行
+ */
 export type HighlightLinesRange = [start: number, end: number]
 
 /**

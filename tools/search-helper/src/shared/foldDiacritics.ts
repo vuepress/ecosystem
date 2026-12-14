@@ -62,8 +62,8 @@ const foldedChars = new Map<string, string>()
  * 只有预组合字符（即分解为单个字符加若干组合标记的字符），以及书写时常省略笔画的字母会被折叠，分解为多个字符的字符（如
  * `ﬁ`）保持不变，因此折叠永远不会改变文本长度。
  *
- * @param char - Character to fold 需要折叠的字符
- * @returns Folded character 折叠后的字符
+ * @param char - Character to fold / 需要折叠的字符
+ * @returns Folded character / 折叠后的字符
  */
 const foldChar = (char: string): string => {
   const cached = foldedChars.get(char)
@@ -93,8 +93,8 @@ const foldChar = (char: string): string => {
  *
  * 文本长度会被保留，因此折叠后文本的偏移量可直接用于原文本（用于高亮搜索结果）。
  *
- * @param text - Text to fold 需要折叠的文本
- * @returns Folded text 折叠后的文本
+ * @param text - Text to fold / 需要折叠的文本
+ * @returns Folded text / 折叠后的文本
  */
 export const foldDiacritics = (text: string): string =>
   text.replaceAll(NON_ASCII_REGEXP, foldChar)
