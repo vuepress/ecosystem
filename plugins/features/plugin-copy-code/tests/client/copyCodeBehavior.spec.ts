@@ -196,4 +196,92 @@ describe('copy code behavior', () => {
       cleanup()
     }
   })
+
+  it('copies the whole inline code when the double click lands on a nested element', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { inline: 'code.inline-code' },
+      '<p>Use <code class="inline-code"><span class="token">pnpm</span> install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('.token').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('copies inline code matched by the default selector', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      { inline: true },
+      '<div vp-content><p>Use <code><span class="token">pnpm</span> install</code></p></div>',
+    )
+
+    try {
+      await wrapper.find('.token').trigger('dblclick')
+      await flushPromises()
+
+      expect(copiedTexts).toStrictEqual(['pnpm install'])
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('ignores click events whose target is not an element', async () => {
+    copiedTexts.length = 0
+
+    const { cleanup } = await mountCopyCode(
+      { inline: 'code.inline-code' },
+      '<div class="language-ts"><pre><code>const a = 1</code></pre></div>',
+    )
+
+    try {
+      // `window` is not an element, so an unguarded handler throws a TypeError
+      expect(() => window.dispatchEvent(new Event('click'))).not.toThrow()
+      expect(() => window.dispatchEvent(new Event('dblclick'))).not.toThrow()
+
+      // the text node of a code element is not an element either
+      const textNode = document.querySelector('code')?.firstChild
+
+      expect(() =>
+        textNode?.dispatchEvent(new Event('dblclick', { bubbles: true })),
+      ).not.toThrow()
+      expect(copiedTexts).toStrictEqual([])
+    } finally {
+      cleanup()
+    }
+  })
+
+  it('escapes the locale text of the copied hint', async () => {
+    copiedTexts.length = 0
+
+    const { wrapper, cleanup } = await mountCopyCode(
+      {
+        inline: 'code.inline-code',
+        locales: {
+          '/': { copied: '<b>&</b>', copy: 'Copy code' },
+        },
+      },
+      '<p>Use <code class="inline-code">pnpm install</code> to install.</p>',
+    )
+
+    try {
+      await wrapper.find('code.inline-code').trigger('dblclick')
+      await flushPromises()
+
+      const container = document.querySelector('#vp-message-container')
+
+      // the locale text is shown literally instead of being parsed as HTML
+      expect(container?.innerHTML).not.toContain('<b>')
+      expect(container?.textContent).toContain('<b>&</b>')
+    } finally {
+      cleanup()
+    }
+  })
 })
