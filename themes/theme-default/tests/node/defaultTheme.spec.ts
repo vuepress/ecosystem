@@ -17,7 +17,8 @@ import {
   createTestPage,
 } from '@vuepress/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import type { ThemeObject } from 'vuepress/core'
+import type { PluginConfig, ThemeObject } from 'vuepress/core'
+import { isFunction } from 'vuepress/shared'
 
 import clientConfig from '../../src/client/config.js'
 import { getSidebar } from '../../src/client/utils/sidebar.js'
@@ -32,6 +33,34 @@ import type { ThemeOptions } from '../../src/node/defaultTheme.js'
 const createTheme = (
   options?: Parameters<typeof defaultTheme>[0],
 ): ThemeObject => defaultTheme(options)
+
+/**
+ * Resolve the names of the plugins wired by the theme
+ *
+ * A plugin factory may return a `PluginFunction`, so the entries have to be
+ * resolved with an app before their names can be read, like VuePress core
+ * does.
+ *
+ * 解析主题接入的插件名称
+ *
+ * 插件工厂可能返回 `PluginFunction`，因此需要先像 VuePress 核心那样用 app 解析条目，才能读取名称。
+ *
+ * @param plugins - Plugin config of the theme / 主题的插件配置
+ * @returns Names of the resolved plugins / 解析后的插件名称
+ */
+const resolvePluginNames = async (plugins: PluginConfig): Promise<string[]> => {
+  // a plugin factory may read the app (the git plugin reads the source
+  // directory), so the entries are resolved with a real test app
+  const app = await createTestApp()
+
+  try {
+    return plugins
+      .flat()
+      .map((plugin) => (isFunction(plugin) ? plugin(app) : plugin).name)
+  } finally {
+    app.cleanup()
+  }
+}
 
 const hasGit = (): boolean => {
   try {
@@ -58,31 +87,38 @@ const runGit = (cwd: string, args: string[]): void => {
 }
 
 describe(defaultTheme, () => {
-  it('should create the theme with expected metadata', () => {
+  it('should create the theme with expected metadata', async () => {
     const theme = createTheme()
 
     expect(theme.name).toBe('@vuepress/theme-default')
     expect(theme.templateBuild).toBeDefined()
     expect(existsSync(theme.templateBuild!)).toBe(true)
     expect(theme.userStyle).toBe('.vuepress/styles/index.css')
-    // some plugin factories do not set a name, so only the named ones are
-    // asserted here
+    // the names are asserted after resolving the plugin functions, so the
+    // order also covers the factories that return a function
     expect(theme.plugins).toHaveLength(14)
-    expect(
-      theme.plugins
-        ?.map((plugin) => (plugin as { name?: string } | undefined)?.name)
-        .filter(Boolean),
-    ).toStrictEqual([
+
+    const enabledNames = await resolvePluginNames(theme.plugins!)
+
+    expect(enabledNames).toStrictEqual([
       '@vuepress/plugin-theme-data',
+      '@vuepress/plugin-copy-code',
+      '@vuepress/plugin-git',
+      '@vuepress/plugin-shiki',
+      '@vuepress/plugin-markdown-ext',
+      '@vuepress/plugin-links-check',
       '@vuepress/plugin-markdown-raw',
+      '@vuepress/plugin-markdown-hint',
+      '@vuepress/plugin-markdown-tab',
       '@vuepress/plugin-active-header-links',
+      '@vuepress/plugin-back-to-top',
       '@vuepress/plugin-icon',
       '@vuepress/plugin-medium-zoom',
       '@vuepress/plugin-nprogress',
     ])
   })
 
-  it('should allow configuring or disabling the wired plugins', () => {
+  it('should allow configuring or disabling the wired plugins', async () => {
     const disabled = createTheme({
       themePlugins: {
         icon: false,
@@ -95,13 +131,20 @@ describe(defaultTheme, () => {
     })
 
     expect(disabled.plugins).toHaveLength(10)
-    expect(
-      disabled.plugins
-        ?.map((plugin) => (plugin as { name?: string } | undefined)?.name)
-        .filter(Boolean),
-    ).toStrictEqual([
+
+    const disabledNames = await resolvePluginNames(disabled.plugins!)
+
+    expect(disabledNames).toStrictEqual([
       '@vuepress/plugin-theme-data',
+      '@vuepress/plugin-copy-code',
+      '@vuepress/plugin-git',
+      '@vuepress/plugin-shiki',
+      '@vuepress/plugin-markdown-ext',
+      '@vuepress/plugin-links-check',
+      '@vuepress/plugin-markdown-hint',
+      '@vuepress/plugin-markdown-tab',
       '@vuepress/plugin-active-header-links',
+      '@vuepress/plugin-back-to-top',
     ])
 
     const configured = createTheme({
