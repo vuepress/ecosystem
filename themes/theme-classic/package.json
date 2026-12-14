@@ -79,8 +79,8 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@volar/typescript": "^2.4.31",
-    "@vue/language-core": "^3.3.14",
+    "@volar/typescript": "^2.4.33",
+    "@vue/language-core": "^3.4.1",
     "vue-sfc-transformer": "^0.3.6"
   },
   "peerDependencies": {

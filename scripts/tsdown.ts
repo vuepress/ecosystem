@@ -253,7 +253,6 @@ export const tsdownConfig = (
     inputOptions: {
       experimental: {
         lazyBarrel: true,
-        nativeMagicString: true,
       },
     },
     fixedExtension: false,

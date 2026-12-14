@@ -77,8 +77,8 @@ export interface LlmsPluginOptions {
    *
    * 页面 Markdown 转换函数
    *
-   * @param markdown Page original markdown content
-   * @param page Current llms page
+   * @param markdown - Page original markdown content
+   * @param page - Current llms page
    * @returns Transformed markdown
    */
   transformMarkdown?: (markdown: string, page: Page) => string
