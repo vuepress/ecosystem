@@ -52,11 +52,8 @@ export interface LoadingIconProps {
  *
  * 加载图标
  *
- * E.g.:
- *
- * ```html
- * <LoadingIcon :size="64" :stroke="6" :wrapper="false" />
- * ```
+ * @example
+ *   <LoadingIcon :size="64" :stroke="6" :wrapper="false" />
  *
  * @returns A loading icon component / 加载图标组件
  */

@@ -52,8 +52,8 @@ export interface BuildSearchResultsOptions {
    *
    * 通过索引 id 获取页面标题
    *
-   * @param pageId - Index id of the page 页面的索引 id
-   * @returns Title of the page 页面的标题
+   * @param pageId - Index id of the page / 页面的索引 id
+   * @returns Title of the page / 页面的标题
    */
   getPageTitle: (pageId: number) => string | undefined
   /**
@@ -155,8 +155,8 @@ const getMatchedContents = (
  *     getPageTitle: (pageId) => '',
  *   })
  *
- * @param options - Build options 构建选项
- * @returns Search results 搜索结果
+ * @param options - Build options / 构建选项
+ * @returns Search results / 搜索结果
  */
 export const buildSearchResults = ({
   hits,

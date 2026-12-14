@@ -158,6 +158,64 @@ describe('toc registered component', () => {
     }
   })
 
+  it('should switch between the given headers and the page headers', async () => {
+    const { cleanup, clientConfig } = await createRegisteredTocClient()
+
+    try {
+      const headersRef = ref<PageHeader[] | undefined>(headers)
+      const Probe = defineComponent({
+        name: 'TocProbe',
+        setup: () => (): VNode =>
+          h('div', [
+            h(Content),
+            h(resolveComponent('MyToc'), { headers: headersRef.value }),
+          ]),
+      })
+
+      const wrapper = await mountVuePress({
+        clientConfigs: [clientConfig],
+        content: defineComponent({
+          name: 'VuepressTestContentBody',
+          setup: () => (): VNode =>
+            h('div', { 'vp-content': '' }, [
+              h('h2', { id: 'second' }, 'Second level'),
+            ]),
+        }),
+        page: { path: '/guide/', title: 'Guide' },
+        attachTo: document.body,
+        rootComponent: Probe,
+      })
+
+      try {
+        await nextTick()
+
+        expect(wrapper.find('nav.vp-toc').text()).toContain('First')
+
+        // when the prop is removed, the headers of the current page are used
+        headersRef.value = undefined
+        await nextTick()
+
+        const pageToc = wrapper.find('nav.vp-toc')
+
+        expect(pageToc.text()).toContain('Second level')
+        expect(pageToc.text()).not.toContain('First')
+
+        // and the given headers are used again when the prop is passed back
+        headersRef.value = headers
+        await nextTick()
+
+        const customToc = wrapper.find('nav.vp-toc')
+
+        expect(customToc.text()).toContain('First')
+        expect(customToc.text()).not.toContain('Second level')
+      } finally {
+        wrapper.unmount()
+      }
+    } finally {
+      cleanup()
+    }
+  })
+
   it('should keep the merged options stable when the parent re-renders', async () => {
     const { cleanup, clientConfig } = await createRegisteredTocClient()
 

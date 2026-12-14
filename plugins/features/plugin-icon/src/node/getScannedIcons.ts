@@ -3,10 +3,10 @@ import type { App } from 'vuepress/core'
 
 import {
   extractIconsFromComponents,
-  parseComponentField,
+  parseComponentFields,
 } from './extractIconsFromComponents.js'
-import type { ComponentField } from './extractIconsFromComponents.js'
 import { extractIconsFromFields } from './extractIconsFromFields.js'
+import { getComponentFieldsTagNames } from './getComponentFieldsTagNames.js'
 import { getPageElements } from './getPageElements.js'
 import type { PageElements } from './getPageElements.js'
 import type { IconScan } from './options.js'
@@ -46,13 +46,12 @@ export const getScannedIcons = async (
   }
 
   if (components) {
-    const componentFields = components
-      .map((component) => parseComponentField(component))
-      .filter((field): field is ComponentField => field != null)
+    const componentFields = parseComponentFields(components)
+    const tags = getComponentFieldsTagNames(componentFields)
 
     icons.push(
       ...extractIconsFromComponents(
-        pages ?? app.pages.map(getPageElements),
+        pages ?? app.pages.map((page) => getPageElements(page, { tags })),
         componentFields,
       ),
     )

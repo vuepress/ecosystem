@@ -15,6 +15,11 @@ import {
 } from '../parser/index.js'
 import { resolveLanguage } from '../utils/index.js'
 
+/**
+ * Options for the prismjs markdown-it highlight plugin
+ *
+ * Prismjs markdown-it 高亮插件选项
+ */
 export interface MarkdownItPrismjsHighlightOptions {
   /**
    * Enable highlight lines or not

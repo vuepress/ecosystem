@@ -210,6 +210,12 @@ const mergeConfigRecursively = (
  *
  * 合并 Vite 配置
  *
+ * @example
+ *   mergeViteConfig(
+ *     { build: { minify: false } },
+ *     { build: { sourcemap: true } },
+ *   )
+ *
  * @param defaults - Default configuration / 默认配置
  * @param overrides - Override configuration / 覆盖配置
  * @param isRoot - Whether it's root level merge / 是否为根级别合并

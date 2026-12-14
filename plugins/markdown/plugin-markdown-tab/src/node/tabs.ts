@@ -7,6 +7,11 @@ import { stringifyVueProp as stringifyProp } from '@vuepress/helper'
  *
  * 用于选项卡的 Markdown-it 插件
  *
+ * @example
+ *   import { tabs } from '@vuepress/plugin-markdown-tab'
+ *
+ *   md.use(tabs)
+ *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  */
 export const tabs: PluginSimple = (md) => {

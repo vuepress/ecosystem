@@ -22,6 +22,16 @@ const DeviceTypeMap = {
  *
  * 添加监听器，通过设备类型检测屏幕
  *
+ * @example
+ *   import {
+ *     DeviceType,
+ *     useUpdateDeviceStatus,
+ *   } from '@vuepress/theme-classic/client'
+ *
+ *   useUpdateDeviceStatus(DeviceType.Mobile, (width) => {
+ *     console.log(width)
+ *   })
+ *
  * @param deviceType - Device type to detect / 要检测的设备类型
  * @param callback - Callback function to call when device status changes /
  *   设备状态改变时调用的回调函数

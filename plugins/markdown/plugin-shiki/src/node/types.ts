@@ -36,6 +36,8 @@ export interface ShikiSingleThemeOptions {
   /**
    * The single theme to use
    *
+   * 使用的单个主题
+   *
    * @default 'nord'
    * @see https://shiki.style/themes
    */
@@ -51,10 +53,22 @@ export interface ShikiDualThemeOptions {
   /**
    * The dark and light themes to use
    *
+   * 使用的暗色与亮色主题
+   *
    * @see https://shiki.style/themes
    */
   themes: {
+    /**
+     * Dark theme
+     *
+     * 暗色主题
+     */
     dark: ShikiTheme
+    /**
+     * Light theme
+     *
+     * 亮色主题
+     */
     light: ShikiTheme
   }
 }

@@ -1,4 +1,4 @@
-import { getFullLocaleConfig } from '@vuepress/helper'
+import { addViteSsrNoExternal, getFullLocaleConfig } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -38,6 +38,10 @@ export const backToTopPlugin =
         __BACK_TO_TOP_PROGRESS__: options.progress ?? true,
         __BACK_TO_TOP_THRESHOLD__: options.threshold ?? 100,
       }),
+
+      extendsBundlerOptions: (bundlerOptions: unknown) => {
+        addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+      },
 
       clientConfigFile: path.resolve(__dirname, '../client/config.js'),
     }

@@ -12,6 +12,14 @@
  * 通过比较 `href` 属性来查找条目，而不是将 href 拼接进 CSS 选择器，因此含有 CSS 特殊字符（引号、反斜杠等）的 href
  * 不会破坏查找。 href 需要包含站点 base，与站点部署在子目录时主题渲染出的锚点一致。
  *
+ * @example
+ *   import { getActiveSidebarItem } from '@vuepress/theme-classic/client'
+ *
+ *   const item = getActiveSidebarItem(
+ *     document.querySelector('.vp-sidebar')!,
+ *     '/guide/',
+ *   )
+ *
  * @param sidebar - The sidebar element to search in / 要搜索的侧边栏元素
  * @param href - The href of the sidebar item, including the site base / 侧边栏条目的
  *   href，包含站点 base

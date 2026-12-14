@@ -33,6 +33,11 @@ export interface ThemeLocale {
  *
  * VuePress 从站点 locales 推导路由语言，它同时也是主题语言数据合并的依据，因此主题直接复用。
  *
+ * @example
+ *   import { useThemeLocalePath } from '@vuepress/theme-default/client'
+ *
+ *   const localePath = useThemeLocalePath()
+ *
  * @returns Computed route locale path / 计算出的路由语言路径
  */
 export const useThemeLocalePath = (): ComputedRef<string> => useRouteLocale()
@@ -48,6 +53,11 @@ export const useThemeLocalePath = (): ComputedRef<string> => useRouteLocale()
  *
  * 原始主题数据保留了以路径为键的语言映射，而主题数据插件提供的合并后的主题 语言数据会丢掉 `locales` 字段。缺失的字段会回退到站点 locale
  * 数据。
+ *
+ * @example
+ *   import { useThemeLocales } from '@vuepress/theme-default/client'
+ *
+ *   const locales = useThemeLocales()
  *
  * @returns Computed locale map keyed by locale path / 以语言路径为键的计算语言映射
  */

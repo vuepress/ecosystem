@@ -24,6 +24,8 @@ export interface GeneratePageIndexOptions {
    * Custom field getters
    *
    * 自定义字段获取器
+   *
+   * @default [ ]
    */
   customFields?: SearchCustomField[]
 
@@ -36,7 +38,13 @@ export interface GeneratePageIndexOptions {
    */
   indexContent?: boolean
 
-  /** Tags whose content should be preserved 需要保留内容的标签 */
+  /**
+   * Tags whose content should be preserved
+   *
+   * 需要保留内容的标签
+   *
+   * @default [ ]
+   */
   preserveTags?: string[]
 }
 
@@ -119,6 +127,32 @@ const renderHeader = (node: Element): string => {
     .trim()
 }
 
+/**
+ * Generate the index items of a page
+ *
+ * The page itself is indexed with its title, every section with an id is
+ * indexed with its heading, and every custom field is indexed with its values.
+ * The page content is only indexed when `indexContent` is enabled or when the
+ * page has an excerpt marker, otherwise only the excerpt of the page is
+ * indexed.
+ *
+ * 生成页面的索引项
+ *
+ * 页面本身会以标题建立索引，每个带 id 的段落会以其标题建立索引，每个自定义字段会以其值建立索引。只有在启用 `indexContent`
+ * 或页面包含摘要标记时才会索引页面正文，否则只会索引页面的摘要。
+ *
+ * @example
+ *   import { generatePageIndex, PathStore } from '@vuepress/search-helper'
+ *
+ *   const store = new PathStore()
+ *   const indexItems = generatePageIndex(page, store, { indexContent: true })
+ *
+ * @param page - VuePress page to be indexed / 要建立索引的 VuePress 页面
+ * @param store - Path store, which assigns the id of the page / 路径存储，用于分配页面的 id
+ * @param options - Options for generating the index / 生成索引的选项
+ * @returns Index items of the page, empty when the page has neither content nor
+ *   custom fields / 页面的索引项，页面既无内容也无自定义字段时为空数组
+ */
 // oxlint-disable-next-line max-lines-per-function
 export const generatePageIndex = (
   page: Page<{ excerpt?: string }>,

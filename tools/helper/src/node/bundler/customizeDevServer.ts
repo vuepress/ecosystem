@@ -66,6 +66,12 @@ export interface DevServerOptions {
  *
  * 在运行 VuePress 开发服务器时处理特定路径
  *
+ * @example
+ *   customizeDevServer(bundlerOptions, app, {
+ *     path: '/api/hello',
+ *     response: async () => 'Hello VuePress',
+ *   })
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param options - Dev server options / 开发服务器选项

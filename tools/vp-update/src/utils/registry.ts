@@ -12,8 +12,8 @@ const registryCache = new Map<string, string>()
 /**
  * Get the cache key of a registry probe.
  *
- * @param packageManager Package manager
- * @param cwd Current working directory
+ * @param packageManager - Package manager
+ * @param cwd - Current working directory
  * @returns The cache key
  */
 const getCacheKey = (packageManager: PackageManager, cwd: string): string =>
@@ -27,10 +27,10 @@ const getCacheKey = (packageManager: PackageManager, cwd: string): string =>
  * line. On Windows the whole command is passed to a shell, as required by the
  * `.cmd` shims.
  *
- * @param packageManager Package manager
- * @param args Arguments of the command
- * @param cwd Current working directory
- * @param env Environment variables
+ * @param packageManager - Package manager
+ * @param args - Arguments of the command
+ * @param cwd - Current working directory
+ * @param env - Environment variables
  * @returns The result of the executed command
  */
 const runPackageManager = (
@@ -54,7 +54,7 @@ const runPackageManager = (
  * `stdout` is `undefined` when the binary does not exist or cannot be run, and
  * an empty output is not a registry, so both return an empty string.
  *
- * @param result Result of the executed command
+ * @param result - Result of the executed command
  * @returns The normalized registry
  */
 const readRegistry = (result: ReturnType<typeof spawnSync>): string => {
@@ -66,8 +66,8 @@ const readRegistry = (result: ReturnType<typeof spawnSync>): string => {
 /**
  * Probe the registry of a package manager.
  *
- * @param packageManager Package manager
- * @param cwd Current working directory
+ * @param packageManager - Package manager
+ * @param cwd - Current working directory
  * @returns The registry
  */
 const probeRegistry = (packageManager: PackageManager, cwd: string): string => {
@@ -110,8 +110,8 @@ const probeRegistry = (packageManager: PackageManager, cwd: string): string => {
  * The result is memoized for the run, so probing the registry for every
  * dependency does not spawn a package manager command each time.
  *
- * @param packageManager Package manager
- * @param cwd Current working directory
+ * @param packageManager - Package manager
+ * @param cwd - Current working directory
  * @returns The registry
  */
 export const getRegistry = (

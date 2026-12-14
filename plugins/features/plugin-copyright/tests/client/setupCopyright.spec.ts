@@ -24,13 +24,14 @@ interface CopyrightContext {
 const mountCopyright = async (
   options: CopyrightPluginOptions,
   page: TestPageOptions = {},
+  appElementId = 'app',
 ): Promise<CopyrightContext> => {
   const app = await createTestApp({ plugins: [copyrightPlugin(options)] })
   const restore = stubClientDefines(await collectClientDefines(app))
 
   const appElement = document.createElement('div')
 
-  appElement.id = 'app'
+  appElement.id = appElementId
   document.body.append(appElement)
 
   const wrapper = await mountVuePress({
@@ -186,6 +187,81 @@ describe('copyright client config', () => {
     }
   })
 
+  it('should enable the plugin with the `copyright` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', triggerLength: 1 },
+      { frontmatter: { copyright: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Copyright by Alice'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should read the copyright options from the `copyright` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', global: true, triggerLength: 1 },
+      { frontmatter: { copyright: { disableCopy: true } } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { event, setData } = dispatchCopy(context.appElement)
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(setData).not.toHaveBeenCalled()
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should keep supporting the legacy `copy` frontmatter key', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', triggerLength: 1 },
+      { frontmatter: { copy: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/html',
+        expect.stringContaining('Copyright by Alice'),
+      )
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should prefer the `copyright` frontmatter key over `copy`', async () => {
+    const context = await mountCopyright(
+      { author: 'Alice', global: true, triggerLength: 1 },
+      { frontmatter: { copyright: false, copy: true } },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).not.toHaveBeenCalled()
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
   it('should prevent the copy when copying is disabled', async () => {
     const context = await mountCopyright({
       author: 'Alice',
@@ -287,7 +363,58 @@ describe('copyright client config', () => {
     const context = await mountCopyright({})
 
     try {
-      expect(context.appElement.style.userSelect).toBe('auto')
+      // the plugin must not override the selection styling of the site when it
+      // is not disabling the selection
+      expect(context.appElement.style.userSelect).toBe('')
+    } finally {
+      cleanupCopyright(context)
+    }
+  })
+
+  it('should not throw when the app element is missing', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const context = await mountCopyright(
+        { author: 'Alice', global: true },
+        {},
+        'app-container',
+      )
+
+      try {
+        expect(document.querySelector('#app')).toBeNull()
+        expect(errorSpy).not.toHaveBeenCalled()
+      } finally {
+        cleanupCopyright(context)
+      }
+    } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
+  it('should not treat `$` patterns of the copyright data as replacement patterns', async () => {
+    const context = await mountCopyright(
+      {
+        author: 'A$&B',
+        canonical: 'https://example.com/$&',
+        global: true,
+        license: 'M$$IT',
+        triggerLength: 1,
+      },
+      { path: '/' },
+    )
+
+    try {
+      selectContent(context.wrapper.find('.content').element)
+
+      const { setData } = dispatchCopy(context.appElement)
+
+      expect(setData).toHaveBeenCalledWith(
+        'text/plain',
+        expect.stringContaining(
+          'Copyright by A$&B\nLicense under M$$IT\nhttps://example.com/$&/',
+        ),
+      )
     } finally {
       cleanupCopyright(context)
     }

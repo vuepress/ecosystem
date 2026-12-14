@@ -117,6 +117,44 @@ describe('dev server redirect', () => {
     expect(client.router.currentRoute.value.path).toBe('/zh/')
   })
 
+  it('preserves the hash of the original path on internal redirects', async () => {
+    redirectMap['/old.html'] = '/zh/new.html'
+
+    const setup = await loadSetupDevServerRedirect()
+    const client = await mountRedirectClient(setup, '/', [
+      '/',
+      '/zh/',
+      '/zh/new.html',
+      '/old.html',
+    ])
+
+    await client.router.push('/old.html#section')
+    await flushPromises()
+
+    expect(client.router.currentRoute.value.fullPath).toBe(
+      '/zh/new.html#section',
+    )
+  })
+
+  it('keeps the hash of the redirect target when it already has one', async () => {
+    redirectMap['/old.html'] = '/zh/new.html#target'
+
+    const setup = await loadSetupDevServerRedirect()
+    const client = await mountRedirectClient(setup, '/', [
+      '/',
+      '/zh/',
+      '/zh/new.html',
+      '/old.html',
+    ])
+
+    await client.router.push('/old.html#section')
+    await flushPromises()
+
+    expect(client.router.currentRoute.value.fullPath).toBe(
+      '/zh/new.html#target',
+    )
+  })
+
   it('navigates to an external redirect target in the same tab', async () => {
     redirectMap['/external.html'] = 'https://example.com/foo'
 
@@ -130,5 +168,24 @@ describe('dev server redirect', () => {
 
     expect(replace).toHaveBeenCalledWith('https://example.com/foo')
     expect(open).not.toHaveBeenCalled()
+  })
+
+  it('preserves the hash of the original path on external redirects', async () => {
+    redirectMap['/external.html'] = 'https://example.com/foo'
+
+    const replace = vi
+      .spyOn(window.location, 'replace')
+      .mockImplementation(() => {})
+
+    const setup = await loadSetupDevServerRedirect()
+    const client = await mountRedirectClient(setup, '/', [
+      '/',
+      '/external.html',
+    ])
+
+    await client.router.push('/external.html#section')
+    await flushPromises()
+
+    expect(replace).toHaveBeenCalledWith('https://example.com/foo#section')
   })
 })

@@ -48,8 +48,6 @@ const getCreateDate = async (
 ): Promise<unknown> => {
   const data: Record<string, unknown> = {}
 
-  vi.spyOn(process, 'cwd').mockReturnValueOnce(dir)
-
   await addCreateDate(data, {
     filepath: path.join(dir, filename),
     relativePath: filename,
@@ -117,6 +115,18 @@ describe.skipIf(!hasGit())('addCreateDate with a real git repository', () => {
   it('should read the creation date of a file name with a line break', async () => {
     await withRepository(['line\nbreak.md'], async (dir) => {
       await expect(getCreateDate(dir, 'line\nbreak.md')).resolves.toBe(
+        getDateString(GIT_DATE),
+      )
+    })
+  })
+
+  it('should read the creation date when the process cwd is outside the repository', async () => {
+    await withRepository(['outside.md'], async (dir) => {
+      // `git` must be run in the directory of the file, not in `process.cwd()`,
+      // otherwise it cannot discover the repository of the source directory.
+      vi.spyOn(process, 'cwd').mockReturnValue(os.tmpdir())
+
+      await expect(getCreateDate(dir, 'outside.md')).resolves.toBe(
         getDateString(GIT_DATE),
       )
     })

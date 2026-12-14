@@ -5,6 +5,9 @@ const SVG_XMLNS = 'xmlns="http://www.w3.org/2000/svg"'
  *
  * 将 SVG 字符串编码为 `data:image/svg+xml` URL
  *
+ * @example
+ *   const url = encodeSVG('<svg></svg>')
+ *
  * @param svg - The SVG string to encode / 要编码的 SVG 字符串
  * @returns The data URL of the SVG / SVG 的 data URL
  */

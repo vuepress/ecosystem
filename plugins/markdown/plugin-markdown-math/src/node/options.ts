@@ -10,6 +10,13 @@ export interface MarkdownKatexPluginOptions extends Omit<
   MarkdownItKatexOptions,
   'transformer'
 > {
+  /**
+   * Type of the math renderer
+   *
+   * 数学渲染器的类型
+   *
+   * @default Automatically detected from the installed renderer / 根据已安装的渲染器自动检测
+   */
   type?: 'katex'
 
   /**
@@ -40,6 +47,13 @@ export interface MarkdownMathjaxPluginOptions extends Omit<
   MarkdownItMathjaxOptions,
   'transformer'
 > {
+  /**
+   * Type of the math renderer
+   *
+   * 数学渲染器的类型
+   *
+   * @default Automatically detected from the installed renderer / 根据已安装的渲染器自动检测
+   */
   type?: 'mathjax'
 }
 
