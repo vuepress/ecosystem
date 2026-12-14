@@ -8,8 +8,7 @@
     "plugin",
     "video",
     "vuepress",
-    "vuepress-plugin",
-    "zoom"
+    "vuepress-plugin"
   ],
   "homepage": "https://ecosystem.vuejs.press/plugins/features/media.html",
   "bugs": {
