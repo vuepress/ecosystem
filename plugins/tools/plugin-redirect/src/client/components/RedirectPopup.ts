@@ -1,4 +1,4 @@
-import type { VNode } from 'vue'
+import type { DefineComponent, ExtractPropTypes, VNode } from 'vue'
 import {
   TransitionGroup,
   defineComponent,
@@ -18,12 +18,14 @@ const AUTO_CLOSE_DELAY = 5000
 const RADIUS = 12
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
+type RedirectPopupProps = ExtractPropTypes<typeof propsOptions>
+
 /**
  * Redirect popup component
  *
  * 重定向浮层组件
  */
-export default defineComponent({
+const RedirectPopup: DefineComponent<RedirectPopupProps> = defineComponent({
   name: 'RedirectPopup',
 
   props: propsOptions,
@@ -152,3 +154,5 @@ export default defineComponent({
       )
   },
 })
+
+export default RedirectPopup
