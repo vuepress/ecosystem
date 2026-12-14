@@ -326,6 +326,21 @@ describe('share component', () => {
     ).toBe(true)
   })
 
+  it('should keep a single popup when the QR code button is clicked twice', async () => {
+    const wrapper = await mountShare({ services: 'qrcode' })
+    const button = wrapper.find('.vp-share-button')
+
+    await button.trigger('click')
+    await button.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(document.querySelectorAll('.vp-share-popup-wrapper')).toHaveLength(1)
+    expect(document.querySelectorAll('#vp-share-popup-container')).toHaveLength(
+      1,
+    )
+  })
+
   it('should open the share link without a window opener when the QR code fails', async () => {
     const { toDataURL } = await import('qrcode')
 
