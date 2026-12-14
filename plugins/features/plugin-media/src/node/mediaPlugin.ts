@@ -1,37 +1,43 @@
-import type { Plugin } from 'vuepress/core'
+import type { PluginFunction } from 'vuepress/core'
 
 import { registerAdvancedLinks } from './advancedLinks.js'
 import { getDefine } from './getDefine.js'
-import { PLUGIN_NAME } from './logger.js'
+import { logger, PLUGIN_NAME } from './logger.js'
 import type { MediaPluginOptions } from './options.js'
 import { prepareArtPlayerEntry } from './prepareArtPlayerEntry.js'
 import { prepareClientConfigFile } from './prepareClientConfigFile.js'
 import { prepareVideoJsEntry } from './prepareVideoJsEntry.js'
 import { getEnabledComponents } from './utils.js'
 
-export const mediaPlugin = (options: MediaPluginOptions = {}): Plugin => {
+export const mediaPlugin = (
+  options: MediaPluginOptions = {},
+): PluginFunction => {
   // The components are resolved once, so that the client config and the link
   // syntax always agree, and a missing package is only reported once
   const components = getEnabledComponents(options)
 
-  return {
-    name: PLUGIN_NAME,
+  return (app) => {
+    if (app.env.isDebug) logger.info('Options:', options)
 
-    clientConfigFile: (app) => prepareClientConfigFile(app, components),
+    return {
+      name: PLUGIN_NAME,
 
-    define: getDefine(options),
+      clientConfigFile: () => prepareClientConfigFile(app, components),
 
-    extendsMarkdown: (md) => {
-      registerAdvancedLinks(md, components)
-    },
+      define: getDefine(options),
 
-    onPrepared: async (app) => {
-      await Promise.all([
-        // A disabled or missing Artplayer must not be resolved, so the entry is
-        // driven by the components that survived the availability check
-        prepareArtPlayerEntry(app, components.includes('ArtPlayer')),
-        prepareVideoJsEntry(app, options),
-      ])
-    },
+      extendsMarkdown: (md) => {
+        registerAdvancedLinks(md, components)
+      },
+
+      onPrepared: async () => {
+        await Promise.all([
+          // A disabled or missing Artplayer must not be resolved, so the entry
+          // is driven by the components that survived the availability check
+          prepareArtPlayerEntry(app, components.includes('ArtPlayer')),
+          prepareVideoJsEntry(app, options),
+        ])
+      },
+    }
   }
 }
