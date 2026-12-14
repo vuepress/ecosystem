@@ -81,9 +81,13 @@ export const createPhotoSwipe = async (
   )
   let currentPhotoSwipe: PhotoSwipe | null = null
 
-  // close the current image on scrolling, the same as the composable
-  const stopScrollListener = useEventListener('wheel', () => {
+  const onWheel = (): void => {
     if (scrollToClose) currentPhotoSwipe?.close()
+  }
+
+  // close the current image on scrolling, the same as the composable
+  const stopScrollListener = useEventListener('wheel', onWheel, {
+    passive: true,
   })
 
   return {
