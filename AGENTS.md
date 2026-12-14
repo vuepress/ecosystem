@@ -86,7 +86,8 @@ src/
   client/      # Browser-only code (Vue components, composables, styles)
   node/        # Node.js-only code (plugin factory, markdown-it extensions)
   shared/      # Code that runs in both environments (types, constants, utils)
-  index.ts     # Re-exports node entry (consumed by VuePress core)
+  node/index.ts   # Node entry, exported as the package entry
+  client/index.ts # Optional client entry, exported as "./client"
 tests/         # Vitest unit tests (*.spec.ts)
 tsdown.config.ts   # Per-package tsdown build config (imports tsdownConfig from scripts/)
 package.json
@@ -218,8 +219,7 @@ Assert the observable behavior and the design intent, not the current implementa
 2. Add a `package.json` with `name`, `version`, `description`, `type: "module"`, and the standard `exports` / `files` fields (reference an existing package).
 3. Add a `tsdown.config.ts` that calls `tsdownConfig(...)` from `../../scripts/tsdown.ts` (adjust the relative path as needed).
 4. Write source in `src/{client,node,shared}/` following the API usage restrictions above.
-5. Export everything from `src/index.ts`.
-6. Add unit tests under `tests/`.
+5. Add unit tests under `tests/`.
 
 ## Documentation
 
