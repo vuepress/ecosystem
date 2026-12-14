@@ -34,11 +34,16 @@ const isIOSDevice = (userAgent: string): boolean =>
 const isSafariBrowser = (userAgent: string): boolean =>
   userAgent.includes('Safari') && !userAgent.includes('Chrome')
 
+/**
+ * The install entry of the PWA
+ *
+ * PWA 的安装入口
+ */
 export const PwaInstall = defineComponent({
   name: 'PwaInstall',
 
   props: {
-    /** Locale data */
+    /** Locale data / 国际化配置数据 */
     locales: {
       type: Object as PropType<PwaPluginLocaleConfig>,
       required: true,

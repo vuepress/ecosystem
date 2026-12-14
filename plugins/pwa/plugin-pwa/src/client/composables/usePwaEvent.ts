@@ -4,6 +4,11 @@ import { inject } from 'vue'
 
 declare const __VUEPRESS_DEV__: boolean
 
+/**
+ * Events emitted by the PWA plugin
+ *
+ * PWA 插件发出的事件
+ */
 export type PwaEvent = Emitter<{
   ready: ServiceWorkerRegistration
   registered: ServiceWorkerRegistration
@@ -14,6 +19,11 @@ export type PwaEvent = Emitter<{
   error: Error
 }>
 
+/**
+ * Injection key of the PWA event emitter
+ *
+ * PWA 事件发射器的注入键
+ */
 export const pwaEventSymbol: InjectionKey<PwaEvent> = Symbol(
   __VUEPRESS_DEV__ ? 'PwaEvent' : '',
 )

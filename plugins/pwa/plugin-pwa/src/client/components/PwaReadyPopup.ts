@@ -19,11 +19,16 @@ import { UpdateIcon } from './icons.js'
 import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '../styles/popup.scss'
 
+/**
+ * Popup shown when new content is ready
+ *
+ * 新内容就绪时显示的更新弹窗
+ */
 export const PwaReadyPopup = defineComponent({
   name: 'PwaReadyPopup',
 
   props: {
-    /** Locale data */
+    /** Locale data / 国际化配置数据 */
     locales: {
       type: Object as PropType<PwaPluginLocaleConfig>,
       required: true,

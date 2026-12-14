@@ -2,7 +2,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { PwaPluginLocaleData } from '../shared/index.js'
 
-/** Default locale info for `@vuepress/plugin-pwa` */
+/**
+ * Default locale info of `@vuepress/plugin-pwa`
+ *
+ * `@vuepress/plugin-pwa` 的默认国际化配置
+ */
 export const pwaLocaleInfo: DefaultLocaleInfo<PwaPluginLocaleData> = [
   [
     ['en', 'en-US'],
