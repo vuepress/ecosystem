@@ -15,7 +15,7 @@ export const backToTopLocaleInfo: DefaultLocaleInfo<BackToTopPluginLocaleData> =
     [['de', 'de-DE'], { backToTop: 'Zurück nach oben' }],
     [['de-AT'], { backToTop: 'Zurück nach oben' }],
     [['vi', 'vi-VN'], { backToTop: 'Trở lại đầu trang' }],
-    [['uk'], { backToTop: 'Повернутися до початку' }],
+    [['uk', 'uk-UA'], { backToTop: 'Повернутися до початку' }],
     [['ru', 'ru-RU'], { backToTop: 'Вернуться к началу' }],
     [['pt', 'pt-PT'], { backToTop: 'Voltar ao topo' }],
     [['pt-BR'], { backToTop: 'Voltar para o topo' }],

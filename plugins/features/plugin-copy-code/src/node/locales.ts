@@ -14,7 +14,7 @@ export const copyCodeLocaleInfo: DefaultLocaleInfo<CopyCodePluginLocaleData> = [
   [['de', 'de-DE'], { copy: 'Code kopieren', copied: 'Kopiert' }],
   [['de-AT'], { copy: 'Code kopieren', copied: 'Kopiert' }],
   [['vi', 'vi-VN'], { copy: 'Sao chép code', copied: 'Đã sao chép' }],
-  [['uk'], { copy: 'Скопіюйте код', copied: 'Скопійовано' }],
+  [['uk', 'uk-UA'], { copy: 'Скопіюйте код', copied: 'Скопійовано' }],
   [['ru', 'ru-RU'], { copy: 'Скопировать код', copied: 'Скопировано' }],
   [['pt', 'pt-PT'], { copy: 'Copiar o código', copied: 'Copiado' }],
   [['pt-BR'], { copy: 'Copiar código', copied: 'Copiado' }],
