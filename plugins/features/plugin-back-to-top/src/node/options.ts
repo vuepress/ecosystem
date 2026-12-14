@@ -2,6 +2,11 @@ import type { LocaleConfig } from 'vuepress/shared'
 
 import type { BackToTopPluginLocaleData } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-back-to-top`
+ *
+ * `@vuepress/plugin-back-to-top` 的选项
+ */
 export interface BackToTopPluginOptions {
   /**
    * Scroll threshold distance to display the back to top button (in pixels)
@@ -25,6 +30,8 @@ export interface BackToTopPluginOptions {
    * Back to top locales
    *
    * 返回顶部插件的多语言配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<BackToTopPluginLocaleData>
 }

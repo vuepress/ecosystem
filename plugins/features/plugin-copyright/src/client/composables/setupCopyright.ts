@@ -30,6 +30,20 @@ import type { CopyrightPluginClientOptions } from '../typings.js'
  *
  * 根据页面 frontmatter 与客户端选项，在复制的内容后追加版权信息，并可按需禁用复制或选择。
  *
+ * @example
+ *   import { setupCopyright } from '@vuepress/plugin-copyright/client'
+ *
+ *   setupCopyright(
+ *     { global: true },
+ *     {
+ *       '/': {
+ *         author: 'Author: :author',
+ *         license: 'License: :license',
+ *         link: 'Link: :link',
+ *       },
+ *     },
+ *   )
+ *
  * @param options - Copyright client options / 版权客户端选项
  * @param locales - Copyright locale config / 版权多语言配置
  */

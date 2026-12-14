@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-catalog`
+ *
+ * `@vuepress/plugin-catalog` 的语言环境数据
+ */
 export interface CatalogPluginLocaleData {
   /**
    * Catalog title text

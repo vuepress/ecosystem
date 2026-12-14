@@ -3,6 +3,9 @@
  *
  * 在居中的弹窗中打开链接
  *
+ * @example
+ *   openPopupWindow('https://x.com/share?url=https%3A%2F%2Fexample.com')
+ *
  * @param link - Link to open / 要打开的链接
  * @param target - Window target / 窗口目标
  * @param features - Extra window features / 额外的窗口特性

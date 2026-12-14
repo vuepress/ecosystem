@@ -6,6 +6,11 @@ import type {
   CopyrightPluginSharedOptions,
 } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-copyright`
+ *
+ * `@vuepress/plugin-copyright` 的选项
+ */
 export interface CopyrightPluginOptions extends CopyrightPluginSharedOptions {
   /**
    * Author getter
@@ -65,6 +70,8 @@ export interface CopyrightPluginOptions extends CopyrightPluginSharedOptions {
    * Locales config for copyright
    *
    * 版权插件的多语言配置
+   *
+   * @default {}
    */
   locales?: LocaleConfig<CopyrightPluginLocaleData>
 }

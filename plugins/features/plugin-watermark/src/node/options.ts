@@ -2,6 +2,11 @@ import type { Page } from 'vuepress'
 
 import type { WatermarkPureOptions } from '../shared/index.js'
 
+/**
+ * Options of `@vuepress/plugin-watermark`
+ *
+ * `@vuepress/plugin-watermark` 的选项
+ */
 export interface WatermarkPluginOptions {
   /**
    * Specify which pages need to have watermarks added.

@@ -7,7 +7,11 @@ import type {
   VideoJsProvider,
 } from '../shared/index.js'
 
-/** Options for @vuepress/plugin-media */
+/**
+ * Options of `@vuepress/plugin-media`
+ *
+ * `@vuepress/plugin-media` 的选项
+ */
 export interface MediaPluginOptions {
   /**
    * Whether to enable the ArtPlayer video player
@@ -138,6 +142,8 @@ export interface MediaPluginOptions {
    *
    * 部分翻译会合并到页面语言对应的语言包中，因此只有你提供的键会被覆盖。所有可用的键见
    * https://videojs.org/docs/framework/html/reference/translation-phrases。
+   *
+   * @default {}
    */
   videojsLocales?: Record<string, VideoJsLocaleData>
 }

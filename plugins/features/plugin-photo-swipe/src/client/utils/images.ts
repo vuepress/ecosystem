@@ -63,6 +63,14 @@ export const getImageSlideData = (imageElement: HTMLImageElement): SlideData =>
         msrc: imageElement.src,
       }
 
+/**
+ * Resolve the slide data of an image element
+ *
+ * 解析图片元素的幻灯片数据
+ *
+ * @param imageElement - Image element / 图片元素
+ * @returns Slide data of the image / 图片的幻灯片数据
+ */
 export const resolveImageInfoFromElement = async (
   imageElement: HTMLImageElement,
 ): Promise<SlideData> => {
@@ -83,6 +91,14 @@ export const resolveImageInfoFromElement = async (
   return getLoadedImageSlideData(imageElement)
 }
 
+/**
+ * Resolve the slide data of an image link
+ *
+ * 解析图片链接的幻灯片数据
+ *
+ * @param imageLink - Image link / 图片链接
+ * @returns Slide data of the image / 图片的幻灯片数据
+ */
 export const resolveImageInfoFromLink = async (
   imageLink: string,
 ): Promise<SlideData> => {

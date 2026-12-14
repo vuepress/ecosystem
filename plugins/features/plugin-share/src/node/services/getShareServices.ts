@@ -32,6 +32,9 @@ export const DEFAULT_SHARE_SERVICES: ShareService[] = [
  *
  * 内置服务会展开为对应配置，自定义服务保持原样。未知的内置服务名和无效的自定义服务会被忽略。
  *
+ * @example
+ *   getShareServices({ services: ['x', 'facebook'], xUserName: 'vuepress' })
+ *
  * @param options - Plugin options / 插件配置
  * @returns Resolved share services / 解析后的分享服务
  */

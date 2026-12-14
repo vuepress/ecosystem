@@ -144,6 +144,8 @@ export interface IconPluginOptions {
    * Icon type, inferred from `assets` by default
    *
    * 图标类型，默认从 `assets` 推断
+   *
+   * @default Inferred from the `assets` option
    */
   type?: IconType
 
@@ -237,6 +239,8 @@ export interface IconPluginOptions {
    *       components: ['VPCustom.icon'],
    *     },
    *   })
+   *
+   * @default {}
    */
   scan?: IconScan
 }

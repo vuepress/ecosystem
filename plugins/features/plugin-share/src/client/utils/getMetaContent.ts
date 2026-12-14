@@ -19,6 +19,10 @@ const getMetaContentByAttribute = (
  * 同时从 `name` 与 `property` 属性读取内容，因此可以找到 `og:description` 等 OG 标签。 OG 标签优先使用
  * `property`，其它标签优先使用 `name`，并以另一属性作为回退。
  *
+ * @example
+ *   getMetaContent('description')
+ *   getMetaContent('og:image')
+ *
  * @param name - Name of the meta tag / meta 标签的名称
  * @returns Content of the meta tag, or `null` if it does not exist / meta
  *   标签的内容，不存在时返回 `null`
