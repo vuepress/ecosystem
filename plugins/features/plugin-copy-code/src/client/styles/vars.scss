@@ -5,9 +5,9 @@ $copied-icon: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#808080" strok
 
 :root {
   /* stylelint-disable-next-line scss/dollar-variable-no-missing-interpolation */
-  --code-copy-icon: #{helper.encode-svg($copy-icon)};
+  --copy-code-icon-copy: #{helper.encode-svg($copy-icon)};
   /* stylelint-disable-next-line scss/dollar-variable-no-missing-interpolation */
-  --code-copied-icon: #{helper.encode-svg($copied-icon)};
+  --copy-code-icon-copied: #{helper.encode-svg($copied-icon)};
   --copy-code-c-text: var(--code-c-line-number);
   --copy-code-c-hover: var(--code-c-highlight-bg);
 }
