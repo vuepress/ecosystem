@@ -85,19 +85,26 @@ export const setupCopyright = (
     licenseInfo?: string,
   ): string => {
     const { author, license, link } = locale.value
+    const authorText = authorInfo ?? ''
+    const licenseText = licenseInfo ?? ''
 
     return [
-      authorInfo ? author.replace(':author', authorInfo) : '',
-      licenseInfo ? license.replace(':license', licenseInfo) : '',
-      link.replace(':link', getLink(options.canonical)),
+      // Use a replacer function so that `$` patterns in the values are not
+      // treated as replacement patterns
+      authorText ? author.replace(':author', () => authorText) : '',
+      licenseText ? license.replace(':license', () => licenseText) : '',
+      link.replace(':link', () => getLink(options.canonical)),
     ]
       .filter(Boolean)
       .join('\n')
   }
 
   const getCopyright = (): string => {
-    if (isString(page.value.copyright))
-      return page.value.copyright.replace(':link', getLink(options.canonical))
+    if (isString(page.value.copyright)) {
+      return page.value.copyright.replace(':link', () =>
+        getLink(options.canonical),
+      )
+    }
 
     const { author, license } = page.value.copyright ?? {}
 
@@ -129,8 +136,9 @@ export const setupCopyright = (
 
           const copyright = getCopyright()
           const node = document.createElement('div')
+          const fragment = textRange.cloneContents()
 
-          node.append(selection.getRangeAt(0).cloneContents())
+          node.append(fragment)
 
           if (event.clipboardData) {
             event.clipboardData.setData(
@@ -141,9 +149,7 @@ export const setupCopyright = (
             )
             event.clipboardData.setData(
               'text/plain',
-              `${
-                selection.getRangeAt(0).cloneContents().textContent || ''
-              }\n------\n${copyright}`,
+              `${node.textContent || ''}\n------\n${copyright}`,
             )
           }
         }
@@ -152,12 +158,16 @@ export const setupCopyright = (
   }
 
   onMounted(() => {
-    const appElement = document.querySelector<HTMLDivElement>('#app')!
+    const appElement = document.querySelector<HTMLDivElement>('#app')
+
+    if (!appElement) return
 
     useEventListener(appElement, 'copy', onCopy)
 
     watchEffect(() => {
-      appElement.style.userSelect = disableSelection.value ? 'none' : 'auto'
+      // Clear the inline style instead of enabling it, so that the selection
+      // styling of the site is not overridden
+      appElement.style.userSelect = disableSelection.value ? 'none' : ''
     })
   })
 }
