@@ -41,7 +41,7 @@ export const previewLocaleInfo: DefaultLocaleInfo<MarkdownPreviewPluginLocaleDat
       },
     ],
     [
-      ['uk'],
+      ['uk', 'uk-UA'],
       {
         toggle: 'Перемкнути код',
       },

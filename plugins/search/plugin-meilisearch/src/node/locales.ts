@@ -137,7 +137,7 @@ export const localeInfo: DefaultLocaleInfo<MeiliSearchLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       button: {
         buttonText: 'Пошук',
