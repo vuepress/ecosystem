@@ -31,8 +31,8 @@ export interface CatalogPluginOptions {
    *
    * 生成页面的 Frontmatter 获取器。
    *
-   * @param path Path to be generated / 当前生成的路径名称
-   * @param app VuePress app instance / VuePress 应用实例
+   * @param path - Path to be generated / 当前生成的路径名称
+   * @param app - VuePress app instance / VuePress 应用实例
    * @returns Page frontmatter / 页面 Frontmatter
    */
   frontmatter?: (path: string, app: App) => PageFrontmatter

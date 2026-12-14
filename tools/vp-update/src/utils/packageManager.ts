@@ -16,7 +16,7 @@ export {
 /**
  * Get the arguments of the update command.
  *
- * @param packageManager Package manager
+ * @param packageManager - Package manager
  * @returns The arguments of the update command
  */
 export const getUpdateArgs = (
