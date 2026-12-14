@@ -298,6 +298,11 @@ export interface FeedGetter {
   ) => string | null
 }
 
+/**
+ * Base options shared by every feed output format
+ *
+ * 所有 Feed 输出格式共用的基础选项
+ */
 export interface BaseFeedPluginOptions {
   /**
    * Whether to output Atom syntax files.
@@ -493,6 +498,11 @@ export interface BaseFeedPluginOptions {
   getter?: FeedGetter
 }
 
+/**
+ * Options for the feed plugin
+ *
+ * Feed 插件选项
+ */
 export interface FeedPluginOptions extends BaseFeedPluginOptions {
   /**
    * Deploy hostname
