@@ -13,13 +13,17 @@ import { writeFiles } from './output.js'
 import { FEED_GENERATOR, logger } from './utils/index.js'
 
 /**
- * Feed plugin
+ * Generate feed files in Atom, JSON and RSS formats
  *
- * Feed 插件
- *
- * Generate feed files in Atom, JSON, and RSS formats
+ * The plugin writes the feed files of every enabled format, and injects the
+ * feed links into the page head when building the site or when `devServer` is
+ * enabled. In the dev server, the feeds are generated from the current pages on
+ * each request.
  *
  * 生成 Atom、JSON 和 RSS 格式的 Feed 文件
+ *
+ * 插件会写出每种启用格式的 Feed 文件，并在构建站点或启用 `devServer` 时把 Feed 链接注入页面 head。在开发服务器中，Feed
+ * 会在每次请求时根据当前页面生成。
  *
  * @example
  *   import { feedPlugin } from '@vuepress/plugin-feed'
@@ -34,6 +38,9 @@ import { FEED_GENERATOR, logger } from './utils/index.js'
  *       }),
  *     ],
  *   }
+ *
+ * @param options - Plugin options / 插件选项
+ * @returns VuePress plugin function / VuePress 插件函数
  */
 export const feedPlugin =
   (options: FeedPluginOptions): PluginFunction =>

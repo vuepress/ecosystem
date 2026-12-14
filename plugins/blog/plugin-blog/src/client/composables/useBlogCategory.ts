@@ -15,20 +15,33 @@ declare const __BLOG_META_SCOPE__: string
 
 const categoryMapRef = shallowRef(categoriesMap)
 
+/**
+ * Map of category keys to their locale configurations, generated at build time
+ *
+ * 构建时生成的分类键到其语言环境配置的映射
+ */
 export const blogCategoryMap: DeepReadonly<ShallowRef<CategoriesMap>> =
   readonly(categoryMapRef)
 
 /**
- * Use blog category data
+ * Get the blog category data of the current page or of a category key
  *
- * 使用博客分类数据
+ * The items are read from the blog store and resolved with the current route
+ * locale. The key falls back to the `blog` frontmatter of the current page, and
+ * a warning is logged with an empty result when both are missing. The
+ * `currentItems` of the result is set when the current page is a category item
+ * page.
  *
- * Get blog category data for current page or specified key
+ * 获取当前页面或某个分类键的博客分类数据
  *
- * 获取当前页面或指定键的博客分类数据
+ * 项目会从博客存储中读取，并按当前路由语言环境解析。分类键会回退到当前页面的 `blog`
+ * frontmatter，缺失时会打印警告并返回空数据。命中分类子项页面时，结果的 `currentItems` 会被填充。
+ *
+ * @example
+ *   const blogCategory = useBlogCategory('category')
  *
  * @param key - Category key to get data for / 要获取数据的分类键
- * @returns Computed blog category dat / 返回计算的博客分类数据
+ * @returns Computed blog category data / 计算得到的博客分类数据
  */
 export const useBlogCategory = <
   Info extends Record<string, unknown> = Record<string, unknown>,

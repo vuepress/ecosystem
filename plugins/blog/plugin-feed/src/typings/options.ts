@@ -9,6 +9,16 @@ import type {
 } from './feed.js'
 import type { FeedPluginFrontmatter } from './frontmatter.js'
 
+/**
+ * Getter of a feed item field
+ *
+ * Every getter receives the page and the app instance, and its result is used
+ * to build the feed item of that page.
+ *
+ * Feed 项目字段的获取器
+ *
+ * 每个获取器都会接收页面与 app 实例，其返回值用于生成该页面的 Feed 项目。
+ */
 export interface FeedGetter {
   /**
    * Item title getter
@@ -288,6 +298,11 @@ export interface FeedGetter {
   ) => string | null
 }
 
+/**
+ * Base options shared by every feed output format
+ *
+ * 所有 Feed 输出格式共用的基础选项
+ */
 export interface BaseFeedPluginOptions {
   /**
    * Whether to output Atom syntax files.
@@ -350,6 +365,9 @@ export interface BaseFeedPluginOptions {
    * A custom filter function, used to filter feed items.
    *
    * Feed 项目过滤器
+   *
+   * @default Pages that are not the home page and do not disable `feed` in
+   *   their frontmatter
    */
   filter?: <
     ExtraPageData extends Record<string, unknown> = Record<string, never>,
@@ -370,6 +388,8 @@ export interface BaseFeedPluginOptions {
    * A custom sort function, used to sort feed items.
    *
    * Feed 项目排序器
+   *
+   * @default Sorted by the git created time, falling back to `frontmatter.date`
    */
   sorter?: <
     ExtraPageData extends Record<string, unknown> = Record<string, never>,
@@ -395,6 +415,8 @@ export interface BaseFeedPluginOptions {
    * Options to init feed channel
    *
    * Feed 频道选项
+   *
+   * @default Derived from the site data
    */
   channel?: Partial<FeedChannelOptions>
 
@@ -411,6 +433,8 @@ export interface BaseFeedPluginOptions {
    * Atom xsl template file content
    *
    * Atom xsl 模板文件内容
+   *
+   * @default The bundled `atom.xsl` template
    */
   atomXslTemplate?: string
 
@@ -445,6 +469,8 @@ export interface BaseFeedPluginOptions {
    * RSS xsl template file content
    *
    * RSS xsl 模板文件内容
+   *
+   * @default The bundled `rss.xsl` template
    */
   rssXslTemplate?: string
 
@@ -466,10 +492,17 @@ export interface BaseFeedPluginOptions {
    * Feed 生成控制器
    *
    * 插件已经在默认情况下提供了合理的获取器，如果你需要完全控制 Feed 生成，你可以设置此项。
+   *
+   * @default `{}`
    */
   getter?: FeedGetter
 }
 
+/**
+ * Options for the feed plugin
+ *
+ * Feed 插件选项
+ */
 export interface FeedPluginOptions extends BaseFeedPluginOptions {
   /**
    * Deploy hostname

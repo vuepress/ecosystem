@@ -24,7 +24,7 @@ import { CLIENT_FOLDER, PLUGIN_NAME, logger } from './utils.js'
  *
  * 从评论选项中分离出 Waline 本地化配置
  *
- * 本地化配置会被解析为 `WALINE_LOCALES` define，因此不应再次注入客户端选项。 不会修改用户传入的选项：VuePress
+ * 本地化配置会被解析为 `WALINE_LOCALES` define，因此不应再次注入客户端选项。不会修改用户传入的选项：VuePress
  * 会为服务端与客户端产物各运行一次 `define` 钩子，自定义本地化配置必须在每次调用时都能解析。
  *
  * @param options - Comment plugin options / 评论插件选项
@@ -49,7 +49,14 @@ const splitWalineLocales = (
 /**
  * VuePress comment plugin
  *
+ * Adds a comment service to the site with the Artalk, Giscus, Twikoo or Waline
+ * provider. The provider package must be installed separately; when it is
+ * missing the plugin logs an error and leaves the comment service disabled.
+ *
  * VuePress 评论插件
+ *
+ * 使用 Artalk、Giscus、Twikoo 或 Waline
+ * 服务为站点添加评论功能。服务依赖需要单独安装；缺失时插件会记录错误，并让评论功能保持禁用。
  *
  * @example
  *   import { commentPlugin } from '@vuepress/plugin-comment'
@@ -62,6 +69,9 @@ const splitWalineLocales = (
  *       }),
  *     ],
  *   }
+ *
+ * @param options - Plugin options / 插件选项
+ * @returns VuePress plugin function / VuePress 插件函数
  */
 export const commentPlugin =
   (options: CommentPluginOptions): PluginFunction =>
