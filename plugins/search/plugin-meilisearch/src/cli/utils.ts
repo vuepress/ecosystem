@@ -108,8 +108,8 @@ export const getWorkspaceStatus = (cwd = process.cwd()): string => {
 /**
  * Gets files changed in the last N commits
  *
- * @param cwd Current working directory
- * @param diffDepth Number of commits to look back (default: 1, i.e.
+ * @param cwd - Current working directory
+ * @param diffDepth - Number of commits to look back (default: 1, i.e.
  *   HEAD~1..HEAD)
  * @returns Array of changed file paths relative to the git root
  */
@@ -148,7 +148,7 @@ export const getChangedFilesByDiff = (
 /**
  * Parse git status output and return file paths
  *
- * @param status Output from `git status --porcelain`
+ * @param status - Output from `git status --porcelain`
  * @returns Array of changed file paths
  * @throws {Error} Error if there are unstaged or untracked files
  */
@@ -188,8 +188,8 @@ export const parseGitStatus = (status: string): string[] => {
 /**
  * Get changed files based on repository state
  *
- * @param cwd Current working directory
- * @param diffDepth Number of commits to look back when using diff (default: 1)
+ * @param cwd - Current working directory
+ * @param diffDepth - Number of commits to look back when using diff (default: 1)
  * @returns Array of changed file paths
  */
 export const getChangedFiles = (

@@ -16,7 +16,17 @@ import { PLUGIN_NAME } from './utils.js'
 /**
  * Auto frontmatter plugin
  *
+ * During development, all matched files are handled when the dev server starts,
+ * and only newly added Markdown files are handled afterwards. All matched files
+ * are handled when the site is built.
+ *
+ * 自动 frontmatter 插件
+ *
+ * 开发服务器启动时会处理所有匹配的文件，之后只处理新增的 Markdown 文件；构建站点时会处理所有匹配的文件。
+ *
  * @example
+ *   import { autoFrontmatterPlugin } from '@vuepress/plugin-auto-frontmatter'
+ *
  *   export default {
  *     plugins: [
  *       autoFrontmatterPlugin({

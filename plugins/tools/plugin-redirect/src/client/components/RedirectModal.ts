@@ -8,6 +8,11 @@ import '@vuepress/helper/transition/fade-in-scale-up.css'
 import '../styles/vars.css'
 import '../styles/redirect-modal.scss'
 
+/**
+ * Redirect modal component
+ *
+ * 重定向弹窗组件
+ */
 export default defineComponent({
   name: 'RedirectModal',
 

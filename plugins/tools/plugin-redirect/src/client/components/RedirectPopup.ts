@@ -18,6 +18,11 @@ const AUTO_CLOSE_DELAY = 5000
 const RADIUS = 12
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
+/**
+ * Redirect popup component
+ *
+ * 重定向浮层组件
+ */
 export default defineComponent({
   name: 'RedirectPopup',
 

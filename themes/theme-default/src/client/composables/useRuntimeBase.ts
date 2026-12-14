@@ -24,6 +24,11 @@ export const CLEAN_URLS = false
  *
  * 运行时 base 是去除末尾斜杠的原生站点 base；站点部署在根路径时为空字符串。
  *
+ * @example
+ *   import { useRuntimeBase } from '@vuepress/theme-default/client'
+ *
+ *   const base = useRuntimeBase()
+ *
  * @returns Computed runtime base / 计算得到的运行时 base
  */
 export const useRuntimeBase = (): ComputedRef<string> => {

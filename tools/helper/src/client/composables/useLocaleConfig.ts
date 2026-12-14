@@ -10,6 +10,12 @@ import type { ExactLocaleConfig } from '../../shared/index.js'
  *
  * 获取当前本地化配置的组合函数
  *
+ * @example
+ *   const locale = useLocaleConfig({
+ *     '/': { title: 'Home' },
+ *     '/zh/': { title: '首页' },
+ *   })
+ *
  * @param localesConfig - Client locale config / 客户端本地化配置
  * @returns Current locale config / 当前本地化配置
  */
@@ -35,5 +41,14 @@ export const useLocaleConfig = <Locale extends LocaleData>(
  * Short alias of `useLocaleConfig`
  *
  * `useLocaleConfig` 的简短别名
+ *
+ * @example
+ *   const locale = useLocale({
+ *     '/': { title: 'Home' },
+ *     '/zh/': { title: '首页' },
+ *   })
+ *
+ * @param localesConfig - Client locale config / 客户端本地化配置
+ * @returns Current locale config / 当前本地化配置
  */
 export const useLocale = useLocaleConfig

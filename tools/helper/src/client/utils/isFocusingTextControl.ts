@@ -28,6 +28,9 @@ const isContentEditableElement = (element: HTMLElement): boolean => {
  * 判断用户当前是否正在聚焦文本控件。 在这种情况下，搜索插件不应该劫持任何热键，因为 用户可能正在文本字段中输入，在 `select`
  * 元素中使用预输入搜索等。
  *
+ * @example
+ *   if (isFocusingTextControl(event.target!)) return
+ *
  * @param target - Event target / 事件目标
  * @returns Whether user is focusing a text control / 用户是否正在聚焦文本控件
  */

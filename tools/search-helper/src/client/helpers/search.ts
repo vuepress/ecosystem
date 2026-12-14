@@ -22,9 +22,9 @@ export interface SearchLocaleOptions extends WorkerSearchOptions {
    *
    * 它必须以与索引的分词器相同的方式拆分单词，否则查询将无法匹配索引。
    *
-   * @param query - Search query 搜索词
-   * @param lang - Language of the locale 语言环境的语言
-   * @returns Split words 拆分后的单词
+   * @param query - Search query / 搜索词
+   * @param lang - Language of the locale / 语言环境的语言
+   * @returns Split words / 拆分后的单词
    */
   querySplitter?: (query: string, lang: string) => Promise<string[]>
 
@@ -33,11 +33,11 @@ export interface SearchLocaleOptions extends WorkerSearchOptions {
    *
    * 用于过滤建议的函数
    *
-   * @param suggestions - Suggestions of the query 搜索词的建议
-   * @param query - Search query 搜索词
-   * @param locale - Path of the locale 语言环境的路径
-   * @param pageData - Data of the page 页面的数据
-   * @returns Filtered suggestions 过滤后的建议
+   * @param suggestions - Suggestions of the query / 搜索词的建议
+   * @param query - Search query / 搜索词
+   * @param locale - Path of the locale / 语言环境的路径
+   * @param pageData - Data of the page / 页面的数据
+   * @returns Filtered suggestions / 过滤后的建议
    */
   suggestionsFilter?: (
     suggestions: string[],
@@ -51,11 +51,11 @@ export interface SearchLocaleOptions extends WorkerSearchOptions {
    *
    * 用于过滤搜索结果的函数
    *
-   * @param results - Search results 搜索结果
-   * @param query - Search query 搜索词
-   * @param locale - Path of the locale 语言环境的路径
-   * @param pageData - Data of the page 页面的数据
-   * @returns Filtered search results 过滤后的搜索结果
+   * @param results - Search results / 搜索结果
+   * @param query - Search query / 搜索词
+   * @param locale - Path of the locale / 语言环境的路径
+   * @param pageData - Data of the page / 页面的数据
+   * @returns Filtered search results / 过滤后的搜索结果
    */
   resultsFilter?: (
     results: SearchResult[],
@@ -82,7 +82,7 @@ const searchSymbol: InjectionKey<Ref<SearchOptions>> = Symbol(
  *
  * 定义搜索框的选项。
  *
- * @param options - Options of the search box 搜索框的选项
+ * @param options - Options of the search box / 搜索框的选项
  */
 export const defineSearchConfig = (
   options: MaybeRefOrGetter<SearchOptions>,
@@ -113,7 +113,7 @@ export const defineSearchConfig = (
  *
  * 由插件提供的引擎特有默认值会先被合并，因此用户选项始终优先。
  *
- * @returns Options of the search box 搜索框的选项
+ * @returns Options of the search box / 搜索框的选项
  */
 export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
   const lang = useLang()
@@ -136,7 +136,7 @@ export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
  *
  * 向应用提供搜索框的选项。
  *
- * @param app - Vue app Vue 应用
+ * @param app - Vue app / Vue 应用
  */
 export const injectSearchConfig = (app: App): void => {
   app.provide(searchSymbol, readonly(searchOptions))

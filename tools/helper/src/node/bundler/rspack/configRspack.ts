@@ -11,6 +11,11 @@ import { getBundlerName } from '../getBundlerName.js'
  *
  * 配置 rspack 选项
  *
+ * @example
+ *   configRspack(bundlerOptions, app, (config, isServer) => {
+ *     console.log(config, isServer)
+ *   })
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param configureRspack - Function to configure rspack / 配置 rspack 的函数

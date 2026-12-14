@@ -9,9 +9,19 @@ import { resolveLocalePath } from 'vuepress/shared'
 import { cleanMarkdownEnv } from './cleanMarkdownEnv.js'
 import type { MarkdownHintPluginLocaleData } from './options.js'
 
+/**
+ * Options of the hint markdown-it plugin
+ *
+ * 提示 markdown-it 插件的选项
+ */
 export type MarkdownItHintOptions =
   ExactLocaleConfig<MarkdownHintPluginLocaleData>
 
+/**
+ * Name of a hint container
+ *
+ * 提示容器的名称
+ */
 export type MarkdownHintContainerName = keyof MarkdownHintPluginLocaleData
 
 const CONTAINERS: MarkdownHintContainerName[] = [
@@ -103,6 +113,30 @@ const resolveInfo = (
  * Hint container markdown-it plugin
  *
  * 提示容器 markdown-it 插件
+ *
+ * @example
+ *   import { hint } from '@vuepress/plugin-markdown-hint'
+ *
+ *   md.use(hint, {
+ *     '/': {
+ *       important: 'Important',
+ *       info: 'Info',
+ *       note: 'Note',
+ *       tip: 'Tips',
+ *       warning: 'Warning',
+ *       caution: 'Caution',
+ *       details: 'Details',
+ *     },
+ *     '/zh/': {
+ *       important: '重要',
+ *       info: '相关信息',
+ *       note: '注',
+ *       tip: '提示',
+ *       warning: '注意',
+ *       caution: '警告',
+ *       details: '详情',
+ *     },
+ *   })
  *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  * @param options - Plugin options / 插件选项

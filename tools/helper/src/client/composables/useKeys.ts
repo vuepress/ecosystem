@@ -10,6 +10,10 @@ import { isFocusingTextControl, isKeyMatched } from '../utils/index.js'
  *
  * 为热键注册键盘事件监听器
  *
+ * @example
+ *   useKeys(['/'], () => focusSearch())
+ *   useKeys([{ key: 'k', ctrl: true }], () => openSearch())
+ *
  * @param hotKeys - Array of key configurations / 键配置数组
  * @param action - Action to execute when hotkey is pressed / 按下热键时执行的操作
  */

@@ -5,26 +5,88 @@ import { hash, path } from 'vuepress/utils'
 import { createMatcher } from './createMatcher.js'
 import { prepareClientConfigFile } from './prepareClientConfigFile.js'
 
-/** Options for `@vuepress/plugin-register-components` */
+/**
+ * Options of `@vuepress/plugin-register-components`
+ *
+ * `@vuepress/plugin-register-components` 的选项
+ */
 export interface RegisterComponentsPluginOptions {
-  /** An object that defines name of components and their corresponding file path */
+  /**
+   * Components to register, mapping component names to their file paths
+   *
+   * 要注册的组件，将组件名映射到组件文件路径
+   *
+   * These components take precedence over the ones found in `componentsDir`
+   * when the names are the same.
+   *
+   * 名称相同时，这些组件优先于 `componentsDir` 中找到的组件。
+   *
+   * @default {}
+   */
   components?: Record<string, string>
 
-  /** Absolute path to the components directory */
+  /**
+   * Absolute path to the components directory
+   *
+   * 组件目录的绝对路径
+   *
+   * All component files matched by `componentsPatterns` in this directory are
+   * registered automatically.
+   *
+   * 该目录中所有被 `componentsPatterns` 匹配的组件文件都会被自动注册。
+   *
+   * @default null
+   */
   componentsDir?: string | null
 
   /**
    * Patterns to match component files using
    * [tinyglobby](https://github.com/SuperchupuDev/tinyglobby)
    *
-   * The patterns are relative to componentsDir`
+   * 使用 [tinyglobby](https://github.com/SuperchupuDev/tinyglobby) 匹配组件文件的模式
+   *
+   * The patterns are relative to `componentsDir`.
+   *
+   * 模式相对于 `componentsDir`。
+   *
+   * @default ['**\/*.vue']
    */
   componentsPatterns?: string[]
 
-  /** A function to get component name from the filename */
+  /**
+   * A function to get the component name from the filename
+   *
+   * 从文件名获取组件名的函数
+   *
+   * @default (filename) => path.trimExt(filename.replaceAll(/\/|\\/gu, '-'))
+   */
   getComponentName?: (filename: string) => string
 }
 
+/**
+ * Register components globally
+ *
+ * 全局注册组件
+ *
+ * The plugin can be used multiple times, each usage writes its own client
+ * config file.
+ *
+ * 该插件可以多次使用，每次使用都会写入各自的客户端配置文件。
+ *
+ * @example
+ *   import { registerComponentsPlugin } from '@vuepress/plugin-register-components'
+ *   import { path } from 'vuepress/utils'
+ *
+ *   const __dirname = import.meta.dirname
+ *
+ *   export default {
+ *     plugins: [
+ *       registerComponentsPlugin({
+ *         componentsDir: path.resolve(__dirname, './components'),
+ *       }),
+ *     ],
+ *   }
+ */
 export const registerComponentsPlugin = ({
   components = {},
   componentsDir = null,

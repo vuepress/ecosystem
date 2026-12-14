@@ -66,6 +66,6 @@ export default {
 
 @`enableInCi` type=boolean deprecated
 
-已废弃，请使用 `enableInCI`。
+已废弃，将在 2.0 stable 移除（2.0 rc 阶段仍兼容），请使用 `enableInCI`。传入时会在控制台告警。
 
 :::

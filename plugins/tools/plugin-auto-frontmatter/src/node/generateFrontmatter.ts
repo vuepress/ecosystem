@@ -285,11 +285,14 @@ export const patchFrontmatter = (
 }
 
 /**
- * Find rule by filepath, Only return the first
+ * Find the first rule that matches the file path
+ *
+ * 查找第一个匹配文件路径的规则
  *
  * @param rules - List of auto frontmatter rules / 自动 frontmatter 规则列表
  * @param filepath - File path to find rule for / 要查找规则的文件路径
- * @returns The first matched rule / 第一个匹配的规则
+ * @returns The first matched rule, `undefined` when none matches /
+ *   第一个匹配的规则，没有匹配时为 `undefined`
  */
 export const findRule = (
   rules: AutoFrontmatterRule[],
@@ -351,6 +354,8 @@ const generateFileFrontmatterWithCache = async (
 
 /**
  * Generate frontmatter for a single Markdown file
+ *
+ * 为单个 Markdown 文件生成 frontmatter
  *
  * @param filepath - File path of the Markdown file / Markdown 文件的路径
  * @param cwd - Current working directory / 当前工作目录
@@ -429,7 +434,9 @@ const reservePermalinks = async (
 type Task = readonly [string, AutoFrontmatterHandle]
 
 /**
- * Generate frontmatter for all Markdown files
+ * Generate frontmatter for all matched Markdown files
+ *
+ * 为所有匹配的 Markdown 文件生成 frontmatter
  *
  * @param fileList - List of Markdown file paths / Markdown 文件路径列表
  * @param cwd - Current working directory / 当前工作目录

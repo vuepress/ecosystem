@@ -41,7 +41,7 @@ const createOriginalState = (): {
     element: Element,
     key: string,
     get: () => T,
-    original?: T,
+    getOriginal?: () => T | undefined,
   ): T => {
     let originals = values.get(element)
 
@@ -50,8 +50,11 @@ const createOriginalState = (): {
       values.set(element, originals)
     }
 
-    if (!originals.has(key))
+    if (!originals.has(key)) {
+      const original = getOriginal?.()
+
       originals.set(key, original === undefined ? get() : original)
+    }
 
     return originals.get(key) as T
   }
@@ -62,21 +65,21 @@ const createOriginalState = (): {
         element,
         `attr:${attribute}`,
         () => element.getAttribute(attribute),
-        getRecorded()?.attrs[selector]?.[attribute],
+        () => getRecorded()?.attrs[selector]?.[attribute],
       ),
     className: (element, selector, className) =>
       read(
         element,
         `class:${className}`,
         () => element.classList.contains(className),
-        getRecorded()?.classes[selector]?.[className],
+        () => getRecorded()?.classes[selector]?.[className],
       ),
     direction: () =>
       read(
         document.documentElement,
         'direction',
         () => document.documentElement.style.getPropertyValue('direction'),
-        getRecorded()?.direction,
+        () => getRecorded()?.direction,
       ),
   }
 }
@@ -147,9 +150,13 @@ export const useRtl = (
     className: string,
     isRTL: boolean,
   ): void => {
-    const original = originals.className(element, selector, className)
+    for (const name of className.split(/[\t\n\f\r ]+/u)) {
+      if (!name) continue
 
-    element.classList.toggle(className, isRTL || original)
+      const original = originals.className(element, selector, name)
+
+      element.classList.toggle(name, isRTL || original)
+    }
   }
 
   const toggleDirection = (isRTL: boolean): void => {

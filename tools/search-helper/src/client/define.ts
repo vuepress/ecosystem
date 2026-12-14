@@ -96,8 +96,8 @@ export interface SearchClientConfig {
    *
    * 返回的选项会在用户选项之前合并，因此用户选项始终优先。
    *
-   * @param lang - Language of the locale 语言环境的语言
-   * @returns Default search options 默认搜索选项
+   * @param lang - Language of the locale / 语言环境的语言
+   * @returns Default search options / 默认搜索选项
    */
   getLocaleSearchOptions?: (lang: string) => WorkerSearchOptions
 }
@@ -114,7 +114,7 @@ let clientConfig: SearchClientConfig | null = null
  *
  * 它必须在任何搜索组件被使用前调用，插件的客户端配置会完成这件事。
  *
- * @param config - Config of the search client 搜索客户端的配置
+ * @param config - Config of the search client / 搜索客户端的配置
  */
 export const setSearchClientConfig = (config: SearchClientConfig): void => {
   clientConfig = config
@@ -125,7 +125,7 @@ export const setSearchClientConfig = (config: SearchClientConfig): void => {
  *
  * 获取搜索客户端的配置。
  *
- * @returns Config of the search client 搜索客户端的配置
+ * @returns Config of the search client / 搜索客户端的配置
  */
 export const getSearchClientConfig = (): SearchClientConfig => {
   if (!clientConfig) {

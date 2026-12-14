@@ -5,8 +5,14 @@ import type { FunctionalComponent, VNode } from 'vue'
  *
  * 渲染默认插槽内容
  *
- * @param _props Unused component props
- * @returns Default slot content
+ * @example
+ *   ;<RenderDefault>
+ *     <p>Content</p>
+ *   </RenderDefault>
+ *
+ * @param _props - Unused component props / 未使用的组件属性
+ * @param slots - Component slots / 组件插槽
+ * @returns Default slot content / 默认插槽内容
  */
 export const RenderDefault: FunctionalComponent<
   Record<string, never>,

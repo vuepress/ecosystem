@@ -79,7 +79,11 @@ export const GitChangelog = defineComponent({
         [
           h('span', { class: 'vp-latest-updated' }, [
             h('span', { class: 'vp-changelog-icon' }),
-            h('span', { 'data-allow-mismatch': '' }, lastUpdated.value!.text),
+            h(
+              'span',
+              { 'data-allow-mismatch': '' },
+              lastUpdated.value?.text ?? '',
+            ),
           ]),
           h('span', [
             h('span', { class: 'vp-changelog-menu-icon' }),
@@ -152,7 +156,13 @@ export const GitChangelog = defineComponent({
                 h('ul', { class: 'vp-changelog-list', id: listId }, [
                   changelog.value.map((item) =>
                     item.tag
-                      ? h(ReleaseTag, { item, key: item.tag })
+                      ? [
+                          h(ReleaseTag, {
+                            item,
+                            key: `${item.hash}-tag`,
+                          }),
+                          h(Commit, { item, key: item.hash }),
+                        ]
                       : h(Commit, { item, key: item.hash }),
                   ),
                 ]),

@@ -8,11 +8,43 @@ import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
 import { getSearchWorker, isWorkerTerminatedError } from '../utils/index.js'
 
+/**
+ * Search suggestions state
+ *
+ * 搜索建议状态
+ */
 export interface SuggestionsRef {
+  /** Whether the suggestions are enabled / 是否启用搜索建议 */
   enabled: boolean
+
+  /** Suggested queries / 建议的搜索词 */
   suggestions: Ref<string[]>
 }
 
+/**
+ * Get the suggested queries of the search queries
+ *
+ * The suggestions are only requested when they are enabled by the plugin, and
+ * the query must be at least 3 characters long. The query is prepended to the
+ * result when the first suggestion does not start with it. The
+ * `suggestionsFilter` option is applied to the suggested queries.
+ *
+ * 获取搜索词的建议查询
+ *
+ * 只有在插件启用搜索建议、且搜索词不少于 3 个字符时才会请求建议。当第一个建议不以搜索词开头时，搜索词会被添加到结果最前面。建议的搜索词会经过
+ * `suggestionsFilter` 选项处理。
+ *
+ * @example
+ *   import { useSuggestions } from '@vuepress/search-helper/client'
+ *   import { ref } from 'vue'
+ *
+ *   const queries = ref(['vue'])
+ *   const { enabled, suggestions } = useSuggestions(queries)
+ *
+ * @param queries - Search queries, which are joined with spaces / 搜索词，会以空格拼接
+ * @returns Whether the suggestions are enabled and the suggested queries /
+ *   是否启用搜索建议与建议的搜索词
+ */
 export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
   const suggestions = ref<string[]>([])
   // The flag is resolved by the plugin on the node side, so that every plugin

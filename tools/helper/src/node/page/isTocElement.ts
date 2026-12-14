@@ -10,6 +10,9 @@ const TOC_IDENTIFIERS = new Set(['table-of-contents', 'toc'])
  *
  * `id` 会整体比较，而 `class` 中的每个类名会分别比较，因此额外的类名不会掩盖目录。
  *
+ * @example
+ *   isTocElement({ id: 'toc' }) // true
+ *
  * @param attribs - Attributes of the element / 元素的属性
  * @returns Whether the element is a table of contents container / 元素是否为目录容器
  */

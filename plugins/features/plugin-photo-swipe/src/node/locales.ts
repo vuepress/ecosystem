@@ -82,7 +82,7 @@ export const photoSwipeLocaleInfo: DefaultLocaleInfo<PhotoSwipePluginLocaleData>
       },
     ],
     [
-      ['uk'],
+      ['uk', 'uk-UA'],
       {
         close: 'Закрити',
         download: 'Завантажити зображення',

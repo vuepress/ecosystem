@@ -1,5 +1,10 @@
 import type { MermaidConfig } from 'mermaid'
 
+/**
+ * Custom theme variables passed to Mermaid
+ *
+ * 传递给 Mermaid 的自定义主题变量
+ */
 export interface MermaidThemeVariables {
   dark?: boolean
   background?: string
@@ -161,6 +166,16 @@ export interface MermaidThemeVariables {
   [props: string]: boolean | string | undefined
 }
 
+/**
+ * Options of Mermaid
+ *
+ * The plugin manages `startOnLoad`, and `themeVariables` may be a function of
+ * the color mode.
+ *
+ * Mermaid 的配置项
+ *
+ * 插件管理 `startOnLoad`，且 `themeVariables` 可以是颜色模式的函数。
+ */
 export type MermaidOptions = Omit<
   MermaidConfig,
   'startOnLoad' | 'themeVariables'

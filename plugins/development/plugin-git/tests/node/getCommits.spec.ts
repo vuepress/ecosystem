@@ -236,6 +236,36 @@ describe.skipIf(!hasGit())('get commits', () => {
     }
   })
 
+  it('should not let commit content pollute the log parsing', async () => {
+    const { dir, filepaths, cleanup } = createRepo()
+    const [filepath] = filepaths
+
+    try {
+      writeFileSync(path.join(dir, filepath), '# changed\n')
+      git(dir, ['add', '.'])
+      git(dir, [
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '-qm',
+        'feat: use [|] in the subject',
+        '-m',
+        'first line \\|/\nsecond line [|] tokens',
+      ])
+
+      const commits = await getCommits([filepath], dir, {
+        changelog: true,
+        contributors: true,
+      })
+
+      expect(commits).toHaveLength(2)
+      expect(commits[0].message).toBe('feat: use [|] in the subject')
+      expect(commits[0].body).toBe('first line \\|/\nsecond line [|] tokens')
+    } finally {
+      cleanup()
+    }
+  })
+
   it('should cap the number of concurrent git processes', async () => {
     const { dir, filepaths, cleanup } = createRepo()
 

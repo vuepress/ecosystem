@@ -9,8 +9,8 @@ export interface SearchCustomField {
    *
    * 自定义项目的获取器
    *
-   * @param page - VuePress page VuePress 页面
-   * @returns Values of the custom field 自定义字段的值
+   * @param page - VuePress page / VuePress 页面
+   * @returns Values of the custom field / 自定义字段的值
    */
   getter: <
     ExtraPageData extends Record<string, unknown> = Record<string, never>,
@@ -58,7 +58,13 @@ export interface SearchPluginOptions {
    */
   indexContent?: boolean
 
-  /** Custom fields to be indexed 需要索引的自定义字段 */
+  /**
+   * Custom fields to be indexed
+   *
+   * 需要索引的自定义字段
+   *
+   * @default [ ]
+   */
   customFields?: SearchCustomField[]
 
   /**
@@ -66,8 +72,9 @@ export interface SearchPluginOptions {
    *
    * 过滤需要索引的页面
    *
-   * @param page - VuePress page VuePress 页面
-   * @returns Whether the page should be indexed 是否索引该页面
+   * @default () => true
+   * @param page - VuePress page / VuePress 页面
+   * @returns Whether the page should be indexed / 是否索引该页面
    */
   filter?: (page: Page) => boolean
 
@@ -79,6 +86,8 @@ export interface SearchPluginOptions {
    * 需要保留内容的标签
    *
    * 默认白名单之外的标签不会被索引。
+   *
+   * @default [ ]
    */
   preserveTags?: string[]
 }

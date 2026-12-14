@@ -19,8 +19,8 @@ export interface PrepareIndexOptions<TIndex> {
    *
    * 将索引编码为客户端可以解码的字符串
    *
-   * @param index - Live index 实时的索引
-   * @returns Encoded index 编码后的索引
+   * @param index - Live index / 实时的索引
+   * @returns Encoded index / 编码后的索引
    */
   encode: (index: TIndex) => string
 }
@@ -35,9 +35,9 @@ export interface PrepareIndexOptions<TIndex> {
  *
  * 路径存储将索引使用的数字页面 id 映射到真实的页面路径，以便客户端能把搜索结果链接回对应页面。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param tempDir - Name of the temp directory 临时目录名称
- * @param store - Path store 路径存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param tempDir - Name of the temp directory / 临时目录名称
+ * @param store - Path store / 路径存储
  */
 export const prepareStore = async (
   app: App,
@@ -57,10 +57,10 @@ export const store = ${store.toJSON()}
  *
  * 将语言环境索引写入其独立的临时分块。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Prepare options 准备选项
- * @param locale - Path of the locale 语言环境的路径
- * @param index - Index of the locale 该语言环境的索引
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Prepare options / 准备选项
+ * @param locale - Path of the locale / 语言环境的路径
+ * @param index - Index of the locale / 该语言环境的索引
  */
 export const writeLocaleIndex = async <TIndex>(
   app: App,
@@ -79,9 +79,9 @@ export const writeLocaleIndex = async <TIndex>(
  *
  * 写入懒加载各语言环境临时分块的注册表。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param tempDir - Name of the temp directory 临时目录名称
- * @param locales - Paths of the locales 语言环境的路径
+ * @param app - VuePress app / VuePress 应用实例
+ * @param tempDir - Name of the temp directory / 临时目录名称
+ * @param locales - Paths of the locales / 语言环境的路径
  */
 export const writeLocaleRegistry = async (
   app: App,
@@ -106,9 +106,9 @@ export const writeLocaleRegistry = async (
  *
  * 将所有语言环境的搜索索引写入临时分块。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Prepare options 准备选项
- * @param searchIndexStore - Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Prepare options / 准备选项
+ * @param searchIndexStore - Index store / 索引存储
  */
 export const prepareSearchIndex = async <TIndex>(
   app: App,
@@ -129,11 +129,11 @@ export const prepareSearchIndex = async <TIndex>(
  *
  * 将工作线程选项写入临时文件。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param tempDir - Name of the temp directory 临时目录名称
- * @param sortStrategy - Sort strategy of the results 结果的排序策略
+ * @param app - VuePress app / VuePress 应用实例
+ * @param tempDir - Name of the temp directory / 临时目录名称
+ * @param sortStrategy - Sort strategy of the results / 结果的排序策略
  * @param languages - Language of each locale path, used by the worker to
- *   tokenize the queries like the index, defaults to an empty object
+ *   tokenize the queries like the index, defaults to an empty object /
  *   各语言环境路径的语言，供工作线程像索引一样对查询分词，默认为空对象
  */
 export const prepareWorkerOptions = async (

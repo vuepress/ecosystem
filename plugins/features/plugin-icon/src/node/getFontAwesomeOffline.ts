@@ -77,6 +77,18 @@ export const isFontAwesomeStyleInstalled = (style: FontAwesomeStyle): boolean =>
   isModuleInstalled(`${STYLE_PACKAGES[style]}/package.json`)
 
 /**
+ * Cache of whether an icon is provided by the package of its style
+ *
+ * 图标是否由其样式对应的包提供的缓存
+ *
+ * The packages are installed next to the plugin, so a result only depends on
+ * them and is shared by every app of the process.
+ *
+ * 包安装在插件旁，因此结果只取决于这些包，并由进程内所有 app 共享。
+ */
+const iconAvailabilityCache = new Map<string, boolean>()
+
+/**
  * Whether an icon is provided by the FontAwesome style package
  *
  * 图标是否由 FontAwesome 样式包提供
@@ -87,6 +99,16 @@ export const isFontAwesomeStyleInstalled = (style: FontAwesomeStyle): boolean =>
  *
  * FontAwesome 付费样式的图标与未知的图标名不由免费包提供。会检查解析出的文件，因为 FontAwesome 的通配导出会接受任意子路径。
  *
+ * The result is cached by style and name, as an icon is looked up in the
+ * package of its style and the result only depends on the packages installed
+ * next to the plugin. The cache is shared by every app of the process, as the
+ * packages are resolved from the plugin instead of from the site. A name whose
+ * package cannot be resolved is not cached, so that it does not stay missing
+ * for the rest of the process.
+ *
+ * 结果按样式与名称缓存：图标只会在其样式对应的包中查找，结果只取决于安装在插件旁的包。 缓存由进程内所有 app
+ * 共享，因为包从插件而非站点解析。包无法解析的名称不会被缓存， 以免其在进程余下的时间内一直被当作缺失。
+ *
  * @param style - Icon style / 图标样式
  * @param name - Icon name in kebab-case / 短横线命名的图标名称
  * @returns Whether the icon is available / 图标是否可用
@@ -95,13 +117,26 @@ export const isFontAwesomeIconAvailable = (
   style: FontAwesomeStyle,
   name: string,
 ): boolean => {
+  const cacheKey = `${style}:${name}`
+  const cached = iconAvailabilityCache.get(cacheKey)
+
+  if (cached !== undefined) return cached
+
+  let available: boolean
+
   try {
-    return fs.pathExistsSync(
+    available = fs.pathExistsSync(
       resolveModule(`${STYLE_PACKAGES[style]}/${getIconExportName(name)}`),
     )
   } catch {
+    // the package is not installed, which is not a property of the icon, so the
+    // result is not cached
     return false
   }
+
+  iconAvailabilityCache.set(cacheKey, available)
+
+  return available
 }
 
 /**

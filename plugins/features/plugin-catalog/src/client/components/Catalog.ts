@@ -23,9 +23,51 @@ import '../styles/catalog.scss'
 
 declare const __CATALOG_LOCALES__: ExactLocaleConfig<CatalogPluginLocaleData>
 
+/**
+ * Catalog component props
+ *
+ * 目录组件属性
+ */
 export interface CatalogProps {
+  /**
+   * Catalog Base
+   *
+   * 目录的基础路径
+   *
+   * @default current route base
+   */
   base?: string
+
+  /**
+   * Max level of catalog
+   *
+   * Only 1,2,3 are supported
+   *
+   * Catalog 的最大层级
+   *
+   * 目前仅支持 1,2,3
+   *
+   * @default 3
+   */
   level?: 1 | 2 | 3
+
+  /**
+   * Whether to show index for catalog
+   *
+   * 目录是否显示索引
+   *
+   * @default false
+   */
+  index?: boolean
+
+  /**
+   * Whether to hide catalog title
+   *
+   * 是否隐藏目录标题
+   *
+   * @default false
+   */
+  hideHeading?: boolean
 }
 
 interface CatalogData extends CatalogInfo {
@@ -121,16 +163,18 @@ export default defineComponent({
     },
 
     /**
-     * Whether show index for catalog
+     * Whether to show index for catalog
      *
      * 目录是否显示索引
+     *
+     * @default false
      */
     index: Boolean,
 
     /**
-     * Whether hide `Category` title
+     * Whether to hide catalog title
      *
-     * 是否隐藏 `目录` 标题
+     * 是否隐藏目录标题
      *
      * @default false
      */
@@ -174,25 +218,25 @@ export default defineComponent({
         ? ensureLeadingSlash(ensureEndingSlash(props.base))
         : page.value.path.replace(/\/[^/]+$/u, '/')
       const baseDepth = basePath.split('/').length - 2
-      const result: CatalogData[] = []
+      // The locale roots only take part in the filter of a site-wide catalog, so
+      // they are resolved once per evaluation instead of once per route.
+      const otherLocales =
+        basePath === '/'
+          ? keys(site.value.locales).filter((item) => item !== '/')
+          : []
 
-      catalogInfo.value
+      const catalogItems = catalogInfo.value
         .filter(({ level, path }) => {
           // filter those under current base
           if (!startsWith(path, basePath) || path === basePath) return false
 
-          if (basePath === '/') {
-            const otherLocales = keys(site.value.locales).filter(
-              (item) => item !== '/',
-            )
-
-            // exclude 404 page and other locales
-            if (
-              path === '/404.html' ||
-              otherLocales.some((localePath) => startsWith(path, localePath))
-            )
-              return false
-          }
+          // exclude 404 page and other locales
+          if (
+            basePath === '/' &&
+            (path === '/404.html' ||
+              otherLocales.some((localePath) => startsWith(path, localePath)))
+          )
+            return false
 
           return (
             // level is less than or equal to max level
@@ -222,40 +266,49 @@ export default defineComponent({
             return titleA.localeCompare(titleB)
           },
         )
-        .forEach((info) => {
-          // Build the tree from a fresh copy, so the cached catalog info is
-          // never mutated and the children do not accumulate on every run.
-          const item: CatalogData = { ...info }
-          const { base, level } = item
 
-          switch (level - baseDepth) {
-            case 1: {
-              result.push(item)
-              break
-            }
+      const result: CatalogData[] = []
+      // Index the inserted items by path, so a parent is found without scanning
+      // the tree that is being built on every insertion. The two maps keep the
+      // lookup of a parent and of a grand parent separate.
+      const topLevelByPath = new Map<string, CatalogData>()
+      const childByPath = new Map<string, CatalogData>()
 
-            case 2: {
-              const parent = result.find((entry) => entry.path === base)
+      for (const info of catalogItems) {
+        // Build the tree from a fresh copy, so the cached catalog info is
+        // never mutated and the children do not accumulate on every run.
+        const item: CatalogData = { ...info }
+        const { base, level } = item
 
-              if (parent) (parent.children ??= []).push(item)
-              break
-            }
-
-            default: {
-              const grandParent = result.find(
-                (entry) => entry.path === base.replace(/\/[^/]+\/?$/u, '/'),
-              )
-
-              if (grandParent) {
-                const parent = grandParent.children?.find(
-                  (entry) => entry.path === base,
-                )
-
-                if (parent) (parent.children ??= []).push(item)
-              }
-            }
+        switch (level - baseDepth) {
+          case 1: {
+            result.push(item)
+            topLevelByPath.set(item.path, item)
+            break
           }
-        })
+
+          case 2: {
+            const parent = topLevelByPath.get(base)
+
+            // the parent is only indexed once it is part of the tree, so a child
+            // whose parent was skipped is skipped as well
+            if (parent) {
+              ;(parent.children ??= []).push(item)
+              childByPath.set(item.path, item)
+            }
+
+            break
+          }
+
+          default: {
+            // a child is only indexed when its own parent was, and the base of a
+            // grand child is the path of the child it belongs to
+            const parent = childByPath.get(base)
+
+            if (parent) (parent.children ??= []).push(item)
+          }
+        }
+      }
 
       return result
     })

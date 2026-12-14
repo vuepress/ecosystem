@@ -57,6 +57,9 @@ const isPackageManager = (value: string): value is PackageManager =>
  *
  * Yarn 经典版没有自己的二进制文件，它运行的是 `1.x` 版本的 `yarn` 二进制文件。
  *
+ * @example
+ *   getPackageManagerBinary('yarn1') // 'yarn'
+ *
  * @param packageManager - Package manager / 包管理器
  * @returns The executable name / 可执行文件名
  */
@@ -77,6 +80,9 @@ export const getPackageManagerBinary = (
  *
  * 在 Windows 上，包管理器是只能通过 shell 启动的 `.cmd` 垫片，而向 shell 传递参数数组会触发 Node.js 的
  * DEP0190 警告。因此在那里把整条命令作为单个字符串传递。参数始终是常量而不是用户输入，所以拼接是安全的。
+ *
+ * @example
+ *   getSpawnCommand('pnpm', ['install'])
  *
  * @param packageManager - Package manager / 包管理器
  * @param args - Arguments of the command / 命令参数
@@ -123,6 +129,9 @@ const isInstalled = (packageManager: DetectedPackageManager): boolean => {
  * 检查包管理器是否已全局安装
  *
  * 仅当已安装的 `yarn` 二进制文件是 `1.x` 版本时，才会认为 Yarn 经典版已安装。
+ *
+ * @example
+ *   isPackageManagerInstalled('pnpm')
  *
  * @param packageManager - Package manager / 包管理器
  * @returns Whether the package manager is installed / 包管理器是否已安装
@@ -195,6 +204,9 @@ const readPackageManagerSetting = (
  * 结果（包括未找到）会按目录与 `deep` 值在进程内缓存。
  *
  * Yarn 经典版会以 `yarn1` 返回。
+ *
+ * @example
+ *   getPackageManagerSetting()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -275,6 +287,9 @@ const getLockFileTypeInDir = (dir: string): DetectedPackageManager | null => {
  *
  * 结果（包括未找到）会按目录与 `deep` 值在进程内缓存。
  *
+ * @example
+ *   getTypeofLockFile()
+ *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
  * @returns The type of lock file / 锁文件类型
@@ -322,6 +337,9 @@ export const getTypeofLockFile = (
  *
  * `packageManager` 字段总是优先于锁文件。在锁文件之间，优先使用 pnpm、Yarn Berry、Bun 和 npm，而不是已经停止维护的
  * Yarn 经典版。
+ *
+ * @example
+ *   getPackageManager()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
