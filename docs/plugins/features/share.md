@@ -63,11 +63,15 @@ The following built-in services are available:
 | `weibo`     | Weibo     | `whatsapp`  | WhatsApp  |
 | `wordpress` | WordPress | `x`         | X         |
 
-Every built-in service is available to the component. The `services` option only decides which buttons are displayed by default, so `<Share services="qq" />` works without listing `qq` in the plugin options.
+The `services` plugin option decides which services are available to the client, and defaults to every built-in service. Therefore `<Share services="qq" />` works without listing `qq` in the plugin options. Services that are not listed are not shipped to the client and cannot be selected by name in the `services` prop or the `defaultServices` option, and they are dropped from the default buttons. A custom service object passed directly to the `services` prop still renders, but a custom service that should be selectable by name or displayed by default must be listed in the plugin option.
+
+::: warning
+`services` no longer selects the default buttons. If you previously passed names to `services` to choose them, move that list to `defaultServices`.
+:::
 
 ### Custom Services
 
-You can add a custom service in the `services` option:
+You can add a custom service to the `services` option:
 
 ```ts title=".vuepress/config.ts"
 import { sharePlugin } from '@vuepress/plugin-share'
@@ -84,6 +88,7 @@ export default {
           color: '#6364ff',
         },
       ],
+      defaultServices: ['x', 'mastodon'],
     }),
   ],
 }
@@ -97,7 +102,9 @@ A custom service requires `name`, `link`, and `shape`. It also supports `label`,
 - `icon` overrides the icon used when `colorful` is enabled.
 - `action` is the behavior of the button. See [Actions](#actions).
 
-Custom services are only known to the client when they are provided in the plugin options. To display them by name, pass their names in the `services` prop:
+A custom service is known to the client by name only when it is listed in the `services` plugin option. To display it by default, add its name to `defaultServices`. A custom service object passed directly to the `services` prop still renders.
+
+To select the listed custom services by name, pass their names in the `services` prop:
 
 ```md
 <Share services="x,mastodon" />
@@ -169,11 +176,19 @@ Use `inline` to remove the vertical margin, which is useful when the buttons are
 ::: fields
 @`services` type=`ShareService[]`
 
-Services to display by default. Built-in services are selected by name, and a custom service is provided as an object.
+Services available to the client. Built-in services are selected by name, and a custom service is provided as an object.
 
-Defaults to `x`, `facebook`, `reddit`, `telegram`, `whatsapp`, and `email`.
+Defaults to all built-in services.
 
 See also: [Share Services](#share-services) and [Custom Services](#custom-services).
+
+@`defaultServices` type=`string[]` default=`['x', 'facebook', 'reddit', 'telegram', 'whatsapp', 'email']`
+
+Names of the services displayed by default.
+
+Names that are not available in `services` are ignored with a warning.
+
+See also: [Share Services](#share-services).
 
 @`xUserName` type=string
 
@@ -187,7 +202,7 @@ X username used by the `via` parameter of the built-in `x` service.
 
 Services to display. It can be a comma separated string or an array of names and custom service objects.
 
-Defaults to the `services` plugin option.
+Defaults to the `defaultServices` plugin option.
 
 @`titleGetter` type=`(page: PageData) => string`
 

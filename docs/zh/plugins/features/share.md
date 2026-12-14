@@ -63,7 +63,11 @@ export default {
 | `weibo`     | 微博      | `whatsapp`  | WhatsApp  |
 | `wordpress` | WordPress | `x`         | X         |
 
-所有内置服务都可被组件使用。`services` 选项只决定默认显示哪些按钮，因此无需在插件选项中列出 `qq` 也可以使用 `<Share services="qq" />`。
+`services` 插件选项决定客户端可用的服务，默认为所有内置服务。因此无需在插件选项中列出 `qq` 也可以使用 `<Share services="qq" />`。未列出的服务不会发送到客户端，也无法在 `services` 属性或 `defaultServices` 选项中按名称选择，并且会从默认按钮中移除。直接传给 `services` 属性的自定义服务对象仍然可以渲染，但若需要按名称选择或默认显示，则必须在该插件选项中列出。
+
+::: warning
+`services` 不再用于选择默认按钮。如果你之前通过 `services` 传入名称来选择按钮，请将该列表移到 `defaultServices`。
+:::
 
 ### 自定义服务
 
@@ -84,6 +88,7 @@ export default {
           color: '#6364ff',
         },
       ],
+      defaultServices: ['x', 'mastodon'],
     }),
   ],
 }
@@ -97,7 +102,9 @@ export default {
 - `icon` 会覆盖启用 `colorful` 时使用的图标。
 - `action` 是按钮的行为，参见[行为](#行为)。
 
-只有插件选项中提供的自定义服务才会被客户端知晓。要按名称显示它们，请在 `services` 属性中传入名称：
+自定义服务只有在 `services` 插件选项中列出后，客户端才能按名称使用。要默认显示它，请将其名称添加到 `defaultServices`。直接传给 `services` 属性的自定义服务对象仍然可以渲染。
+
+要在 `services` 属性中按名称选择已列出的自定义服务，请传入它们的名称：
 
 ```md
 <Share services="x,mastodon" />
@@ -169,11 +176,19 @@ cover: /images/cover.png
 ::: fields
 @`services` type=`ShareService[]`
 
-默认显示的分享服务。内置服务通过名称选择，自定义服务通过对象提供。
+客户端可用的分享服务。内置服务通过名称选择，自定义服务通过对象提供。
 
-默认为 `x`、`facebook`、`reddit`、`telegram`、`whatsapp` 和 `email`。
+默认为所有内置服务。
 
 参考：[分享服务](#分享服务)与[自定义服务](#自定义服务)。
+
+@`defaultServices` type=`string[]` default=`['x', 'facebook', 'reddit', 'telegram', 'whatsapp', 'email']`
+
+默认显示的分享服务名称。
+
+不在 `services` 中提供的名称会被忽略并给出警告。
+
+参考：[分享服务](#分享服务)。
 
 @`xUserName` type=string
 
@@ -187,7 +202,7 @@ X 用户名，用于内置 `x` 服务的 `via` 参数。
 
 要显示的分享服务。可以是逗号分隔的字符串，也可以是名称和自定义服务对象组成的数组。
 
-默认使用插件的 `services` 选项。
+默认使用插件的 `defaultServices` 选项。
 
 @`titleGetter` type=`(page: PageData) => string`
 
