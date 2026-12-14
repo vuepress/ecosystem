@@ -29,16 +29,20 @@ const __dirname = import.meta.dirname
  *   }
  */
 export const watermarkPlugin =
-  ({ enabled = true, ...options }: WatermarkPluginOptions = {}): Plugin =>
+  (options: WatermarkPluginOptions = {}): Plugin =>
   (app) => {
+    // Log the user options before destructuring, so that `enabled` is not
+    // missing from the debug output.
     if (app.env.isDebug) logger.info('Options:', options)
+
+    const { enabled = true, watermarkOptions = {} } = options
 
     return {
       name: PLUGIN_NAME,
 
       define: {
         __WM_GLOBAL__: enabled === true,
-        __WM_OPTIONS__: options.watermarkOptions ?? {},
+        __WM_OPTIONS__: watermarkOptions,
       },
 
       extendsPage: (page) => {

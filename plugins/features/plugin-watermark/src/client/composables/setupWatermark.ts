@@ -25,7 +25,9 @@ export const setupWatermark = (
 
   const watermark = new Watermark()
 
-  const updateWaterMark = (): void => {
+  let disposed = false
+
+  const updateWaterMark = async (): Promise<void> => {
     if (toValue(enabled)) {
       const watermarkOptions = {
         // set default text to site title
@@ -42,7 +44,13 @@ export const setupWatermark = (
       if (watermarkOptions.image && isLinkAbsolute(watermarkOptions.image))
         watermarkOptions.image = withBase(watermarkOptions.image)
 
-      void watermark.changeOptions(watermarkOptions)
+      // The layer is inserted only after the watermark image has been loaded,
+      // so the watermark may have been disabled or the scope disposed while
+      // the options were still being applied. In that case the layer that has
+      // just been inserted must be removed again.
+      await watermark.changeOptions(watermarkOptions)
+
+      if (disposed || !toValue(enabled)) watermark.destroy()
     } else {
       watermark.destroy()
     }
@@ -61,6 +69,7 @@ export const setupWatermark = (
   )
 
   onScopeDispose(() => {
+    disposed = true
     watermark.destroy()
   })
 }
