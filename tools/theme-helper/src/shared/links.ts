@@ -27,7 +27,7 @@ const INDEX_OR_EXT_RE =
  * 判断链接是否指向站点外部
  *
  * @example
- *   import { isExternal } from '@vuepress/theme-helper'
+ *   import { isExternal } from '@vuepress/theme-helper/shared'
  *
  *   isExternal('https://vuepress.vuejs.org') // true
  *
@@ -71,7 +71,7 @@ export const tryDecodePath = (path: string): string => tryDecodeURI(path)
  * `/guide/`、`/guide/index.html` 与 `/guide/README.md` 都会归一化为 `/guide/`。
  *
  * @example
- *   import { normalize } from '@vuepress/theme-helper'
+ *   import { normalize } from '@vuepress/theme-helper/shared'
  *
  *   normalize('/guide/README.md') // '/guide/'
  *
@@ -106,7 +106,7 @@ const testMatch = (pattern: string, path: string): boolean => {
  * 判断链接是否匹配当前路由
  *
  * @example
- *   import { isActive } from '@vuepress/theme-helper'
+ *   import { isActive } from '@vuepress/theme-helper/shared'
  *
  *   isActive('/guide/', '', '/guide/') // true
  *
@@ -159,9 +159,9 @@ export const isActive = (
  * 是不同的路由。
  *
  * @example
- *   import { isLinkActive } from '@vuepress/theme-helper'
+ *   import { isLinkActive } from '@vuepress/theme-helper/shared'
  *
- *   isLinkActive('/guide/', '', '/guide/install') // true
+ *   isLinkActive('/guide/install', '', '/guide/') // true
  *
  * @param currentPath - The route path of the current page, unnormalized page
  *   paths are accepted / 当前页面的路由路径，接受未规范化的页面路径
@@ -261,7 +261,7 @@ const getChildren = (item: ActiveLinkItem): readonly ActiveLinkItem[] =>
  * 判断给定侧边栏条目是否包含激活的链接
  *
  * @example
- *   import { hasActiveLink } from '@vuepress/theme-helper'
+ *   import { hasActiveLink } from '@vuepress/theme-helper/shared'
  *
  *   hasActiveLink('/guide/', '', [{ text: 'Guide', link: '/guide/' }]) // true
  *

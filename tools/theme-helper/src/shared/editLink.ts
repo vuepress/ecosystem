@@ -447,7 +447,7 @@ export interface ResolveEditLinkOptions {
  * 这是 {@link resolveEditLinkUrl} 的经典主题写法：始终根据文档仓库解析模式，仓库无法识别或页面没有相对路径时返回 `null`。
  *
  * @example
- *   import { resolveEditLink } from '@vuepress/theme-helper'
+ *   import { resolveEditLink } from '@vuepress/theme-helper/shared'
  *
  *   resolveEditLink({
  *     docsRepo: 'vuepress/docs',
