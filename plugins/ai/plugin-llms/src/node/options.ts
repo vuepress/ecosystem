@@ -3,6 +3,11 @@ import type { Page } from 'vuepress'
 
 import type { TemplateGetterOptions } from './types.js'
 
+/**
+ * Options for the LLM-friendly docs plugin
+ *
+ * 为 LLM 友好文档插件提供的选项
+ */
 export interface LlmsPluginOptions {
   /**
    * Domain to prepend to file links

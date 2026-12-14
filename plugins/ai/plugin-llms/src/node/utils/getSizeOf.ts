@@ -13,7 +13,7 @@ import byteSize from 'byte-size'
  *   getSizeOf('hello') // '5 B'
  *
  * @param string - Input string to measure / 要测量的输入字符串
- * @returns Human-readable size string (e.g., `1.2 KB`) / 易读的大小字符串（例如 `1.2 KB`）
+ * @returns Human-readable size string (e.g., `1.2 kB`) / 易读的大小字符串（例如 `1.2 kB`）
  */
 export const getSizeOf = (string: string): string =>
   byteSize(new Blob([string]).size).toString()

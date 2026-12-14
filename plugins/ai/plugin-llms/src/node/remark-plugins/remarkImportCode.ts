@@ -216,8 +216,9 @@ const normalizeDirectiveLinks = (paragraph: Paragraph): void => {
  *
  * @param cwd - Current working directory to resolve import paths /
  *   用于解析导入路径的当前工作目录
- * @param handleImportPath - Optional function to handle import paths, e.g. for
- *   alias resolution / 可选的函数，用于处理导入路径，例如别名解析
+ * @param options - Options for the import code plugin, including an optional
+ *   `handleImportPath` function for alias resolution / 导入代码插件的选项，包含可选的
+ *   `handleImportPath` 别名解析函数
  * @returns Unified plugin transforming import directives into code blocks /
  *   将导入指令转换为代码块的 Unified 插件
  */

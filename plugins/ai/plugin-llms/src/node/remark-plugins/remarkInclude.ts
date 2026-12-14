@@ -105,6 +105,21 @@ const findRegion = (
   return null
 }
 
+/**
+ * Resolve and read the content of an included file
+ *
+ * 解析并读取被包含文件的内容
+ *
+ * @example
+ *   const content = await handleInclude(
+ *     { filePath: '../snippets/demo.md', lineStart: 1, lineEnd: 10 },
+ *     { cwd: process.cwd() },
+ *   )
+ *
+ * @param info - Parsed include directive information / 解析后的包含指令信息
+ * @param context - Include context with the base directory / 包含上下文，提供基准目录
+ * @returns Included file content, or an error placeholder / 被包含文件的内容，或错误占位文本
+ */
 export const handleInclude = async (
   info: ImportFileInfo,
   { cwd, resolvedPath }: IncludeInfo,

@@ -207,7 +207,7 @@ const stripLeftoverTag = (
  *   const plugin = remarkPlease('remove', 'llm-exclude')
  *
  * @param intent - Whether to `remove` the tag with its content, or `unwrap` it
- *   and keep the content / 是 `remove`（移除标签及其内容）， 还是 `unwrap`（移除标签并保留内容）
+ *   and keep the content / 是 `remove`（移除标签及其内容），还是 `unwrap`（移除标签并保留内容）
  * @param tag - HTML tag name to process (e.g. `div`) / 要处理的 HTML 标签名（如 `div`）
  * @returns A function usable as a remark plugin / 可作为 remark 插件使用的函数
  */

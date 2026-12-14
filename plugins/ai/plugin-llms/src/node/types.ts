@@ -105,6 +105,11 @@ export interface LLMState {
  */
 export type TemplateGetter = (pages: LLMPage[], state: LLMState) => string
 
+/**
+ * Options overriding the variables available to the `llms.txt` template
+ *
+ * 用于覆盖 `llms.txt` 模板可用变量的选项
+ */
 export interface TemplateGetterOptions {
   /**
    * Site title
