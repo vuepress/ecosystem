@@ -4,8 +4,8 @@ import { defineClientConfig, useFrontmatter } from 'vuepress/client'
 
 import type { WatermarkPluginFrontmatter } from '../shared/options.js'
 import { setupWatermark } from './composables/index.js'
-import type { WatermarkOptions } from './helper/index.js'
-import { injectWatermarkConfig, useWatermarkOptions } from './helper/index.js'
+import type { WatermarkOptions } from './helpers/index.js'
+import { injectWatermarkConfig, useWatermarkOptions } from './helpers/index.js'
 
 declare const __WM_GLOBAL__: boolean
 declare const __WM_OPTIONS__: WatermarkOptions
