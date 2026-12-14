@@ -27,6 +27,13 @@ import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
  * 用户提供的 `paths` 优先于 `tsconfig.json` 中的配置， 这样
  * `twoslashOptions.compilerOptions.paths` 总能覆盖项目配置。
  *
+ * @example
+ *   import { resolveTwoslashCompilerOptions } from '@vuepress/shiki-twoslash'
+ *
+ *   const compilerOptions = await resolveTwoslashCompilerOptions({
+ *     strict: true,
+ *   })
+ *
  * @param compilerOptions - User compiler options / 用户编译器选项
  * @returns Merged compiler options / 合并后的编译器选项
  */

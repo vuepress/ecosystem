@@ -12,6 +12,11 @@ import type { EditLinkPageData } from '../shared/index.js'
  *
  * 它会保存用于编辑链接的相对文件路径，以及用于导航栏和侧边栏的页面标题。
  *
+ * @example
+ *   import { extendsPageData } from '@vuepress/theme-helper'
+ *
+ *   extendsPageData(page)
+ *
  * @param page - The page to extend / 需要扩展的页面
  */
 export const extendsPageData = (

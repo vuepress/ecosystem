@@ -124,6 +124,11 @@ const collectScopes = (
  *
  * 主题数据会像客户端一样解析：根配置与匹配的多语言配置合并。
  *
+ * @example
+ *   import { getSidebarStructureScopes } from '@vuepress/theme-helper'
+ *
+ *   const scopes = getSidebarStructureScopes({ themeData })
+ *
  * @param options - Options of the function / 函数的选项
  * @returns The normalized route scopes, e.g. `['/', '/guide/']` / 规范化后的路由范围，例如
  *   `['/', '/guide/']`
