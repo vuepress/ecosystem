@@ -28,8 +28,24 @@ export const BackToTop = defineComponent({
     const frontmatter = useFrontmatter<{ backToTop?: boolean }>()
     const locale = useLocale(__BACK_TO_TOP_LOCALES__)
     const body = shallowRef<HTMLElement>()
-    const { height: bodyHeight } = useElementSize(body)
-    const { height: windowHeight } = useWindowSize()
+
+    // The scroll progress is the only feature that needs the page and viewport
+    // sizes. Only observe them when it is compiled in, so that a `progress: false`
+    // site does not keep a `ResizeObserver` on `document.body` and a window
+    // `resize` listener alive for nothing.
+    //
+    // The body box is observed instead of `document.documentElement`: a
+    // `ResizeObserver` reports the box of its target, not its `scrollHeight`, and
+    // the root element's box is the viewport, which would always give a zero
+    // scrollable height. The body box follows the page content instead.
+    const bodyHeight = __BACK_TO_TOP_PROGRESS__
+      ? useElementSize(body).height
+      : shallowRef(0)
+    // `useWindowScroll` only listens to scroll events, so the viewport height
+    // still needs its own listener to recompute the ratio after a window resize.
+    const windowHeight = __BACK_TO_TOP_PROGRESS__
+      ? useWindowSize().height
+      : shallowRef(0)
 
     /** Scroll distance */
     const { y } = useWindowScroll()
@@ -42,6 +58,8 @@ export const BackToTop = defineComponent({
     )
 
     const progress = computed(() => {
+      if (!__BACK_TO_TOP_PROGRESS__) return 0
+
       const total = bodyHeight.value - windowHeight.value
 
       // guard against an unmeasurable body, which would produce `NaN` progress,
@@ -50,9 +68,11 @@ export const BackToTop = defineComponent({
       return total > 0 ? Math.max(0, Math.min((y.value / total) * 100, 100)) : 0
     })
 
-    onMounted(() => {
-      body.value = document.body
-    })
+    if (__BACK_TO_TOP_PROGRESS__) {
+      onMounted(() => {
+        body.value = document.body
+      })
+    }
 
     return (): VNode =>
       h(Transition, { name: 'fade-in' }, () =>
