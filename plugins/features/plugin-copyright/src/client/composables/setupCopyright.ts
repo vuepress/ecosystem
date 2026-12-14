@@ -19,6 +19,19 @@ import type {
 } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
 
+/**
+ * Setup copyright functionality
+ *
+ * Adds the copyright info to the copied content and optionally disables copy or
+ * selection, according to the page frontmatter and the client options.
+ *
+ * 设置版权功能
+ *
+ * 根据页面 frontmatter 与客户端选项，在复制的内容后追加版权信息，并可按需禁用复制或选择。
+ *
+ * @param options - Copyright client options / 版权客户端选项
+ * @param locales - Copyright locale config / 版权多语言配置
+ */
 export const setupCopyright = (
   options: CopyrightPluginClientOptions,
   locales: ExactLocaleConfig<CopyrightPluginLocaleData>,

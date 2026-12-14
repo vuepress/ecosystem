@@ -60,17 +60,32 @@ const getFontAwesomeClasses = (icon: string): string[] => {
   return [familyClass || 'fas', ...classes]
 }
 
+/**
+ * Icon component
+ *
+ * 图标组件
+ */
 export const VPIcon = defineComponent({
   name: 'VPIcon',
 
   props: {
-    /** Icon type */
+    /**
+     * Icon type
+     *
+     * 图标类型
+     *
+     * @default 'unknown'
+     */
     type: {
       type: String as PropType<IconType>,
       default: 'unknown',
     },
 
-    /** Icon prefix */
+    /**
+     * Icon prefix
+     *
+     * 图标前缀
+     */
     prefix: String,
 
     /**
