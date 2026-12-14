@@ -17,6 +17,7 @@ import type {
   CopyrightPluginLocaleData,
   CopyrightPluginPageData,
 } from '../../shared/index.js'
+import { resolveCopyrightFrontmatter } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
 
 /**
@@ -40,14 +41,20 @@ export const setupCopyright = (
   const frontmatter = useFrontmatter<CopyrightPluginFrontmatter>()
   const page = usePage<CopyrightPluginPageData>()
 
+  // `copyright` is the primary frontmatter key, and `copy` is its deprecated
+  // alias, so both are resolved in one place
+  const frontmatterConfig = computed(() =>
+    resolveCopyrightFrontmatter(frontmatter.value),
+  )
+
   const enabled = computed(
     () =>
-      Boolean(frontmatter.value.copy) ||
-      (frontmatter.value.copy !== false && options.global),
+      Boolean(frontmatterConfig.value) ||
+      (frontmatterConfig.value !== false && options.global),
   )
 
   const frontmatterOptions = computed(() =>
-    isPlainObject(frontmatter.value.copy) ? frontmatter.value.copy : null,
+    isPlainObject(frontmatterConfig.value) ? frontmatterConfig.value : null,
   )
 
   const disableCopy = computed(
