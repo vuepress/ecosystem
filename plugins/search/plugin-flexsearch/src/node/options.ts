@@ -120,6 +120,8 @@ export interface FlexSearchPluginOptions extends SearchPluginOptions {
    * Locales config
    *
    * 多语言选项
+   *
+   * @default {}
    */
   locales?: LocaleConfig<SearchLocaleData>
 
@@ -143,6 +145,8 @@ export interface FlexSearchPluginOptions extends SearchPluginOptions {
    * Create Index option
    *
    * 创建索引选项
+   *
+   * @default {}
    */
   indexOptions?: FlexSearchIndexOptions
 
@@ -150,6 +154,8 @@ export interface FlexSearchPluginOptions extends SearchPluginOptions {
    * Create Index option per locale
    *
    * 按语言的创建索引选项
+   *
+   * @default {}
    */
   indexLocaleOptions?: Record<string, FlexSearchIndexOptions>
 }

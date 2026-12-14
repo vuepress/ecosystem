@@ -62,6 +62,12 @@ export const createIndexTokenizer = (
  *
  * 路径的第一段就是语言环境的语言子标签（如 `/fr/` 的 `fr`），对于工作线程未知的语言环境，这是一个安全的回退值。
  *
+ * @example
+ *   import { getLocaleLanguageFromPath } from '@vuepress/plugin-slimsearch'
+ *
+ *   getLocaleLanguageFromPath('/fr/') // 'fr'
+ *   getLocaleLanguageFromPath('/') // 'en'
+ *
  * @param localePath - Path of the locale 语言环境的路径
  * @returns Language of the locale, `en` for the root locale 语言环境的语言，根语言环境为 `en`
  */
@@ -80,6 +86,11 @@ export const getLocaleLanguageFromPath = (localePath: string): string =>
  *
  * 工作线程无法访问 VuePress 应用，因此在构建期接收每个语言环境的语言。映射中缺失的语言环境会回退到其路径子标签，再回退到
  * `en`，因此未知语言环境永远不会抛错。
+ *
+ * @example
+ *   import { resolveLocaleLanguage } from '@vuepress/plugin-slimsearch'
+ *
+ *   resolveLocaleLanguage({ '/fr/': 'fr-FR' }, '/fr/') // 'fr-FR'
  *
  * @param languages - Language of each locale path 各语言环境路径的语言
  * @param localePath - Path of the locale 语言环境的路径

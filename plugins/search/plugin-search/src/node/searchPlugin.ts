@@ -15,6 +15,27 @@ const __dirname = import.meta.dirname
 
 const PLUGIN_NAME = '@vuepress/plugin-search'
 
+/**
+ * Search plugin
+ *
+ * 搜索插件
+ *
+ * Build the local search index from the pages and provide a search box in the
+ * theme, which matches the page title, the headings and the extra fields.
+ *
+ * 从页面构建本地搜索索引，并在主题中提供一个搜索框，用于匹配页面标题、标题层级与额外字段。
+ *
+ * @example
+ *   import { searchPlugin } from '@vuepress/plugin-search'
+ *
+ *   export default {
+ *     plugins: [
+ *       searchPlugin({
+ *         maxSuggestions: 10,
+ *       }),
+ *     ],
+ *   }
+ */
 export const searchPlugin = ({
   locales = {},
   hotKeys = ['s', '/'],

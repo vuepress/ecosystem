@@ -32,6 +32,7 @@ export interface OramaIndexOptions {
    * `Intl.Segmenter`）拆分查询并将单词发送给 Worker，因此只要自定义分词器与 `querySplitter`
    * 的拆分方式一致，它就能保持兼容。
    *
+   * @default A tokenizer created by `createTokenizer` for the language
    * @see createTokenizer
    * @see querySplitter
    */
@@ -147,6 +148,8 @@ export interface OramaPluginOptions extends SearchPluginOptions {
    * Locales config
    *
    * 多语言选项
+   *
+   * @default {}
    */
   locales?: LocaleConfig<SearchLocaleData>
 
@@ -170,6 +173,8 @@ export interface OramaPluginOptions extends SearchPluginOptions {
    * Create Index option
    *
    * 创建索引选项
+   *
+   * @default {}
    */
   indexOptions?: OramaIndexOptions
 
@@ -177,6 +182,8 @@ export interface OramaPluginOptions extends SearchPluginOptions {
    * Create Index option per locale
    *
    * 按语言的创建索引选项
+   *
+   * @default {}
    */
   indexLocaleOptions?: Record<string, OramaIndexOptions>
 }
