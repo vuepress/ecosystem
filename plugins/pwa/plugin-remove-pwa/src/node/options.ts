@@ -9,7 +9,7 @@ export interface RemovePwaPluginOptions {
    *
    * 需要移除的缓存模式
    *
-   * @default [ ]
+   * @default `[]`
    */
   cachePatterns?: string[]
 

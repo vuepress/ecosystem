@@ -115,7 +115,7 @@ export interface PwaPluginOptions {
   cacheImage?: boolean
 
   /**
-   * Max size of images which allows to cache, with KB unit
+   * Maximum size of images to cache, in KB
    *
    * 图片允许缓存的最大大小，单位 KB
    *

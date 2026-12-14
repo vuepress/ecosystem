@@ -284,9 +284,9 @@ export interface AppManifest extends Record<string, unknown> {
   /**
    * @see https://www.w3.org/TR/appmanifest/#scope-member
    *
-   * The navigation scope of this web application's application context
+   * The navigation scope of this web application
    *
-   * 该 Web 应用应用上下文的导航范围
+   * 该 Web 应用的导航范围
    */
   scope?: string
 
