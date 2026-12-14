@@ -4,11 +4,38 @@ import { describe, expect, it, vi } from 'vitest'
 import type { App, PluginObject } from 'vuepress/core'
 
 import { sharePlugin } from '../../src/node/index.js'
-import { getShareServices } from '../../src/node/services/index.js'
+import {
+  AVAILABLE_SERVICES,
+  DEFAULT_SHARE_SERVICES,
+  getShareServices,
+} from '../../src/node/services/index.js'
 import type {
   SharePluginOptions,
   ShareServiceOptions,
 } from '../../src/shared/index.js'
+
+/**
+ * Silence the warnings of the plugin
+ *
+ * Restricting `services` filters the default services, which warns about every
+ * name that is no longer available. The tests that only check the result
+ * silence these warnings, while the validation tests assert them.
+ *
+ * 静默插件的警告
+ *
+ * 限制 `services` 会过滤默认服务，并对每个不再可用的名称发出警告。只检查结果的测试会静默这些警告，校验测试则会对它们进行断言。
+ *
+ * @returns A function to restore the logger / 用于还原 logger 的函数
+ */
+const silenceWarnings = (): (() => void) => {
+  const warnSpy = vi
+    .spyOn(Logger.prototype, 'warn')
+    .mockImplementation(() => {})
+
+  return () => {
+    warnSpy.mockRestore()
+  }
+}
 
 /**
  * Resolve the plugin object for a given environment
@@ -33,15 +60,10 @@ const resolvePlugin = (
   } as App)
 
 describe('share services', () => {
-  it('should use the default services', () => {
-    expect(getShareServices().map(({ name }) => name)).toStrictEqual([
-      'x',
-      'facebook',
-      'reddit',
-      'telegram',
-      'whatsapp',
-      'email',
-    ])
+  it('should resolve every built-in service by default', () => {
+    expect(getShareServices().map(({ name }) => name)).toStrictEqual(
+      AVAILABLE_SERVICES,
+    )
   })
 
   it('should resolve built-in services and ignore unknown names', () => {
@@ -78,89 +100,53 @@ describe('share services', () => {
       }),
     ).toStrictEqual([custom])
   })
-})
 
-describe('share plugin', () => {
-  it('should provide the configured defaults and every built-in service', async () => {
-    const app = await createTestApp({
-      plugins: [sharePlugin({ services: ['qq'] })],
-    })
-
-    try {
-      const defines = await collectClientDefines(app)
-      const services = defines.__SHARE_SERVICES__ as ShareServiceOptions[]
-
-      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['qq'])
-      expect(services).toHaveLength(24)
-      expect(services.map(({ name }) => name)).toContain('x')
-      expect(services.every(({ name }) => typeof name === 'string')).toBe(true)
-    } finally {
-      app.cleanup()
-    }
-  })
-
-  it('should include a custom service in the client defines', async () => {
-    const custom: ShareServiceOptions = {
-      name: 'custom',
-      link: 'https://example.com/share?url=[url]',
-      shape: '<svg></svg>',
-    }
-    const app = await createTestApp({
-      plugins: [sharePlugin({ services: [custom] })],
-    })
-
-    try {
-      const defines = await collectClientDefines(app)
-
-      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['custom'])
-      expect(defines.__SHARE_SERVICES__).toContainEqual(custom)
-    } finally {
-      app.cleanup()
-    }
-  })
-
-  it('should apply the X user name to the built-in X service', async () => {
-    const app = await createTestApp({
-      plugins: [sharePlugin({ services: ['qq'], xUserName: 'vuepress' })],
-    })
-
-    try {
-      const defines = await collectClientDefines(app)
-      const services = defines.__SHARE_SERVICES__ as ShareServiceOptions[]
-      const x = services.find(({ name }) => name === 'x')
-
-      // `x` is not a configured service, but `Share services="x"` still renders it
-      expect(x?.link).toContain('via=vuepress')
-      expect(x?.link).not.toContain('[x-user]')
-    } finally {
-      app.cleanup()
-    }
-  })
-
-  it('should let a custom service override the built-in one with the same name', async () => {
+  it('should let a later service override an earlier one with the same name', () => {
     const custom: ShareServiceOptions = {
       name: 'qq',
       link: 'https://example.com/share?url=[url]',
       shape: '<svg></svg>',
     }
-    const app = await createTestApp({
-      plugins: [sharePlugin({ services: [custom] })],
-    })
+
+    expect(getShareServices({ services: ['qq', custom] })).toStrictEqual([
+      custom,
+    ])
+  })
+})
+
+describe('share plugin', () => {
+  it('should provide every built-in service and the default buttons by default', async () => {
+    const app = await createTestApp({ plugins: [sharePlugin()] })
 
     try {
       const defines = await collectClientDefines(app)
       const services = defines.__SHARE_SERVICES__ as ShareServiceOptions[]
 
-      expect(services).toHaveLength(24)
-      expect(services.filter(({ name }) => name === 'qq')).toStrictEqual([
-        custom,
+      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(
+        DEFAULT_SHARE_SERVICES,
+      )
+      expect(DEFAULT_SHARE_SERVICES).toStrictEqual([
+        'x',
+        'facebook',
+        'reddit',
+        'telegram',
+        'whatsapp',
+        'email',
       ])
+      expect(services.map(({ name }) => name)).toStrictEqual(AVAILABLE_SERVICES)
+      expect(services).toHaveLength(24)
+
+      for (const { link, shape } of services) {
+        expect(link).toMatch(/\S/u)
+        expect(shape).toContain('<svg')
+      }
     } finally {
       app.cleanup()
     }
   })
 
-  it('should list every service once', async () => {
+  it('should only provide the configured services and filter the defaults', async () => {
+    const restore = silenceWarnings()
     const app = await createTestApp({
       plugins: [sharePlugin({ services: ['x', 'qq'] })],
     })
@@ -168,13 +154,126 @@ describe('share plugin', () => {
     try {
       const defines = await collectClientDefines(app)
       const services = defines.__SHARE_SERVICES__ as ShareServiceOptions[]
-      const names = services.map(({ name }) => name)
 
-      expect(names).toHaveLength(24)
-      expect(new Set(names).size).toBe(names.length)
-      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['x', 'qq'])
+      expect(services.map(({ name }) => name)).toStrictEqual(['x', 'qq'])
+      expect(services.every(({ shape }) => shape.includes('<svg'))).toBe(true)
+      // The other default buttons are no longer available
+      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['x'])
     } finally {
       app.cleanup()
+      restore()
+    }
+  })
+
+  it('should drop unavailable default services with a warning', async () => {
+    const warnSpy = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {})
+    const app = await createTestApp({
+      plugins: [
+        sharePlugin({
+          services: ['x', 'qq'],
+          defaultServices: ['x', 'qq', 'weibo'],
+        }),
+      ],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+
+      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['x', 'qq'])
+      expect(warnSpy).toHaveBeenCalledTimes(1)
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('weibo'))
+    } finally {
+      app.cleanup()
+      warnSpy.mockRestore()
+    }
+  })
+
+  it('should deduplicate default services', async () => {
+    const warnSpy = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {})
+    const app = await createTestApp({
+      plugins: [
+        sharePlugin({
+          services: ['x', 'qq'],
+          defaultServices: ['x', 'qq', 'x', 'qq'],
+        }),
+      ],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+
+      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['x', 'qq'])
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      app.cleanup()
+      warnSpy.mockRestore()
+    }
+  })
+
+  it('should include a custom service that can be a default', async () => {
+    const custom: ShareServiceOptions = {
+      name: 'custom',
+      link: 'https://example.com/share?url=[url]',
+      shape: '<svg></svg>',
+    }
+    const app = await createTestApp({
+      plugins: [
+        sharePlugin({ services: [custom], defaultServices: ['custom'] }),
+      ],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+
+      expect(defines.__SHARE_DEFAULT_SERVICES__).toStrictEqual(['custom'])
+      expect(defines.__SHARE_SERVICES__).toStrictEqual([custom])
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should apply the X user name to the built-in X service', async () => {
+    const restore = silenceWarnings()
+    const app = await createTestApp({
+      plugins: [sharePlugin({ services: ['x'], xUserName: 'vuepress' })],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+      const services = defines.__SHARE_SERVICES__ as ShareServiceOptions[]
+      const [xService] = services
+
+      expect(services).toHaveLength(1)
+      expect(xService.link).toContain('via=vuepress')
+      expect(xService.link).not.toContain('[x-user]')
+    } finally {
+      app.cleanup()
+      restore()
+    }
+  })
+
+  it('should let a custom service override the built-in one with the same name', async () => {
+    const restore = silenceWarnings()
+    const custom: ShareServiceOptions = {
+      name: 'qq',
+      link: 'https://example.com/share?url=[url]',
+      shape: '<svg></svg>',
+    }
+    const app = await createTestApp({
+      plugins: [sharePlugin({ services: ['qq', custom] })],
+    })
+
+    try {
+      const defines = await collectClientDefines(app)
+
+      expect(defines.__SHARE_SERVICES__).toStrictEqual([custom])
+    } finally {
+      app.cleanup()
+      restore()
     }
   })
 })
@@ -186,6 +285,7 @@ describe('share plugin options log', () => {
     const infoSpy = vi
       .spyOn(Logger.prototype, 'info')
       .mockImplementation(() => {})
+    const restore = silenceWarnings()
 
     try {
       const options: SharePluginOptions = { services: ['qq'] }
@@ -195,6 +295,7 @@ describe('share plugin options log', () => {
       expect(infoSpy).toHaveBeenCalledWith('Options:', options)
     } finally {
       infoSpy.mockRestore()
+      restore()
     }
   })
 

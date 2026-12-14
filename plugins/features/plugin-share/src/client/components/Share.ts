@@ -32,12 +32,17 @@ export default defineComponent({
     /**
      * Share services to display
      *
-     * It can be a comma separated string or an array. A string selects a
-     * service by its name, while a custom service is provided as an object.
+     * It can be a comma separated string or an array. A string selects an
+     * available service by its name, while a custom service is provided as an
+     * object.
      *
      * 要显示的分享服务
      *
-     * 可以是逗号分隔的字符串或数组。字符串按名称选择服务，自定义服务通过对象提供。
+     * 可以是逗号分隔的字符串或数组。字符串按名称选择可用的服务，自定义服务通过对象提供。
+     *
+     * Defaults to the `defaultServices` plugin option.
+     *
+     * 默认为插件的 `defaultServices` 选项。
      */
     services: {
       type: [String, Array] as PropType<
