@@ -8,6 +8,7 @@ import {
 } from '@vuepress/test-utils'
 import type { mountVuePress as mountVuePressType } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
+import type { Mock } from 'vitest'
 import type { Component, VNode, h as hType } from 'vue'
 
 import { resolveShareLink } from '../../src/client/utils/resolveShareLink.js'
@@ -339,6 +340,113 @@ describe('share component', () => {
     expect(document.querySelectorAll('#vp-share-popup-container')).toHaveLength(
       1,
     )
+  })
+
+  it('should close the popup when unmounting', async () => {
+    const wrapper = await mountShare({ services: 'qrcode' })
+
+    // Open the popup
+    await wrapper.find('.vp-share-button').trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    const popupWrapper = document.querySelector<HTMLElement>(
+      '.vp-share-popup-wrapper',
+    )
+
+    expect(popupWrapper).not.toBeNull()
+    expect(popupWrapper?.querySelector('img.vp-share-qrcode')).not.toBeNull()
+
+    wrapper.unmount()
+    mounted = []
+
+    // Closing on unmount starts the leave animation
+    expect(popupWrapper?.classList.contains('vp-share-popup-leave')).toBe(true)
+
+    popupWrapper?.dispatchEvent(new Event('animationend', { bubbles: true }))
+
+    expect(document.querySelector('#vp-share-popup-container')).toBeNull()
+  })
+
+  it('should ignore a late QR code after unmounting', async () => {
+    const wrapper = await mountShare({ services: 'qrcode' })
+    const { toDataURL } = await import('qrcode')
+
+    // Open the popup
+    await wrapper.find('.vp-share-button').trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(document.querySelector('.vp-share-popup-wrapper')).not.toBeNull()
+
+    // Request another QR code that resolves after the unmount
+    let resolveQrCode!: (dataURL: string) => void
+
+    const toDataURLMock = vi.mocked(toDataURL) as unknown as Mock<
+      (text: string) => Promise<string>
+    >
+
+    toDataURLMock.mockReturnValueOnce(
+      new Promise<string>((resolve) => {
+        resolveQrCode = resolve
+      }),
+    )
+
+    await wrapper.find('.vp-share-button').trigger('click')
+
+    // Let the dynamic import resolve and call the pending `toDataURL`
+    await flushPromises()
+
+    wrapper.unmount()
+    mounted = []
+
+    // Remove the popup directly, so that the assertion below only covers the
+    // late `emit` and not the closing on unmount
+    document.querySelector('#vp-share-popup-container')?.remove()
+
+    // The QR code resolves after the unmount and must not recreate the popup
+    resolveQrCode('data:image/png;base64,late-qrcode')
+    await flushPromises()
+    await flushPromises()
+
+    expect(document.querySelector('#vp-share-popup-container')).toBeNull()
+    expect(document.querySelector('img.vp-share-qrcode')).toBeNull()
+  })
+
+  it('should not open a fallback window when the QR code fails after unmounting', async () => {
+    const wrapper = await mountShare({ services: 'qrcode' })
+    const { toDataURL } = await import('qrcode')
+    let rejectQrCode!: (error: Error) => void
+
+    const toDataURLMock = vi.mocked(toDataURL) as unknown as Mock<
+      (text: string) => Promise<string>
+    >
+
+    toDataURLMock.mockReturnValueOnce(
+      new Promise<string>((_resolve, reject) => {
+        rejectQrCode = reject
+      }),
+    )
+
+    const open = vi
+      .spyOn(window, 'open')
+      .mockReturnValue({ focus: vi.fn<() => void>() } as unknown as Window)
+
+    await wrapper.find('.vp-share-button').trigger('click')
+
+    // Let the dynamic import resolve and call the pending `toDataURL`
+    await flushPromises()
+
+    wrapper.unmount()
+    mounted = []
+
+    rejectQrCode(new Error('QR code error'))
+    await flushPromises()
+    await flushPromises()
+
+    expect(open).not.toHaveBeenCalled()
+
+    open.mockRestore()
   })
 
   it('should open the share link without a window opener when the QR code fails', async () => {
