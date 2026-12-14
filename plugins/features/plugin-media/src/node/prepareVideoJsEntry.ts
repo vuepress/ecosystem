@@ -40,10 +40,35 @@ const getUsedLocales = (locales: Record<string, unknown>): string[] =>
   ].sort()
 
 /**
+ * Write an entry that registers nothing
+ *
+ * 写入不注册任何内容的入口
+ *
+ * `loadVideoJs` resolves `@temp/media/videojs.js` for every Video.js player,
+ * and the public `@vuepress/plugin-media/client` entry re-exports all of them,
+ * so the module must exist even when Video.js is disabled or its optional peer
+ * is missing. An empty module keeps it resolvable and registers no element.
+ *
+ * `loadVideoJs` 会为每个 Video.js 播放器解析 `@temp/media/videojs.js`，而公开入口
+ * `@vuepress/plugin-media/client` 会重新导出全部播放器，因此即使未启用 Video.js 或缺少其可选 peer，
+ * 该模块也必须存在。空模块保持其可解析，同时不注册任何元素。
+ *
+ * @param app - VuePress app / VuePress 应用
+ * @returns Path of the generated entry / 生成入口文件路径
+ */
+const writeEmptyEntry = (app: App): Promise<string> =>
+  app.writeTemp('media/videojs.js', 'export {};\n')
+
+/**
  * Generate the Video.js entry, which registers the elements and the language
  * packs used by the site
  *
  * 生成 Video.js 入口文件，注册页面所需的元素与语言包
+ *
+ * An empty entry is written when Video.js is disabled or `@videojs/html` is not
+ * installed, so the entry always exists for the client components.
+ *
+ * 未启用 Video.js 或未安装 `@videojs/html` 时会写入空入口，因此客户端组件始终能解析到该入口。
  *
  * @param app - VuePress app / VuePress 应用
  * @param options - Plugin options / 插件配置
@@ -59,7 +84,7 @@ export const prepareVideoJsEntry = (
     videojsLocales = {},
   }: MediaPluginOptions,
 ): Promise<string> => {
-  if (!isInstalled('@videojs/html')) return Promise.resolve('')
+  if (!isInstalled('@videojs/html')) return writeEmptyEntry(app)
 
   // A provider whose package is missing is skipped instead of breaking the build
   const providerElements = videojsProviders
@@ -91,7 +116,7 @@ export const prepareVideoJsEntry = (
   ]
 
   if (videoElements.length === 0 && audioElements.length === 0)
-    return Promise.resolve('')
+    return writeEmptyEntry(app)
 
   const imports: string[] = []
 

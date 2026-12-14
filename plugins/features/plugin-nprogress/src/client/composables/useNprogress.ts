@@ -1,4 +1,4 @@
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
 import { NavigationFailureType, isNavigationFailure } from 'vue-router'
 import { useRouter } from 'vuepress/client'
@@ -17,6 +17,10 @@ export const useNprogress = (): void => {
   // get vue-router instance
   const router = useRouter()
 
+  // the unregister functions of the router hooks, so that a re-mounted client
+  // does not keep the hooks of the unmounted one
+  let removeHooks: (() => void)[] = []
+
   onMounted(() => {
     // record which pages have been loaded
     const loadedPages = new Set()
@@ -30,33 +34,46 @@ export const useNprogress = (): void => {
     loadedPages.add(router.currentRoute.value.path)
 
     // show progress bar before navigation
-    router.beforeEach((to) => {
-      activeNavigation += 1
-      navigationTokens.set(to, activeNavigation)
-      if (!loadedPages.has(to.path)) nprogress.start()
-    })
+    removeHooks = [
+      router.beforeEach((to) => {
+        activeNavigation += 1
+        navigationTokens.set(to, activeNavigation)
+        if (!loadedPages.has(to.path)) nprogress.start()
+      }),
 
-    // hide progress bar after navigation
-    router.afterEach((to, _from, failure) => {
-      // a duplicated navigation neither starts nor finishes a progress bar
-      if (isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+      // hide progress bar after navigation
+      router.afterEach((to, _from, failure) => {
+        // a duplicated navigation neither starts nor finishes a progress bar
+        if (isNavigationFailure(failure, NavigationFailureType.duplicated))
+          return
 
-      // a cancelled or aborted navigation must not finish the bar of a newer
-      // one. When the newer navigation has not been tracked yet, it starts its
-      // own bar right after this hook, so the bar is never left unfinished.
-      if (navigationTokens.get(to) !== activeNavigation) return
+        // a cancelled or aborted navigation must not finish the bar of a newer
+        // one. When the newer navigation has not been tracked yet, it starts its
+        // own bar right after this hook, so the bar is never left unfinished.
+        if (navigationTokens.get(to) !== activeNavigation) return
 
-      // a failed navigation does not load the page, so it must be retried
-      if (!failure) loadedPages.add(to.path)
+        // a failed navigation does not load the page, so it must be retried
+        if (!failure) loadedPages.add(to.path)
 
-      nprogress.done()
-    })
+        nprogress.done()
+      }),
 
-    // a navigation rejected by a guard error never reaches `afterEach`
-    router.onError((_error, to) => {
-      if (navigationTokens.get(to) !== activeNavigation) return
+      // a navigation rejected by a guard error never reaches `afterEach`
+      router.onError((_error, to) => {
+        if (navigationTokens.get(to) !== activeNavigation) return
 
-      nprogress.done()
-    })
+        nprogress.done()
+      }),
+    ]
+  })
+
+  onUnmounted(() => {
+    for (const removeHook of removeHooks) removeHook()
+
+    removeHooks = []
+
+    // an unmounted client never finishes the bar of a navigation that is still
+    // in flight, and its trickle loop would then run forever
+    if (nprogress.isStarted()) nprogress.done(true)
   })
 }

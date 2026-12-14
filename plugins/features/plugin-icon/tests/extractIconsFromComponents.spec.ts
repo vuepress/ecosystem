@@ -27,7 +27,10 @@ const extract = (
   app: App,
   componentFields: ComponentField[] = fields,
 ): string[] =>
-  extractIconsFromComponents(app.pages.map(getPageElements), componentFields)
+  extractIconsFromComponents(
+    app.pages.map((page) => getPageElements(page)),
+    componentFields,
+  )
 
 describe(parseComponentField, () => {
   it('should parse a component field', () => {

@@ -17,8 +17,22 @@ import type {
   CopyrightPluginLocaleData,
   CopyrightPluginPageData,
 } from '../../shared/index.js'
+import { resolveCopyrightFrontmatter } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
 
+/**
+ * Setup copyright functionality
+ *
+ * Adds the copyright info to the copied content and optionally disables copy or
+ * selection, according to the page frontmatter and the client options.
+ *
+ * 设置版权功能
+ *
+ * 根据页面 frontmatter 与客户端选项，在复制的内容后追加版权信息，并可按需禁用复制或选择。
+ *
+ * @param options - Copyright client options / 版权客户端选项
+ * @param locales - Copyright locale config / 版权多语言配置
+ */
 export const setupCopyright = (
   options: CopyrightPluginClientOptions,
   locales: ExactLocaleConfig<CopyrightPluginLocaleData>,
@@ -27,14 +41,20 @@ export const setupCopyright = (
   const frontmatter = useFrontmatter<CopyrightPluginFrontmatter>()
   const page = usePage<CopyrightPluginPageData>()
 
+  // `copyright` is the primary frontmatter key, and `copy` is its deprecated
+  // alias, so both are resolved in one place
+  const frontmatterConfig = computed(() =>
+    resolveCopyrightFrontmatter(frontmatter.value),
+  )
+
   const enabled = computed(
     () =>
-      Boolean(frontmatter.value.copy) ||
-      (frontmatter.value.copy !== false && options.global),
+      Boolean(frontmatterConfig.value) ||
+      (frontmatterConfig.value !== false && options.global),
   )
 
   const frontmatterOptions = computed(() =>
-    isPlainObject(frontmatter.value.copy) ? frontmatter.value.copy : null,
+    isPlainObject(frontmatterConfig.value) ? frontmatterConfig.value : null,
   )
 
   const disableCopy = computed(
@@ -72,19 +92,26 @@ export const setupCopyright = (
     licenseInfo?: string,
   ): string => {
     const { author, license, link } = locale.value
+    const authorText = authorInfo ?? ''
+    const licenseText = licenseInfo ?? ''
 
     return [
-      authorInfo ? author.replace(':author', authorInfo) : '',
-      licenseInfo ? license.replace(':license', licenseInfo) : '',
-      link.replace(':link', getLink(options.canonical)),
+      // Use a replacer function so that `$` patterns in the values are not
+      // treated as replacement patterns
+      authorText ? author.replace(':author', () => authorText) : '',
+      licenseText ? license.replace(':license', () => licenseText) : '',
+      link.replace(':link', () => getLink(options.canonical)),
     ]
       .filter(Boolean)
       .join('\n')
   }
 
   const getCopyright = (): string => {
-    if (isString(page.value.copyright))
-      return page.value.copyright.replace(':link', getLink(options.canonical))
+    if (isString(page.value.copyright)) {
+      return page.value.copyright.replace(':link', () =>
+        getLink(options.canonical),
+      )
+    }
 
     const { author, license } = page.value.copyright ?? {}
 
@@ -116,8 +143,9 @@ export const setupCopyright = (
 
           const copyright = getCopyright()
           const node = document.createElement('div')
+          const fragment = textRange.cloneContents()
 
-          node.append(selection.getRangeAt(0).cloneContents())
+          node.append(fragment)
 
           if (event.clipboardData) {
             event.clipboardData.setData(
@@ -128,9 +156,7 @@ export const setupCopyright = (
             )
             event.clipboardData.setData(
               'text/plain',
-              `${
-                selection.getRangeAt(0).cloneContents().textContent || ''
-              }\n------\n${copyright}`,
+              `${node.textContent || ''}\n------\n${copyright}`,
             )
           }
         }
@@ -139,12 +165,16 @@ export const setupCopyright = (
   }
 
   onMounted(() => {
-    const appElement = document.querySelector<HTMLDivElement>('#app')!
+    const appElement = document.querySelector<HTMLDivElement>('#app')
+
+    if (!appElement) return
 
     useEventListener(appElement, 'copy', onCopy)
 
     watchEffect(() => {
-      appElement.style.userSelect = disableSelection.value ? 'none' : 'auto'
+      // Clear the inline style instead of enabling it, so that the selection
+      // styling of the site is not overridden
+      appElement.style.userSelect = disableSelection.value ? 'none' : ''
     })
   })
 }

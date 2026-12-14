@@ -4,8 +4,8 @@ import type { SlideData } from 'photoswipe'
 
 import type { PhotoSwipeOptions } from '../helpers/index.js'
 import type { PhotoSwipeBehaviorOptions } from '../typings.js'
+import { createSlideResolver } from './createSlideResolver.js'
 import { destroyPhotoSwipe } from './destroyPhotoSwipe.js'
-import { createErrorPlaceholder } from './errorPlaceholder.js'
 import { resolveImageInfoFromLink } from './images.js'
 import { LOADING_ICON } from './loadingIcon.js'
 import { setupPhotoSwipe } from './setupPhotoSwipe.js'
@@ -42,45 +42,6 @@ export interface PhotoSwipeState {
    * 销毁 PhotoSwipe 实例
    */
   destroy: () => void
-}
-
-const getDataSource = (
-  imageLinks: string[],
-  photoswipe: PhotoSwipe,
-  isCurrent: () => boolean,
-): SlideData[] => {
-  const dataSource = imageLinks.map<SlideData>((link) => ({
-    html: LOADING_ICON,
-    msrc: link,
-  }))
-
-  imageLinks.forEach((link, index) => {
-    void (async (): Promise<void> => {
-      try {
-        const data = await resolveImageInfoFromLink(link)
-
-        // the instance may have been replaced while the image was resolving
-        if (!isCurrent()) return
-
-        dataSource.splice(index, 1, data)
-        photoswipe.refreshSlideContent(index)
-      } catch (err) {
-        // oxlint-disable-next-line no-console
-        console.warn(`[photo-swipe]: ${String(err)}`)
-
-        if (!isCurrent()) return
-
-        dataSource.splice(
-          index,
-          1,
-          createErrorPlaceholder(photoswipe.options.errorMsg),
-        )
-        photoswipe.refreshSlideContent(index)
-      }
-    })()
-  })
-
-  return dataSource
 }
 
 /**
@@ -120,9 +81,13 @@ export const createPhotoSwipe = async (
   )
   let currentPhotoSwipe: PhotoSwipe | null = null
 
-  // close the current image on scrolling, the same as the composable
-  const stopScrollListener = useEventListener('wheel', () => {
+  const onWheel = (): void => {
     if (scrollToClose) currentPhotoSwipe?.close()
+  }
+
+  // close the current image on scrolling, the same as the composable
+  const stopScrollListener = useEventListener('wheel', onWheel, {
+    passive: true,
   })
 
   return {
@@ -145,14 +110,37 @@ export const createPhotoSwipe = async (
 
       setupPhotoSwipe(photoSwipe, { download, fullscreen })
 
-      photoSwipe.options.dataSource = getDataSource(
-        images,
+      const dataSource = images.map<SlideData>((link) => ({
+        html: LOADING_ICON,
+        msrc: link,
+      }))
+
+      photoSwipe.options.dataSource = dataSource
+
+      const resolveSlide = createSlideResolver(
         photoSwipe,
+        dataSource,
         () => currentPhotoSwipe === photoSwipe,
+        (slideIndex) => {
+          const link = images[slideIndex]
+
+          return link ? resolveImageInfoFromLink(link) : null
+        },
       )
 
-      // photoSwipe.addFilter('placeholderSrc', () => images[index])
+      // PhotoSwipe requests the data when a slide is created
+      photoSwipe.on('gettingData', ({ index: slideIndex }) => {
+        resolveSlide(slideIndex)
+      })
+
       photoSwipe.init()
+
+      // resolve the image that is opened first, so it wins the race
+      resolveSlide(
+        Number.isInteger(index) && index >= 0 && index < images.length
+          ? index
+          : 0,
+      )
 
       photoSwipe.on('destroy', () => {
         // a newer instance may already have replaced this one

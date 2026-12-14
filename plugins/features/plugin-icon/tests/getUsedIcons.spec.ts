@@ -18,7 +18,10 @@ const createApp = (
   }) as unknown as App
 
 const getIcons = (app: App, component?: string): string[] =>
-  getUsedIcons(app.pages.map(getPageElements), component)
+  getUsedIcons(
+    app.pages.map((page) => getPageElements(page)),
+    component,
+  )
 
 describe(getUsedIcons, () => {
   it('should detect the icons of the icon syntax and of the component', () => {

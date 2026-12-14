@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises'
 
-import type { FSWatcher } from 'chokidar'
 import { watch } from 'chokidar'
 import type { App } from 'vuepress'
 import { path } from 'vuepress/utils'
 
 import type { NoticeOptions } from '../shared/index.js'
 import { getNoticeOptions } from './getNoticeOptions.js'
+import { logger } from './logger.js'
 
 const HMR_CODE = `
 if (import.meta.webpackHot) {
@@ -32,30 +32,33 @@ const readFile = async (filepath: string): Promise<string> => {
   }
 }
 
-// [filepath]: rendered content
-const noticeCache = new Map<string, string>()
+// A relative `contentFile` is resolved from the source directory, which is
+// what the watcher uses as well, so both read the same file. An absolute
+// `contentFile` is returned unchanged by `path.resolve`.
+const resolveContentFile = (app: App, contentFile: string): string =>
+  path.resolve(app.dir.source(), contentFile)
+
+const renderContent = (app: App, filepath: string, content: string): string =>
+  filepath.endsWith('.md')
+    ? app.markdown.render(content, { filePath: filepath })
+    : content
 
 const resolveNoticeItem = async (
   app: App,
   notice: NoticeOptions,
+  // [filepath]: rendered content
+  cache: Map<string, string>,
 ): Promise<NoticeOptions> => {
   let { contentType = 'html', contentFile, content = '', ...item } = notice
 
   if (contentFile) {
-    contentFile = path.resolve(contentFile)
+    contentFile = resolveContentFile(app, contentFile)
 
-    let rendered = noticeCache.get(contentFile)
+    let rendered = cache.get(contentFile)
 
     if (rendered === undefined) {
-      const fileContent = await readFile(contentFile)
-
-      rendered = contentFile.endsWith('.md')
-        ? app.markdown.render(fileContent, {
-            filePath: contentFile,
-          })
-        : fileContent
-
-      noticeCache.set(contentFile, rendered)
+      rendered = renderContent(app, contentFile, await readFile(contentFile))
+      cache.set(contentFile, rendered)
     }
 
     content = rendered
@@ -72,8 +75,17 @@ export const prepareNoticeOptions = async (
   app: App,
   options: NoticeOptions[] = [],
 ): Promise<void> => {
+  // The cache only deduplicates the content files rendered by this call, so
+  // that notices sharing a content file are rendered once. It must not
+  // outlive the call: an app that re-prepares after a content file was
+  // edited, added or removed has to read it again, and an app must never
+  // reuse the content cached by another app of the same process.
+  const cache = new Map<string, string>()
+
   const noticeAttrOptions = getNoticeOptions(
-    await Promise.all(options.map((item) => resolveNoticeItem(app, item))),
+    await Promise.all(
+      options.map((item) => resolveNoticeItem(app, item, cache)),
+    ),
   )
 
   let content = `\
@@ -89,34 +101,41 @@ export const NOTICE_OPTIONS = JSON.parse(${JSON.stringify(
 export const watchNoticeOptions = (
   app: App,
   options: NoticeOptions[],
-): FSWatcher => {
-  const filepaths = options
-    .map(({ contentFile }) => contentFile)
-    .filter(Boolean) as string[]
+): { close: () => void } => {
+  const filepaths = options.flatMap(({ contentFile }) =>
+    contentFile ? [resolveContentFile(app, contentFile)] : [],
+  )
 
   const watcher = watch(filepaths, {
     ignoreInitial: true,
   })
 
-  const onChange = async (file: string): Promise<void> => {
-    const filepath = path.resolve(file)
-    const fileContent = await readFile(filepath)
-
-    noticeCache.set(
-      filepath,
-      filepath.endsWith('.md')
-        ? app.markdown.render(fileContent, {
-            filePath: filepath,
-          })
-        : fileContent,
-    )
-
-    await prepareNoticeOptions(app, options)
+  // A new content file has to be loaded and a removed one has to be cleared,
+  // so `add` and `unlink` are handled along with `change`. A single save may
+  // be reported as a batch of events (an editor that rewrites a file through
+  // a rename reports `unlink` then `add`), so the events are debounced into
+  // one regeneration.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const regenerate = (): void => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      // oxlint-disable-next-line promise/prefer-await-to-callbacks -- the watcher callback is synchronous
+      prepareNoticeOptions(app, options).catch((err: unknown) => {
+        logger.error('Failed to regenerate the notice options:', err)
+      })
+    }, 50)
   }
 
-  watcher.on('change', (filepath: string) => {
-    void onChange(filepath)
-  })
+  watcher.on('add', regenerate)
+  watcher.on('change', regenerate)
+  watcher.on('unlink', regenerate)
 
-  return watcher
+  // Drop the pending regeneration when VuePress closes the watchers, so a
+  // closed app never writes the notice options again.
+  return {
+    close: (): void => {
+      clearTimeout(timer)
+      void watcher.close()
+    },
+  }
 }

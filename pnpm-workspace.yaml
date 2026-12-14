@@ -8,24 +8,26 @@ packages:
 # virtualStoreType: global
 
 catalog:
-  '@vuepress/bundler-rspack': 2.0.0-rc.33
-  '@vuepress/bundler-vite': 2.0.0-rc.33
-  '@vuepress/bundler-webpack': 2.0.0-rc.33
-  '@vueuse/core': ^15.1.0
-  chokidar: ^6.0.0
-  markdown-it: ^15.0.3
-  sass: ^1.108.2
-  sass-embedded: ^1.108.2
-  sass-loader: ^17.1.1
-  vue: ^3.5.47
-  vue-router: ^5.6.1
-  vuepress: 2.0.0-rc.33
-catalogPrune: true
+  unused: prune
+  entries:
+    '@vuepress/bundler-rspack': 2.0.0-rc.33
+    '@vuepress/bundler-vite': 2.0.0-rc.33
+    '@vuepress/bundler-webpack': 2.0.0-rc.33
+    '@vueuse/core': ^15.1.0
+    chokidar: ^6.0.1
+    markdown-it: ^15.0.3
+    sass: ^1.109.0
+    sass-embedded: ^1.109.0
+    sass-loader: ^17.1.1
+    vue: ^3.5.47
+    vue-router: ^5.7.1
+    vuepress: 2.0.0-rc.33
 
 # Pin vulnerable transitive dependencies to patched versions.
 # Drop an entry once its parent package ships a release with the fix.
 overrides:
   'echarts-wordcloud>echarts': ^6.1.0 # GHSA-fgmj-fm8m-jvvx
+  vite: 8.3.8 # VuePress rc.33 的 SSR 在 vite 8.4.2 下会因重复的 @vuepress/client 报 useClientData() without provider
   'glob@^11.0.0': ^15.0.0 # GHSA-3g3m-2fjr-6pw4
   'glob@^13.0.0': ^15.0.0 # GHSA-3g3m-2fjr-6pw4
   'micromark-extension-math>katex': ^0.19.1 # GHSA-238p-pmpm-9mq7
@@ -35,10 +37,6 @@ overrides:
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
-
-peerDependencyRules:
-  allowedVersions:
-    echarts-wordcloud>echarts: ^6.0.0
 
 minimumReleaseAgeExclude:
   - '@mdit/*'
