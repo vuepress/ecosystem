@@ -30,14 +30,33 @@ const resolveLinkAttrs = (url?: string): Record<string, string> =>
   url ? { href: url, target: '_blank', rel: 'noreferrer' } : {}
 
 /**
+ * Changelog component props
+ *
+ * 变更日志组件的属性
+ */
+export interface GitChangelogProps {
+  /**
+   * Title of changelog
+   *
+   * 变更日志的标题
+   */
+  title?: string
+  /**
+   * Header level of changelog
+   *
+   * 变更日志的标题级别
+   *
+   * @default 2
+   */
+  headerLevel?: number
+}
+
+/**
  * Changelog component
  *
  * 变更日志组件
  */
-export const GitChangelog: DefineComponent<{
-  title?: string
-  headerLevel?: number
-}> = defineComponent({
+export const GitChangelog: DefineComponent<GitChangelogProps> = defineComponent({
   name: 'GitChangelog',
 
   props: {
