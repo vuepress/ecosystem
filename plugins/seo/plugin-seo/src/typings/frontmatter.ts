@@ -1,7 +1,17 @@
 import type { PageFrontmatter } from 'vuepress/core'
 
+/**
+ * The author name
+ *
+ * 作者姓名
+ */
 export type AuthorName = string
 
+/**
+ * Author information
+ *
+ * 作者信息
+ */
 export interface AuthorInfo {
   /**
    * Author name
@@ -25,17 +35,33 @@ export interface AuthorInfo {
   email?: string
 }
 
+/**
+ * Author of the page
+ *
+ * 页面作者
+ */
 export type SeoAuthor = AuthorInfo | AuthorInfo[] | AuthorName | AuthorName[]
 
+/**
+ * Frontmatter of `@vuepress/plugin-seo`
+ *
+ * `@vuepress/plugin-seo` 的页面 frontmatter
+ */
 export interface SEOPluginFrontmatter extends PageFrontmatter {
   /**
-   * Whether inject seo information for current page
+   * Whether to inject SEO information for the current page
+   *
+   * 是否为当前页面注入 SEO 信息
    *
    * @default true
    */
   seo?: boolean
 
-  /** Feed author */
+  /**
+   * Author of the page
+   *
+   * 页面作者
+   */
   author?: SeoAuthor
 
   /**
