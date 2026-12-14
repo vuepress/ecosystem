@@ -31,6 +31,9 @@ const pushBoundary = (state: StateBlock): void => {
  *
  * 仅移除 `<llm-exclude>` 标签本身，展开 `<llm-exclude>` 标签包含的内容
  *
+ * @example
+ *   md.use(llmExcludePlugin)
+ *
  * @param md - MarkdownIt instance / MarkdownIt 实例
  */
 export const llmExcludePlugin = (md: Markdown): void => {
