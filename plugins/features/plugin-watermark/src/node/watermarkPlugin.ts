@@ -1,3 +1,4 @@
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { isFunction } from 'vuepress/shared'
 import { path } from 'vuepress/utils'
@@ -43,6 +44,10 @@ export const watermarkPlugin =
       define: {
         __WM_GLOBAL__: enabled === true,
         __WM_OPTIONS__: watermarkOptions,
+      },
+
+      extendsBundlerOptions: (bundlerOptions: unknown) => {
+        addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
       },
 
       extendsPage: (page) => {

@@ -1,4 +1,4 @@
-import { getFullLocaleConfig } from '@vuepress/helper'
+import { addViteSsrNoExternal, getFullLocaleConfig } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -57,6 +57,10 @@ export const noticePlugin =
           config: options.locales,
         }),
       }),
+
+      extendsBundlerOptions: (bundlerOptions: unknown) => {
+        addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+      },
 
       onPrepared: async () => {
         await prepareNoticeOptions(app, options.config)

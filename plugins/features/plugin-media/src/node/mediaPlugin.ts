@@ -1,3 +1,4 @@
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import type { PluginFunction } from 'vuepress/core'
 
 import { registerAdvancedLinks } from './advancedLinks.js'
@@ -25,6 +26,10 @@ export const mediaPlugin = (
       clientConfigFile: () => prepareClientConfigFile(app, components),
 
       define: getDefine(options),
+
+      extendsBundlerOptions: (bundlerOptions: unknown) => {
+        addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+      },
 
       extendsMarkdown: (md) => {
         registerAdvancedLinks(md, components)
