@@ -7,7 +7,7 @@ import {
   startsWith,
 } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, onMounted, onUnmounted } from 'vue'
 import { usePageData } from 'vuepress/client'
 
 import type { ShareServiceOptions } from '../../shared/index.js'
@@ -167,7 +167,21 @@ export default defineComponent({
   setup(props) {
     const page = usePageData<SharePageData>()
 
+    let mounted = false
     let popup: Popup | undefined
+    let popupId: number | undefined
+
+    onMounted(() => {
+      mounted = true
+    })
+
+    onUnmounted(() => {
+      mounted = false
+      // Only close the popup created by this instance. `close(undefined)` without
+      // an id closes every popup, which would remove the popup of another
+      // instance that is still mounted.
+      if (popupId !== undefined) popup?.close(popupId)
+    })
 
     const getTags = (): string | string[] | undefined => {
       const tags =
@@ -241,6 +255,10 @@ export default defineComponent({
         }
 
         case 'qrcode': {
+          // Do not create a popup when the button is already unmounted, e.g.
+          // when a queued click runs after a navigation
+          if (!mounted) return
+
           popup ??= new Popup()
 
           const currentPopup = popup
@@ -255,11 +273,16 @@ export default defineComponent({
               }),
             )
             .then((dataURL) => {
-              currentPopup.emit(
+              // The QR code chunk may load after the component is unmounted
+              if (!mounted) return
+
+              popupId = currentPopup.emit(
                 `<img src="${dataURL}" alt="QR code" class="vp-share-qrcode" />`,
               )
             })
             .catch(() => {
+              if (!mounted) return
+
               globalThis.open(link, '_blank', 'noopener,noreferrer')
             })
           break
