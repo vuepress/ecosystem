@@ -1,5 +1,6 @@
 :root {
   --preview-c-divider: var(--vp-c-divider);
+  --preview-c-bg-control: var(--vp-c-bg-elv);
   --preview-c-button: var(--vp-c-text-mute);
   --preview-c-button-hover: var(--vp-c-accent);
   --preview-c-button-focus: var(--vp-c-text);

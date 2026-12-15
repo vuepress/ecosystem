@@ -72,6 +72,10 @@ $preview-icon: '<svg viewBox="0 0 24 24"><path d="M4.825 12.025L8.7 15.9q.275.27
     color: var(--preview-c-button-hover);
     cursor: pointer;
   }
+
+  &:focus-visible {
+    color: var(--preview-c-button-focus);
+  }
 }
 
 .vp-preview-toggle-icon {
