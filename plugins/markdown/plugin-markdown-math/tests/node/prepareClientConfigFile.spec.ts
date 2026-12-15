@@ -16,6 +16,8 @@ describe('markdown math client config', () => {
       const content = readFileSync(file, 'utf-8')
 
       expect(content).toContain('katex/dist/katex.min.css')
+      expect(content).toContain('/dist/client/styles/katex.css')
+      expect(content).not.toContain('/src/client')
       expect(content).not.toContain('useKatexCopy')
     } finally {
       app.cleanup()
@@ -32,7 +34,8 @@ describe('markdown math client config', () => {
       })
       const content = readFileSync(file, 'utf-8')
 
-      expect(content).toContain('useKatexCopy')
+      expect(content).toContain('/dist/client/composables/useKatexCopy.js')
+      expect(content).not.toContain('/src/client')
       expect(content).toContain('setup:')
     } finally {
       app.cleanup()

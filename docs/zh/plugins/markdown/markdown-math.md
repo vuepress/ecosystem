@@ -156,3 +156,15 @@ Mathjax:
 是否在创建 MathJax 实例时预加载所选输出格式的全部动态字体文件。`render()` 是同步的，因此除非你提供了能同步解析这些文件的自定义 `asyncLoad` 加载器（`@mdit/plugin-mathjax-slim` 的高级选项），或只渲染已加载字体组中的字形，否则请保持开启。
 
 :::
+
+## 客户端 API {#client-api}
+
+### useKatexCopy
+
+```ts
+const useKatexCopy: () => void
+```
+
+为当前组件启用 KaTeX 复制扩展。它必须在组件的 `setup` 中调用，并会在组件挂载时加载扩展，让渲染后的公式可以复制为 TeX 源码。
+
+启用 `copy` 选项时，插件会自动调用该组合式函数。

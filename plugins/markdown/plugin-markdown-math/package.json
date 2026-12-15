@@ -38,6 +38,11 @@
       "types": "./dist/node/index.d.ts",
       "default": "./dist/node/index.js"
     },
+    "./client": {
+      "types": "./dist/client/composables/useKatexCopy.d.ts",
+      "default": "./dist/client/composables/useKatexCopy.js"
+    },
+    "./katex.css": "./dist/client/styles/katex.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {
