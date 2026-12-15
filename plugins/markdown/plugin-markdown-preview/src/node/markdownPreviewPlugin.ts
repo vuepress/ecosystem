@@ -1,4 +1,8 @@
-import { deepAssign, getFullLocaleConfig } from '@vuepress/helper'
+import {
+  addViteSsrNoExternal,
+  deepAssign,
+  getFullLocaleConfig,
+} from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -48,6 +52,10 @@ export const markdownPreviewPlugin =
 
       extendsMarkdown: (md) => {
         md.use(preview)
+      },
+
+      extendsBundlerOptions: (bundlerOptions, bundlerApp) => {
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, '@vuepress/helper')
       },
 
       clientConfigFile: path.resolve(__dirname, '../client/config.js'),

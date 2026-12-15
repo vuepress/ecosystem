@@ -1,6 +1,7 @@
 import {
   addViteOptimizeDepsExclude,
   addViteSsrExternal,
+  addViteSsrNoExternal,
   getFullLocaleConfig,
 } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
@@ -61,14 +62,15 @@ export const revealJsPlugin =
       }),
     }),
 
-    extendsBundlerOptions: (bundlerOptions) => {
-      addViteOptimizeDepsExclude(bundlerOptions, app, [
+    extendsBundlerOptions: (bundlerOptions, bundlerApp) => {
+      addViteOptimizeDepsExclude(bundlerOptions, bundlerApp, [
         'reveal.js',
         'reveal.js/plugin/markdown',
         ...plugins.map((plugin) => `reveal.js/plugin/${plugin}`),
       ])
 
-      addViteSsrExternal(bundlerOptions, app, 'reveal.js')
+      addViteSsrExternal(bundlerOptions, bundlerApp, 'reveal.js')
+      addViteSsrNoExternal(bundlerOptions, bundlerApp, '@vuepress/helper')
     },
 
     extendsMarkdown: (md) => {

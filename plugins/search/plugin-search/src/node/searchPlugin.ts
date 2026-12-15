@@ -1,4 +1,4 @@
-import { getFullLocaleConfig } from '@vuepress/helper'
+import { addViteSsrNoExternal, getFullLocaleConfig } from '@vuepress/helper'
 import type { PluginObject } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -63,6 +63,10 @@ export const searchPlugin = ({
       }),
       __SEARCH_MAX_SUGGESTIONS__: maxSuggestions,
     }),
+
+    extendsBundlerOptions: (bundlerOptions, app) => {
+      addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+    },
 
     onPrepared: async (app) => {
       await prepareSearchIndex({

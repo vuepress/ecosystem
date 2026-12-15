@@ -1,4 +1,7 @@
-import { addViteOptimizeDepsExclude } from '@vuepress/helper'
+import {
+  addViteOptimizeDepsExclude,
+  addViteSsrNoExternal,
+} from '@vuepress/helper'
 import { activeHeaderLinksPlugin } from '@vuepress/plugin-active-header-links'
 import { backToTopPlugin } from '@vuepress/plugin-back-to-top'
 import { copyCodePlugin } from '@vuepress/plugin-copy-code'
@@ -190,6 +193,10 @@ export const classicTheme = ({
     extendsBundlerOptions: (bundlerOptions, app) => {
       // ensure theme alias is not optimized by Vite
       addViteOptimizeDepsExclude(bundlerOptions, app, '@theme')
+      addViteSsrNoExternal(bundlerOptions, app, [
+        '@vuepress/helper',
+        '@vuepress/theme-helper',
+      ])
     },
 
     extendsPage: (page) => {

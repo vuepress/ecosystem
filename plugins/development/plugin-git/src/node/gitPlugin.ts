@@ -1,4 +1,4 @@
-import { getFullLocaleConfig } from '@vuepress/helper'
+import { addViteSsrNoExternal, getFullLocaleConfig } from '@vuepress/helper'
 import type { Page, Plugin } from 'vuepress/core'
 import { isPlainObject } from 'vuepress/shared'
 import { path } from 'vuepress/utils'
@@ -86,6 +86,10 @@ export const gitPlugin =
           isChangelogEnabled ? changelog || true : false,
         ),
       }),
+
+      extendsBundlerOptions: (bundlerOptions, bundlerApp) => {
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, '@vuepress/helper')
+      },
 
       extendsPage: async (
         page: Page<GitPluginPageData, GitPluginFrontmatter>,
