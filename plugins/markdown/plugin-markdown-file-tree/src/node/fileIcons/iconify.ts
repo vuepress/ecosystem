@@ -56,6 +56,8 @@ const ICON_NODE_SELECTOR = [
   'vp-file-tree-node[icon]',
 ].join(', ')
 
+const ICON_NODE_RE = /vp-?file-?tree-?node\b/iu
+
 /**
  * Whether the file icons can be rendered
  *
@@ -90,7 +92,7 @@ export const getUsedFileIcons = (app: App): string[] => {
   const icons = new Set<string>()
 
   for (const { contentRendered } of app.pages) {
-    if (!contentRendered) continue
+    if (!contentRendered || !ICON_NODE_RE.test(contentRendered)) continue
 
     const $nodes = cheerio(cheerio.parseHTML(contentRendered))
       // oxlint-disable-next-line unicorn/no-array-callback-reference -- cheerio takes a selector, not a callback

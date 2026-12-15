@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { cheerio } from '@vuepress/helper'
+import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
 
 import {
@@ -71,6 +72,19 @@ describe(getUsedFileIcons, () => {
 
   it('should skip the pages without content', () => {
     expect(getUsedFileIcons(createApp(['']))).toStrictEqual([])
+  })
+
+  it('should not parse pages that do not contain file tree nodes', () => {
+    const parseHTML = vi.spyOn(cheerio, 'parseHTML')
+
+    expect(
+      getUsedFileIcons(
+        createApp(['<p>Markdown with a <span icon="mdi:home">span</span></p>']),
+      ),
+    ).toStrictEqual([])
+    expect(parseHTML).not.toHaveBeenCalled()
+
+    parseHTML.mockRestore()
   })
 })
 
