@@ -42,7 +42,6 @@ export default defineComponent({
   setup(props) {
     const id = useId()
     const isDarkMode = useDarkMode()
-    const { themeVariables, ...mermaidOptions } = useMermaidOptions()
 
     const code = computed(() => decodeData(props.code))
 
@@ -63,6 +62,8 @@ export default defineComponent({
       // The component may have been unmounted, or a newer render may have
       // been requested, while the module was loading.
       if (!isCurrent()) return
+
+      const { themeVariables, ...mermaidOptions } = useMermaidOptions()
 
       mermaid.initialize({
         theme: isDarkMode.value ? 'dark' : 'default',
@@ -126,21 +127,23 @@ export default defineComponent({
       })
     })
 
-    return (): VNode[] => [
-      h('div', { class: 'mermaid-actions' }, [
-        h('button', {
-          class: 'preview-button',
-          title: 'preview',
-          innerHTML: PREVIEW_ICON,
-          onClick: preview,
-        }),
-        h('button', {
-          class: 'download-button',
-          title: 'download',
-          innerHTML: DOWNLOAD_ICON,
-          onClick: download,
-        }),
-      ]),
+    return (): (VNode | null)[] => [
+      svgCode.value
+        ? h('div', { class: 'mermaid-actions' }, [
+            h('button', {
+              class: 'preview-button',
+              title: 'preview',
+              innerHTML: PREVIEW_ICON,
+              onClick: preview,
+            }),
+            h('button', {
+              class: 'download-button',
+              title: 'download',
+              innerHTML: DOWNLOAD_ICON,
+              onClick: download,
+            }),
+          ])
+        : null,
       h(
         'div',
         {
