@@ -328,4 +328,84 @@ describe('markdown include plugin', () => {
       app.cleanup()
     }
   })
+
+  it('does not register the same dependency twice', async () => {
+    const app = await createTestApp({
+      plugins: [markdownIncludePlugin({ allowOutsideRoot: true })],
+      files: {
+        'index.md':
+          '<!-- @include: snippet.md -->\n<!-- @include: snippet.md -->\n',
+        'snippet.md': 'snippet content\n',
+      },
+      prepare: true,
+    })
+
+    try {
+      const deps = app.pages.flatMap((page) => page.deps)
+
+      expect(deps.filter((dep) => dep.endsWith('snippet.md'))).toHaveLength(1)
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('does not modify the env when rendering inline content', async () => {
+    const app = await createTestApp({
+      plugins: [markdownIncludePlugin({ allowOutsideRoot: true })],
+      files: {
+        'index.md': '',
+        'snippet.md': 'snippet content\n',
+      },
+    })
+
+    try {
+      const env: MarkdownEnv = {
+        filePath: `${app.dir.source()}/index.md`,
+        filePathRelative: 'index.md',
+        frontmatter: {},
+      }
+
+      app.markdown.render('<!-- @include: snippet.md -->', env)
+
+      const nonceSymbol = Object.getOwnPropertySymbols(env).find(
+        (symbol) => symbol.description === 'include:nonce',
+      )
+      const nonce = env[nonceSymbol!]
+      const gitInclude = env.frontmatter?.gitInclude as string[]
+
+      expect(gitInclude).toHaveLength(1)
+
+      app.markdown.renderInline('inline', env)
+
+      expect(env[nonceSymbol!]).toBe(nonce)
+      expect(env.frontmatter?.gitInclude).toStrictEqual(gitInclude)
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('does not register an included file twice across renders', async () => {
+    const app = await createTestApp({
+      plugins: [markdownIncludePlugin({ allowOutsideRoot: true })],
+      files: {
+        'index.md': '',
+        'snippet.md': 'snippet content\n',
+      },
+    })
+
+    try {
+      const env: MarkdownEnv = {
+        filePath: `${app.dir.source()}/index.md`,
+        filePathRelative: 'index.md',
+        frontmatter: {},
+      }
+
+      app.markdown.render('<!-- @include: snippet.md -->', env)
+      app.markdown.render('<!-- @include: snippet.md -->', env)
+
+      expect(env.frontmatter?.gitInclude).toHaveLength(1)
+    } finally {
+      app.cleanup()
+    }
+  })
 })
