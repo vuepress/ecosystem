@@ -64,47 +64,47 @@ export interface GitContributorsProps {
  */
 export const GitContributors: DefineComponent<GitContributorsProps> =
   defineComponent({
-  name: 'GitContributors',
+    name: 'GitContributors',
 
-  props: {
-    /**
-     * Contributor title
-     *
-     * 贡献者的标题
-     */
-    title: String,
+    props: {
+      /**
+       * Contributor title
+       *
+       * 贡献者的标题
+       */
+      title: String,
 
-    /**
-     * Header level of contributor title
-     *
-     * 贡献者标题的标题级别
-     *
-     * @default 2
-     */
-    headerLevel: {
-      type: Number,
-      default: 2,
+      /**
+       * Header level of contributor title
+       *
+       * 贡献者标题的标题级别
+       *
+       * @default 2
+       */
+      headerLevel: {
+        type: Number,
+        default: 2,
+      },
     },
-  },
 
-  setup(props) {
-    const contributors = useContributors()
-    const locale = useGitLocale()
+    setup(props) {
+      const contributors = useContributors()
+      const locale = useGitLocale()
 
-    return (): VNode[] | null =>
-      contributors.value.length > 0
-        ? [
-            h(VPHeader, {
-              level: props.headerLevel,
-              anchor: 'doc-contributors',
-              text: props.title || locale.value.contributors,
-            }),
-            h(
-              'div',
-              { class: 'vp-contributors' },
-              contributors.value.map((item) => h(GitContributor, item)),
-            ),
-          ]
-        : null
-  },
-})
+      return (): VNode[] | null =>
+        contributors.value.length > 0
+          ? [
+              h(VPHeader, {
+                level: props.headerLevel,
+                anchor: 'doc-contributors',
+                text: props.title || locale.value.contributors,
+              }),
+              h(
+                'div',
+                { class: 'vp-contributors' },
+                contributors.value.map((item) => h(GitContributor, item)),
+              ),
+            ]
+          : null
+    },
+  })
