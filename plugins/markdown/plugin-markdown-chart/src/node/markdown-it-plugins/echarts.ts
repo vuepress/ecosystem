@@ -4,6 +4,8 @@ import { encodeData } from '@vuepress/helper'
 import type { Token } from 'markdown-it'
 import { colors } from 'vuepress/utils'
 
+import { logger } from '../utils.js'
+
 const echartsRender = (tokens: Token[], index: number): string => {
   const { content, info } = tokens[index]
   const rawInfo = info.trim()
@@ -109,8 +111,7 @@ export const echarts: PluginWithOptions<EChartsPluginOptions> = (
             nestedDepth -= 1
           } else {
             if (isJavaScript && !isInAllowList) {
-              // oxlint-disable-next-line no-console
-              console.warn(
+              logger.warn(
                 `\
 ${colors.magenta('[echarts]')}: JavaScript in echarts block is found in ${colors.cyan(filePathRelative)}, ${colors.red('it is ignored for security reasons')}.
 To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/echarts.html#with-scripts for details.
