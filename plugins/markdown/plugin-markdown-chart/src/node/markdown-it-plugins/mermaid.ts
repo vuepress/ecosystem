@@ -26,9 +26,10 @@ export const getMermaidContent = ({
   title = '',
   indent = diagram !== 'mermaid',
 }: MermaidOptions): string => {
-  const match = /^\s*---\n(?<frontmatter>[^]*?)\n---\n\n(?<body>[\s\S]*)/u.exec(
-    content,
-  )
+  const match =
+    /^\s*---(?:\r\n|\r|\n)(?<frontmatter>[^]*?)(?:\r\n|\r|\n)---(?:\r\n|\r|\n)+(?<body>[\s\S]*)/u.exec(
+      content,
+    )
 
   const { frontmatter: originalFrontmatter, body: rest } = match?.groups ?? {
     frontmatter: '',

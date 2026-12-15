@@ -79,6 +79,26 @@ describe(getMermaidContent, () => {
     )
   })
 
+  it('should keep the title from frontmatter ending with a single newline', () => {
+    const result = getMermaidContent({
+      title: 'Ignored',
+      content: '---\ntitle: Keep Me\n---\nflowchart TB\n  A --> B',
+    })
+
+    expect(result).toBe('---\ntitle: Keep Me\n---\n\nflowchart TB\n  A --> B')
+    expect(result).not.toContain('Ignored')
+  })
+
+  it('should parse frontmatter and body written with CRLF line endings', () => {
+    const result = getMermaidContent({
+      title: 'Ignored',
+      content: '---\r\ntitle: Keep Me\r\n---\r\n\r\nflowchart TB\r\n  A --> B',
+    })
+
+    expect(result).toBe('---\ntitle: Keep Me\n---\n\nflowchart TB\r\n  A --> B')
+    expect(result).not.toContain('Ignored')
+  })
+
   it('should keep the title from the existing frontmatter', () => {
     const content = `\
 ---
