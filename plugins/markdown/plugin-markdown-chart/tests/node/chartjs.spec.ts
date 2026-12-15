@@ -1,3 +1,4 @@
+import { decodeData, encodeData } from '@vuepress/helper/shared'
 import markdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
@@ -159,7 +160,16 @@ Some text that is not part of the chart.
       {},
     )
 
-    expect(result).toBe('<ChartJS config="{}" title="Outer"></ChartJS>')
+    expect(result).toBe(
+      `<ChartJS config="${encodeData('{}')}" title="Outer"></ChartJS>`,
+    )
+  })
+
+  it('should encode an empty chart config so that the client can decode it', () => {
+    const result = md.render('::: chartjs\n:::', {})
+
+    expect(result).toBe(`<ChartJS config="${encodeData('{}')}"></ChartJS>`)
+    expect(decodeData(encodeData('{}'))).toBe('{}')
   })
 
   it('should resolve chart info with javascript block', () => {

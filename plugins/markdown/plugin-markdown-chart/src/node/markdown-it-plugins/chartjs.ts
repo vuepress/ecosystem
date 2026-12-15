@@ -92,9 +92,9 @@ To enable the chart, you must manually add it to allowlist, see https://ecosyste
           }
         } else if (type === 'fence' && nestedDepth === 0) {
           if (info === 'json') {
-            config = encodeData(content)
+            config = content
           } else if (info === 'js' || info === 'javascript') {
-            config = encodeData(content)
+            config = content
             isJavaScript = true
 
             isInAllowList = isScriptAllowed(filePathRelative)
@@ -110,7 +110,7 @@ To enable the chart, you must manually add it to allowlist, see https://ecosyste
 
       if (isJavaScript && !isInAllowList) return ''
 
-      return `<ChartJS config="${config}"${
+      return `<ChartJS config="${encodeData(config)}"${
         title ? ` title="${encodeURIComponent(title)}"` : ''
       }${isJavaScript ? ' type="js"' : ''}>`
     },

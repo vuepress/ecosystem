@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
 import { encodeData } from '@vuepress/helper/shared'
+import { setColorMode } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -375,6 +376,81 @@ describe('chart.js render race', () => {
     await flushPromises()
 
     expect(mocks.chartJsConstructions).toHaveLength(1)
+
+    wrapper.unmount()
+  })
+})
+
+describe('chart.js configuration', () => {
+  it('should use the canvas element and pass theme defaults per chart', async () => {
+    resetMocks()
+
+    const restore = setColorMode('dark')
+    const wrapper = mount(ChartJS, {
+      props: {
+        config: encodeData(
+          JSON.stringify({
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: { responsive: false },
+          }),
+        ),
+      },
+    })
+
+    try {
+      await nextTick()
+      resolveChartJsModules()
+      await flushPromises()
+
+      expect(mocks.chartJs.defaults).toStrictEqual({})
+
+      const [canvas, data] = mocks.chartJsConstructions[0] as [
+        HTMLCanvasElement,
+        { options: Record<string, unknown> },
+      ]
+
+      expect(canvas).toBe(wrapper.find('canvas').element)
+      expect(data.options).toMatchObject({
+        borderColor: '#ccc',
+        color: '#fff',
+        maintainAspectRatio: false,
+        responsive: false,
+      })
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
+  })
+
+  it('should keep options provided by the chart config', async () => {
+    resetMocks()
+
+    const wrapper = mount(ChartJS, {
+      props: {
+        config: encodeData(
+          JSON.stringify({
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: { color: '#123456', maintainAspectRatio: true },
+          }),
+        ),
+      },
+    })
+
+    await nextTick()
+    resolveChartJsModules()
+    await flushPromises()
+
+    const [, data] = mocks.chartJsConstructions[0] as [
+      HTMLCanvasElement,
+      { options: Record<string, unknown> },
+    ]
+
+    expect(data.options).toMatchObject({
+      color: '#123456',
+      maintainAspectRatio: true,
+    })
 
     wrapper.unmount()
   })
