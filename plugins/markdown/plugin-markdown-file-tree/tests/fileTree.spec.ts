@@ -26,6 +26,39 @@ describe(fileTree, () => {
     expect(containerToken?.map).toStrictEqual([0, 2])
   })
 
+  it('should render comments with the markdown env', () => {
+    let linkEnv: unknown
+
+    md.renderer.rules.link_open = (
+      _tokens,
+      _index,
+      _options,
+      env,
+      _self,
+    ): string => {
+      linkEnv = env
+
+      return '<a>'
+    }
+
+    try {
+      const result = md.render(
+        `::: file-tree
+- file1.js # see [docs](./docs.md)
+:::
+`,
+        { filePathRelative: 'guide/index.md' },
+      )
+
+      expect(result).toContain(
+        '<template #comment># see <a>docs</a></template>',
+      )
+      expect(linkEnv).toMatchObject({ filePathRelative: 'guide/index.md' })
+    } finally {
+      delete md.renderer.rules.link_open
+    }
+  })
+
   it('should render basic file tree', () => {
     const content = `
 ::: file-tree
