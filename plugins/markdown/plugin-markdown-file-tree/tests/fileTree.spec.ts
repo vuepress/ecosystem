@@ -6,6 +6,26 @@ import { fileTree } from '../src/node/fileTree.js'
 describe(fileTree, () => {
   const md = markdownIt({ linkify: true }).use(fileTree)
 
+  it('should interrupt a paragraph', () => {
+    const result = md.render(`Some text
+::: file-tree
+- file1.js
+:::
+`)
+
+    expect(result).toContain('<VPFileTree>')
+    expect(result).not.toContain('::: file-tree')
+  })
+
+  it('should keep the token range within the document when unclosed', () => {
+    const tokens = md.parse('::: file-tree\n- file1.js', {})
+    const containerToken = tokens.find(
+      (token) => token.type === 'file-tree_container',
+    )
+
+    expect(containerToken?.map).toStrictEqual([0, 2])
+  })
+
   it('should render basic file tree', () => {
     const content = `
 ::: file-tree
