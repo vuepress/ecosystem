@@ -71,13 +71,16 @@ export const markdownIncludePlugin =
           originalImportRule(state)
 
           const { includedFiles = [], filePathRelative } = env
-          const newIncludedFiles = includedFiles.slice(previousCount)
+
+          if (includedFiles.length <= previousCount) return
 
           processedFiles.set(env, includedFiles.length)
 
+          const newIncludedFiles = includedFiles.slice(previousCount)
+
           // Virtual pages have no file, so they get a `null` relative path.
           // The git plugin ignores the `gitInclude` of such pages, so skip them.
-          if (!newIncludedFiles.length || filePathRelative == null) return
+          if (filePathRelative == null) return
 
           const dirname = path.resolve(source, filePathRelative, '..')
           env.frontmatter ??= {}
@@ -102,6 +105,9 @@ export const markdownIncludePlugin =
       },
       extendsPage: ({ deps, markdownEnv }) => {
         const { includedFiles = [] } = markdownEnv as IncludeEnv
+
+        if (!includedFiles.length) return
+
         const existing = new Set(deps)
 
         // mark included files as page deps
