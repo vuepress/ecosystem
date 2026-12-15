@@ -29,7 +29,10 @@ const mocks = vi.hoisted(() => {
   }
 
   const echartsInit = vi.fn<
-    (container: HTMLElement) => {
+    (
+      container: HTMLElement,
+      theme?: string,
+    ) => {
       dispose: () => void
       resize: (size: unknown) => void
       setOption: (option: unknown) => void
@@ -41,7 +44,6 @@ const mocks = vi.hoisted(() => {
   }))
 
   return {
-    contentUpdatedCallbacks: new Set<(reason: string) => unknown>(),
     createDeferred,
     echarts: createDeferred(),
     echartsInit,
@@ -59,12 +61,6 @@ const mocks = vi.hoisted(() => {
  */
 // oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('echarts', () => mocks.echarts.promise)
-// oxlint-disable-next-line vitest/prefer-import-in-mock
-vi.mock('vuepress/client', () => ({
-  onContentUpdated: (listener: (reason: string) => unknown): void => {
-    mocks.contentUpdatedCallbacks.add(listener)
-  },
-}))
 
 /**
  * Reset the module registry and the pending imports, so that every test starts
@@ -78,7 +74,6 @@ const resetMocks = (): void => {
   vi.resetModules()
   mocks.echarts = mocks.createDeferred()
   mocks.setup = mocks.createDeferred<void>()
-  mocks.contentUpdatedCallbacks.clear()
   mocks.echartsInit.mockClear()
   defineEChartsConfig({})
 }
@@ -94,18 +89,6 @@ const resolveEChartsModules = (): void => {
   mocks.echarts.resolve({ init: mocks.echartsInit })
 }
 
-/**
- * Trigger the content update listeners that `ECharts` registers, which is how a
- * page update starts a render
- *
- * 触发 `ECharts` 注册的内容更新监听器，页面更新正是通过它开始渲染
- *
- * @returns Nothing / 无返回值
- */
-const fireContentUpdated = (): void => {
-  for (const listener of mocks.contentUpdatedCallbacks) void listener('mounted')
-}
-
 describe('echarts setup', () => {
   it('should run the setup function once when several charts mount together', async () => {
     resetMocks()
@@ -117,7 +100,6 @@ describe('echarts setup', () => {
     const wrapper1 = mount(ECharts, { props: { config: CONFIG } })
     const wrapper2 = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
     resolveEChartsModules()
     await flushPromises()
 
@@ -145,7 +127,6 @@ describe('echarts setup', () => {
 
     const wrapper1 = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
     resolveEChartsModules()
     await flushPromises()
 
@@ -155,7 +136,6 @@ describe('echarts setup', () => {
 
     const wrapper2 = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
     await flushPromises()
 
     expect(setup).toHaveBeenCalledTimes(1)
