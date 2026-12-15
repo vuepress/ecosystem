@@ -201,6 +201,24 @@ Reveal.js 选项，请参见[reveal.js config](https://revealjs.com/config/)，R
 
 用于渲染幻灯片的布局组件名称。
 
+@`locales` type=`LocaleConfig<RevealJsPluginLocaleData>`
+
+插件的多语言配置。
+
+参考：[多语言配置](../../supported-locales.md)。
+
+@@`locales.<localePath>.menu` type=string
+
+切换幻灯片导航菜单按钮的无障碍标签。
+
+@@`locales.<localePath>.back` type=string
+
+返回上一页按钮的无障碍标签。
+
+@@`locales.<localePath>.home` type=string
+
+返回首页按钮的无障碍标签。
+
 :::
 
 ## 样式 {#styles}
