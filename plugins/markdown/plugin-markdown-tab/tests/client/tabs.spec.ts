@@ -190,6 +190,42 @@ describe('regular tabs', () => {
 
     expect(html).not.toContain('vp-tabs')
   })
+
+  it('should follow the active prop when it changes', async () => {
+    const active = ref(0)
+    const Host = defineComponent({
+      name: 'ActiveTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { active: active.value, data: tabData }, tabsSlots),
+    })
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    active.value = 1
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+    expect(wrapper.findAll('.vp-tab')[1].classes()).toContain('active')
+  })
+
+  it('should keep an active tab when the tab list shrinks', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }, { id: 'md' }])
+    const Host = defineComponent({
+      name: 'ShrinkingTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: data.value }, grownTabsSlots),
+    })
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-tab-nav')[2].trigger('click')
+    data.value = [{ id: 'js' }, { id: 'ts' }]
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+    expect(wrapper.findAll('.vp-tab')[1].classes()).toContain('active')
+    expect(
+      wrapper.findAll('.vp-tab').filter((el) => el.classes('active')),
+    ).toHaveLength(1)
+  })
 })
 
 const SyncTabsHost = defineComponent({
@@ -321,6 +357,33 @@ describe('code tabs', () => {
     expect(activatedPanels).toStrictEqual([
       wrapper.findAll('.vp-code-tab')[1].element,
     ])
+  })
+
+  it('should dispatch the activate event when restoring a stored tab on mount', async () => {
+    const tabId = 'code-tabs-mount'
+    const Host = defineComponent({
+      name: 'MountedCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPCodeTabs, { data: tabData, tabId }, tabsSlots),
+    })
+
+    const first = await mountVuePress({ rootComponent: Host })
+
+    await first.findAll('.vp-code-tab-nav')[1].trigger('click')
+    await flushPromises()
+    first.unmount()
+
+    const events: Event[] = []
+    const onActivate = (event: Event): void => {
+      events.push(event)
+    }
+    window.addEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+    const second = await mountVuePress({ rootComponent: Host })
+    await flushPromises()
+    window.removeEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+
+    expect(second.findAll('.vp-code-tab-nav')[1].classes()).toContain('active')
+    expect(events).toHaveLength(1)
   })
 
   it('should dispatch the activate event when a tab is switched with the keyboard', async () => {
