@@ -1,4 +1,4 @@
-import type { FunctionalComponent, VNode } from 'vue'
+import type { DefineComponent, FunctionalComponent, VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
 import type { GitContributorInfo } from '../../shared/index.js'
@@ -36,11 +36,34 @@ export const GitContributor: FunctionalComponent<GitContributorInfo> = ({
   )
 
 /**
+ * Contributors component props
+ *
+ * 贡献者列表组件的属性
+ */
+export interface GitContributorsProps {
+  /**
+   * Contributor title
+   *
+   * 贡献者的标题
+   */
+  title?: string
+  /**
+   * Header level of contributor title
+   *
+   * 贡献者标题的标题级别
+   *
+   * @default 2
+   */
+  headerLevel?: number
+}
+
+/**
  * Contributors component
  *
  * 贡献者列表组件
  */
-export const GitContributors = defineComponent({
+export const GitContributors: DefineComponent<GitContributorsProps> =
+  defineComponent({
   name: 'GitContributors',
 
   props: {

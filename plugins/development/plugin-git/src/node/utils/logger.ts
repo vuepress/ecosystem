@@ -11,4 +11,4 @@ export const PLUGIN_NAME = '@vuepress/plugin-git'
  *
  * Git 插件的日志记录器
  */
-export const logger = new Logger(PLUGIN_NAME)
+export const logger: Logger = new Logger(PLUGIN_NAME)
