@@ -33,4 +33,29 @@ describe('hint client config', () => {
     for (const details of wrapper.findAll('details'))
       expect((details.element as HTMLDetailsElement).open).toBe(true)
   })
+
+  it('should restore the details elements after printing', async () => {
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      clientConfigs: [hintClientConfig],
+      content: `
+        <details><summary>First</summary><p>first content</p></details>
+        <details open><summary>Second</summary><p>second content</p></details>
+      `,
+    })
+
+    window.dispatchEvent(new Event('beforeprint'))
+
+    for (const details of wrapper.findAll('details'))
+      expect((details.element as HTMLDetailsElement).open).toBe(true)
+
+    window.dispatchEvent(new Event('afterprint'))
+
+    expect(
+      (wrapper.findAll('details')[0].element as HTMLDetailsElement).open,
+    ).toBe(false)
+    expect(
+      (wrapper.findAll('details')[1].element as HTMLDetailsElement).open,
+    ).toBe(true)
+  })
 })

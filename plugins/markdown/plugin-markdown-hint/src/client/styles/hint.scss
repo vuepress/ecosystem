@@ -157,8 +157,8 @@
     background: var(--detail-c-bg);
 
     transition:
-      background var(--vp-t-transform),
-      color var(--vp-t-transform);
+      background var(--vp-t-color),
+      color var(--vp-t-color);
 
     h4 {
       margin-top: 0;
@@ -219,8 +219,7 @@
         line-height: normal;
 
         transition:
-          color,
-          var(--vp-t-color),
+          color var(--vp-t-color),
           transform var(--vp-t-transform);
 
         transform: rotate(90deg);
