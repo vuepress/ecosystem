@@ -191,8 +191,25 @@ const createTabsComponentImpl = ({
         return props.active
       }
 
+      watch(
+        () => props.active,
+        (newActive) => {
+          if (!props.tabId) activate(newActive)
+        },
+      )
+
+      watch(
+        () => props.data.length,
+        (newLength) => {
+          tabRefs.value.length = newLength
+
+          if (newLength > 0 && activeIndex.value >= newLength)
+            activate(newLength - 1)
+        },
+      )
+
       onMounted(() => {
-        activeIndex.value = getInitialIndex()
+        activate(getInitialIndex())
 
         watch(
           () => props.tabId && store.value[props.tabId],

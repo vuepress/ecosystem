@@ -127,7 +127,7 @@
     display: block;
   }
 
-  &:nth-child(n + 2) .vp-tab-title {
+  &:nth-child(2) .vp-tab-title {
     border-top: none;
   }
 }
