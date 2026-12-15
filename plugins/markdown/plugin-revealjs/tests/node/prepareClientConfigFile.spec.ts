@@ -30,6 +30,16 @@ describe('reveal.js client config file', () => {
     expect(content).toMatch(/fonts\/lato\.css/u)
   })
 
+  it.each(['league', 'moon'] as const)(
+    'should import Lato for the %s theme using the default Lato body font',
+    async (theme) => {
+      const content = await prepareClientConfigFile(createApp(), [theme], false)
+
+      expect(content).toContain(`themes/${theme}.css`)
+      expect(content).toMatch(/fonts\/lato\.css/u)
+    },
+  )
+
   it('should not repeat a theme or a font', async () => {
     const content = await prepareClientConfigFile(
       createApp(),
