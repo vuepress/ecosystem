@@ -1,4 +1,9 @@
-import type { RevealJsTheme } from '../shared/index.js'
+import type { LocaleConfig } from 'vuepress/shared'
+
+import type {
+  RevealJsPluginLocaleData,
+  RevealJsTheme,
+} from '../shared/index.js'
 
 /**
  * Built-in reveal.js plugin names
@@ -39,4 +44,13 @@ export interface RevealJsPluginOptions {
    * @default 'SlidePage'
    */
   layout?: string | false
+
+  /**
+   * Locales config of the plugin
+   *
+   * 插件的多语言配置
+   *
+   * @default {}
+   */
+  locales?: LocaleConfig<RevealJsPluginLocaleData>
 }

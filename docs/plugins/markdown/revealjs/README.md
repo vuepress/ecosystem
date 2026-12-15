@@ -201,6 +201,24 @@ Available values: `auto`, `black`, `white`, `league`, `beige`, `sky`, `night`, `
 
 Layout component name to render slides.
 
+@`locales` type=`LocaleConfig<RevealJsPluginLocaleData>`
+
+Locale config of the plugin.
+
+See also: [Locales](../../supported-locales.md).
+
+@@`locales.<localePath>.menu` type=string
+
+Accessible label of the button that toggles the slide navigation menu.
+
+@@`locales.<localePath>.back` type=string
+
+Accessible label of the button that navigates back.
+
+@@`locales.<localePath>.home` type=string
+
+Accessible label of the button that navigates to the home page.
+
 :::
 
 ## Styles
