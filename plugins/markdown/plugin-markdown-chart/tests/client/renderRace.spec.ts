@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
 import { encodeData } from '@vuepress/helper/shared'
+import { setColorMode } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -42,7 +43,10 @@ const mocks = vi.hoisted(() => {
   }))
 
   const echartsInit = vi.fn<
-    (container: HTMLElement) => {
+    (
+      container: HTMLElement,
+      theme?: string,
+    ) => {
       dispose: () => void
       resize: (size: unknown) => void
       setOption: (option: unknown) => void
@@ -258,10 +262,10 @@ const resolveMermaidRender = (index: number, svg: string): void => {
 }
 
 /**
- * Trigger the content update listeners that `ECharts` registers, which is how a
- * page update starts a render
+ * Trigger the content update listeners that `FlowChart` registers, which is how
+ * a page update starts a render
  *
- * 触发 `ECharts` 注册的内容更新监听器，页面更新正是通过它开始渲染
+ * 触发 `FlowChart` 注册的内容更新监听器，页面更新正是通过它开始渲染
  *
  * @returns Nothing / 无返回值
  */
@@ -308,7 +312,7 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
+    await nextTick()
     wrapper.unmount()
 
     resolveEChartsModules()
@@ -322,14 +326,34 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
+    await nextTick()
     resolveEChartsModules()
     await flushPromises()
 
     expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
     expect(mocks.echartsInit.mock.calls[0]?.[0]).toBeInstanceOf(HTMLElement)
+    expect(mocks.echartsInit.mock.calls[0]?.[1]).toBeUndefined()
 
     wrapper.unmount()
+  })
+
+  it('should init the chart with the dark theme when dark mode is enabled', async () => {
+    resetMocks()
+
+    const restore = setColorMode('dark')
+    const wrapper = mount(ECharts, { props: { config: CONFIG } })
+
+    try {
+      await nextTick()
+      resolveEChartsModules()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBe('dark')
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
   })
 
   it('should only apply the latest render request', async () => {
@@ -337,16 +361,61 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    // two updates arrive while the module is still loading
-    fireContentUpdated()
-    fireContentUpdated()
+    const restore = setColorMode('dark')
 
-    resolveEChartsModules()
-    await flushPromises()
+    try {
+      // the module is still loading when the color mode changes
+      await nextTick()
+      await flushPromises()
 
-    expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      resolveEChartsModules()
+      await flushPromises()
 
-    wrapper.unmount()
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBe('dark')
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
+  })
+
+  it('should re-init the chart when the color mode changes after rendering', async () => {
+    resetMocks()
+
+    const restore = setColorMode('light')
+    const wrapper = mount(ECharts, { props: { config: CONFIG } })
+
+    try {
+      await nextTick()
+      resolveEChartsModules()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBeUndefined()
+
+      setColorMode('dark')
+      await nextTick()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(2)
+      expect(mocks.echartsInit.mock.calls[1]?.[1]).toBe('dark')
+      expect(
+        mocks.echartsInit.mock.results[0]?.value.dispose,
+      ).toHaveBeenCalledTimes(1)
+
+      setColorMode('light')
+      await nextTick()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(3)
+      expect(mocks.echartsInit.mock.calls[2]?.[1]).toBeUndefined()
+      expect(
+        mocks.echartsInit.mock.results[1]?.value.dispose,
+      ).toHaveBeenCalledTimes(1)
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
   })
 })
 

@@ -1,11 +1,10 @@
-import { LoadingIcon, decodeData } from '@vuepress/helper/client'
-import { useDebounceFn, useEventListener } from '@vueuse/core'
+import { LoadingIcon, decodeData, useDarkMode } from '@vuepress/helper/client'
+import { useDebounceFn, useEventListener, watchImmediate } from '@vueuse/core'
 import type { EChartsOption, EChartsType } from 'echarts'
 // oxlint-disable-next-line import/no-namespace
 import type * as ECharts from 'echarts'
 import type { PropType, VNode } from 'vue'
-import { defineComponent, h, onMounted, shallowRef, watch } from 'vue'
-import { onContentUpdated } from 'vuepress/client'
+import { defineComponent, h, onMounted, shallowRef } from 'vue'
 
 import { useAsyncRender } from '../composables/useAsyncRender.js'
 import { setupECharts, useEChartsConfig } from '../helpers/index.js'
@@ -83,6 +82,7 @@ export default defineComponent({
 
   setup(props) {
     const echartsConfig = useEChartsConfig()
+    const isDarkMode = useDarkMode()
     const echartsContainer = shallowRef<HTMLElement>()
 
     let instance: EChartsType | null = null
@@ -94,11 +94,7 @@ export default defineComponent({
       }, 100),
     )
 
-    const {
-      loaded,
-      render: renderECharts,
-      reload: reloadECharts,
-    } = useAsyncRender(
+    const { loaded, reload: reloadECharts } = useAsyncRender(
       async ({ isCurrent }) => {
         const echarts = await import(
           /* webpackChunkName: "echarts" */ 'echarts'
@@ -115,7 +111,10 @@ export default defineComponent({
 
         if (!isCurrent() || !echartsContainer.value) return
 
-        const chart = echarts.init(container)
+        const chart = echarts.init(
+          container,
+          isDarkMode.value ? 'dark' : undefined,
+        )
 
         instance = chart
 
@@ -145,15 +144,15 @@ export default defineComponent({
       },
     )
 
-    onContentUpdated(async (reason) => {
-      if (reason === 'mounted') await renderECharts()
-    })
-
     onMounted(() => {
-      if (!__VUEPRESS_DEV__) return
-
-      // config must be changed if type is changed, so no need to watch it
-      watch(() => props.config, reloadECharts, { flush: 'post' })
+      watchImmediate(
+        __VUEPRESS_DEV__
+          ? // config must be changed if type is changed, so no need to watch type
+            [(): string => props.config, isDarkMode]
+          : isDarkMode,
+        reloadECharts,
+        { flush: 'post' },
+      )
     })
 
     return (): (VNode | null)[] => [
