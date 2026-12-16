@@ -12,7 +12,6 @@ import {
 import { activeFileKey } from '../utils.js'
 import { VPFileTree } from './VPFileTree.js'
 
-import '../styles/vars.scss'
 import '../styles/codeTree.scss'
 
 /**
