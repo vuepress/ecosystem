@@ -330,6 +330,20 @@ console.log(message) // prints Hello World\
     expect(result).toMatchSnapshot()
   })
 
+  it('should support SQL style comments for notation word highlight', () => {
+    const code = genCode(`\
+-- [!code word:Hello]
+const message = 'Hello World'\
+`)
+    const parser = getCodeParser(code)
+    notationWordHighlight(parser)
+    parser.stringify()
+
+    expect(parser.lines[0].content).toContain(
+      '<span class="highlighted-word">Hello</span>',
+    )
+  })
+
   it('parse word highlight within meta', () => {
     const code = genCode(`\
 const message = 'Hello World'
