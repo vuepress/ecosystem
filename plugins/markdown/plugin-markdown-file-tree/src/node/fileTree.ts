@@ -1,5 +1,6 @@
 import type { PluginWithOptions } from '@mdit/helper'
 import type { StateBlock, Token } from 'markdown-it'
+import type { MarkdownEnv } from 'vuepress/markdown'
 
 import { getFileIcon } from './fileIcons/index.js'
 import type { FileIconOptions } from './fileIcons/types.js'
@@ -13,6 +14,17 @@ const NAME = 'file-tree'
 // A container name must be followed by whitespace or the end of the line, so
 // that a longer name such as `file-tree-custom` is not treated as a file tree.
 const NAME_RE = new RegExp(`^${NAME}(?=\\s|$)`, 'u')
+
+type ClearMarkdownEnv = MarkdownEnv & {
+  references?: unknown
+}
+
+const cleanMarkdownEnv = (env: ClearMarkdownEnv): ClearMarkdownEnv => ({
+  filePath: env.filePath,
+  filePathRelative: env.filePathRelative,
+  base: env.base,
+  references: env.references,
+})
 
 const defineFileTreeContainer = (
   state: StateBlock,
@@ -96,7 +108,7 @@ export const fileTree: PluginWithOptions<FileIconOptions> = (
     { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
   )
 
-  const renderNodes = (nodes: FileTreeNode[]): string =>
+  const renderNodes = (nodes: FileTreeNode[], env: MarkdownEnv): string =>
     nodes
       .map(
         ({
@@ -133,11 +145,11 @@ export const fileTree: PluginWithOptions<FileIconOptions> = (
           const iconRendered = icon ? ` icon="${escapeAttr(icon)}"` : ''
           const propsRendered = `type="${nodeType}" filename="${escapeAttr(filename)}" :level="${level}"${nodeType === 'folder' && expanded ? ' expanded' : ''}${focus ? ' focus' : ''}${diff ? ` diff="${diff}"` : ''}${isEmptyFolder ? ' empty' : ''}${iconRendered}`
           const commentRendered = comment
-            ? `${indent}  <template #comment>${md.renderInline(comment)}</template>`
+            ? `${indent}  <template #comment>${md.renderInline(comment, cleanMarkdownEnv(env))}</template>`
             : ''
           const childrenRendered =
             children.length > 0
-              ? `${indent}  ${renderNodes(children).trimStart()}`
+              ? `${indent}  ${renderNodes(children, env).trimStart()}`
               : ''
 
           return `${indent}<VPFileTreeNode ${propsRendered}>${commentRendered}${childrenRendered}${indent}</VPFileTreeNode>`
@@ -148,11 +160,13 @@ export const fileTree: PluginWithOptions<FileIconOptions> = (
   md.renderer.rules[`${NAME}_container`] = (
     tokens: Token[],
     idx: number,
+    _options: unknown,
+    env: MarkdownEnv = {},
   ): string => {
     const token = tokens[idx]
     const meta = token.meta as { title: string }
     const nodes = parseFileTreeContent(token.content)
 
-    return `<VPFileTree${meta.title ? ` title="${escapeAttr(meta.title)}"` : ''}>${renderNodes(nodes)}</VPFileTree>`
+    return `<VPFileTree${meta.title ? ` title="${escapeAttr(meta.title)}"` : ''}>${renderNodes(nodes, env)}</VPFileTree>`
   }
 }
