@@ -55,13 +55,14 @@ const defineFileTreeContainer = (
     line += 1
   }
 
+  const nextLine = line < endLine ? line + 1 : endLine
   const token = state.push(`${NAME}_container`, '', 0)
   token.meta = { title: info.slice(NAME.length).trim() }
   token.content = content
   token.markup = `${markup} ${NAME}`
-  token.map = [startLine, line + 1]
+  token.map = [startLine, nextLine]
 
-  state.line = line + 1
+  state.line = nextLine
 
   return true
 }
@@ -88,7 +89,12 @@ export const fileTree: PluginWithOptions<FileIconOptions> = (
   md,
   { icons = true } = {},
 ) => {
-  md.block.ruler.before('fence', `${NAME}_definition`, defineFileTreeContainer)
+  md.block.ruler.before(
+    'fence',
+    `${NAME}_definition`,
+    defineFileTreeContainer,
+    { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
+  )
 
   const renderNodes = (nodes: FileTreeNode[]): string =>
     nodes

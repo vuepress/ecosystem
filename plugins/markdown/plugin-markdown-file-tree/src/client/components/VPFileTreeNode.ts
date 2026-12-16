@@ -1,5 +1,5 @@
 import type { PropType, SlotsType, VNode } from 'vue'
-import { computed, defineComponent, h, inject, ref } from 'vue'
+import { computed, defineComponent, h, inject, ref, watch } from 'vue'
 
 import { activeFileKey } from '../utils.js'
 
@@ -112,6 +112,13 @@ export const VPFileTreeNode = defineComponent({
   setup(props, { slots }) {
     const activeFile = inject(activeFileKey, ref(''))
     const active = ref(props.expanded)
+
+    watch(
+      () => props.expanded,
+      (expanded) => {
+        active.value = expanded
+      },
+    )
     const isFolder = computed(() => props.type === 'folder')
     const isOmit = computed(
       () => props.filename === '…' || props.filename === '...',
