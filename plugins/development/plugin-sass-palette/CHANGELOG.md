@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-sass-palette:** correct sass config handling ([#1652](https://github.com/vuepress/ecosystem/issues/1652)) ([f34c818](https://github.com/vuepress/ecosystem/commit/f34c818385470b41f1fbb9c0f9b2cf2c6b52eacd))
+- **plugin-sass-palette:** reuse computed dark color ([#1658](https://github.com/vuepress/ecosystem/issues/1658)) ([a13aaf2](https://github.com/vuepress/ecosystem/commit/a13aaf2559105f4e0f5edfdadd075a3c2e694272))
+
+### Documentation
+
+- complete bilingual JSDoc for plugin-rtl, plugin-sass-palette and plugin-toc ([#1700](https://github.com/vuepress/ecosystem/issues/1700)) ([217a2ee](https://github.com/vuepress/ecosystem/commit/217a2ee0870010317122b226882066c91f94872a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

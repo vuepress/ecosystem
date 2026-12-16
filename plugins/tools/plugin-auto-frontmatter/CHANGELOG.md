@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-auto-frontmatter:** bound git processes and fix date lookup ([#1642](https://github.com/vuepress/ecosystem/issues/1642)) ([abca79f](https://github.com/vuepress/ecosystem/commit/abca79fc9dba8096ec2f13068be2150e6b1d5c9d))
+- **plugin-auto-frontmatter:** keep CRLF in generated frontmatter ([#1644](https://github.com/vuepress/ecosystem/issues/1644)) ([1f31215](https://github.com/vuepress/ecosystem/commit/1f31215b466894782d64c511eef119d4a163e898))
+
+### Documentation
+
+- **plugin-auto-frontmatter:** complete bilingual JSDoc for public API ([#1698](https://github.com/vuepress/ecosystem/issues/1698)) ([25cf0de](https://github.com/vuepress/ecosystem/commit/25cf0de0868ffbfc7cbdcaccb7bf2ed0bd2bebcf))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Code Refactoring
+
+- **plugin-auto-frontmatter:** reuse helper createLimiter ([#1714](https://github.com/vuepress/ecosystem/issues/1714)) ([78c8bc3](https://github.com/vuepress/ecosystem/commit/78c8bc3bcdbaadc7c7c91642af598ffba8c2905a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

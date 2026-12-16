@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** `#message-container` is now `#vp-message-container` and `.message-item` is now `.vp-message-item`. Custom styles must use the new selectors; no compatibility alias is provided.
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+- **helper:** add createLimiter concurrency utility ([#1660](https://github.com/vuepress/ecosystem/issues/1660)) ([0b6bb66](https://github.com/vuepress/ecosystem/commit/0b6bb66c37af8ed64ac1decc1c816a96ef402112))
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- **helper:** avoid header mutation, bare logger prefix and locale typo ([#1582](https://github.com/vuepress/ecosystem/issues/1582)) ([b64cdfd](https://github.com/vuepress/ecosystem/commit/b64cdfdd7e83b84d89e608f683d031bc36c22cca))
+- **helper:** fix loading icon variable and transition styles ([#1578](https://github.com/vuepress/ecosystem/issues/1578)) ([3adb84b](https://github.com/vuepress/ecosystem/commit/3adb84bfacd782082df063a8e024c3c364111317))
+- **helper:** guard dark mode subscription by scope ([#1586](https://github.com/vuepress/ecosystem/issues/1586)) ([83bd943](https://github.com/vuepress/ecosystem/commit/83bd943bf596b827df66d0afb84807d60d3fcee5))
+- **helper:** key package manager cache by depth ([#1567](https://github.com/vuepress/ecosystem/issues/1567)) ([7b75370](https://github.com/vuepress/ecosystem/commit/7b753700a8cfc50eeb526b1202ebaf6367a5c87b))
+- **helper:** match page DOM by class tokens and separate block text ([#1572](https://github.com/vuepress/ecosystem/issues/1572)) ([51699c8](https://github.com/vuepress/ecosystem/commit/51699c8311456de9b14e7107bc792768674bb18d))
+- **helper:** normalize a bare README path to index.html ([#1573](https://github.com/vuepress/ecosystem/issues/1573)) ([7961238](https://github.com/vuepress/ecosystem/commit/796123816b28dbb6d010bd4d541d0b285c9992d8))
+- **helper:** prefix message classes with vp ([#1588](https://github.com/vuepress/ecosystem/issues/1588)) ([2ed310e](https://github.com/vuepress/ecosystem/commit/2ed310e185183e115b4aff4e275409c931ff0b60))
+- **helper:** skip excerpt parsing when separator is absent ([#1591](https://github.com/vuepress/ecosystem/issues/1591)) ([7ffa02c](https://github.com/vuepress/ecosystem/commit/7ffa02c4e5105fb6e2be3ba1e6903a9f533470f2))
+- **helper:** unblock page clicks and harden toast close ([#1575](https://github.com/vuepress/ecosystem/issues/1575)) ([e74e2d3](https://github.com/vuepress/ecosystem/commit/e74e2d3d55abb4edcf6ba4551cb6f8801ad26112))
+
+### 🚀 Performance Improvements
+
+- **helper:** use a set for removed tags in page text ([#1593](https://github.com/vuepress/ecosystem/issues/1593)) ([3398cfb](https://github.com/vuepress/ecosystem/commit/3398cfb048401689cd4719b42c301ef37b5e6d69))
+
+### Documentation
+
+- **helper:** complete bilingual JSDoc for public APIs ([#1703](https://github.com/vuepress/ecosystem/issues/1703)) ([3691248](https://github.com/vuepress/ecosystem/commit/36912481d83cb3ee0fd6e2886f359aaa0fc496a5))
+- **helper:** complete bilingual JSDoc for public exports ([#1580](https://github.com/vuepress/ecosystem/issues/1580)) ([88e0c85](https://github.com/vuepress/ecosystem/commit/88e0c8586cce37e054a2fd0f99dfd7d8002732be))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES

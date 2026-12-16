@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **theme-helper:** allow a custom edit link pattern without a repository ([#1564](https://github.com/vuepress/ecosystem/issues/1564)) ([146dea1](https://github.com/vuepress/ecosystem/commit/146dea1153b5a0b2ab9b9b970ec181c8935e2d37))
+
+### Documentation
+
+- **tools:** complete bilingual JSDoc for public APIs ([#1706](https://github.com/vuepress/ecosystem/issues/1706)) ([964caad](https://github.com/vuepress/ecosystem/commit/964caad061c1a04a068ed9a283a1c1f72b8c348b))
+
+### Code Refactoring
+
+- **theme-helper:** tidy imports ([#1596](https://github.com/vuepress/ecosystem/issues/1596)) ([1376d93](https://github.com/vuepress/ecosystem/commit/1376d937c697b63c5605de418482e7dd84acf564))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES

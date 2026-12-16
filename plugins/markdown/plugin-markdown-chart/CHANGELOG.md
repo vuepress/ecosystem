@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-chart:** encode Chart.js config and theme options ([#1773](https://github.com/vuepress/ecosystem/issues/1773)) ([53fd30e](https://github.com/vuepress/ecosystem/commit/53fd30ef383e325ab0c793c06d34dc192dc87ac8))
+- **plugin-markdown-chart:** harden Mermaid rendering ([#1774](https://github.com/vuepress/ecosystem/issues/1774)) ([48ba8b0](https://github.com/vuepress/ecosystem/commit/48ba8b0bb1bcc7118193977a398d72d9519da090))
+- **plugin-markdown-chart:** render ECharts with the active color mode ([#1772](https://github.com/vuepress/ecosystem/issues/1772)) ([3db3915](https://github.com/vuepress/ecosystem/commit/3db3915b230bbf79d77f9d79e36cbacab88f3859))
+- **plugin-markdown-chart:** scope Mermaid preview styles and variables ([#1776](https://github.com/vuepress/ecosystem/issues/1776)) ([a47fb57](https://github.com/vuepress/ecosystem/commit/a47fb5717081de34ab3e92cbf8068511e74476d2))
+- **plugin-markdown-chart:** use scoped logger ([#1804](https://github.com/vuepress/ecosystem/issues/1804)) ([c6dc604](https://github.com/vuepress/ecosystem/commit/c6dc6042cbe268673395c4654f228c2baa7dd1c5))
+- **plugin-markdown-math:** resolve client imports ([#1789](https://github.com/vuepress/ecosystem/issues/1789)) ([e5ecba8](https://github.com/vuepress/ecosystem/commit/e5ecba88ec7ddab1432ef6d2938377080461ac61))
+
+### Documentation
+
+- **plugin-markdown-chart:** document client helpers and Mermaid types ([#1688](https://github.com/vuepress/ecosystem/issues/1688)) ([f10967a](https://github.com/vuepress/ecosystem/commit/f10967ac742dc337ba3b04170d75753a1050a6c8))
+
+### Miscellaneous Chores
+
+- add missing markdown package entries ([#1805](https://github.com/vuepress/ecosystem/issues/1805)) ([106e1b2](https://github.com/vuepress/ecosystem/commit/106e1b29756c3b1ebcd823e559eb8c4e438f085c))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

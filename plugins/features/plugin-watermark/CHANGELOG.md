@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-nprogress:** bundle the helper in SSR ([#1756](https://github.com/vuepress/ecosystem/issues/1756)) ([58414ae](https://github.com/vuepress/ecosystem/commit/58414ae1fd1e323acb4a7d14485cdeda7ce8069c))
+- **plugin-watermark:** keep the enabled flag in the options log ([#1723](https://github.com/vuepress/ecosystem/issues/1723)) ([81135bc](https://github.com/vuepress/ecosystem/commit/81135bc48ddb8a08eca404998c1f87043b2a9a0b))
+- **plugin-watermark:** serialize option updates ([#1762](https://github.com/vuepress/ecosystem/issues/1762)) ([f7e5452](https://github.com/vuepress/ecosystem/commit/f7e545265c2f1272324e6839112087e1f0e09dc5))
+
+### Documentation
+
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Code Refactoring
+
+- **plugin-watermark:** rename the client helper folder ([#1722](https://github.com/vuepress/ecosystem/issues/1722)) ([1ae1805](https://github.com/vuepress/ecosystem/commit/1ae1805225425ebea37226eb93fabf24cdb42cf0))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

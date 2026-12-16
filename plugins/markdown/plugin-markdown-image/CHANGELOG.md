@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- **plugin-markdown-ext:** align client config styles and skip empty configs ([#1798](https://github.com/vuepress/ecosystem/issues/1798)) ([64fe4a8](https://github.com/vuepress/ecosystem/commit/64fe4a88b78e2df22acfdf284f2d8d276dd3a4de))
+
+### Documentation
+
+- complete markdown plugin JSDoc and export public types ([#1797](https://github.com/vuepress/ecosystem/issues/1797)) ([ccdf4d1](https://github.com/vuepress/ecosystem/commit/ccdf4d124845530f2e67a3073397347553cec1c3))
+- **plugins:** complete JSDoc for small markdown plugins ([#1701](https://github.com/vuepress/ecosystem/issues/1701)) ([1e2349f](https://github.com/vuepress/ecosystem/commit/1e2349f61e957b12d289aaa250ada792a5c6359c))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-image

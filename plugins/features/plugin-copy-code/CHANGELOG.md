@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** `#message-container` is now `#vp-message-container` and `.message-item` is now `.vp-message-item`. Custom styles must use the new selectors; no compatibility alias is provided.
+
+### 🐛 Bug Fixes
+
+- **helper:** prefix message classes with vp ([#1588](https://github.com/vuepress/ecosystem/issues/1588)) ([2ed310e](https://github.com/vuepress/ecosystem/commit/2ed310e185183e115b4aff4e275409c931ff0b60))
+- **plugin-back-to-top:** support uk-UA in the built-in locale codes ([#1717](https://github.com/vuepress/ecosystem/issues/1717)) ([88c694f](https://github.com/vuepress/ecosystem/commit/88c694f0c00d1c7064689948d349df9f3f4b3e63))
+- **plugin-copy-code:** harden inline copy and escape the hint ([#1734](https://github.com/vuepress/ecosystem/issues/1734)) ([0db11b6](https://github.com/vuepress/ecosystem/commit/0db11b6c22128deaf5c9f51cd21f4a78410ad6e5))
+- **plugin-copy-code:** prefix the icon variables with the plugin name ([#1744](https://github.com/vuepress/ecosystem/issues/1744)) ([2fc4cdf](https://github.com/vuepress/ecosystem/commit/2fc4cdf9da4491d293da2e02ceab6db4bf1ca3e7))
+
+### Documentation
+
+- complete the bilingual JSDoc of the affected exports ([#1716](https://github.com/vuepress/ecosystem/issues/1716)) ([ec1c8fa](https://github.com/vuepress/ecosystem/commit/ec1c8fa88dcc8d9c9a39b5f7d8fa8d1a65e59b9c))
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Tests
+
+- **plugin-back-to-top:** verify the locale tables ([#1718](https://github.com/vuepress/ecosystem/issues/1718)) ([af2acaf](https://github.com/vuepress/ecosystem/commit/af2acaf3fb988dca8e9eb7ba96c4e5fde5e9a45c))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

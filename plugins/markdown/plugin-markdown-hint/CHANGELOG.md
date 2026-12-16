@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- add uk-UA to built-in locales ([#1758](https://github.com/vuepress/ecosystem/issues/1758)) ([d026962](https://github.com/vuepress/ecosystem/commit/d02696261759ace541bab597aa958583affae3f6))
+- escape markdown field and hint locale text ([#1794](https://github.com/vuepress/ecosystem/issues/1794)) ([13bf17c](https://github.com/vuepress/ecosystem/commit/13bf17c277eac75bc4e06a5c845b99e80bf30b16))
+- honor reduced motion and restore printed details ([#1786](https://github.com/vuepress/ecosystem/issues/1786)) ([97f94c3](https://github.com/vuepress/ecosystem/commit/97f94c34efbb4cd2b787fbb73e44e0070d4c959b))
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- **plugin-markdown-hint:** clean up hint styles and consolidate icon masks ([#1796](https://github.com/vuepress/ecosystem/issues/1796)) ([a34fa65](https://github.com/vuepress/ecosystem/commit/a34fa659fa14c700871fbb84c9f4443d26e30ff8))
+
+### Documentation
+
+- complete markdown plugin JSDoc and export public types ([#1797](https://github.com/vuepress/ecosystem/issues/1797)) ([ccdf4d1](https://github.com/vuepress/ecosystem/commit/ccdf4d124845530f2e67a3073397347553cec1c3))
+- **plugin-markdown-hint:** add missing JSDoc for public exports ([#1668](https://github.com/vuepress/ecosystem/issues/1668)) ([e8017f0](https://github.com/vuepress/ecosystem/commit/e8017f0a06c14fcb131634ea4b019524db324556))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-hint

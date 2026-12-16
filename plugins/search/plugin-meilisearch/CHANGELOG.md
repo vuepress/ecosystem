@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+
+### 🐛 Bug Fixes
+
+- add uk-UA to built-in locales ([#1758](https://github.com/vuepress/ecosystem/issues/1758)) ([d026962](https://github.com/vuepress/ecosystem/commit/d02696261759ace541bab597aa958583affae3f6))
+
+### Documentation
+
+- **search:** complete bilingual JSDoc for public APIs ([#1712](https://github.com/vuepress/ecosystem/issues/1712)) ([405fd1a](https://github.com/vuepress/ecosystem/commit/405fd1a1fd54db0558c6ee19c9c6b264d8e02632))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper, search-helper, shiki-twoslash:** correct style declarations ([#1585](https://github.com/vuepress/ecosystem/issues/1585)) ([a48f574](https://github.com/vuepress/ecosystem/commit/a48f574f588c29f82e15375b3e18fb8baa6e1ffe))
+- **search-helper:** decouple debounce delays ([#1597](https://github.com/vuepress/ecosystem/issues/1597)) ([2ebfadd](https://github.com/vuepress/ecosystem/commit/2ebfadd813b7621fe209f9a10630191a68936663))
+- **search-helper:** dedupe search history entries ([#1603](https://github.com/vuepress/ecosystem/issues/1603)) ([6047944](https://github.com/vuepress/ecosystem/commit/60479440038406405d75a663b554014332c48f34))
+- **search-helper:** ignore stale async search results ([#1577](https://github.com/vuepress/ecosystem/issues/1577)) ([95a477f](https://github.com/vuepress/ecosystem/commit/95a477fe95b51e38c0071b22ae32abd0abdfce23))
+- **search-helper:** index excerpt content and markers ([#1568](https://github.com/vuepress/ecosystem/issues/1568)) ([7695146](https://github.com/vuepress/ecosystem/commit/7695146b5f3be9192911bdfb21d3717045e42e8d))
+
+### 🚀 Performance Improvements
+
+- **search-helper:** use segments.containing for matches ([#1601](https://github.com/vuepress/ecosystem/issues/1601)) ([cc4dc81](https://github.com/vuepress/ecosystem/commit/cc4dc811c0725bfa855a8c03b2f28c13d6e454f4))
+- **search-helper:** use sets for tag tables ([#1598](https://github.com/vuepress/ecosystem/issues/1598)) ([561db31](https://github.com/vuepress/ecosystem/commit/561db31f67ef22f64961b019a58f735bc19799d3))
+
+### Documentation
+
+- add missing JSDoc comments to tool packages ([#1584](https://github.com/vuepress/ecosystem/issues/1584)) ([64143c4](https://github.com/vuepress/ecosystem/commit/64143c46e07c0b722c2c782bfded6ed82b4d1e56))
+- **search-helper:** complete bilingual JSDoc for public APIs ([#1707](https://github.com/vuepress/ecosystem/issues/1707)) ([b7bb94b](https://github.com/vuepress/ecosystem/commit/b7bb94bc23a61489b39728df7976c5ba56d5cd39))
+
+### Miscellaneous Chores
+
+- **search-helper:** drop unused client config entry ([#1581](https://github.com/vuepress/ecosystem/issues/1581)) ([a5ee5c3](https://github.com/vuepress/ecosystem/commit/a5ee5c3b695cf24bae6c94fd8f17ec664e1783cb))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### ✨ Features

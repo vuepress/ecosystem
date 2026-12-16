@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-cache:** create the render cache during build ([#1639](https://github.com/vuepress/ecosystem/issues/1639)) ([55ab229](https://github.com/vuepress/ecosystem/commit/55ab229dd459281b1ff4b6dc5fa7fdf71fbee1c4))
+- **plugin-cache:** keep highlight results for long pages ([#1641](https://github.com/vuepress/ecosystem/issues/1641)) ([a292093](https://github.com/vuepress/ecosystem/commit/a2920938a77c1997658c4e761c86ad2aa3d056ab))
+- **plugin-cache:** warn when the deprecated enableInCi option is used ([#1659](https://github.com/vuepress/ecosystem/issues/1659)) ([3c18203](https://github.com/vuepress/ecosystem/commit/3c182034ebae5f8aa2b33d5caa586bfb463921bc))
+
+### Documentation
+
+- **plugin-cache:** complete bilingual JSDoc ([#1676](https://github.com/vuepress/ecosystem/issues/1676)) ([758e0db](https://github.com/vuepress/ecosystem/commit/758e0dbb646211d11e84e5019390c3e0cb8da89f))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

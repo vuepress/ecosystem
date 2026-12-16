@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-feed:** keep empty attribute values in encoded xml ([#1560](https://github.com/vuepress/ecosystem/issues/1560)) ([4aa3a28](https://github.com/vuepress/ecosystem/commit/4aa3a28fe447baaca6bab8eaa4bc3ef894dcea52))
+
+### Documentation
+
+- **blog:** complete bilingual JSDoc for public APIs ([#1709](https://github.com/vuepress/ecosystem/issues/1709)) ([e769d28](https://github.com/vuepress/ecosystem/commit/e769d2803820966f3263ad9e7cb4962fddeb68e5))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES

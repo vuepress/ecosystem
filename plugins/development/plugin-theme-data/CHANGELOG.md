@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-theme-data:** create the devtools inspector state section ([#1643](https://github.com/vuepress/ecosystem/issues/1643)) ([5b59286](https://github.com/vuepress/ecosystem/commit/5b59286bf6aba7740324762f85eba3cb992bc1a3))
+
+### Documentation
+
+- **plugin-theme-data:** complete bilingual JSDoc for client exports ([#1686](https://github.com/vuepress/ecosystem/issues/1686)) ([23842e9](https://github.com/vuepress/ecosystem/commit/23842e9822bb8067c6cbad17bfe0d0627942f0f2))
+
+### Miscellaneous Chores
+
+- **plugin-theme-data:** rename setupDevtools file to match its export ([#1648](https://github.com/vuepress/ecosystem/issues/1648)) ([edd8fc4](https://github.com/vuepress/ecosystem/commit/edd8fc4e247e3697594e21e24c0af8f83cefa252))
+
+### Build System
+
+- **plugin-theme-data:** copy themeData.d.ts instead of compiling it ([#1649](https://github.com/vuepress/ecosystem/issues/1649)) ([6a6df38](https://github.com/vuepress/ecosystem/commit/6a6df38914d453044f81af810896009c42445839))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

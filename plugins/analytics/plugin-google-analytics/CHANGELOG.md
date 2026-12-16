@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **analytics:** complete bilingual JSDoc for public APIs ([#1702](https://github.com/vuepress/ecosystem/issues/1702)) ([563d12c](https://github.com/vuepress/ecosystem/commit/563d12cf60e2fee80df3152ba7d24a4b757a406b))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### Code Refactoring

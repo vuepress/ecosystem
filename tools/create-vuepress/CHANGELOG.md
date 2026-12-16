@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **create-vuepress:** stop depending on corepack ([#1566](https://github.com/vuepress/ecosystem/issues/1566)) ([94914bc](https://github.com/vuepress/ecosystem/commit/94914bc0722c92e4de0d551f878ee04c77b9f7d6))
+- **create-vuepress:** validate the target directory before theme delegation ([#1576](https://github.com/vuepress/ecosystem/issues/1576)) ([60238b8](https://github.com/vuepress/ecosystem/commit/60238b87cc445c616612eca41255f9e049c517d9))
+
+### 🚀 Performance Improvements
+
+- **create-vuepress:** detect installed package managers lazily ([#1589](https://github.com/vuepress/ecosystem/issues/1589)) ([404c511](https://github.com/vuepress/ecosystem/commit/404c5112484ee7e4e941982539464633aeb91088))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Code Refactoring
+
+- **create-vuepress:** copy files with node:fs ([#1590](https://github.com/vuepress/ecosystem/issues/1590)) ([2c39d1a](https://github.com/vuepress/ecosystem/commit/2c39d1a4cb3073a1d4e2c426200c7ba21c22aa31))
+- **create-vuepress:** reuse helper package manager utils ([#1600](https://github.com/vuepress/ecosystem/issues/1600)) ([7cad623](https://github.com/vuepress/ecosystem/commit/7cad623b84da8b7caaaef6bd1899f738a93063d6))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

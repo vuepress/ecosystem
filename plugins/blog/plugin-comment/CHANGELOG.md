@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **blog:** complete bilingual JSDoc for public APIs ([#1709](https://github.com/vuepress/ecosystem/issues/1709)) ([e769d28](https://github.com/vuepress/ecosystem/commit/e769d2803820966f3263ad9e7cb4962fddeb68e5))
+
+### Code Refactoring
+
+- **plugin-comment:** reuse the guarded async init composable ([#1563](https://github.com/vuepress/ecosystem/issues/1563)) ([f5f9884](https://github.com/vuepress/ecosystem/commit/f5f988426bfcab5565005ffbbed67fe52803f4fc))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes
