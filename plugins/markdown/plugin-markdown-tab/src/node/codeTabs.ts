@@ -49,8 +49,8 @@ ${titles
     tabOpenRenderer: ({ index }, tokens, tokenIndex) => {
       let foundFence = false
 
-      // Hide all elements excerpt the first fence
-      for (let i = tokenIndex; i < tokens.length; i++) {
+      // Hide all elements except the first fence
+      for (let i = tokenIndex + 1; i < tokens.length; i++) {
         const { block, type } = tokens[i]
 
         if (block) {
