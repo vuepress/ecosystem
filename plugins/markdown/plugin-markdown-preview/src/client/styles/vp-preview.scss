@@ -98,33 +98,66 @@ $preview-icon: '<svg viewBox="0 0 24 24"><path d="M4.825 12.025L8.7 15.9q.275.27
 }
 
 .vp-preview-code {
-  > div[class*='language-'] {
+  @media (max-width: 419px) {
+    > div[class*='language-'].line-numbers-mode,
+    > .vp-code-block-with-title > div[class*='language-'].line-numbers-mode {
+      padding-left: 0 !important;
+
+      &::after,
+      .vp-line-numbers {
+        display: none;
+      }
+
+      pre {
+        margin-left: 0;
+      }
+
+      code {
+        padding-left: var(--code-padding-x);
+      }
+    }
+  }
+
+  > div[class*='language-'],
+  > .vp-code-block-with-title {
     margin: 0;
     border-top: solid 1px var(--preview-c-divider);
     border-radius: 0 0 var(--preview-border-radius) var(--preview-border-radius);
+  }
 
-    @media (max-width: 419px) {
-      margin: 0;
-
-      &.line-numbers-mode::after {
-        display: none;
-      }
-
-      .line-numbers-wrapper {
-        display: none;
-      }
-
-      div[class*='language-'] pre {
-        padding: 1.25rem 1.25rem 1rem;
-      }
-    }
-
-    pre {
-      margin-block: 0 !important;
-    }
-
-    &.line-numbers-mode::after {
+  > .vp-code-block-with-title {
+    .vp-code-block-title-bar {
+      margin: 0 !important;
       border-radius: 0;
+    }
+
+    > div[class*='language-'] {
+      margin: 0;
+      border-radius: 0 0 var(--preview-border-radius)
+        var(--preview-border-radius);
+    }
+  }
+
+  > div[class*='language-'] pre,
+  > .vp-code-block-with-title > div[class*='language-'] pre {
+    margin-block: 0 !important;
+  }
+
+  > div[class*='language-'].line-numbers-mode::after,
+  > .vp-code-block-with-title
+    > div[class*='language-'].line-numbers-mode::after {
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 419px) {
+  // theme-default gives inline code blocks a wider inset than highlighter-helper
+  .vp-doc .vp-preview-code {
+    > div[class*='language-'].line-numbers-mode code,
+    > .vp-code-block-with-title
+      > div[class*='language-'].line-numbers-mode
+      code {
+      padding-left: 1.5rem;
     }
   }
 }
