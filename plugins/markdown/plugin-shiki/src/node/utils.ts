@@ -50,6 +50,20 @@ export const resolveVPre = (info: string): boolean | null => {
 }
 
 /**
+ * Mask single- or double-quoted attribute values without changing the string
+ * length
+ *
+ * 遮蔽单引号或双引号属性值并保持字符串长度不变
+ *
+ * @param info - Fence info or attributes string / 代码围栏信息或属性字符串
+ * @returns String with quoted values replaced by spaces / 引号属性值被替换为空格的字符串
+ */
+export const maskQuotedAttributeValues = (info: string): string =>
+  info.replaceAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu, (match) =>
+    ' '.repeat(match.length),
+  )
+
+/**
  * Convert attributes to line options
  *
  * 将属性转换为行选项
@@ -72,9 +86,13 @@ export const resolveVPre = (info: string): boolean | null => {
  * @returns Line options array / 行选项数组
  */
 export const attrsToLines = (attrs: string): TransformerCompactLineOption[] => {
-  const attrsContent = /[\d,-]+\s*$/u
-    .exec(attrs.replaceAll(/:\S+/gu, ''))?.[0]
-    ?.trim()
+  const strippedAttrs = maskQuotedAttributeValues(attrs).replaceAll(
+    /:\S+/gu,
+    '',
+  )
+  const attrsContent = /(?:^|\s)(?<lines>[\d,-]+)\s*$/u
+    .exec(strippedAttrs)
+    ?.groups?.lines?.trim()
   const result: number[] = []
 
   if (!attrsContent) return []
