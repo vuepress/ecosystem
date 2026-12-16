@@ -1,11 +1,4 @@
-import { Logger, ensureEndingSlash } from '@vuepress/helper'
-import { path } from 'vuepress/utils'
-
-const __dirname = import.meta.dirname
-
-export const CLIENT_FOLDER = ensureEndingSlash(
-  path.resolve(__dirname, '../client'),
-)
+import { Logger } from '@vuepress/helper'
 
 export const PLUGIN_NAME = '@vuepress/plugin-markdown-math'
 
