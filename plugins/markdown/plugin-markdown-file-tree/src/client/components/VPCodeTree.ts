@@ -99,7 +99,9 @@ export const VPCodeTree = defineComponent({
       if (!panel) return
 
       const blocks = [
-        ...panel.querySelectorAll<HTMLElement>('.vp-code-block-with-title'),
+        ...panel.querySelectorAll<HTMLElement>(
+          ':scope > .vp-code-block-with-title',
+        ),
       ]
 
       if (blocks.length === 0) return
