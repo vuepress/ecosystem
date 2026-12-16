@@ -191,6 +191,49 @@ describe('code tree', () => {
     expect(renderedBlocks()[1].classes()).toContain('active')
   })
 
+  it('should not clear the active block of a nested code tree', async () => {
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'NestedCodeTreeMount',
+        setup: (): (() => VNode) => () =>
+          h(
+            VPCodeTree,
+            { entry: 'src/a.ts' },
+            {
+              'default': () => [
+                ...codeBlocks(),
+                h(
+                  VPCodeTree,
+                  { entry: 'inner/b.ts' },
+                  {
+                    default: () => [
+                      codeBlock('inner/a.ts'),
+                      codeBlock('inner/b.ts'),
+                    ],
+                  },
+                ),
+              ],
+              'file-tree': fileNodes,
+            },
+          ),
+      }),
+    })
+
+    await flushPromises()
+
+    const activeTitles = (): (string | undefined)[] =>
+      wrapper
+        .findAll('.vp-code-block-with-title.active .vp-code-block-title-bar')
+        .map((block) => block.attributes('data-title'))
+
+    expect(activeTitles()).toStrictEqual(['src/a.ts', 'inner/b.ts'])
+
+    await wrapper.findAll('.vp-file-tree-info')[1].trigger('click')
+    await flushPromises()
+
+    expect(activeTitles()).toStrictEqual(['src/b.ts', 'inner/b.ts'])
+  })
+
   it('should mark the file tree node that matches the entry file', async () => {
     const wrapper = await mountCodeTree({
       entry: 'src/b.ts',

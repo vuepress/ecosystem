@@ -182,6 +182,29 @@ describe(embedCodeTree, () => {
     expect(result).toMatchSnapshot()
   })
 
+  it('should not add an extra trailing blank line to a file ending with a newline', () => {
+    const source = createTempSource({
+      'index.md': '',
+      'with-newline.ts': 'export const a = 1\n',
+      'without-newline.ts': 'export const b = 2',
+    })
+
+    try {
+      const md = createMarkdown(source)
+      const env = createEnv('index.md', source)
+      const result = md.render('@[code-tree](.)\n', env)
+
+      expect(result).toContain(
+        '<pre><code class="language-ts">export const a = 1\n</code></pre>',
+      )
+      expect(result).toContain(
+        '<pre><code class="language-ts">export const b = 2\n</code></pre>',
+      )
+    } finally {
+      removeTempSource(source)
+    }
+  })
+
   it('should mark the entry code block as active in the rendered HTML', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')

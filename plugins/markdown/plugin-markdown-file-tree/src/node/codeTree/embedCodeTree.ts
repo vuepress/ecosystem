@@ -286,8 +286,9 @@ const wrapWithFence = (file: string, content: string): string => {
     .extname(file)
     .slice(1)
     .replaceAll(/[^\w+#-]/gu, '')
+  const normalizedContent = content.endsWith('\n') ? content : `${content}\n`
 
-  return `${fence}${extension || 'text'} title="${file}"\n${content}\n${fence}`
+  return `${fence}${extension || 'text'} title="${file}"\n${normalizedContent}${fence}`
 }
 
 /**
