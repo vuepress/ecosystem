@@ -44,19 +44,27 @@ const PREFIX = `${FILE_ICON_SET}:`
 /**
  * Selector of the rendered nodes that carry an icon
  *
- * The tag names are lowercased when the content is parsed as HTML, so the
- * kebab-case form of the component is matched as well.
+ * The component is emitted as `VPFileTreeNode`, so HTML parsing lowercases its
+ * tag name to `vpfiletreenode`.
  *
  * 渲染结果中带有图标的节点的选择器
  *
- * 内容按 HTML 解析时标签名会转为小写，因此也会匹配组件的短横线形式。
+ * 组件以 `VPFileTreeNode` 输出，因此按 HTML 解析时标签名会转为小写 `vpfiletreenode`。
  */
-const ICON_NODE_SELECTOR = [
-  'vpfiletreenode[icon]',
-  'vp-file-tree-node[icon]',
-].join(', ')
+const ICON_NODE_SELECTOR = 'vpfiletreenode[icon]'
 
-const ICON_NODE_RE = /vp-?file-?tree-?node\b/iu
+/**
+ * Pattern of the real file tree node tags used to skip pages before parsing
+ *
+ * The rendered tag is `VPFileTreeNode`; `vpfiletreenode` is its HTML-lowercased
+ * form. Hyphenated variants are not valid component tags.
+ *
+ * 用于在解析前跳过页面的真实文件树节点标签模式
+ *
+ * 渲染出的标签为 `VPFileTreeNode`，`vpfiletreenode` 是其经过 HTML 小写化后的形式。
+ * 带短横线的变体不是有效的组件标签。
+ */
+const ICON_NODE_RE = /<(?:VPFileTreeNode|vpfiletreenode)\b/u
 
 /**
  * Whether the file icons can be rendered

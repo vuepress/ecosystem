@@ -30,7 +30,7 @@ describe(getUsedFileIcons, () => {
     const icons = getUsedFileIcons(
       createApp([
         '<VPFileTreeNode type="file" filename="a.ts" icon="vscode-icons:file-type-typescript"></VPFileTreeNode>',
-        '<vp-file-tree-node type="folder" filename="src" icon="vscode-icons:folder-type-src"></vp-file-tree-node>',
+        '<VPFileTreeNode type="folder" filename="src" icon="vscode-icons:folder-type-src"></VPFileTreeNode>',
       ]),
     )
 
@@ -38,6 +38,17 @@ describe(getUsedFileIcons, () => {
       'vscode-icons:file-type-typescript',
       'vscode-icons:folder-type-src',
     ])
+  })
+
+  it('should ignore the unsupported kebab-case tag', () => {
+    const icons = getUsedFileIcons(
+      createApp([
+        '<VPFileTreeNode type="file" filename="a.ts" icon="vscode-icons:file-type-typescript"></VPFileTreeNode>',
+        '<vp-file-tree-node type="folder" filename="src" icon="vscode-icons:folder-type-src"></vp-file-tree-node>',
+      ]),
+    )
+
+    expect(icons).toStrictEqual(['vscode-icons:file-type-typescript'])
   })
 
   it('should collect every icon only once', () => {
@@ -80,6 +91,22 @@ describe(getUsedFileIcons, () => {
     expect(
       getUsedFileIcons(
         createApp(['<p>Markdown with a <span icon="mdi:home">span</span></p>']),
+      ),
+    ).toStrictEqual([])
+    expect(parseHTML).not.toHaveBeenCalled()
+
+    parseHTML.mockRestore()
+  })
+
+  it('should not parse pages that only contain invalid tag spellings', () => {
+    const parseHTML = vi.spyOn(cheerio, 'parseHTML')
+
+    expect(
+      getUsedFileIcons(
+        createApp([
+          '<vp-file-tree-node type="folder" filename="src" icon="vscode-icons:folder-type-src"></vp-file-tree-node>',
+          '<vp-file-treenode type="folder" filename="src" icon="vscode-icons:folder-type-src"></vp-file-treenode>',
+        ]),
       ),
     ).toStrictEqual([])
     expect(parseHTML).not.toHaveBeenCalled()
