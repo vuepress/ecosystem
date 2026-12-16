@@ -107,4 +107,58 @@ describe(postcssIsolateStyles, () => {
 
     expect(twice).toBe(once)
   })
+
+  it('should isolate selectors in a partially isolated selector list', async () => {
+    const css = `.vp-doc h1${ISOLATION_PREFIX}, .vp-doc h2 { color: red; }`
+
+    await expect(processCss(css, 'base.css')).resolves.toBe(
+      `.vp-doc h1${ISOLATION_PREFIX}, .vp-doc h2${ISOLATION_PREFIX} { color: red; }`,
+    )
+  })
+
+  it('should isolate every selector in a selector list correctly', async () => {
+    const css = [
+      'a:hover, b::before { color: red; }',
+      ':is(.bar, .baz), .foo > .qux { color: red; }',
+    ].join('\n')
+
+    await expect(processCss(css, 'base.css')).resolves.toBe(
+      [
+        `a${ISOLATION_PREFIX}:hover, b${ISOLATION_PREFIX}::before { color: red; }`,
+        `${ISOLATION_PREFIX}:is(.bar, .baz), .foo > .qux${ISOLATION_PREFIX} { color: red; }`,
+      ].join('\n'),
+    )
+  })
+
+  it('should reset lastIndex of stateful include regexps', async () => {
+    const processor = postcss([
+      postcssIsolateStyles({ includeFiles: [/base\.css/gu] }),
+    ])
+
+    const first = await processor.process('.a { color: red; }', {
+      from: 'base.css',
+    })
+    const second = await processor.process('.b { color: blue; }', {
+      from: 'base.css',
+    })
+
+    expect(first.css).toBe(`.a${ISOLATION_PREFIX} { color: red; }`)
+    expect(second.css).toBe(`.b${ISOLATION_PREFIX} { color: blue; }`)
+  })
+
+  it('should reset lastIndex of stateful ignore regexps', async () => {
+    const processor = postcss([
+      postcssIsolateStyles({ ignoreFiles: [/base\.css/gu] }),
+    ])
+
+    const first = await processor.process('.a { color: red; }', {
+      from: 'base.css',
+    })
+    const second = await processor.process('.b { color: blue; }', {
+      from: 'base.css',
+    })
+
+    expect(first.css).toBe('.a { color: red; }')
+    expect(second.css).toBe('.b { color: blue; }')
+  })
 })
