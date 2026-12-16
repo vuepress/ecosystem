@@ -62,10 +62,10 @@ export const alert: PluginWithOptions<MarkdownItAlertOptions> = (
       const localePath = resolveLocalePath(options, relativePath)
 
       return `\
-<p class="hint-container-title">${
+<p class="hint-container-title">${md.utils.escapeHtml(
         options[localePath]?.[type as keyof MarkdownHintPluginLocaleData] ||
-        type
-      }</p>
+          type,
+      )}</p>
 `
     },
     closeRenderer: () => '</div>\n',
