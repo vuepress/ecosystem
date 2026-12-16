@@ -34,6 +34,15 @@ Theme config
 `
 
 describe(markdownFieldPlugin, () => {
+  it('can be called without options', () => {
+    const app = createApp({})
+    const plugin = (markdownFieldPlugin() as PluginFunction)(app)
+
+    expect(plugin.name).toBe('@vuepress/plugin-markdown-field')
+    // fields are disabled by default
+    expect(plugin.extendsMarkdown).toBeUndefined()
+  })
+
   it('should use the anchor slugify function for field ids', () => {
     expect(
       render({ anchor: { slugify: (str) => `anchor-${str}` } }, SOURCE),

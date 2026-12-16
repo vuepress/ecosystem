@@ -20,6 +20,28 @@ const resolveNestedPath = (filePath: string, cwd: string | null): string =>
   path.resolve(cwd ?? '', 'nested', filePath)
 
 describe('markdown include plugin', () => {
+  it('can be called without options', async () => {
+    const app = await createTestApp({
+      markdown: { include: { allowOutsideRoot: true } },
+      plugins: [markdownIncludePlugin()],
+      files: {
+        'index.md': '',
+        'snippet.md': 'snippet content\n',
+      },
+    })
+
+    try {
+      const html = app.markdown.render('<!-- @include: snippet.md -->', {
+        filePath: `${app.dir.source()}/index.md`,
+        filePathRelative: 'index.md',
+      })
+
+      expect(html).toContain('snippet content')
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('includes a file with the comment syntax', async () => {
     const app = await createTestApp({
       plugins: [markdownIncludePlugin({ allowOutsideRoot: true })],

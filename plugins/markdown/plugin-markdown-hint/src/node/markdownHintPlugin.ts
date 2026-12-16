@@ -35,7 +35,7 @@ const __dirname = import.meta.dirname
  *   }
  */
 export const markdownHintPlugin =
-  (options: MarkdownHintPluginOptions): Plugin =>
+  (options: MarkdownHintPluginOptions = {}): Plugin =>
   (app) => {
     const opts = deepAssign({}, app.options.markdown.hint, options)
     app.options.markdown.hint = opts

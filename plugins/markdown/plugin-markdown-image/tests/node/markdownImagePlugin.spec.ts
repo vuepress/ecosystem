@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { markdownImagePlugin } from '../../src/node/index.js'
 
 describe('markdown image plugin', () => {
-  it('keeps a plain image when no feature is enabled', async () => {
+  it('can be called without options and keeps a plain image', async () => {
     const app = await createTestApp({
-      plugins: [markdownImagePlugin({})],
+      plugins: [markdownImagePlugin()],
     })
 
     try {

@@ -31,7 +31,7 @@ declare module 'vuepress/markdown' {
  *   }
  */
 export const markdownIncludePlugin =
-  (options: MarkdownIncludePluginOptions): Plugin =>
+  (options: MarkdownIncludePluginOptions = {}): Plugin =>
   (app) => {
     const source = app.dir.source()
 
