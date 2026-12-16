@@ -45,6 +45,5 @@
 
   /* detail */
   --detail-c-bg: var(--vp-c-control);
-  --detail-c-icon: var(--vp-c-border);
   --detail-c-soft: var(--vp-c-grey-soft);
 }
