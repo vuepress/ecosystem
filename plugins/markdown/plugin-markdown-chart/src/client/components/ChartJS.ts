@@ -2,7 +2,7 @@ import { LoadingIcon, decodeData, useDarkMode } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { Chart, ChartConfiguration } from 'chart.js'
 import type { PropType, VNode } from 'vue'
-import { defineComponent, h, onMounted, useId } from 'vue'
+import { defineComponent, h, onMounted, shallowRef } from 'vue'
 
 import { useAsyncRender } from '../composables/useAsyncRender.js'
 
@@ -63,7 +63,7 @@ export default defineComponent({
 
   setup(props) {
     const isDarkMode = useDarkMode()
-    const id = useId()
+    const canvasElement = shallowRef<HTMLCanvasElement>()
 
     let chartjs: Chart | null = null
 
@@ -75,16 +75,22 @@ export default defineComponent({
 
         // The component may have been unmounted, or a newer render may have
         // been requested, while the chart was loading.
-        if (!isCurrent()) return
+        const canvas = canvasElement.value
 
-        ChartJs.defaults.borderColor = isDarkMode.value ? '#ccc' : '#36A2EB'
-        ChartJs.defaults.color = isDarkMode.value ? '#fff' : '#000'
-        ChartJs.defaults.maintainAspectRatio = false
+        if (!isCurrent() || !canvas) return
 
         const chartConfig = decodeData(props.config)
         const data = parseChartConfig(chartConfig, props.type)
 
-        chartjs = new ChartJs(id, data)
+        chartjs = new ChartJs(canvas, {
+          ...data,
+          options: {
+            maintainAspectRatio: false,
+            borderColor: isDarkMode.value ? '#ccc' : '#36A2EB',
+            color: isDarkMode.value ? '#fff' : '#000',
+            ...data.options,
+          },
+        })
       },
       () => {
         chartjs?.destroy()
@@ -119,7 +125,7 @@ export default defineComponent({
           },
         },
         h('canvas', {
-          id,
+          ref: canvasElement,
           height: 400,
         }),
       ),
