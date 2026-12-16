@@ -60,11 +60,13 @@ export default defineComponent({
     const codeContainer = shallowRef<HTMLDivElement>()
     const height = ref('0')
 
+    const setExpanded = (value: boolean): void => {
+      toggleExpanded(value)
+      height.value = value ? `${codeContainer.value?.clientHeight ?? 0}px` : '0'
+    }
+
     const toggleCode = (): void => {
-      toggleExpanded()
-      height.value = isExpanded.value
-        ? `${codeContainer.value!.clientHeight}px`
-        : '0'
+      setExpanded(!isExpanded.value)
     }
 
     let isBeforePrintOpen = false
@@ -72,13 +74,11 @@ export default defineComponent({
     useEventListener('beforeprint', () => {
       isBeforePrintOpen = isExpanded.value
 
-      toggleExpanded(true)
+      setExpanded(true)
     })
 
     useEventListener('afterprint', () => {
-      if (isBeforePrintOpen) return
-
-      toggleExpanded()
+      setExpanded(isBeforePrintOpen)
     })
 
     useResizeObserver(codeContainer, () => {
@@ -119,6 +119,7 @@ export default defineComponent({
               'id': codeID,
               'class': 'vp-preview-code-wrapper',
               'style': { height: height.value },
+              'inert': !isExpanded.value,
               'data-allow-mismatch': 'attribute',
             },
             h(
