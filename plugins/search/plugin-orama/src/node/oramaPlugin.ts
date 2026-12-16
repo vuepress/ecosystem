@@ -9,7 +9,7 @@ import {
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type { App, Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndexStore } from '../shared/index.js'
 import { getSearchIndexStore } from './generateIndex.js'
@@ -89,11 +89,17 @@ export const oramaPlugin =
           ? `${CLIENT_FOLDER}config.dev.js`
           : `${CLIENT_FOLDER}config.js`,
 
-      extendsBundlerOptions: (bundlerOptions: unknown) => {
-        addViteOptimizeDepsInclude(bundlerOptions, app, '@orama/orama', true)
-        addViteSsrNoExternal(bundlerOptions, app, [
+      extendsBundlerOptions: (bundlerOptions: unknown, bundlerApp: App) => {
+        addViteOptimizeDepsInclude(
+          bundlerOptions,
+          bundlerApp,
+          '@orama/orama',
+          true,
+        )
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, [
           '@orama/orama',
           '@vuepress/helper',
+          '@vuepress/search-helper',
           'fflate',
         ])
       },
