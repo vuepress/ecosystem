@@ -10,32 +10,28 @@ import {
 import type { IconMap } from './types.js'
 
 /**
- * Merge the hand written patches into a generated lookup
+ * Resolve an icon from the hand written patches before the generated lookup
  *
  * The patches win, so that a patch is never lost when the table is regenerated.
+ * Ownership is checked so that a name matching an `Object.prototype` property
+ * is not resolved to a prototype member.
  *
- * 将人工补丁合并到生成的查询表中
+ * 优先从人工补丁解析图标，再回退到生成的查询表
  *
- * 补丁的优先级更高，因此重新生成表时补丁不会丢失。
+ * 补丁的优先级更高，因此重新生成表时补丁不会丢失。查询时会检查键是否自属， 避免与 `Object.prototype` 属性同名的名称被解析为原型成员。
  *
  * @param lookup - Generated lookup / 生成的查询表
  * @param overlay - Hand written patches / 人工补丁
- * @returns Merged lookup / 合并后的查询表
+ * @param key - Lookup key / 查询键
+ * @returns The icon name, or `undefined` when there is no match / 图标名称，没有匹配时返回
+ *   `undefined`
  */
-const mergeOverlay = (
+const lookupIcon = (
   lookup: Map<string, string>,
   overlay: IconMap,
-): Map<string, string> => {
-  const result = new Map(lookup)
-
-  for (const [key, icon] of Object.entries(overlay)) result.set(key, icon)
-
-  return result
-}
-
-const files = mergeOverlay(generatedFiles, overlayFiles)
-const extensions = mergeOverlay(generatedExtensions, overlayExtensions)
-const folders = mergeOverlay(generatedFolders, overlayFolders)
+  key: string,
+): string | undefined =>
+  Object.hasOwn(overlay, key) ? overlay[key] : lookup.get(key)
 
 /**
  * Resolve the icon of a file from its extension
@@ -58,7 +54,11 @@ export const getFileIconByExtension = (fileName: string): string | null => {
   const segments = fileName.toLowerCase().split('.')
 
   for (let index = 1; index < segments.length; index++) {
-    const icon = extensions.get(segments.slice(index).join('.'))
+    const icon = lookupIcon(
+      generatedExtensions,
+      overlayExtensions,
+      segments.slice(index).join('.'),
+    )
 
     if (icon) return icon
   }
@@ -91,7 +91,12 @@ export const getFileIcon = (
   // Only the name of the file matters, its directories do not
   const name = fileName.slice(fileName.lastIndexOf('/') + 1).toLowerCase()
 
-  if (type === 'folder') return folders.get(name) ?? defaultFolder
+  if (type === 'folder')
+    return lookupIcon(generatedFolders, overlayFolders, name) ?? defaultFolder
 
-  return files.get(name) ?? getFileIconByExtension(name) ?? defaultFile
+  return (
+    lookupIcon(generatedFiles, overlayFiles, name) ??
+    getFileIconByExtension(name) ??
+    defaultFile
+  )
 }
