@@ -1308,9 +1308,6 @@ importers:
 
   plugins/markdown/plugin-markdown-file-tree:
     dependencies:
-      '@iconify/types':
-        specifier: ^2.0.0
-        version: 2.0.0
       '@iconify/utils':
         specifier: ^3.1.8
         version: 3.1.8
@@ -1333,6 +1330,9 @@ importers:
       '@iconify-json/vscode-icons':
         specifier: ^1.2.105
         version: 1.2.105
+      '@iconify/types':
+        specifier: ^2.0.0
+        version: 2.0.0
       '@vuepress/highlighter-helper':
         specifier: workspace:*
         version: link:../../../tools/highlighter-helper
