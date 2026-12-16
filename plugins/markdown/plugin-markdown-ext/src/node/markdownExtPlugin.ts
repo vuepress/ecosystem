@@ -40,7 +40,7 @@ declare module 'vuepress/markdown' {
  *   }
  */
 export const markdownExtPlugin =
-  (options: MarkdownExtPluginOptions): Plugin =>
+  (options: MarkdownExtPluginOptions = {}): Plugin =>
   (app) => {
     const mergedOptions = deepAssign({}, app.options.markdown.ext, options)
     const {

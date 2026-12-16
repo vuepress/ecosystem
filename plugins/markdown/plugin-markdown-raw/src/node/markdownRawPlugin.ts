@@ -1,8 +1,15 @@
-import type { Plugin } from 'vuepress/core'
+import { deepAssign } from '@vuepress/helper'
+import type { App, Plugin } from 'vuepress/core'
 
 import { applyIsolateStyles } from './applyIsolateStyles.js'
 import { raw } from './markdown-it-plugins/raw.js'
 import type { MarkdownRawPluginOptions } from './options.js'
+
+declare module 'vuepress/markdown' {
+  interface MarkdownOptions {
+    raw?: MarkdownRawPluginOptions
+  }
+}
 
 /**
  * Create a markdown raw plugin
@@ -29,22 +36,29 @@ import type { MarkdownRawPluginOptions } from './options.js'
  * @param options - Plugin options / 插件选项
  * @returns VuePress plugin / VuePress 插件
  */
-export const markdownRawPlugin = ({
-  isolateStyles = false,
-}: MarkdownRawPluginOptions = {}): Plugin => ({
-  name: '@vuepress/plugin-markdown-raw',
+export const markdownRawPlugin =
+  (options: MarkdownRawPluginOptions = {}): Plugin =>
+  (app: App) => {
+    const mergedOptions = deepAssign({}, app.options.markdown.raw, options)
+    app.options.markdown.raw = mergedOptions
 
-  extendsMarkdown: (md): void => {
-    raw(md)
-  },
+    const { isolateStyles = false } = mergedOptions
 
-  extendsBundlerOptions: (bundlerOptions, app): void => {
-    if (!isolateStyles) return
+    return {
+      name: '@vuepress/plugin-markdown-raw',
 
-    applyIsolateStyles(
-      bundlerOptions,
-      app,
-      isolateStyles === true ? {} : isolateStyles,
-    )
-  },
-})
+      extendsMarkdown: (md): void => {
+        raw(md)
+      },
+
+      extendsBundlerOptions: (bundlerOptions): void => {
+        if (!isolateStyles) return
+
+        applyIsolateStyles(
+          bundlerOptions,
+          app,
+          isolateStyles === true ? {} : isolateStyles,
+        )
+      },
+    }
+  }

@@ -32,7 +32,7 @@ declare module 'vuepress/markdown' {
  *   })
  */
 export const markdownImagePlugin =
-  (options: MarkdownImagePluginOptions): Plugin =>
+  (options: MarkdownImagePluginOptions = {}): Plugin =>
   (app) => {
     const opts = deepAssign({}, app.options.markdown.image, options)
     app.options.markdown.image = opts

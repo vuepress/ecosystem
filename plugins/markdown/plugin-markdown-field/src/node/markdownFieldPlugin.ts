@@ -44,7 +44,7 @@ const PLUGIN_NAME = '@vuepress/plugin-markdown-field'
  *   }
  */
 export const markdownFieldPlugin =
-  (options: MarkdownFieldPluginOptions): Plugin =>
+  (options: MarkdownFieldPluginOptions = {}): Plugin =>
   (app) => {
     const mergedOptions = deepAssign({}, app.options.markdown.field, options)
     app.options.markdown.field = mergedOptions

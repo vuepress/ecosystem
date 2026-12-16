@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { App, Page, PluginFunction, PluginObject } from 'vuepress/core'
+import type { MarkdownOptions } from 'vuepress/markdown'
 
 import { markdownFileTreePlugin } from '../src/node/markdownFileTreePlugin.js'
 import { prepareClientConfigFile } from '../src/node/prepareClientConfigFile.js'
 
 const createPlugin = (
   options: Parameters<typeof markdownFileTreePlugin>[0] = {},
+  markdown: MarkdownOptions = {},
 ): PluginObject =>
   (markdownFileTreePlugin(options) as PluginFunction)({
     dir: { source: () => '/source' },
+    options: { markdown },
   } as unknown as App)
 
 const createApp = (): App =>
@@ -64,6 +67,26 @@ describe(markdownFileTreePlugin, () => {
     await plugin.extendsPage?.(page, {} as App)
 
     expect(page.deps).toStrictEqual([])
+  })
+
+  it('should merge the options from app.options.markdown.fileTree', () => {
+    const markdown: MarkdownOptions = { fileTree: { fileTree: true } }
+    const plugin = createPlugin(undefined, markdown)
+
+    expect(plugin.extendsMarkdown).toBeTypeOf('function')
+    expect(markdown.fileTree).toMatchObject({ fileTree: true })
+  })
+
+  it('should merge plugin options with app.options.markdown.fileTree', () => {
+    const markdown: MarkdownOptions = { fileTree: { fileTree: true } }
+    const plugin = createPlugin({ codeTree: true }, markdown)
+
+    expect(plugin.extendsMarkdown).toBeTypeOf('function')
+    expect(plugin.extendsPage).toBeTypeOf('function')
+    expect(markdown.fileTree).toMatchObject({
+      codeTree: true,
+      fileTree: true,
+    })
   })
 })
 

@@ -2,8 +2,8 @@ import markdownIt from 'markdown-it'
 import postcss from 'postcss'
 import type { AcceptedPlugin } from 'postcss'
 import { describe, expect, it } from 'vitest'
-import type { App, BundlerOptions, PluginObject } from 'vuepress/core'
-import type { Markdown } from 'vuepress/markdown'
+import type { App, BundlerOptions, PluginFunction } from 'vuepress/core'
+import type { Markdown, MarkdownOptions } from 'vuepress/markdown'
 
 import { markdownRawPlugin } from '../../src/node/markdownRawPlugin.js'
 import type { MarkdownRawPluginOptions } from '../../src/node/options.js'
@@ -27,27 +27,31 @@ interface ChainHook {
   chainRspack?: (config: unknown, isServer: boolean, isBuild: boolean) => void
 }
 
-const createApp = (bundlerName: string): App =>
-  ({ options: { bundler: { name: bundlerName } } }) as unknown as App
+const createApp = (bundlerName: string, markdown: MarkdownOptions = {}): App =>
+  ({
+    options: { bundler: { name: bundlerName }, markdown },
+  }) as unknown as App
 
 const applyPlugin = async (
   options: MarkdownRawPluginOptions,
   bundlerName: string,
   bundlerOptions: BundlerOptions,
+  app: App = createApp(bundlerName),
 ): Promise<void> => {
-  const plugin = markdownRawPlugin(options) as PluginObject
+  const plugin = (markdownRawPlugin(options) as PluginFunction)(app)
 
-  await plugin.extendsBundlerOptions?.(bundlerOptions, createApp(bundlerName))
+  await plugin.extendsBundlerOptions?.(bundlerOptions, app)
 }
 
 const createMarkdown = (
   options: MarkdownRawPluginOptions,
   bundlerName: string,
+  app: App = createApp(bundlerName),
 ): Markdown => {
-  const plugin = markdownRawPlugin(options) as PluginObject
+  const plugin = (markdownRawPlugin(options) as PluginFunction)(app)
   const md: Markdown = markdownIt()
 
-  void plugin.extendsMarkdown?.(md, createApp(bundlerName))
+  void plugin.extendsMarkdown?.(md, app)
 
   return md
 }
@@ -104,6 +108,44 @@ describe(markdownRawPlugin, () => {
     const md = createMarkdown({}, '@vuepress/bundler-vite')
 
     expect(md.render('::: raw\nhello\n:::\n')).toContain('class="vp-raw"')
+  })
+
+  it('can be called without options', () => {
+    const app = createApp('@vuepress/bundler-vite')
+    const plugin = (markdownRawPlugin() as PluginFunction)(app)
+
+    expect(plugin.name).toBe('@vuepress/plugin-markdown-raw')
+  })
+
+  it('should merge the options from app.options.markdown.raw', async () => {
+    const markdown: MarkdownOptions = { raw: { isolateStyles: true } }
+    const app = createApp('@vuepress/bundler-vite', markdown)
+    const bundlerOptions: BundlerOptions & ViteBundlerOptionsLike = {}
+
+    await applyPlugin({}, '@vuepress/bundler-vite', bundlerOptions, app)
+
+    expect(
+      bundlerOptions.viteOptions?.css?.postcss?.plugins?.map(
+        (plugin) => plugin.postcssPlugin,
+      ),
+    ).toContain('postcss-isolate-styles')
+    expect(markdown.raw).toMatchObject({ isolateStyles: true })
+  })
+
+  it('should let plugin options override app.options.markdown.raw', async () => {
+    const markdown: MarkdownOptions = { raw: { isolateStyles: true } }
+    const app = createApp('@vuepress/bundler-vite', markdown)
+    const bundlerOptions: BundlerOptions & ViteBundlerOptionsLike = {}
+
+    await applyPlugin(
+      { isolateStyles: false },
+      '@vuepress/bundler-vite',
+      bundlerOptions,
+      app,
+    )
+
+    expect(bundlerOptions.viteOptions).toBeUndefined()
+    expect(markdown.raw).toStrictEqual({ isolateStyles: false })
   })
 
   it('should inject the PostCSS plugin into Vite', async () => {
