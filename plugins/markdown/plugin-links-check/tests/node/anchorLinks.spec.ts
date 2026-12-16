@@ -63,6 +63,17 @@ See also [page](./b.md#id-h1) and [external](https://example.com#id-h1).
     expect(env.markdownAnchors).toStrictEqual(['raw-html'])
   })
 
+  it('should collect single quoted ids in raw html', () => {
+    const env: MarkdownEnv = {}
+
+    createMarkdownIt().render(
+      `<div id='single'></div>\n\n<span id="double"></span>`,
+      env,
+    )
+
+    expect(env.markdownAnchors).toStrictEqual(['single', 'double'])
+  })
+
   it('should not collect ids inside code blocks', () => {
     const env: MarkdownEnv = {}
 

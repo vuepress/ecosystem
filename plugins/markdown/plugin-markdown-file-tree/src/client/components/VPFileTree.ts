@@ -1,9 +1,6 @@
 import type { SlotsType, VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
-import '../styles/vars.scss'
-import '../styles/fileTree.scss'
-
 /**
  * Container of a file tree
  *

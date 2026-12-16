@@ -248,7 +248,7 @@ export const notationWordHighlight = (parser: CodeParser): void => {
   createNotationRule(
     parser,
     // comment-begin             | marker    | word                 | range |   comment-end
-    /\s*(?:\/\/|\/\*|<!--|#)\s+\[!code word:(?<word>(?:\\.|[^:\\\]])+)(?<range>:\d+)?\]\s*(?:\*\/|-->)?/u,
+    /\s*(?:\/\/|\/\*|<!--|#|--)\s+\[!code word:(?<word>(?:\\.|[^:\\\]])+)(?<range>:\d+)?\]\s*(?:\*\/|-->)?/u,
     ([, word, range], index): boolean => {
       const lineNum = range
         ? Math.trunc(Number(range.slice(1)))

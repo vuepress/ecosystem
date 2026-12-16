@@ -5,7 +5,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
 import { VPCodeTree } from '../../src/client/components/VPCodeTree.js'
 import { VPFileTreeNode } from '../../src/client/components/VPFileTreeNode.js'
@@ -144,6 +144,51 @@ describe('code tree', () => {
 
     expect(blocks[0].classes()).toContain('active')
     expect(blocks[1].classes()).not.toContain('active')
+  })
+
+  it('should update the active code block when the entry prop changes', async () => {
+    const entry = ref('src/a.ts')
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'ReactiveEntryMount',
+        setup: () => (): VNode => h(CodeTreeHost, { entry: entry.value }),
+      }),
+    })
+    const blocks = (): ReturnType<VueWrapper['findAll']> =>
+      wrapper.findAll('.vp-code-block-with-title')
+
+    expect(blocks()[0].classes()).toContain('active')
+
+    entry.value = 'src/b.ts'
+    await flushPromises()
+
+    expect(blocks()[0].classes()).not.toContain('active')
+    expect(blocks()[1].classes()).toContain('active')
+  })
+
+  it('should resolve a new entry against code blocks changed in the same update', async () => {
+    const entry = ref('src/a.ts')
+    const blocks = ref<VNode[]>([codeBlock('src/a.ts'), codeBlock('src/b.ts')])
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'ReactiveEntryAndBlocksMount',
+        setup: (): (() => VNode) => () =>
+          h(
+            VPCodeTree,
+            { entry: entry.value },
+            { default: (): VNode[] => blocks.value },
+          ),
+      }),
+    })
+    const renderedBlocks = (): ReturnType<VueWrapper['findAll']> =>
+      wrapper.findAll('.vp-code-block-with-title')
+
+    entry.value = 'src/c.ts'
+    blocks.value = [codeBlock('src/b.ts'), codeBlock('src/c.ts')]
+    await flushPromises()
+
+    expect(renderedBlocks()[0].classes()).not.toContain('active')
+    expect(renderedBlocks()[1].classes()).toContain('active')
   })
 
   it('should mark the file tree node that matches the entry file', async () => {

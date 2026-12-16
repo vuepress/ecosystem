@@ -50,3 +50,13 @@ describe('unknown language warnings', () => {
     vi.restoreAllMocks()
   })
 })
+
+describe('loadLang', () => {
+  it('should load a grammar that becomes available through a parent language', async () => {
+    const { loadLang } = await createShikiHighlighter({} as App)
+
+    expect(loadLang('vue-directives')).toBe(false)
+    expect(loadLang('vue')).toBe(true)
+    expect(loadLang('vue-directives')).toBe(true)
+  })
+})

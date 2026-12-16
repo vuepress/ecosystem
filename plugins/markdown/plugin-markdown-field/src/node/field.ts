@@ -93,7 +93,7 @@ export const field: PluginWithOptions<FieldPluginOptions> = (
       } else if (attr === 'default') {
         defaultValue = `\
 <div class="vp-field-default">
-<span class="vp-field-default-label">${locale.default}</span>
+<span class="vp-field-default-label">${escapeHtml(locale.default)}</span>
 ${quote === 'backtick' ? `<code>${escape(value)}</code>` : value === true ? '' : md.renderInline(value, cleanMarkdownEnv(env))}
 </div>
 `
@@ -103,7 +103,9 @@ ${quote === 'backtick' ? `<code>${escape(value)}</code>` : value === true ? '' :
         attr === 'deprecated'
       ) {
         if (attr === 'deprecated') classNames.push('deprecated')
-        badges.push(`<span class="vp-field-${attr}">${locale[attr]}</span>\n`)
+        badges.push(
+          `<span class="vp-field-${attr}">${escapeHtml(locale[attr])}</span>\n`,
+        )
       } else {
         badges.push(
           `<span class="vp-field-attr">${escapeHtml(attr)}${value === true ? '' : `: ${escape(value)}`}</span>\n`,
@@ -142,13 +144,15 @@ ${defaultValue}\
 
   // Add unique ids to field items so that they can be linked to
   md.core.ruler.push('markdown-field-id', (state) => {
-    const slugs: Record<string, boolean> = {}
+    if (state.inlineMode) return
+
+    const slugs = new Set<string>()
 
     // Reserve ids that are already used in the page (e.g. headings) to avoid duplicates
     for (const token of state.tokens) {
       const id = token.attrGet('id')
 
-      if (id) slugs[id] = true
+      if (id) slugs.add(String(id))
     }
 
     for (const token of state.tokens) {
@@ -160,12 +164,12 @@ ${defaultValue}\
       let slug = base
       let index = 1
 
-      while (Object.hasOwn(slugs, slug)) {
+      while (slugs.has(slug)) {
         slug = `${base}-${index}`
         index += 1
       }
 
-      slugs[slug] = true
+      slugs.add(slug)
       token.attrSet('id', slug)
 
       // Publish the id, so that other plugins (e.g. the links check plugin) can

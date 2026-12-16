@@ -1,9 +1,15 @@
+import type { ExactLocaleConfig } from '@vuepress/helper/client'
+import { useLocale } from '@vuepress/helper/client'
 import { onClickOutside } from '@vueuse/core'
 import type { VNode } from 'vue'
 import { defineComponent, h, ref, shallowRef } from 'vue'
 import { Content, useRouteLocale, useRouter } from 'vuepress/client'
 
+import type { RevealJsPluginLocaleData } from '../../shared/index.js'
+
 import '../styles/slide-page.scss'
+
+declare const __REVEALJS_LOCALES__: ExactLocaleConfig<RevealJsPluginLocaleData>
 
 const BACK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" class="back-icon" viewBox="0 0 1024 1024" fill="currentColor"><path d="M1014.749 449.156v125.688H260.626l345.64 345.64-89.239 89.237L19.307 512l497.72-497.721 89.238 89.238-345.64 345.64h754.124z"></path></svg>'
@@ -16,6 +22,7 @@ export const SlidePage = defineComponent({
   setup() {
     const router = useRouter()
     const routeLocale = useRouteLocale()
+    const locale = useLocale(__REVEALJS_LOCALES__)
     const showMenu = ref(false)
 
     const menu = shallowRef<HTMLElement>()
@@ -50,29 +57,33 @@ export const SlidePage = defineComponent({
             h(
               'button',
               {
-                type: 'button',
-                class: 'menu-button',
-                onClick: () => {
+                'type': 'button',
+                'class': 'menu-button',
+                'aria-label': locale.value.menu,
+                'aria-expanded': showMenu.value,
+                'onClick': () => {
                   toggle()
                 },
               },
               h('span', { class: 'icon' }),
             ),
             h('button', {
-              type: 'button',
-              class: 'back-button',
-              onClick: () => {
+              'type': 'button',
+              'class': 'back-button',
+              'aria-label': locale.value.back,
+              'onClick': () => {
                 back()
               },
-              innerHTML: BACK_SVG,
+              'innerHTML': BACK_SVG,
             }),
             h('button', {
-              type: 'button',
-              class: 'home-button',
-              onClick: () => {
+              'type': 'button',
+              'class': 'home-button',
+              'aria-label': locale.value.home,
+              'onClick': () => {
                 home()
               },
-              innerHTML: HOME_SVG,
+              'innerHTML': HOME_SVG,
             }),
           ],
         ),

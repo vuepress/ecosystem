@@ -302,6 +302,56 @@ export const foo = 'foo'
     )
   })
 
+  it('should mark the entry code block when registered before the highlighter', () => {
+    const markdown = markdownIt({ linkify: true })
+      .use(codeTree)
+      .use(codeBlockTitle, { codeBlockTitle: true })
+
+    const result = markdown.render(`\
+::: code-tree entry="src/main.ts"
+\`\`\`ts title="src/utils.ts"
+export const foo = 'foo'
+\`\`\`
+
+\`\`\`ts title="src/main.ts"
+console.log('main')
+\`\`\`
+:::
+`)
+
+    expect(
+      result.match(/<div class="vp-code-block-with-title[^"]*">/gu),
+    ).toStrictEqual([
+      '<div class="vp-code-block-with-title">',
+      '<div class="vp-code-block-with-title active">',
+    ])
+  })
+
+  it('should only mark the first block when several blocks have the entry title', () => {
+    const markdown = markdownIt({ linkify: true })
+      .use(codeBlockTitle, { codeBlockTitle: true })
+      .use(codeTree)
+
+    const result = markdown.render(`\
+::: code-tree entry="main.ts"
+\`\`\`ts title="main.ts"
+console.log('main')
+\`\`\`
+
+\`\`\`ts title="main.ts"
+console.log('duplicate')
+\`\`\`
+:::
+`)
+
+    expect(
+      result.match(/<div class="vp-code-block-with-title[^"]*">/gu),
+    ).toStrictEqual([
+      '<div class="vp-code-block-with-title active">',
+      '<div class="vp-code-block-with-title">',
+    ])
+  })
+
   it('should restore the active file after a nested code tree', () => {
     const markdown = markdownIt({ linkify: true })
       .use(codeBlockTitle, { codeBlockTitle: true })

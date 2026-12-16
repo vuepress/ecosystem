@@ -66,18 +66,24 @@ export const createShikiHighlighter = async (
         : [options.theme ?? 'nord'],
   })
 
+  const failedLangs = new Set<string>()
+
   const loadLang = (lang: string): boolean => {
     if (isSpecialLang(lang)) return true
 
     const loadedLangs = highlighter.getLoadedLanguages()
 
-    if (!loadedLangs.includes(lang)) {
-      const resolvedLang = resolveLangSync(lang)
+    if (loadedLangs.includes(lang)) return true
+    if (failedLangs.has(lang)) return false
 
-      if (resolvedLang.length === 0) return false
+    const resolvedLang = resolveLangSync(lang)
 
-      highlighter.loadLanguageSync(resolvedLang)
+    if (resolvedLang.length === 0) {
+      failedLangs.add(lang)
+      return false
     }
+
+    highlighter.loadLanguageSync(resolvedLang)
 
     return true
   }

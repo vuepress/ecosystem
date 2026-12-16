@@ -71,8 +71,8 @@ export const parseFileTreeNodeInfo = (rawInfo: string): FileTreeNodeProps => {
  *
  * 获取一行的缩进宽度，制表符按到下一个制表位计算。
  *
- * @param indent - The leading whitespace of a line. 一行的前导空白
- * @returns The indentation width in columns. 缩进宽度（列）
+ * @param indent - The leading whitespace of a line / 一行的前导空白
+ * @returns The indentation width in columns / 缩进宽度（列）
  */
 const getIndentWidth = (indent: string): number => {
   let width = 0

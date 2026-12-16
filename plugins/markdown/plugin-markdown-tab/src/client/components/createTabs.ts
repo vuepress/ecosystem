@@ -191,8 +191,25 @@ const createTabsComponentImpl = ({
         return props.active
       }
 
+      watch(
+        () => props.active,
+        (newActive) => {
+          if (!props.tabId) activate(newActive)
+        },
+      )
+
+      watch(
+        () => props.data.length,
+        (newLength) => {
+          tabRefs.value.length = newLength
+
+          if (newLength > 0 && activeIndex.value >= newLength)
+            activate(newLength - 1)
+        },
+      )
+
       onMounted(() => {
-        activeIndex.value = getInitialIndex()
+        activate(getInitialIndex())
 
         watch(
           () => props.tabId && store.value[props.tabId],
@@ -270,6 +287,18 @@ const createTabsComponentImpl = ({
  * Create a tabs component using the given CSS classes and store
  *
  * 创建使用指定类名与存储的标签页组件
+ *
+ * @example
+ *   import { createTabsComponent } from '@vuepress/plugin-markdown-tab/client'
+ *   import { ref } from 'vue'
+ *
+ *   const tabStore = ref<Record<string, string>>({})
+ *
+ *   const MyTabs = createTabsComponent({
+ *     name: 'MyTabs',
+ *     classPrefix: 'vp-tab',
+ *     store: tabStore,
+ *   })
  *
  * @param options - Component options / 组件选项
  * @returns The tabs component / 标签页组件

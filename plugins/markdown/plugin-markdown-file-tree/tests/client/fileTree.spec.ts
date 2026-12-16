@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { flushPromises } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { Component, VNode } from 'vue'
@@ -142,6 +143,39 @@ describe('file tree node', () => {
     expect(wrapper.find('.vp-file-tree-info.folder').classes()).toContain(
       'expanded',
     )
+  })
+
+  it('should follow changes to the expanded prop', async () => {
+    const expanded = ref(false)
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'ReactiveExpandedMount',
+        setup: (): (() => VNode) => () =>
+          h(
+            VPFileTreeNode,
+            { expanded: expanded.value, filename: 'src', type: 'folder' },
+            { default: (): VNode[] => [createChildNode()] },
+          ),
+      }),
+    })
+    const group = (): ReturnType<VueWrapper['find']> =>
+      wrapper.find('.vp-file-tree-group')
+    const button = wrapper.find('.vp-file-tree-button')
+
+    expect(group().attributes('style')).toContain('display: none')
+    expect(button.attributes('aria-expanded')).toBe('false')
+
+    expanded.value = true
+    await flushPromises()
+
+    expect(group().attributes('style')).toContain('display: block')
+    expect(button.attributes('aria-expanded')).toBe('true')
+
+    expanded.value = false
+    await flushPromises()
+
+    expect(group().attributes('style')).toContain('display: none')
+    expect(button.attributes('aria-expanded')).toBe('false')
   })
 
   it('should collapse and expand a folder when it is clicked', async () => {
