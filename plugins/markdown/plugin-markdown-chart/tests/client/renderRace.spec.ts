@@ -10,6 +10,7 @@ import ECharts from '../../src/client/components/ECharts.js'
 import FlowChart from '../../src/client/components/FlowChart.js'
 import MarkMap from '../../src/client/components/MarkMap.js'
 import Mermaid from '../../src/client/components/Mermaid.js'
+import { defineMermaidConfig } from '../../src/client/helpers/index.js'
 
 // the components expect compressed data, as the markdown-it extensions encode it
 const CONFIG = encodeData('{}')
@@ -643,6 +644,51 @@ describe('mermaid render race', () => {
     expect(wrapper.find('.mermaid-content svg').exists()).toBe(true)
 
     wrapper.unmount()
+  })
+
+  it('should render the actions only after the diagram is available', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    await nextTick()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(false)
+
+    resolveMermaidModules()
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(false)
+
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(true)
+    expect(wrapper.find('.preview-button').exists()).toBe(true)
+    expect(wrapper.find('.download-button').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('should read the Mermaid options when the render starts', async () => {
+    resetMocks()
+
+    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+
+    try {
+      await nextTick()
+      defineMermaidConfig({ theme: 'forest' })
+
+      resolveMermaidModules()
+      await flushPromises()
+
+      expect(mocks.mermaidInitialize).toHaveBeenCalledWith(
+        expect.objectContaining({ theme: 'forest' }),
+      )
+    } finally {
+      wrapper.unmount()
+      defineMermaidConfig({})
+    }
   })
 
   it('should only apply the latest render result', async () => {
