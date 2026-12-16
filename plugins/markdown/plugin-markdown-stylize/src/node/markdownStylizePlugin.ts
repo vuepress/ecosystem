@@ -95,11 +95,15 @@ export const markdownStylizePlugin =
         }
       },
 
-      clientConfigFile: () =>
-        prepareClientConfigFile(app, {
-          spoiler,
-          steps,
-          window: windowContainer,
-        }),
+      ...(spoiler || steps || windowContainer
+        ? {
+            clientConfigFile: () =>
+              prepareClientConfigFile(app, {
+                spoiler,
+                steps,
+                window: windowContainer,
+              }),
+          }
+        : {}),
     }
   }

@@ -80,11 +80,15 @@ export const markdownExtPlugin =
         if (isCjkFriendlyEnabled) md.use(markdownItCjkFriendlyPlugin)
       },
 
-      clientConfigFile: () =>
-        prepareClientConfigFile(app, {
-          gfm,
-          footnote,
-          tasklist,
-        }),
+      ...((footnote ?? gfm) || (tasklist ?? gfm)
+        ? {
+            clientConfigFile: () =>
+              prepareClientConfigFile(app, {
+                gfm,
+                footnote,
+                tasklist,
+              }),
+          }
+        : {}),
     }
   }

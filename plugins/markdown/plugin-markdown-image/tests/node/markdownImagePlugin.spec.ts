@@ -1,7 +1,53 @@
 import { createTestApp } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
+import type { App, PluginFunction, PluginObject } from 'vuepress/core'
 
 import { markdownImagePlugin } from '../../src/node/index.js'
+import { prepareClientConfigFile } from '../../src/node/prepareClientConfigFile.js'
+
+const createApp = (): App =>
+  ({
+    options: { markdown: {} },
+    writeTemp: (_name: string, content: string) => Promise.resolve(content),
+  }) as unknown as App
+
+const createPlugin = (
+  options: Parameters<typeof markdownImagePlugin>[0],
+): PluginObject => (markdownImagePlugin(options) as PluginFunction)(createApp())
+
+describe(markdownImagePlugin, () => {
+  it('should not register a client config when no style feature is enabled', () => {
+    expect(
+      createPlugin({ lazyload: true, size: true }).clientConfigFile,
+    ).toBeUndefined()
+  })
+
+  it.each([
+    ['figure', { figure: true }],
+    ['mark', { mark: true }],
+  ] as const)(
+    'should register a client config when %s is enabled',
+    (_, options) => {
+      expect(createPlugin(options).clientConfigFile).toBeTypeOf('function')
+    },
+  )
+})
+
+describe(prepareClientConfigFile, () => {
+  it('should only import the enabled style', async () => {
+    const figure = await prepareClientConfigFile(createApp(), {
+      figure: true,
+    })
+
+    expect(figure).toContain('figure.css')
+    expect(figure).not.toContain('mark.css')
+
+    const mark = await prepareClientConfigFile(createApp(), { mark: true })
+
+    expect(mark).toContain('mark.css')
+    expect(mark).not.toContain('figure.css')
+  })
+})
 
 describe('markdown image plugin', () => {
   it('keeps a plain image when no feature is enabled', async () => {
