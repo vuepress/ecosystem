@@ -8,7 +8,7 @@ import type { MarkdownStylizeWindowStyle } from './options.js'
 const WINDOW_NAME = 'window'
 
 const ATTR_RE =
-  /(?:^|\s+)(?<name>[\w-]+)(?:=(?<quote>['"])(?<quoted>.*?)\k<quote>|=(?<bare>\S+))?(?=\s|$)/u
+  /(?:^|\s+)(?<name>[\w-]+)(?:=(?<quote>['"])(?<quoted>.*?)\k<quote>|=(?<bare>[^\s'"]+))?(?=\s|$)/gu
 
 const LENGTH_RE =
   /^(?<value>\d+(?:\.\d+)?)(?<unit>px|em|rem|%|vh|vw|vmin|vmax)?$/u
@@ -37,16 +37,10 @@ export interface MarkdownItWindowOptions {
 const parseAttrs = (info: string): Map<string, string | true> => {
   const attrs = new Map<string, string | true>()
 
-  let rest = info.trim()
-  let match = ATTR_RE.exec(rest)
-
-  while (match) {
+  for (const match of info.trim().matchAll(ATTR_RE)) {
     const { name, quoted, bare } = match.groups ?? {}
 
     if (name) attrs.set(name, quoted ?? bare ?? true)
-
-    rest = rest.slice(match.index + match[0].length)
-    match = ATTR_RE.exec(rest)
   }
 
   return attrs
