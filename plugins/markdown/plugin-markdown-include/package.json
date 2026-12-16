@@ -28,8 +28,7 @@
     "dist"
   ],
   "type": "module",
-  "main": "./dist/node/index.js",
-  "types": "./dist/node/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/node/index.d.ts",
