@@ -1,5 +1,4 @@
 import type { PluginWithOptions } from '@mdit/helper'
-import type { MarkdownItAlertOptions as _MarkdownItAlertOptions } from '@mdit/plugin-alert'
 import { alert as _alert } from '@mdit/plugin-alert'
 import type { ExactLocaleConfig } from '@vuepress/helper'
 import { ensureLeadingSlash } from '@vuepress/helper'
