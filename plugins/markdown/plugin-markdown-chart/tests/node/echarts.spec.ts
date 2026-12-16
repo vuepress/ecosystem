@@ -1,7 +1,8 @@
 import markdownIt from 'markdown-it'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { echarts } from '../../src/node/markdown-it-plugins/echarts.js'
+import { logger } from '../../src/node/utils.js'
 
 describe(echarts, () => {
   const md = markdownIt({ linkify: true }).use(echarts, {
@@ -247,9 +248,11 @@ const a = 1;
 
   it('should remove unsafe script block by default', () => {
     const mdWithoutScripts = markdownIt({ linkify: true }).use(echarts)
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
-    const result = mdWithoutScripts.render(
-      `
+    try {
+      const result = mdWithoutScripts.render(
+        `
 ::: echarts A bar chart
 
 \`\`\`js
@@ -275,9 +278,18 @@ const option = {
 
 :::
 `,
-      {},
-    )
 
-    expect(result).toBe('')
+        { filePathRelative: 'example.md' },
+      )
+
+      expect(result).toBe('')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('JavaScript in echarts block'),
+      )
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('example.md'))
+    } finally {
+      warn.mockRestore()
+    }
   })
 })

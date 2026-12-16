@@ -1,7 +1,8 @@
 import markdownIt from 'markdown-it'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { chartjs } from '../../src/node/markdown-it-plugins/chartjs.js'
+import { logger } from '../../src/node/utils.js'
 
 describe(chartjs, () => {
   const md = markdownIt({ linkify: true }).use(chartjs, {
@@ -249,9 +250,11 @@ const a = 1;
 
   it('should remove unsafe script block by default', () => {
     const mdWithoutScripts = markdownIt({ linkify: true }).use(chartjs)
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
-    const result = mdWithoutScripts.render(
-      `
+    try {
+      const result = mdWithoutScripts.render(
+        `
 ::: chartjs A bar chart
 
 \`\`\`js
@@ -295,9 +298,18 @@ const config = {
 
 :::
 `,
-      {},
-    )
 
-    expect(result).toBe('')
+        { filePathRelative: 'example.md' },
+      )
+
+      expect(result).toBe('')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('JavaScript in Chart.js block'),
+      )
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('example.md'))
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
