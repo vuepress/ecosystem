@@ -54,15 +54,20 @@ const PREFIX = `${FILE_ICON_SET}:`
 const ICON_NODE_SELECTOR = 'vpfiletreenode[icon]'
 
 /**
- * Pattern of the real file tree node tags used to skip pages before parsing
+ * Pattern of canonical file tree node tags used by the pre-parse check
  *
- * The rendered tag is `VPFileTreeNode`; `vpfiletreenode` is its HTML-lowercased
- * form. Hyphenated variants are not valid component tags.
+ * The plugin emits the canonical `VPFileTreeNode` tag, which HTML parsing
+ * lowercases to `vpfiletreenode`; only these two spellings are recognized.
+ * Vue's component-name fallbacks can resolve some other mixed-case hyphenated
+ * spellings, but the plugin does not emit them and they are deliberately
+ * ignored here. The common `vp-file-tree-node` spelling does not resolve to
+ * this component.
  *
- * 用于在解析前跳过页面的真实文件树节点标签模式
+ * 用于在解析前跳过页面的规范文件树节点标签模式
  *
- * 渲染出的标签为 `VPFileTreeNode`，`vpfiletreenode` 是其经过 HTML 小写化后的形式。
- * 带短横线的变体不是有效的组件标签。
+ * 插件输出规范的 `VPFileTreeNode` 标签，HTML 解析会将其转为小写 `vpfiletreenode`；仅识别这两种写法。Vue
+ * 的组件名回退可以解析某些其他混合大小写的短横线写法，但插件不会输出它们，这里也会有意忽略。常见的 `vp-file-tree-node`
+ * 写法无法解析为该组件。
  */
 const ICON_NODE_RE = /<(?:VPFileTreeNode|vpfiletreenode)\b/u
 
