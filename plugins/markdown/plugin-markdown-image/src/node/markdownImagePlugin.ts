@@ -52,6 +52,10 @@ export const markdownImagePlugin =
         if (mark) md.use(imgMark, isPlainObject(mark) ? mark : {})
       },
 
-      clientConfigFile: () => prepareClientConfigFile(app, opts),
+      ...(opts.figure || opts.mark
+        ? {
+            clientConfigFile: () => prepareClientConfigFile(app, opts),
+          }
+        : {}),
     }
   }

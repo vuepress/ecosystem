@@ -36,6 +36,8 @@
       "types": "./dist/node/index.d.ts",
       "default": "./dist/node/index.js"
     },
+    "./footnote.css": "./dist/client/styles/footnote.css",
+    "./tasklist.css": "./dist/client/styles/tasklist.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {
