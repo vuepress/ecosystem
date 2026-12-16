@@ -59,33 +59,64 @@ export const markdownIncludePlugin =
         const originalImportRule = coreRules.find(
           (rule) => rule.name === 'md_import',
         )!.fn
+        const processedFiles = new WeakMap<object, number>()
 
         // replace the original import rule to add included files as page deps
         md.core.ruler.at('md_import', (state) => {
-          originalImportRule(state)
+          if (state.inlineMode) return
 
           const env = state.env as IncludeEnv & MarkdownEnv
+          const previousCount = processedFiles.get(env) ?? 0
+
+          originalImportRule(state)
+
           const { includedFiles = [], filePathRelative } = env
+
+          if (includedFiles.length <= previousCount) return
+
+          processedFiles.set(env, includedFiles.length)
+
+          const newIncludedFiles = includedFiles.slice(previousCount)
 
           // Virtual pages have no file, so they get a `null` relative path.
           // The git plugin ignores the `gitInclude` of such pages, so skip them.
-          if (!includedFiles.length || filePathRelative == null) return
+          if (filePathRelative == null) return
 
           const dirname = path.resolve(source, filePathRelative, '..')
+          env.frontmatter ??= {}
+          const gitInclude =
+            (env.frontmatter.gitInclude as string[] | undefined) ?? []
 
-          ;(((env.frontmatter ??= {}).gitInclude as string[] | undefined) ??=
-            []).push(
-            ...includedFiles.map((file) =>
-              path.relative(dirname, path.resolve(source, file)),
-            ),
-          )
+          env.frontmatter.gitInclude = gitInclude
+          const existing = new Set(gitInclude)
+
+          for (const file of newIncludedFiles) {
+            const relativePath = path.relative(
+              dirname,
+              path.resolve(source, file),
+            )
+
+            if (!existing.has(relativePath)) {
+              gitInclude.push(relativePath)
+              existing.add(relativePath)
+            }
+          }
         })
       },
       extendsPage: ({ deps, markdownEnv }) => {
         const { includedFiles = [] } = markdownEnv as IncludeEnv
 
+        if (!includedFiles.length) return
+
+        const existing = new Set(deps)
+
         // mark included files as page deps
-        deps.push(...includedFiles)
+        for (const file of includedFiles) {
+          if (!existing.has(file)) {
+            deps.push(file)
+            existing.add(file)
+          }
+        }
       },
     }
   }
