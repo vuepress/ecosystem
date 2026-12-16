@@ -342,6 +342,83 @@ Theme config
     expect(result).toContain('<span class="vp-field-name" id="field-theme">')
   })
 
+  it('should escape custom locale strings', () => {
+    const md = markdownIt().use(field, {
+      locales: {
+        '/': {
+          default: 'A & <b>B</b>',
+          required: '<i>R</i>',
+          optional: 'O & O',
+          deprecated: '<s>D</s>',
+        },
+      },
+    })
+
+    const result = md.render(`::: fields
+@\`theme\` type="string" required optional deprecated default="x"
+Theme Config
+:::
+`)
+
+    expect(result).toContain(
+      '<span class="vp-field-default-label">A &amp; &lt;b&gt;B&lt;/b&gt;</span>',
+    )
+    expect(result).toContain(
+      '<span class="vp-field-required">&lt;i&gt;R&lt;/i&gt;</span>',
+    )
+    expect(result).toContain('<span class="vp-field-optional">O &amp; O</span>')
+    expect(result).toContain(
+      '<span class="vp-field-deprecated">&lt;s&gt;D&lt;/s&gt;</span>',
+    )
+    expect(result).not.toContain('<b>B</b>')
+  })
+
+  it('should handle a __proto__ id without collisions', () => {
+    const md = markdownIt().use(field, {
+      slugify: () => '__proto__',
+    })
+
+    const result = md.render(`::: fields
+@\`first\` type="string"
+First
+
+@\`second\` type="string"
+Second
+:::
+`)
+
+    expect(result).toContain('<span class="vp-field-name" id="__proto__">')
+    expect(result).toContain('<span class="vp-field-name" id="__proto__-1">')
+  })
+
+  it('should skip the id rule in inline mode', () => {
+    const md = createMarkdownIt()
+    const rules = (
+      md.core.ruler as unknown as {
+        __rules__: { name: string; fn: (state: unknown) => void }[]
+      }
+    ).__rules__
+    const rule = rules.find(({ name }) => name === 'markdown-field-id')
+
+    expect(rule).toBeDefined()
+
+    const attrs: [string, string][] = []
+    const token = {
+      type: 'fields_field_open',
+      meta: { name: 'theme' },
+      attrGet: (): null => null,
+      attrSet: (name: string, value: string): void => {
+        attrs.push([name, value])
+      },
+    }
+    const env: Record<string, unknown> = {}
+
+    rule?.fn({ inlineMode: true, tokens: [token], env })
+
+    expect(attrs).toStrictEqual([])
+    expect(env).not.toHaveProperty('markdownAnchors')
+  })
+
   it('should keep a field that is not closed as plain content', () => {
     const md = createMarkdownIt()
 

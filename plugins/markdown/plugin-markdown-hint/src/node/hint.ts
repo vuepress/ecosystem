@@ -157,7 +157,7 @@ export const hint: PluginWithOptions<MarkdownItHintOptions> = (
 
         const title = info
           ? md.renderInline(info, cleanMarkdownEnv(env))
-          : resolveLocaleText(options, env, name) || name
+          : md.utils.escapeHtml(resolveLocaleText(options, env, name) || name)
 
         return `<div class="hint-container ${name}">\n<p class="hint-container-title">${title}</p>\n`
       },
@@ -177,7 +177,9 @@ export const hint: PluginWithOptions<MarkdownItHintOptions> = (
 
       const title = info
         ? md.renderInline(info, cleanMarkdownEnv(env))
-        : resolveLocaleText(options, env, 'caution') || 'caution'
+        : md.utils.escapeHtml(
+            resolveLocaleText(options, env, 'caution') || 'caution',
+          )
 
       return `<div class="hint-container caution">\n<p class="hint-container-title">${title}</p>\n`
     },
@@ -194,7 +196,9 @@ export const hint: PluginWithOptions<MarkdownItHintOptions> = (
 
       const title = info
         ? md.renderInline(info, cleanMarkdownEnv(env))
-        : resolveLocaleText(options, env, 'details') || 'Details'
+        : md.utils.escapeHtml(
+            resolveLocaleText(options, env, 'details') || 'Details',
+          )
 
       return `<details class="hint-container details"><summary>${title}</summary>\n`
     },
