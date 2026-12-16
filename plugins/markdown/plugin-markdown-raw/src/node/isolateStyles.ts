@@ -39,6 +39,13 @@ const DEFAULT_INCLUDE_FILES: RegExp[] = [/vp-doc\.css/u, /base\.css/u]
 
 const DEFAULT_PREFIX = ':not(:where(.vp-raw, .vp-raw *))'
 
+const matchFile = (patterns: RegExp[], file: string): boolean =>
+  patterns.some((regExp) => {
+    regExp.lastIndex = 0
+
+    return regExp.test(file)
+  })
+
 /**
  * Create a PostCSS plugin that isolates the styles of a page from the content
  * of a `raw` container.
@@ -69,6 +76,21 @@ export const postcssIsolateStyles = ({
   prefix = DEFAULT_PREFIX,
 }: IsolateStylesOptions = {}): Plugin => {
   const prefixNodes = selectorParser().astSync(prefix).first.nodes
+  const processor = selectorParser((selectors) => {
+    selectors.each((selector) => {
+      if (selector.nodes.length === 0 || selector.toString().includes(prefix))
+        return
+
+      const insertionIndex =
+        selector.nodes.findLastIndex((node) => node.type !== 'pseudo') + 1
+
+      selector.nodes.splice(
+        insertionIndex,
+        0,
+        ...prefixNodes.map((node) => node.clone()),
+      )
+    })
+  })
 
   return {
     postcssPlugin: 'postcss-isolate-styles',
@@ -77,20 +99,18 @@ export const postcssIsolateStyles = ({
       const file = root.source?.input.file
 
       const isIncluded =
-        includeFiles.length === 0 ||
-        !file ||
-        includeFiles.some((regExp) => regExp.test(file))
+        includeFiles.length === 0 || !file || matchFile(includeFiles, file)
 
       if (!isIncluded) return
 
       const isIgnored =
         ignoreFiles !== undefined &&
-        ignoreFiles.some((regExp) => (file ? regExp.test(file) : false))
+        Boolean(file && matchFile(ignoreFiles, file))
 
       if (isIgnored) return
 
       root.walkRules((rule) => {
-        if (!rule.selector || rule.selector.includes(prefix)) return
+        if (!rule.selector) return
 
         if (
           rule.parent?.type === 'atrule' &&
@@ -98,20 +118,7 @@ export const postcssIsolateStyles = ({
         )
           return
 
-        rule.selector = selectorParser((selectors) => {
-          selectors.each((selector) => {
-            if (selector.nodes.length === 0) return
-
-            const insertionIndex =
-              selector.nodes.findLastIndex((node) => node.type !== 'pseudo') + 1
-
-            selector.nodes.splice(
-              insertionIndex,
-              0,
-              ...prefixNodes.map((node) => node.clone()),
-            )
-          })
-        }).processSync(rule.selector)
+        rule.selector = processor.processSync(rule.selector)
       })
     },
   }
