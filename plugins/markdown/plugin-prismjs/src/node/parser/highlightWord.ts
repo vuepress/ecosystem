@@ -1,3 +1,4 @@
+import { escapeRegExp } from '../utils/index.js'
 import type { CodeParser, OpenTag } from './getCodeParser.js'
 
 const SPLIT_REGEXP = /(?<tag><[^>]+>)/u
@@ -54,7 +55,7 @@ export const parseMetaHighlightWords = (meta: string): string[] => {
 }
 
 /**
- * ` ```js /Hello|Hi/ `
+ * ` ```js /Hello/ /Hi/ `
  *
  * Meta word highlight
  *
@@ -67,7 +68,10 @@ export const metaWordHighlight = (parser: CodeParser, meta: string): void => {
   const words = parseMetaHighlightWords(meta)
 
   if (words.length) {
-    const pattern = new RegExp(words.join('|'), 'gu')
+    const pattern = new RegExp(
+      words.map((word) => escapeRegExp(word)).join('|'),
+      'gu',
+    )
     parser.line((line) => {
       highlightWordInLine(line, pattern)
     })
