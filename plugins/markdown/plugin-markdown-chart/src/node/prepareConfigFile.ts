@@ -1,12 +1,67 @@
 import { getModulePath } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
 
+import type {
+  MermaidDiagramId,
+  MermaidInstallStatus,
+} from '../shared/mermaid.js'
+import { MERMAID_DIAGRAM_PACKAGES } from '../shared/mermaid.js'
 import { PLUGIN_NAME } from './utils.js'
+
+// These diagram modules do not use their package id as their export name.
+const MERMAID_DIAGRAM_EXPORTS: Partial<Record<MermaidDiagramId, string>> = {
+  class: 'classDiagram',
+  quadrantChart: 'quadrant',
+}
+
+const prepareMermaidFile = (status: MermaidInstallStatus): string => {
+  if (status.full) {
+    return `\
+import mermaid from "mermaid";
+
+let promise;
+
+export const loadMermaid = () => {
+  promise ??= Promise.resolve({ mermaid });
+
+  return promise;
+};
+`
+  }
+
+  const loaders = status.diagrams.map(
+    (id) => `    {
+      id: ${JSON.stringify(id)},
+      loader: () =>
+        import(${JSON.stringify(MERMAID_DIAGRAM_PACKAGES[id])}).then(
+          (module) => module.${MERMAID_DIAGRAM_EXPORTS[id] ?? id},
+        ),
+    },`,
+  )
+
+  return `\
+import mermaid, { registerPlugins } from "@mermaid-js/mermaid-base";
+
+let promise;
+
+export const loadMermaid = () => {
+  promise ??= registerPlugins([
+${loaders.join('\n')}
+  ]).then(() => ({
+    mermaid,
+    diagrams: ${JSON.stringify(status.diagrams)},
+  }));
+
+  return promise;
+};
+`
+}
 
 export const prepareConfigFile = async (
   app: App,
   status: Record<string, boolean>,
   markmapMathInstalled = false,
+  mermaidStatus?: MermaidInstallStatus,
 ): Promise<string> => {
   const imports = new Set<string>()
   const enhances = new Set<string>()
@@ -64,9 +119,20 @@ export const prepareConfigFile = async (
   }
 
   if (status.mermaid) {
-    imports.add(
-      `import Mermaid from "${getModulePath(`${PLUGIN_NAME}/client/components/Mermaid.js`, import.meta)}";`,
+    if (!mermaidStatus) throw new Error('Missing Mermaid install status')
+
+    await app.writeTemp(
+      'markdown-chart/mermaid.js',
+      prepareMermaidFile(mermaidStatus),
     )
+
+    imports.add(
+      `import Mermaid, { mermaidLoaderKey } from "${getModulePath(`${PLUGIN_NAME}/client/components/Mermaid.js`, import.meta)}";`,
+    )
+    enhances.add(`app.provide(mermaidLoaderKey, async () => {
+  const { loadMermaid } = await import("@temp/markdown-chart/mermaid.js");
+  return loadMermaid();
+});`)
     enhances.add(`app.component("Mermaid", Mermaid);`)
   }
 
