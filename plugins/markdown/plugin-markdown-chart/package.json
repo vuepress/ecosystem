@@ -75,7 +75,7 @@
     "chart.js": "^4.6.1",
     "echarts": "^6.1.0",
     "flowchart.ts": "^4.0.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^12.3.0 || ^13.0.0",
     "vuepress": "catalog:"
   },
   "peerDependenciesMeta": {
