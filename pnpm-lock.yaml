@@ -835,7 +835,7 @@ importers:
         specifier: 'catalog:'
         version: 6.0.1
       sass:
-        specifier: ^1.108.1
+        specifier: ^1.108.1 || ^2.0.0
         version: 1.109.0
       sass-embedded:
         specifier: ^1.108.1

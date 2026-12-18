@@ -63,7 +63,7 @@
     "@vuepress/bundler-webpack": "catalog:"
   },
   "peerDependencies": {
-    "sass": "^1.108.1",
+    "sass": "^1.108.1 || ^2.0.0",
     "sass-embedded": "^1.108.1",
     "sass-loader": "catalog:",
     "vuepress": "catalog:"
