@@ -2011,7 +2011,7 @@ importers:
         version: 3.4.3
       vue-sfc-transformer:
         specifier: ^0.3.6
-        version: 0.3.6(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
+        version: 0.3.7(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
 
   themes/theme-default:
     dependencies:
@@ -2087,7 +2087,7 @@ importers:
         version: 3.4.3
       vue-sfc-transformer:
         specifier: ^0.3.6
-        version: 0.3.6(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
+        version: 0.3.7(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
 
   tools/create-vuepress:
     dependencies:
@@ -11058,8 +11058,8 @@ packages:
       vite:
         optional: true
 
-  vue-sfc-transformer@0.3.6:
-    resolution: {integrity: sha512-xugkDM5IgnKvFg/dB0nlQUqebtYxHWQSfD7UCnQLFYrK7lglDf1eiEtK2XTF3WZkXA9ZzVVBe8+b6/eNHMbqGg==}
+  vue-sfc-transformer@0.3.7:
+    resolution: {integrity: sha512-89a8CagmZZilyXqIaXLE+NhjZgoSdqF7xzzUJa9rDE2uIO6gaBoLLCGgGRF4yBBY6ovH6Xty5PzkxrUyE21+4Q==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@volar/typescript': ^2.4.0
@@ -20808,7 +20808,7 @@ snapshots:
       - unloader
       - webpack
 
-  vue-sfc-transformer@0.3.6(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3)):
+  vue-sfc-transformer@0.3.7(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/compiler-core@3.5.47)(@vue/language-core@3.4.3)(esbuild@0.28.2)(rolldown@1.5.0)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3)):
     dependencies:
       '@vue/compiler-core': 3.5.47
       tinyglobby: 0.2.17
