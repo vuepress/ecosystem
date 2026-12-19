@@ -5,7 +5,7 @@
  * By adjusting the brightness of a color and calculating a new opacity value based on the color's lightness, a high-contrast color within the same color scheme can be obtained.
  */
 @function get-soft-color($color) {
-  $lightness: color.lightness($color);
+  $lightness: color.channel($color, 'lightness', $space: hsl);
   $alpha: 1;
 
   @if $lightness > 50% {
@@ -23,7 +23,7 @@
 }
 
 @function get-hover-color($color) {
-  $lightness: color.lightness($color);
+  $lightness: color.channel($color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -17%;
@@ -35,7 +35,7 @@
 }
 
 @function get-background-color($color) {
-  $lightness: color.lightness($color);
+  $lightness: color.channel($color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -36.265%;
