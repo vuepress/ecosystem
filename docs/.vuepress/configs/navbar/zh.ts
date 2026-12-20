@@ -1,14 +1,13 @@
-// oxlint-disable typescript/no-deprecated -- the docs navbar uses the classic syntax normalized by the default theme
-import type { NavbarOptions } from '@vuepress/theme-default'
+import type { NavItem } from '@vuepress/theme-default'
 
-export const navbarZh: NavbarOptions = [
+export const navbarZh: NavItem[] = [
   {
     text: '主题',
-    prefix: '/zh/themes/',
+    base: '/zh/themes/',
     icon: 'palette',
-    children: [
-      'guidelines',
-      'default/',
+    items: [
+      { link: 'guidelines' },
+      { link: 'default/' },
       {
         text: 'Hope 主题',
         icon: 'https://theme-hope-assets.vuejs.press/logo.svg',
@@ -28,27 +27,27 @@ export const navbarZh: NavbarOptions = [
   },
   {
     text: '插件',
+    base: '/zh/plugins/',
     icon: 'unplug',
-    prefix: '/zh/plugins/',
-    children: [
-      'features/',
-      'markdown/',
-      'search/',
-      'blog/',
-      'pwa/',
-      'analytics/',
-      'seo/',
-      'development/',
-      'tools/',
-      'ai/',
+    items: [
+      { link: 'features/' },
+      { link: 'markdown/' },
+      { link: 'search/' },
+      { link: 'blog/' },
+      { link: 'pwa/' },
+      { link: 'analytics/' },
+      { link: 'seo/' },
+      { link: 'development/' },
+      { link: 'tools/' },
+      { link: 'ai/' },
     ],
   },
   {
     text: '工具',
+    base: '/zh/tools/',
     icon: 'hammer',
-    prefix: '/zh/tools/',
-    children: [
-      'helper/',
+    items: [
+      { link: 'helper/' },
       { text: '@vuepress/highlighter-helper', link: 'highlighter-helper' },
       { text: '@vuepress/search-helper', link: 'search-helper' },
       { text: '@vuepress/shiki-twoslash', link: 'shiki-twoslash' },

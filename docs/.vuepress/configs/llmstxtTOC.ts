@@ -4,54 +4,36 @@
  * 根据 sidebar 配置，生成 llmstxt 的 TOC 。
  */
 
-// The sidebar config of the docs site is written in the classic syntax, which
-// the default theme normalizes at build time. The raw config is read here, so
-// only the classic `children` / `prefix` fields are handled.
-// oxlint-disable typescript/no-deprecated
 import type { LLMPage, LLMState } from '@vuepress/plugin-llms'
 import { generateTOCLink as rawGenerateTOCLink } from '@vuepress/plugin-llms'
-import type { SidebarItemOptions } from '@vuepress/theme-default'
-import { ensureEndingSlash, isLinkHttp } from 'vuepress/shared'
+import type { SidebarItem } from '@vuepress/theme-default'
+import { isLinkHttp } from 'vuepress/shared'
 
 import { sidebarEn as sidebarConfig } from './sidebar/en.js'
 
 const externalLinks: { link: string; text: string }[] = []
 
-const normalizePath = (prefix: string, path = ''): string => {
-  if (path.startsWith('/')) return path
+const flattenSidebar = (items: SidebarItem[]): string[] => {
+  const result: string[] = []
 
-  return `${ensureEndingSlash(prefix)}${path}`
+  for (const item of items) {
+    if (item.link) {
+      if (isLinkHttp(item.link))
+        externalLinks.push({ link: item.link, text: item.text ?? item.link })
+      result.push(item.link)
+    }
+
+    if (item.items && item.items.length > 0)
+      result.push(...flattenSidebar(item.items))
+  }
+
+  return result
 }
 
-const flattenSidebar = (
-  items: (SidebarItemOptions | string)[],
-  prefix: string,
-): string[] => {
-  const result: string[] = []
-  items.forEach((item) => {
-    if (typeof item === 'string') {
-      result.push(normalizePath(prefix, item))
-    } else {
-      if (item.link) {
-        if (isLinkHttp(item.link)) {
-          externalLinks.push({ link: item.link, text: item.text ?? item.link })
-          result.push(item.link)
-        } else {
-          result.push(normalizePath(prefix, item.link))
-        }
-      }
-      if (
-        item.children &&
-        item.children !== 'structure' &&
-        item.children.length > 0
-      ) {
-        result.push(
-          ...flattenSidebar(item.children, normalizePath(prefix, item.prefix)),
-        )
-      }
-    }
-  })
-  return result
+const getSidebarItems = (key: string): SidebarItem[] => {
+  const items = (sidebarConfig as Record<string, unknown>)[key]
+
+  return Array.isArray(items) ? (items as SidebarItem[]) : []
 }
 
 export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
@@ -74,13 +56,7 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
 
   const appendTOC = (title: string, key: string): void => {
     tableOfContent += `### ${title}\n\n`
-    tableOfContent += flattenSidebar(
-      (sidebarConfig as Record<string, unknown[]>)[key] as (
-        | SidebarItemOptions
-        | string
-      )[],
-      key,
-    )
+    tableOfContent += flattenSidebar(getSidebarItems(key))
       .map((path) => generateTOCLink(path))
       .filter(Boolean)
       .join('')
@@ -90,13 +66,9 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   // Themes
   appendTOC('Themes', '/themes/')
   // Plugins
-  ;(
-    (sidebarConfig as Record<string, unknown[]>)[
-      '/plugins/'
-    ] as SidebarItemOptions[]
-  ).forEach(({ text, link }) => {
+  getSidebarItems('/plugins/').forEach(({ text, link }) => {
     if (typeof text !== 'string' || typeof link !== 'string') return
-    appendTOC(`${text} Plugins`, `/plugins/${link}`)
+    appendTOC(`${text} Plugins`, link)
   })
   // Tools
   appendTOC('Tools', '/tools/')

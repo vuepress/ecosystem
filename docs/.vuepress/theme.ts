@@ -10,13 +10,6 @@ import {
   sidebarZh,
 } from './configs/index.js'
 
-// The docs site is written in the classic theme syntax: string items, `prefix`
-// and `children` are normalized by the default theme at build time.
-const navbarConfigEn = navbarEn
-const navbarConfigZh = navbarZh
-const sidebarConfigEn = sidebarEn
-const sidebarConfigZh = sidebarZh
-
 // The docs site keeps a string pattern, where `:path` is replaced with the page
 // relative path. A function pattern is also supported, and is serialized into
 // the client bundle by `@vuepress/plugin-theme-data`.
@@ -33,8 +26,8 @@ const editLinkEn = {
 export default defaultTheme({
   logo: '/images/hero.png',
   hostname,
-  navbar: navbarConfigEn,
-  sidebar: sidebarConfigEn,
+  navbar: navbarEn,
+  sidebar: sidebarEn,
   editLink: editLinkEn,
 
   footer: {
@@ -82,8 +75,8 @@ export default defaultTheme({
   locales: {
     '/': {
       label: 'English',
-      navbar: navbarConfigEn,
-      sidebar: sidebarConfigEn,
+      navbar: navbarEn,
+      sidebar: sidebarEn,
       editLink: editLinkEn,
       footer: {
         message: 'MIT Licensed',
@@ -92,8 +85,8 @@ export default defaultTheme({
     },
     '/zh/': {
       label: '简体中文',
-      navbar: navbarConfigZh,
-      sidebar: sidebarConfigZh,
+      navbar: navbarZh,
+      sidebar: sidebarZh,
       editLink: {
         pattern: EDIT_LINK_PATTERN,
         text: '在 GitHub 上编辑此页',
