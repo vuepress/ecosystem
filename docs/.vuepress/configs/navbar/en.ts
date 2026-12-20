@@ -1,3 +1,4 @@
+// oxlint-disable typescript/no-deprecated -- the docs navbar uses the classic syntax normalized by the default theme
 import type { NavbarOptions } from '@vuepress/theme-default'
 
 export const navbarEn: NavbarOptions = [

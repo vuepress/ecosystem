@@ -221,7 +221,10 @@ export const provideNavOverflow = (options: {
   }
 
   const recompute = () => {
-    if (!isEngineActive.value) return applyResult(allVisible)
+    if (!isEngineActive.value) {
+      applyResult(allVisible)
+      return
+    }
     if (!containerEl) return
 
     if (extraEl && extraEl.offsetWidth > 0) extraWidth = extraEl.offsetWidth

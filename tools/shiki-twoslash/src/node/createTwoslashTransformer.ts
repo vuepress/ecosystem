@@ -40,7 +40,6 @@ import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
 export const resolveTwoslashCompilerOptions = async (
   compilerOptions: NonNullable<TwoslashExecuteOptions['compilerOptions']> = {},
 ): Promise<NonNullable<TwoslashExecuteOptions['compilerOptions']>> => ({
-  baseUrl: process.cwd(),
   ...compilerOptions,
   paths: {
     ...(await resolveTypeScriptPaths()),

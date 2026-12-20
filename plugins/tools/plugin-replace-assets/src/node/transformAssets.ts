@@ -120,6 +120,7 @@ export const replacementAssetWithRules = (
   }
 
   rulesCache.set(url, undefined)
+  return undefined
 }
 
 const ESCAPED_DOUBLE_QUOTE = String.raw`\"`

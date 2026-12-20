@@ -45,7 +45,7 @@
     "generate:dev-deps": "node scripts/generateDevDependencies.ts"
   },
   "dependencies": {
-    "@inquirer/prompts": "^9.0.0",
+    "@inquirer/prompts": "^10.0.1",
     "commander": "^15.1.0"
   },
   "devDependencies": {
