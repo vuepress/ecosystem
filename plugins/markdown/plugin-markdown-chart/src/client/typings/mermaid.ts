@@ -1,4 +1,4 @@
-import type { MermaidConfig } from 'mermaid'
+import type { MermaidConfig } from '@mermaid-js/mermaid-base'
 
 /**
  * Custom theme variables passed to Mermaid
