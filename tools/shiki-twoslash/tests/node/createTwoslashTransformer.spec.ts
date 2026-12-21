@@ -187,6 +187,21 @@ describe(resolveTwoslashCompilerOptions, () => {
     return dir
   }
 
+  it('uses the working directory as the default baseUrl', async () => {
+    const fixtureDir = createFixture({})
+    const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(fixtureDir)
+
+    try {
+      const compilerOptions = await resolveTwoslashCompilerOptions()
+
+      // oxlint-disable-next-line typescript/no-deprecated
+      expect(compilerOptions.baseUrl).toBe(fixtureDir)
+    } finally {
+      cwdSpy.mockRestore()
+      rmSync(fixtureDir, { recursive: true, force: true })
+    }
+  })
+
   it('lets user compilerOptions.paths take precedence over tsconfig paths', async () => {
     const fixtureDir = createFixture({
       compilerOptions: {

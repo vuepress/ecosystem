@@ -46,12 +46,12 @@
   },
   "dependencies": {
     "@vuepress/helper": "workspace:*",
-    "magic-string": "^1.4.5",
-    "unplugin": "^3.7.0"
+    "magic-string": "^1.5.1",
+    "unplugin": "^3.8.0"
   },
   "devDependencies": {
     "@vuepress/bundler-rspack": "catalog:",
-    "webpack": "^5.113.0"
+    "webpack": "^5.114.1"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

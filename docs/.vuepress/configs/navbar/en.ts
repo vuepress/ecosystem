@@ -1,13 +1,13 @@
-import type { NavbarOptions } from '@vuepress/theme-default'
+import type { NavItem } from '@vuepress/theme-default'
 
-export const navbarEn: NavbarOptions = [
+export const navbarEn: NavItem[] = [
   {
     text: 'Themes',
-    prefix: '/themes/',
+    base: '/themes/',
     icon: 'palette',
-    children: [
-      'guidelines',
-      'default/',
+    items: [
+      { link: 'guidelines' },
+      { link: 'default/' },
       {
         text: 'Hope Theme',
         icon: 'https://theme-hope-assets.vuejs.press/logo.svg',
@@ -27,27 +27,27 @@ export const navbarEn: NavbarOptions = [
   },
   {
     text: 'Plugins',
+    base: '/plugins/',
     icon: 'unplug',
-    prefix: '/plugins/',
-    children: [
-      'features/',
-      'markdown/',
-      'search/',
-      'blog/',
-      'pwa/',
-      'analytics/',
-      'seo/',
-      'development/',
-      'tools/',
-      'ai/',
+    items: [
+      { link: 'features/' },
+      { link: 'markdown/' },
+      { link: 'search/' },
+      { link: 'blog/' },
+      { link: 'pwa/' },
+      { link: 'analytics/' },
+      { link: 'seo/' },
+      { link: 'development/' },
+      { link: 'tools/' },
+      { link: 'ai/' },
     ],
   },
   {
     text: 'Tools',
+    base: '/tools/',
     icon: 'hammer',
-    prefix: '/tools/',
-    children: [
-      'helper/',
+    items: [
+      { link: 'helper/' },
       { text: '@vuepress/highlighter-helper', link: 'highlighter-helper' },
       { text: '@vuepress/search-helper', link: 'search-helper' },
       { text: '@vuepress/shiki-twoslash', link: 'shiki-twoslash' },

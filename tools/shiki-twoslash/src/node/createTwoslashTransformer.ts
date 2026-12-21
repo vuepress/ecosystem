@@ -40,6 +40,9 @@ import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
 export const resolveTwoslashCompilerOptions = async (
   compilerOptions: NonNullable<TwoslashExecuteOptions['compilerOptions']> = {},
 ): Promise<NonNullable<TwoslashExecuteOptions['compilerOptions']>> => ({
+  // Keep resolving bare imports against the working directory for Twoslash
+  // compiler options that still support `baseUrl`.
+  // oxlint-disable-next-line typescript/no-deprecated
   baseUrl: process.cwd(),
   ...compilerOptions,
   paths: {
