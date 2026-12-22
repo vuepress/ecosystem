@@ -84,8 +84,8 @@
     "vue-sfc-transformer": "^0.3.7"
   },
   "peerDependencies": {
-    "sass": "catalog:",
-    "sass-embedded": "catalog:",
+    "sass": "^1.109.0 || ^2.2.0",
+    "sass-embedded": "^1.109.0 || ^2.2.0",
     "sass-loader": "catalog:",
     "vuepress": "catalog:"
   },
