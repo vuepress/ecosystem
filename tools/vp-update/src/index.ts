@@ -18,7 +18,7 @@ pnpm dlx vp-update [dir] / npx vp-update [dir] / bunx vp-update [dir]\
     try {
       await updateProject(targetDir)
     } catch (err) {
-      return program.error((err as Error).message)
+      program.error((err as Error).message)
     }
   })
 

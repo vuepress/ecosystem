@@ -224,13 +224,13 @@ description: ...
   ```ts
   const DEFAULT_LLMSTXT_TEMPLATE = `\
   # {title}
-  
+
   {description}
-  
+
   {details}
-  
+
   ## Table of Contents
-  
+
   {toc}`
   ```
 

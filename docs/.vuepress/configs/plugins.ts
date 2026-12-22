@@ -21,7 +21,7 @@ import { redirectPlugin } from '@vuepress/plugin-redirect'
 import { registerComponentsPlugin } from '@vuepress/plugin-register-components'
 import { revealJsPlugin } from '@vuepress/plugin-revealjs'
 import { shikiPlugin } from '@vuepress/plugin-shiki'
-import type { Page } from 'vuepress'
+import type { Page, PluginObject } from 'vuepress'
 import { path } from 'vuepress/utils'
 
 import { hostname, productionHostname } from './deployment.js'
@@ -38,7 +38,7 @@ const __dirname = import.meta.dirname
 // canonical URL here.
 const navIcons = getNavIcons([navbarEn, navbarZh], [sidebarEn, sidebarZh])
 
-export const plugins = [
+export const plugins: PluginObject[] = [
   catalogPlugin({
     frontmatter: (pagePath) => {
       const icon = navIcons.get(pagePath)
