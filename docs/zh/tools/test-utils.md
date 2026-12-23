@@ -255,6 +255,10 @@ app.cleanup()
 由 `createTestClient()`、`renderVuePress()` 与 `mountVuePress()` 共用。
 
 :::: fields
+@`base` type=string default=`'/'`
+
+站点的 base。
+
 @`content` type=`Component | string`
 
 当前页面的内容，即 page chunk。字符串会作为原始 HTML 渲染。
@@ -301,7 +305,11 @@ app.cleanup()
 
 @`routes` type=`Record<string, TestRouteOptions>`
 
-额外的路由。每个路由接受 `component` 与 `pageData`。
+额外的路由。每个路由接受 `component`、`pageData` 与 `meta`。
+
+@@`routes.<routePath>.meta` type=`Record<string, unknown>` default=`{}`
+
+该路由的元数据。
 
 @`redirects` type=`Record<string, string>`
 
@@ -318,6 +326,17 @@ app.cleanup()
 @`ssr` type=boolean
 
 是否模拟 SSR 模式。`renderToString()` 默认 `true`，`mount()` 默认 `false`。
+
+::::
+
+### Test mount options
+
+由 `mountVuePress()` 与 `client.mount()` 使用。
+
+:::: fields
+@`attachTo` type=Element
+
+挂载 app 的元素。
 
 ::::
 
@@ -338,7 +357,7 @@ source 目录。默认为临时目录，会被 `app.cleanup()` 删除。
 
 app 的主题。
 
-@`init` type=boolean
+@`init` type=boolean default=`true`
 
 是否初始化 app。
 
