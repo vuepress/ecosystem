@@ -16,16 +16,51 @@ on:
         type: boolean
         description: 'Skip running `lerna version` and run publish-only retry (useful to retry failed publish)'
 
+# Jobs only read the repository unless they are explicitly granted more:
+# `release` pushes the version commit and publishes with OIDC, and
+# `deploy-docs` pushes the `netlify` branch.
 permissions:
-  contents: write
-  id-token: write
+  contents: read
+
+# A release mutates `main`, npm and the `netlify` branch, so two runs must never
+# overlap. A queued run waits for the in-progress one instead of cancelling it.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
+  # Reject unauthorized dispatches and branch-restricted `publish_only` retries
+  # before the E2E matrix is started.
+  preflight:
+    name: Preflight release checks
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+
+    steps:
+      - name: Check if user is allowed to push new release
+        if: ${{ github.actor != 'Mister-Hope' }}
+        run: |
+          echo "You are not allowed to push new release."
+          exit 1
+
+      # `publish_only` skips `lerna version`, whose `allowBranch` guard is the
+      # only branch check in the publish flow, so the branch is checked here.
+      - name: Check publish-only runs on main
+        if: ${{ inputs.publish_only == true && github.ref != 'refs/heads/main' }}
+        env:
+          TARGET_REF: ${{ github.ref }}
+        run: |
+          echo "::error::Publish only is restricted to the main branch, got '${TARGET_REF}'."
+          exit 1
+
   # Pull request CI only covers the latest Node.js major, so every supported
   # runtime is exercised here before anything leaves the registry. The list
   # below must stay identical to `devEngines.runtime` in `package.json`.
   e2e:
     name: e2e (Node ${{ matrix.node }})
+    needs:
+      - preflight
     strategy:
       fail-fast: false
       matrix:
@@ -43,8 +78,14 @@ jobs:
     needs:
       - e2e
     timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
 
     steps:
+      # The `preflight` job already rejects these requests before the E2E
+      # matrix starts. The checks stay here as the last guard of the job that is
+      # allowed to push.
       - name: Check if user is allowed to push new release
         if: ${{ github.actor != 'Mister-Hope' }}
         run: |
@@ -55,8 +96,10 @@ jobs:
       # only branch check in the publish flow, so the branch is checked here.
       - name: Check publish-only runs on main
         if: ${{ inputs.publish_only == true && github.ref != 'refs/heads/main' }}
+        env:
+          TARGET_REF: ${{ github.ref }}
         run: |
-          echo "::error::Publish only is restricted to the main branch, got '${{ github.ref }}'."
+          echo "::error::Publish only is restricted to the main branch, got '${TARGET_REF}'."
           exit 1
 
       - name: Checkout
@@ -80,16 +123,30 @@ jobs:
         run: pnpm run test:cov
 
       - name: Config git
+        env:
+          ACTOR: ${{ github.actor }}
         run: |
-          git config --global user.name "${{ github.actor }}"
-          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+          git config --global user.name "${ACTOR}"
+          git config --global user.email "${ACTOR}@users.noreply.github.com"
 
       - name: Lerna Version${{ inputs.dryrun == true && ' with dry run' || '' }}
         if: ${{ inputs.publish_only != true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRYRUN: ${{ inputs.dryrun == true }}
+          GRADUATE: ${{ inputs.graduate == true }}
+          PRERELEASE: ${{ inputs.prerelease == true }}
         run: |
-          pnpm exec lerna version ${{ inputs.dryrun == true && '--dry-run' || '' }} ${{ inputs.graduate == true && '--conventional-graduate' || inputs.prerelease == true && '--conventional-prerelease' || '' }} --yes
+          args=()
+          if [ "${DRYRUN}" = 'true' ]; then
+            args+=(--dry-run)
+          fi
+          if [ "${GRADUATE}" = 'true' ]; then
+            args+=(--conventional-graduate)
+          elif [ "${PRERELEASE}" = 'true' ]; then
+            args+=(--conventional-prerelease)
+          fi
+          pnpm exec lerna version "${args[@]}" --yes
 
       # `lerna version` rewrites the versions after the early build above, and
       # `tools/vp-update`, `plugin-redirect` and `plugin-meilisearch` inline
@@ -115,8 +172,14 @@ jobs:
           echo "DIST_TAG=$DIST_TAG" >> "$GITHUB_ENV"
 
       - name: Publish packages${{ inputs.dryrun == true && ' with dry run' || '' }}
+        env:
+          DRYRUN: ${{ inputs.dryrun == true }}
         run: |
-          pnpm exec lerna publish --dist-tag "${DIST_TAG:?the dist-tag is not set}" from-package --force-publish --yes${{ inputs.dryrun == true && ' --dry-run' || '' }}
+          args=(from-package --force-publish --yes)
+          if [ "${DRYRUN}" = 'true' ]; then
+            args+=(--dry-run)
+          fi
+          pnpm exec lerna publish --dist-tag "${DIST_TAG:?the dist-tag is not set}" "${args[@]}"
 
       - name: Sync npmmirror
         if: ${{ inputs.dryrun != true }}
@@ -132,6 +195,8 @@ jobs:
       - release
     if: ${{ github.actor == 'Mister-Hope' && inputs.dryrun != true }}
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
