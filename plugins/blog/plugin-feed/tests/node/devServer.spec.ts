@@ -72,7 +72,16 @@ const registerMiddleware = async (
       vitePlugin.configureServer?.({
         middlewares: {
           use: (route, handler) => {
-            handlers[route] = handler
+            handlers[route] = (request, response): void => {
+              handler(
+                {
+                  method: 'GET',
+                  url: route,
+                  ...(request as Record<string, unknown>),
+                },
+                response,
+              )
+            }
           },
         },
       })
