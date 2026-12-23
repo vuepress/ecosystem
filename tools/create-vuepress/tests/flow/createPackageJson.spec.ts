@@ -15,7 +15,8 @@ interface InputConfig {
   validate?: (value: string) => boolean | string | Promise<string | boolean>
 }
 
-const { execSyncMock, inputMock } = vi.hoisted(() => ({
+const { checkYarnClassicMock, execSyncMock, inputMock } = vi.hoisted(() => ({
+  checkYarnClassicMock: vi.fn<() => boolean>(),
   execSyncMock: vi.fn<(command: string) => string>(),
   inputMock: vi.fn<(config: InputConfig) => Promise<string>>(),
 }))
@@ -25,6 +26,10 @@ vi.mock(import('node:child_process'), () => ({
 }))
 
 vi.mock(import('@inquirer/prompts'), () => ({ input: inputMock }))
+
+vi.mock(import('../../src/utils/checkYarnClassic.js'), () => ({
+  checkYarnClassic: checkYarnClassicMock,
+}))
 
 const mockAnswers = (): void => {
   inputMock.mockResolvedValueOnce('my-vuepress-site')
@@ -251,6 +256,124 @@ describe(createPackageJson, () => {
       expect(packageJson.packageManager).toBe('pnpm@12.25.1')
       expect(execSyncMock).toHaveBeenCalledTimes(1)
       expect(execSyncMock.mock.calls[0]?.[0]).toBe('pnpm --version')
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should use npx for Yarn Classic projects', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+      execSyncMock.mockReturnValue('1.22.22\n')
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'yarn',
+        preset: 'docs',
+        targetDir,
+        theme: '@vuepress/theme-default',
+      })
+
+      const { scripts } = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as { scripts: Record<string, string> }
+
+      expect(scripts['docs:update-package']).toBe('npx vp-update')
+      expect(checkYarnClassicMock).not.toHaveBeenCalled()
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should use yarn dlx for Yarn Berry projects', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+      execSyncMock.mockReturnValue('4.5.0\n')
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'yarn',
+        preset: 'docs',
+        targetDir,
+        theme: '@vuepress/theme-default',
+      })
+
+      const { scripts } = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as { scripts: Record<string, string> }
+
+      expect(scripts['docs:update-package']).toBe('yarn dlx vp-update')
+      expect(checkYarnClassicMock).not.toHaveBeenCalled()
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should use npx when Yarn Classic is detected without a version', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+      execSyncMock.mockImplementation(() => {
+        throw new Error('yarn: not found')
+      })
+      checkYarnClassicMock.mockReturnValue(true)
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'yarn',
+        preset: 'docs',
+        targetDir,
+        theme: '@vuepress/theme-default',
+      })
+
+      const { scripts } = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as { scripts: Record<string, string> }
+
+      expect(scripts['docs:update-package']).toBe('npx vp-update')
+      expect(checkYarnClassicMock).toHaveBeenCalledWith(targetDir)
+    } finally {
+      rmSync(targetDir, { force: true, recursive: true })
+    }
+  })
+
+  it('should keep yarn dlx when Yarn is not detected as Classic', async () => {
+    vi.clearAllMocks()
+    const targetDir = createTargetDir()
+
+    try {
+      mockAnswers()
+      execSyncMock.mockImplementation(() => {
+        throw new Error('yarn: not found')
+      })
+      checkYarnClassicMock.mockReturnValue(false)
+
+      await createPackageJson({
+        bundler: 'vite',
+        locale: en,
+        packageManager: 'yarn',
+        preset: 'docs',
+        targetDir,
+        theme: '@vuepress/theme-default',
+      })
+
+      const { scripts } = JSON.parse(
+        readFileSync(path.join(targetDir, 'package.json'), 'utf-8'),
+      ) as { scripts: Record<string, string> }
+
+      expect(scripts['docs:update-package']).toBe('yarn dlx vp-update')
+      expect(checkYarnClassicMock).toHaveBeenCalledWith(targetDir)
     } finally {
       rmSync(targetDir, { force: true, recursive: true })
     }
