@@ -36,12 +36,14 @@ export const updatePackages = async (
           )}" instead.`,
         )
 
-        dependencies[dependency] = `^${await getVersion(
+        // Deprecated packages are kept on the exact version of `vuepress`
+        // core's pinned subpath packages to avoid floating extra copies.
+        dependencies[dependency] = await getVersion(
           packageManager,
           dependency,
           'next',
           cwd,
-        )}`
+        )
 
         return
       }
