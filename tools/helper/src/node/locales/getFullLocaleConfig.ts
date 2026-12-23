@@ -1,4 +1,4 @@
-import type { App } from 'vuepress'
+import type { App } from 'vuepress/core'
 
 import type { ExactLocaleConfig, LocaleDataValue } from '../../shared/index.js'
 import { deepAssign, fromEntries, isPlainObject } from '../../shared/index.js'

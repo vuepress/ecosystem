@@ -2,6 +2,7 @@ import type { RspackBundlerOptions } from '@vuepress/bundler-rspack'
 import type { App } from 'vuepress/core'
 
 import { getBundlerName } from '../getBundlerName.js'
+import type { RspackChainConfig } from '../types.js'
 
 /**
  * Chain rspack
@@ -21,7 +22,7 @@ export const chainRspack = (
   bundlerOptions: unknown,
   app: App,
   chain: (
-    config: Parameters<NonNullable<RspackBundlerOptions['chainRspack']>>[0],
+    config: RspackChainConfig,
     isServer: boolean,
     isBuild: boolean,
   ) => void,

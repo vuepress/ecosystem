@@ -5,6 +5,7 @@ import type {
 import type { App } from 'vuepress/core'
 
 import { getBundlerName } from '../getBundlerName.js'
+import type { WebpackConfig } from '../types.js'
 
 /**
  * Configure webpack options
@@ -24,7 +25,7 @@ export const configWebpack = (
   bundlerOptions: unknown,
   app: App,
   configureWebpack: (
-    config: WebpackConfiguration,
+    config: WebpackConfig,
     isServer: boolean,
     isBuild: boolean,
   ) => void,

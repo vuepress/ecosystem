@@ -1,10 +1,8 @@
-import type {
-  WebpackBundlerOptions,
-  WebpackChainConfig,
-} from '@vuepress/bundler-webpack'
+import type { WebpackBundlerOptions } from '@vuepress/bundler-webpack'
 import type { App } from 'vuepress/core'
 
 import { getBundlerName } from '../getBundlerName.js'
+import type { WebpackChainConfig } from '../types.js'
 
 /**
  * Chain webpack

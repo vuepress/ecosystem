@@ -5,6 +5,7 @@ import type {
 import type { App } from 'vuepress/core'
 
 import { getBundlerName } from '../getBundlerName.js'
+import type { RspackConfig } from '../types.js'
 
 /**
  * Configure rspack options
@@ -24,7 +25,7 @@ export const configRspack = (
   bundlerOptions: unknown,
   app: App,
   configureRspack: (
-    config: RspackConfiguration,
+    config: RspackConfig,
     isServer: boolean,
     isBuild: boolean,
   ) => void,
