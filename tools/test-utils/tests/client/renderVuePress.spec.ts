@@ -519,6 +519,164 @@ describe(createTestClient, () => {
     )
   })
 
+  it('should keep an encoded route that matches the decoded current path', async () => {
+    const Guide = defineComponent({
+      name: 'Guide',
+      setup: (): (() => VNode) => () => h('span', { class: 'guide' }, 'Guide'),
+    })
+
+    const client = await createTestClient({
+      route: '/指南/',
+      routes: {
+        '/%E6%8C%87%E5%8D%97/': {
+          component: Guide,
+          pageData: { title: 'Guide' },
+        },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/指南/')
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/指南/',
+    })
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="guide">Guide</span>',
+    )
+  })
+
+  it('should follow a redirect whose key is encoded', async () => {
+    const client = await createTestClient({
+      redirects: { '/%E6%97%A7/': '/new/' },
+      route: '/旧/',
+      routes: {
+        '/new/': { component: Probe, pageData: { title: 'New' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/new/')
+    expect(client.clientData.pageData.value.title).toBe('New')
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="title">New</span>',
+    )
+  })
+
+  it('should normalize the current path when injecting a route', async () => {
+    const client = await createTestClient({
+      content: '<p>Normalized</p>',
+      route: '/guide',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/guide.html')
+    expect(client.clientData.pageData.value.path).toBe('/guide.html')
+    await expect(client.renderToString()).resolves.toContain(
+      '<p>Normalized</p>',
+    )
+  })
+
+  it('should always force the page data path to the current route', async () => {
+    const client = await createTestClient({
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          component: Probe,
+          pageData: { title: 'Guide', path: '/stale-guide/' },
+        },
+        '/other/': {
+          component: Probe,
+          pageData: { title: 'Other', path: '/stale-other/' },
+        },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/guide/',
+    })
+
+    await client.router.push('/other/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Other',
+      path: '/other/',
+    })
+
+    await client.router.push('/guide/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/guide/',
+    })
+  })
+
+  it('should ignore undefined values in explicit page data', async () => {
+    const client = await createTestClient({
+      page: {
+        data: {
+          custom: undefined,
+          extra: 'added',
+          filePathRelative: undefined,
+        },
+        lang: undefined,
+        title: undefined,
+      },
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          pageData: {
+            title: 'Guide',
+            lang: 'zh-CN',
+            frontmatter: { description: 'Guide description' },
+            filePathRelative: 'guide/README.md',
+            custom: 'kept',
+          },
+        },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      lang: 'zh-CN',
+      frontmatter: { description: 'Guide description' },
+      filePathRelative: 'guide/README.md',
+      custom: 'kept',
+      extra: 'added',
+      path: '/guide/',
+    })
+  })
+
+  it('should throw when redirects form a cycle', async () => {
+    await expect(
+      createTestClient({
+        redirects: { '/a/': '/b/', '/b/': '/a/' },
+        route: '/a/',
+      }),
+    ).rejects.toThrow('Redirect cycle detected: /a/ -> /b/ -> /a/')
+  })
+
+  it('should throw when the initial route redirects to itself', async () => {
+    await expect(
+      createTestClient({
+        redirects: { '/a/': '/a/' },
+        route: '/a/',
+      }),
+    ).rejects.toThrow('Redirect cycle detected: /a/ -> /a/')
+  })
+
+  it('should throw when navigating into a redirect cycle', async () => {
+    const client = await createTestClient({
+      page: { title: 'Home' },
+      redirects: { '/a/': '/b/', '/b/': '/a/' },
+      route: '/',
+    })
+
+    client.router.onError(() => {})
+
+    await expect(client.router.push('/a/')).rejects.toThrow(
+      'Redirect cycle detected: /a/ -> /b/ -> /a/',
+    )
+  })
+
   it('should collect the head updates', async () => {
     const HeadProbe = defineComponent({
       name: 'HeadProbe',

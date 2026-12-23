@@ -28,6 +28,7 @@ import {
   updateHeadSymbol,
   usePageLayout,
 } from 'vuepress/client'
+import { normalizeRoutePath } from 'vuepress/shared'
 
 import type {
   TestClientOptions,
@@ -168,13 +169,16 @@ const mergePageData = (
   routePath: string,
 ): PageData => {
   const { data = {}, frontmatter, lang, title } = page ?? {}
+  const definedData: Partial<PageData> = Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== undefined),
+  )
 
   return {
     frontmatter: {},
     lang: '',
     title: existingPageData ? routePath : '',
     ...existingPageData,
-    ...data,
+    ...definedData,
     ...(frontmatter === undefined ? {} : { frontmatter }),
     ...(lang === undefined ? {} : { lang }),
     ...(title === undefined ? {} : { title }),
@@ -190,52 +194,88 @@ const createContentComponent = (content: Component | string): Component =>
       })
     : content
 
+const resolveOptionRoute = (
+  routePath: string,
+  optionRoutes: Record<string, TestRouteOptions>,
+  redirects: Record<string, string>,
+): {
+  existingRouteKey: string | undefined
+  normalizedRoutePath: string
+  redirectTarget: string | undefined
+} => {
+  const normalizedRoutePath = normalizeRoutePath(routePath)
+  const encodedRoutePath = encodeURI(normalizedRoutePath)
+
+  if (optionRoutes[normalizedRoutePath]) {
+    return {
+      existingRouteKey: normalizedRoutePath,
+      normalizedRoutePath,
+      redirectTarget: undefined,
+    }
+  }
+  if (optionRoutes[encodedRoutePath]) {
+    return {
+      existingRouteKey: encodedRoutePath,
+      normalizedRoutePath,
+      redirectTarget: undefined,
+    }
+  }
+
+  return {
+    existingRouteKey: undefined,
+    normalizedRoutePath,
+    redirectTarget:
+      redirects[normalizedRoutePath] || redirects[encodedRoutePath],
+  }
+}
+
 const resolveTestRoutes = (
   optionRoutes: Record<string, TestRouteOptions>,
   routePath: string,
   options: TestClientOptions,
 ): Record<string, TestRouteOptions> => {
-  const existingRoute = optionRoutes[routePath]
+  const { existingRouteKey, normalizedRoutePath, redirectTarget } =
+    resolveOptionRoute(routePath, optionRoutes, options.redirects ?? {})
   // A redirect path should only be registered as a route when the route
   // already exists or the caller explicitly defines the current page.
   const shouldInjectRoute =
-    existingRoute !== undefined ||
+    existingRouteKey !== undefined ||
     options.content !== undefined ||
     options.page !== undefined ||
-    !(routePath in (options.redirects ?? {}))
+    redirectTarget === undefined
 
-  if (!shouldInjectRoute) return optionRoutes
-
-  if (existingRoute === undefined) {
+  if (existingRouteKey === undefined) {
+    if (!shouldInjectRoute) return optionRoutes
     return {
       ...optionRoutes,
-      [routePath]: {
+      [normalizedRoutePath]: {
         component: createContentComponent(
           options.content ?? ((): null => null),
         ),
-        pageData: mergePageData(undefined, options.page, routePath),
+        pageData: mergePageData(undefined, options.page, normalizedRoutePath),
       },
     }
   }
 
-  return {
-    ...optionRoutes,
-    [routePath]: {
-      ...existingRoute,
-      ...(options.content === undefined
-        ? {}
-        : { component: createContentComponent(options.content) }),
-      ...(options.page === undefined
-        ? {}
-        : {
-            pageData: mergePageData(
-              existingRoute.pageData,
-              options.page,
-              routePath,
-            ),
-          }),
-    },
+  const existingRoute = optionRoutes[existingRouteKey]
+  const mergedRoute: TestRouteOptions = {
+    ...existingRoute,
+    ...(options.content === undefined
+      ? {}
+      : { component: createContentComponent(options.content) }),
+    pageData: mergePageData(
+      existingRoute.pageData,
+      options.page,
+      normalizedRoutePath,
+    ),
   }
+
+  if (existingRouteKey === normalizedRoutePath)
+    return { ...optionRoutes, [existingRouteKey]: mergedRoute }
+
+  // When a decoded path matches an encoded route key, keep the decoded path
+  // routable with the merged data rather than shadowing the encoded route.
+  return { ...optionRoutes, [normalizedRoutePath]: mergedRoute }
 }
 
 const createAppRoot = (
@@ -511,11 +551,17 @@ export const createTestClient = async (
   } = options
 
   const routePath = route ?? page.path ?? '/'
-  const existingRoute = optionRoutes[routePath]
+  const { existingRouteKey, normalizedRoutePath } = resolveOptionRoute(
+    routePath,
+    optionRoutes,
+    redirects,
+  )
+  const existingRoute =
+    existingRouteKey === undefined ? undefined : optionRoutes[existingRouteKey]
   const initialPageData = mergePageData(
     existingRoute?.pageData,
     page,
-    routePath,
+    normalizedRoutePath,
   )
 
   setSiteData({ base, ...site })

@@ -67,9 +67,9 @@ export const createTestRoute = (
   const pageData: PageData = {
     frontmatter: {},
     lang: '',
-    path,
     title: path,
     ...options.pageData,
+    path,
   }
   const chunk: PageChunk = {
     _pageData: pageData,
