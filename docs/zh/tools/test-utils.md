@@ -172,7 +172,9 @@ export default defineConfig({
 
 ### 测试颜色模式
 
-`setColorMode()` 会模拟 `@vuepress/theme-classic` 用来解析夜间模式的两处来源：`(prefers-color-scheme: dark)` 媒体查询与 `vuepress-color-scheme` 本地存储键，同时设置 `<html>` 上的 `data-theme`。其他媒体查询会转发给真实的 `window.matchMedia()`。
+`setColorMode()` 会模拟 `@vuepress/theme-classic` 用来解析夜间模式的两处来源：`prefers-color-scheme` 媒体查询与 `vuepress-color-scheme` 本地存储键。`(prefers-color-scheme: dark)` 与 `(prefers-color-scheme: light)` 都会根据所选模式匹配。它同时设置 `<html>` 上的 `data-theme`，其他媒体查询则转发给真实的 `window.matchMedia()`。
+
+调用返回的 `restore()` 函数会还原这些存根；若环境原本没有提供 `window.matchMedia`，它还会移除该属性。
 
 ```ts
 // @vitest-environment happy-dom
