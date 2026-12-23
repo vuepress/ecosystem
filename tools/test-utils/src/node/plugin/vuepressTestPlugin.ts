@@ -23,13 +23,14 @@ const resolveModule = (id: string): string | undefined => {
 /**
  * Whether a module id can be stubbed by `stubModule()`
  *
- * Relative and absolute paths are file system references rather than generated
- * module ids, and ids containing `\0` are Vite's internal virtual modules. They
- * are left to the other resolvers.
+ * Relative, absolute and Windows drive paths are file system references rather
+ * than generated module ids, and ids containing `\0` are Vite's internal
+ * virtual modules. They are left to the other resolvers.
  *
  * 模块 id 是否可以由 `stubModule()` 创建存根
  *
- * 相对路径与绝对路径是文件系统引用而不是生成模块 id，包含 `\0` 的 id 则是 Vite 的内部虚拟模块。 它们会留给其他解析器处理。
+ * 相对路径、绝对路径与 Windows 盘符路径是文件系统引用而不是生成模块 id，包含 `\0` 的 id 则是 Vite 的内部虚拟模块。
+ * 它们会留给其他解析器处理。
  *
  * @param id - The module id / 模块 id
  * @returns Whether the module id can be stubbed / 模块 id 是否可以创建存根
@@ -40,7 +41,7 @@ const isStubbableModuleId = (id: string): boolean =>
   !id.startsWith('/') &&
   !id.startsWith('\\') &&
   !id.includes('\0') &&
-  !/^[a-z]:[\\/]/iu.test(id)
+  !/^[a-z]:/iu.test(id)
 
 /**
  * Names of the generated VuePress client modules

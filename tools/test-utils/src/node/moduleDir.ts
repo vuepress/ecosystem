@@ -62,15 +62,24 @@ export const TEST_MODULES_DIR = path.join(
 const INVALID_PATH_CHARACTER_PATTERN = /[%<>:"\\|?*\p{Cc}]/gu
 
 const RESERVED_DEVICE_NAME_PATTERN =
-  /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]|CONIN\$|CONOUT\$)(?:\..*)?$/iu
+  /^(?:CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³]|CONIN\$|CONOUT\$)$/iu
 
 const encodePathCharacter = (character: string): string =>
   `%${character.codePointAt(0)!.toString(16).toUpperCase().padStart(2, '0')}`
 
+const isReservedDeviceName = (segment: string): boolean => {
+  // Windows ignores trailing spaces in the stem before the first extension
+  // separator, so `CON .txt` still refers to the `CON` device.
+  const [stem = ''] = segment.split(/[.:]/u)
+
+  return RESERVED_DEVICE_NAME_PATTERN.test(stem.replace(/ +$/u, ''))
+}
+
 const encodePathSegment = (segment: string): string => {
   // `.` and `..` would traverse or omit a directory, and an empty segment
-  // would be normalized away, so they are encoded as well.
-  if (segment === '') return encodePathCharacter('\0')
+  // would be normalized away, so they are encoded as well. The `/` token cannot
+  // be produced by a segment because ids are split on `/` before encoding.
+  if (segment === '') return encodePathCharacter('/')
   if (segment === '.' || segment === '..') return segment.replaceAll('.', '%2E')
 
   let encoded = segment
@@ -83,7 +92,7 @@ const encodePathSegment = (segment: string): string => {
         .join(''),
     )
 
-  if (RESERVED_DEVICE_NAME_PATTERN.test(encoded)) encoded = `%${encoded}`
+  if (isReservedDeviceName(encoded)) encoded = `%${encoded}`
 
   return encoded
 }
@@ -94,9 +103,10 @@ const encodePathSegment = (segment: string): string => {
  * The mapping is deterministic: the module id is appended to
  * `TEST_MODULES_DIR`, and a `.js` extension is added when the id does not
  * already end with `.js`. Characters that are unsafe in file names (such as `:`
- * and `\`, as well as reserved Windows device names) are percent-encoded
- * deterministically, so every id maps to the same safe path on every platform.
- * For example, `@temp/revealjs/index.js` is stored at
+ * and `\`) and trailing dots or spaces are percent-encoded deterministically,
+ * reserved Windows device names are prefixed with `%`, and `.`/`..` segments
+ * are encoded, so every id maps to the same safe path on every platform. For
+ * example, `@temp/revealjs/index.js` is stored at
  * `<dir>/@temp/revealjs/index.js`, `@internal/noticeOptions` at
  * `<dir>/@internal/noticeOptions.js`, and `virtual:my-data` at
  * `<dir>/virtual%3Amy-data.js`.
@@ -104,8 +114,8 @@ const encodePathSegment = (segment: string): string => {
  * 获取被 stub 模块的生成文件路径
  *
  * 映射是确定性的：把模块 id 追加到 `TEST_MODULES_DIR`，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。
- * 文件名中不安全的字符（如 `:`、`\` 以及 Windows 保留设备名）会按确定规则进行百分号编码， 因此同一 id
- * 在所有平台上都会映射到同一个安全路径。例如 `@temp/revealjs/index.js` 存放到
+ * 文件名中不安全的字符（如 `:`、`\`）以及结尾的点或空格会按确定规则进行百分号编码，Windows 保留设备名会添加 `%` 前缀，`.`/`..`
+ * 等路径段也会被编码，因此同一 id 在所有平台上都会映射到同一个安全路径。例如 `@temp/revealjs/index.js` 存放到
  * `<dir>/@temp/revealjs/index.js`，`@internal/noticeOptions` 存放到
  * `<dir>/@internal/noticeOptions.js`，而 `virtual:my-data` 存放到
  * `<dir>/virtual%3Amy-data.js`。

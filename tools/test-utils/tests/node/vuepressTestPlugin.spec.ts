@@ -87,6 +87,8 @@ describe(vuepressTestPlugin, () => {
       '/absolute/module.js',
       String.raw`C:\absolute\module.js`,
       'C:/absolute/module.js',
+      'C:foo',
+      'c:',
       String.raw`\\server\share\module.js`,
       '\0internal',
       'virtual:\0internal',

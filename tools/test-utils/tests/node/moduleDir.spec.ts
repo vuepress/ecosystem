@@ -9,11 +9,20 @@ import {
 
 const INVALID_FILENAME_CHARACTER_PATTERN = /[<>:"|?*\p{Cc}]/u
 
+const RESERVED_DEVICE_NAME_PATTERN =
+  /^(?:CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³]|CONIN\$|CONOUT\$)$/iu
+
 const getRelativePath = (id: string): string =>
   path
     .relative(TEST_MODULES_DIR, getTestModuleFilePath(id))
     .split(path.sep)
     .join('/')
+
+const isReservedDeviceName = (fileName: string): boolean => {
+  const [stem = ''] = fileName.split(/[.:]/u)
+
+  return RESERVED_DEVICE_NAME_PATTERN.test(stem.replace(/ +$/u, ''))
+}
 
 describe(getTestModuleFilePath, () => {
   it('should keep the path of module ids without unsafe characters', () => {
@@ -57,6 +66,18 @@ describe(getTestModuleFilePath, () => {
     expect(new Set(paths).size).toBe(ids.length)
   })
 
+  it('should not collide between empty path segments and literal NUL segments', () => {
+    const emptySegmentPath = getRelativePath('a//b')
+    const nulSegmentPath = getRelativePath('a/\0/b')
+
+    expect(emptySegmentPath).not.toBe(nulSegmentPath)
+    expect(emptySegmentPath.split('/')).not.toContain('')
+    expect(emptySegmentPath).not.toContain('\0')
+    expect(nulSegmentPath).not.toContain('\0')
+    expect(getRelativePath('a///b')).not.toBe(emptySegmentPath)
+    expect(getRelativePath('a/%2F/b')).not.toBe(emptySegmentPath)
+  })
+
   it('should keep relative-looking module ids inside the temporary directory', () => {
     const ids = [
       '../../outside',
@@ -79,14 +100,30 @@ describe(getTestModuleFilePath, () => {
   })
 
   it('should escape reserved Windows device names', () => {
-    const ids = ['CON', 'con.txt', 'NUL', 'COM1', 'lpt9']
+    const ids = [
+      'CON',
+      'con.txt',
+      'NUL',
+      'COM1',
+      'lpt9',
+      'COM¹',
+      'COM²',
+      'COM³',
+      'LPT¹',
+      'LPT²',
+      'LPT³',
+      'COM¹.txt',
+      'LPT².any',
+      'CON .txt',
+      'con .txt.js',
+      'COM¹ .txt',
+      'LPT³ .log',
+    ]
 
     for (const id of ids) {
       const baseName = path.basename(getTestModuleFilePath(id))
 
-      expect(baseName).not.toMatch(
-        /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)/iu,
-      )
+      expect(isReservedDeviceName(baseName)).toBe(false)
     }
   })
 })
