@@ -1,3 +1,4 @@
+// oxlint-disable typescript/no-deprecated -- the docs site uses the classic navbar and sidebar syntax normalized by the default theme
 import {
   ensureEndingSlash,
   isLinkAbsolute,
@@ -19,17 +20,21 @@ const resolvePrefix = (prefix: string, path: string): string =>
     : `${ensureEndingSlash(prefix)}${path}`
 
 const collectIcons = (
-  items: NavItem[],
+  items: (NavItem | string)[],
   base: string,
   result: Map<string, string>,
 ): void => {
   for (const item of items) {
     if (typeof item === 'string') continue
 
-    const itemPrefix = 'base' in item ? item.base : undefined
+    const itemPrefix =
+      ('base' in item && item.base) ||
+      ('prefix' in item ? item.prefix : undefined)
     const link = 'link' in item ? item.link : undefined
     const linkPath = typeof link === 'string' ? link : undefined
-    const childPrefix = itemPrefix ? resolvePrefix(base, itemPrefix) : base
+    const childPrefix = itemPrefix
+      ? ensureEndingSlash(resolvePrefix(base, itemPrefix))
+      : base
     const path = linkPath
       ? resolvePrefix(base, linkPath)
       : itemPrefix
@@ -38,8 +43,14 @@ const collectIcons = (
 
     if (path && 'icon' in item && item.icon) result.set(path, item.icon)
 
-    if ('items' in item && Array.isArray(item.items))
-      collectIcons(item.items, childPrefix, result)
+    const children =
+      'items' in item && Array.isArray(item.items)
+        ? item.items
+        : 'children' in item && Array.isArray(item.children)
+          ? item.children
+          : undefined
+
+    if (children) collectIcons(children, childPrefix, result)
   }
 }
 
