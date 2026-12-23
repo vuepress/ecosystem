@@ -57,10 +57,6 @@ getBundlerName(app) === 'rspack' // true
 将自定义元素声明添加到当前的打包器。
 
 ```ts
-interface CustomElementCommonOptions {
-  app: App
-  config: unknown
-}
 /**
  * Add tags as customElement
  *
@@ -80,7 +76,7 @@ export const addCustomElement: (
 ```ts
 import { addCustomElement } from '@vuepress/helper'
 
-addCustomElement(bundlerConfig, app, 'my-custom-element')
+addCustomElement(bundlerOptions, app, 'my-custom-element')
 addCustomElement(bundlerOptions, app, [
   'custom-element1',
   'custom-element2',
@@ -104,10 +100,15 @@ export interface DevServerOptions {
   /**
    * Respond function
    */
-  response: (request?: IncomingMessage) => Promise<Buffer | string>
+  response: (
+    request: IncomingMessage,
+    response: ServerResponse,
+  ) => Promise<Buffer | string>
 
   /**
-   * error msg
+   * Error message sent when the handler rejects
+   *
+   * @default 'The server encountered an error'
    */
   errMsg?: string
 }
@@ -117,30 +118,24 @@ export interface DevServerOptions {
  *
  * @param bundlerOptions VuePress Bundler config
  * @param app VuePress Node App
- * @param path Path to be responded
- * @param response respond function
- * @param errMsg error msg
+ * @param options Dev server options
  */
 export const customizeDevServer: (
   bundlerOptions: unknown,
   app: App,
-  {
-    errMsg = 'The server encountered an error',
-    response,
-    path,
-  }: CustomServerOptions,
+  options: DevServerOptions,
 ) => void
 ```
 
 ::: details 示例
 
 ```ts
-import { useCustomDevServer } from '@vuepress/helper'
+import { customizeDevServer } from '@vuepress/helper'
 
-// handle `/api/` path
-useCustomDevServer(bundlerOptions, app, {
+// 处理 `/api/` 路径
+customizeDevServer(bundlerOptions, app, {
   path: '/api/',
-  response: async () => getData(),
+  response: async (request, response) => getData(request, response),
   errMsg: 'Unexpected api error',
 })
 ```
@@ -171,6 +166,10 @@ useCustomDevServer(bundlerOptions, app, {
 
   :::
 
+- addViteOptimizeDepsNeedsInterop
+
+  向 Vite `optimizeDeps.needsInterop` 列表中添加模块
+
 - addViteSsrExternal
 
   向 Vite `ssr.external` 列表中添加模块
@@ -195,12 +194,22 @@ useCustomDevServer(bundlerOptions, app, {
     bundlerOptions: unknown,
     app: App,
     module: string[] | string,
+    isDeep?: boolean,
   ) => void
 
   /**
    * Add modules to Vite `optimizeDeps.exclude` list
    */
   export const addViteOptimizeDepsExclude: (
+    bundlerOptions: unknown,
+    app: App,
+    module: string[] | string,
+  ) => void
+
+  /**
+   * Add modules to Vite `optimizeDeps.needsInterop` list
+   */
+  export const addViteOptimizeDepsNeedsInterop: (
     bundlerOptions: unknown,
     app: App,
     module: string[] | string,
@@ -231,12 +240,14 @@ useCustomDevServer(bundlerOptions, app, {
   import {
     addViteOptimizeDepsExclude,
     addViteOptimizeDepsInclude,
+    addViteOptimizeDepsNeedsInterop,
     addViteSsrExternal,
     addViteSsrNoExternal,
   } from '@vuepress/helper'
 
   addViteOptimizeDepsInclude(bundlerOptions, app, ['vue', 'vue-router'])
   addViteOptimizeDepsExclude(bundlerOptions, app, 'packageA')
+  addViteOptimizeDepsNeedsInterop(bundlerOptions, app, 'cjs-package')
   addViteSsrNoExternal(bundlerOptions, app, ['vue', 'vue-router'])
   addViteSsrExternal(bundlerOptions, app, 'packageA')
   ```
@@ -277,12 +288,13 @@ useCustomDevServer(bundlerOptions, app, {
   export const mergeViteConfig: (
     defaults: Record<string, any>,
     overrides: Record<string, any>,
+    isRoot?: boolean,
   ) => Record<string, any>
   ```
 
   ::: warning
 
-  你不应将 vite 作为依赖，因为你的的用户可能选择其他打包器！
+  你不应将 vite 作为依赖，因为你的用户可能选择其他打包器！
 
   :::
 
@@ -308,8 +320,9 @@ useCustomDevServer(bundlerOptions, app, {
 
   ```ts
   export const chainWebpack: (
-    { app, config }: WebpackCommonOptions,
-    chainWebpack: (
+    bundlerOptions: unknown,
+    app: App,
+    chain: (
       config: WebpackChainConfig,
       isServer: boolean,
       isBuild: boolean,

@@ -34,6 +34,8 @@ export interface PageExcerptOptions {
    * Tags which is considered as custom elements
    *
    * This is used to determine whether a tag is a custom element since all unknown tags are removed in excerpt.
+   *
+   * @default () => false
    */
   isCustomElement?: (tagName: string) => boolean
 
@@ -96,3 +98,64 @@ export const getPageText: (
   options?: PageTextOptions,
 ) => string
 ```
+
+## getPageRawExcerpt
+
+Get the raw excerpt from page content.
+
+```ts
+export const getPageRawExcerpt: (
+  content: string,
+  separator?: string,
+) => string | undefined
+```
+
+`separator` defaults to `'<!-- more -->'`. It returns `undefined` when the separator is absent.
+
+## getText
+
+Get plain text from HTML content.
+
+```ts
+export const getText: (
+  html: string,
+  options?: PageTextOptions,
+) => string
+```
+
+The `options` support the same `PageTextOptions` as `getPageText`.
+
+::: details Example
+
+```ts
+import { getText } from '@vuepress/helper'
+
+const text = getText('<p>Hello VuePress</p>')
+// 'Hello VuePress'
+```
+
+:::
+
+## isTocElement
+
+Check whether an element is a table of contents container by its attributes.
+
+```ts
+export const isTocElement: (
+  attribs: Record<string, string | undefined>,
+) => boolean
+```
+
+The `id` is compared as a whole, while each class name in `class` is compared separately. The recognized identifiers are `table-of-contents` and `toc`.
+
+::: details Example
+
+```ts
+import { isTocElement } from '@vuepress/helper'
+
+isTocElement({ id: 'toc' }) // true
+isTocElement({ class: 'custom-class toc' }) // true
+isTocElement({ id: 'my-toc' }) // false
+```
+
+:::
