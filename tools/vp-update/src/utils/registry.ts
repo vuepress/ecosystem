@@ -9,6 +9,8 @@ import type { PackageManager } from './packageManager.js'
 // so probing it once per run is enough.
 const registryCache = new Map<string, string>()
 
+const DEFAULT_REGISTRY = 'https://registry.npmjs.org/'
+
 /**
  * Get the cache key of a registry probe.
  *
@@ -49,18 +51,45 @@ const runPackageManager = (
 }
 
 /**
+ * Normalize a registry and reject values that cannot be requested.
+ *
+ * Package managers may print `undefined` when no registry is configured, and a
+ * missing binary produces no output at all. Both are not registries, so only
+ * absolute `http` / `https` URLs are accepted.
+ *
+ * @param registry - The registry to normalize
+ * @returns The normalized registry, or an empty string when it is invalid
+ */
+const normalizeRegistry = (registry: string): string => {
+  const trimmed = registry.trim()
+
+  if (!trimmed) return ''
+
+  const normalized = trimmed.replace(/\/?$/u, '/')
+
+  try {
+    const { protocol } = new URL(normalized)
+
+    return protocol === 'http:' || protocol === 'https:' ? normalized : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
  * Read the registry from the standard output of a command.
  *
  * `stdout` is `undefined` when the binary does not exist or cannot be run, and
- * an empty output is not a registry, so both return an empty string.
+ * an empty or invalid output is not a registry, so both return an empty
+ * string.
  *
  * @param result - Result of the executed command
  * @returns The normalized registry
  */
 const readRegistry = (result: ReturnType<typeof spawnSync>): string => {
-  const registry = result.stdout?.toString().trim() ?? ''
+  const registry = result.stdout?.toString() ?? ''
 
-  return registry ? registry.replace(/\/?$/u, '/') : ''
+  return normalizeRegistry(registry)
 }
 
 /**
@@ -74,30 +103,37 @@ const probeRegistry = (packageManager: PackageManager, cwd: string): string => {
   // Yarn Classic is normalized to `yarn1` when it is detected, so `yarn` here
   // is always Yarn Berry, which reads the registry from `npmRegistryServer`.
   if (packageManager === 'yarn') {
-    return readRegistry(
+    const registry = readRegistry(
       runPackageManager(
         packageManager,
         ['config', 'get', 'npmRegistryServer'],
         cwd,
       ),
     )
+
+    if (registry) return registry
   }
 
-  if (
-    packageManager === 'bun' &&
-    !runPackageManager(packageManager, ['--version'], cwd).status
-  ) {
+  // Prefer the registry from the environment over probing a package manager.
+  const envRegistry = normalizeRegistry(process.env.npm_config_registry ?? '')
+
+  if (envRegistry) return envRegistry
+
+  // Yarn Berry has no `registry` config key, so never probe it with the key
+  // used by the other package managers.
+  if (packageManager === 'yarn') return ''
+
+  // Bun does not support reading the registry at the time, so it always falls
+  // back to npm instead of probing bun itself.
+  if (packageManager === 'bun') {
     console.warn(
       'bun does not support get registry at the time, using npm global registry instead',
     )
+
     return readRegistry(
       runPackageManager('npm', ['config', 'get', 'registry'], cwd, process.env),
     )
   }
-
-  // 优先从环境变量读取 registry
-  const envRegistry = process.env.npm_config_registry
-  if (envRegistry) return envRegistry.replace(/\/?$/u, '/')
 
   return readRegistry(
     runPackageManager(packageManager, ['config', 'get', 'registry'], cwd),
@@ -108,7 +144,8 @@ const probeRegistry = (packageManager: PackageManager, cwd: string): string => {
  * Get the registry of a package manager.
  *
  * The result is memoized for the run, so probing the registry for every
- * dependency does not spawn a package manager command each time.
+ * dependency does not spawn a package manager command each time. An empty or
+ * invalid probe falls back to the official npm registry.
  *
  * @param packageManager - Package manager
  * @param cwd - Current working directory
@@ -123,7 +160,7 @@ export const getRegistry = (
 
   if (cachedRegistry != null) return cachedRegistry
 
-  const registry = probeRegistry(packageManager, cwd)
+  const registry = probeRegistry(packageManager, cwd) || DEFAULT_REGISTRY
 
   registryCache.set(cacheKey, registry)
 
