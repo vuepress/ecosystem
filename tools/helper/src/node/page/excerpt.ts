@@ -4,7 +4,11 @@ import { isHTMLTag, isMathMLTag, isSVGTag } from '@vue/shared'
 import type { AnyNode, Element } from 'domhandler'
 import matter from 'gray-matter'
 import type { App, Page } from 'vuepress/core'
-import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
+import {
+  ensureLeadingSlash,
+  isLinkHttp,
+  removeEndingSlash,
+} from 'vuepress/shared'
 
 import { isArray, isLinkAbsolute } from '../../shared/index.js'
 import { cheerio } from '../utils/index.js'
@@ -134,7 +138,7 @@ const handleNode = (
     // link without a static `to` cannot be resolved in the excerpt
     if (isRouterLink(node)) {
       node.tagName = 'a'
-      node.attribs.href = `${removeEndingSlash(base)}${node.attribs.to}`
+      node.attribs.href = `${removeEndingSlash(base)}${ensureLeadingSlash(node.attribs.to)}`
       node.attribs.target = '_blank'
       delete node.attribs.to
 
@@ -149,7 +153,16 @@ const handleNode = (
     }
 
     // keep custom element as is
-    if (isCustomElement(node.tagName)) return node
+    if (isCustomElement(node.tagName)) {
+      // oxlint-disable-next-line no-use-before-define
+      node.children = handleNodes(node.children, {
+        base,
+        isCustomElement,
+        keepFenceDom,
+      })
+
+      return node
+    }
 
     // other tags are considered as vue components and dropped
     return null

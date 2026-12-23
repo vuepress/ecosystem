@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bundler, Page } from 'vuepress/core'
+import type { BuildApp, Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -211,9 +211,10 @@ describe(getPageExcerpt, () => {
     const getRenderedExcerpt = (
       contentRendered: string,
       options: PageExcerptOptions = {},
+      targetApp: BuildApp = app,
     ): string =>
       getPageExcerpt(
-        app,
+        targetApp,
         {
           content: 'A page without an excerpt separator.',
           contentRendered,
@@ -286,6 +287,94 @@ describe(getPageExcerpt, () => {
         )
 
         expect(excerpt).toBe('')
+      })
+
+      it('adds a leading slash to a relative link target', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+        )
+
+        expect(excerpt).toBe('<a href="/guide/" target="_blank">Guide</a>')
+      })
+
+      it('joins a relative link target with a non-root base', async () => {
+        const appWithBase = createBuildApp({
+          base: '/docs/',
+          bundler: {} as Bundler,
+          source: path.resolve(__dirname, '../__fixtures__/src'),
+          theme: emptyTheme,
+        })
+
+        await appWithBase.init()
+
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          appWithBase,
+        )
+
+        expect(excerpt).toBe('<a href="/docs/guide/" target="_blank">Guide</a>')
+      })
+
+      it('joins an absolute link target with a non-root base', async () => {
+        const appWithBase = createBuildApp({
+          base: '/docs/',
+          bundler: {} as Bundler,
+          source: path.resolve(__dirname, '../__fixtures__/src'),
+          theme: emptyTheme,
+        })
+
+        await appWithBase.init()
+
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="/guide/">Guide</RouteLink>',
+          {},
+          appWithBase,
+        )
+
+        expect(excerpt).toBe('<a href="/docs/guide/" target="_blank">Guide</a>')
+      })
+    })
+
+    describe('custom element children', () => {
+      it('cleans nested content of a custom element', () => {
+        const excerpt = getRenderedExcerpt(
+          [
+            '<custom-element>',
+            '<VueComponent />',
+            '<RouteLink to="/foo">Foo</RouteLink>',
+            '<img src="relative.jpg">',
+            '<img src="/logo.png">',
+            '<p>Text</p>',
+            '</custom-element>',
+          ].join(''),
+          { isCustomElement: (tag) => tag === 'custom-element' },
+        )
+
+        expect(excerpt).toBe(
+          '<custom-element><a href="/foo" target="_blank">Foo</a><img src="/logo.png"><p>Text</p></custom-element>',
+        )
+      })
+
+      it('cleans a router link nested in a custom element under a non-root base', async () => {
+        const appWithBase = createBuildApp({
+          base: '/docs/',
+          bundler: {} as Bundler,
+          source: path.resolve(__dirname, '../__fixtures__/src'),
+          theme: emptyTheme,
+        })
+
+        await appWithBase.init()
+
+        const excerpt = getRenderedExcerpt(
+          '<custom-element><RouteLink to="guide/">Guide</RouteLink></custom-element>',
+          { isCustomElement: (tag) => tag === 'custom-element' },
+          appWithBase,
+        )
+
+        expect(excerpt).toBe(
+          '<custom-element><a href="/docs/guide/" target="_blank">Guide</a></custom-element>',
+        )
       })
     })
 
