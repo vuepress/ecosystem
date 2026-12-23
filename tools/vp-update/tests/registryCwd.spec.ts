@@ -8,7 +8,14 @@ import { getRegistry } from '../src/utils/registry.js'
 type SpawnSync = typeof import('node:child_process').spawnSync
 
 const { spawnSyncMock } = vi.hoisted(() => ({
-  spawnSyncMock: vi.fn<() => { stdout?: Buffer }>(),
+  spawnSyncMock:
+    vi.fn<
+      (
+        command: string,
+        args: string[],
+        options?: Record<string, unknown>,
+      ) => { stdout?: Buffer; status?: number | null }
+    >(),
 }))
 
 vi.mock(import('node:child_process'), () => ({
@@ -16,6 +23,7 @@ vi.mock(import('node:child_process'), () => ({
 }))
 
 const REGISTRY_OUTPUT = 'https://registry.npmjs.org/\n'
+const DEFAULT_REGISTRY = 'https://registry.npmjs.org/'
 
 describe(getRegistry, () => {
   afterEach(() => {
@@ -53,11 +61,109 @@ describe(getRegistry, () => {
     )
   })
 
-  it('should tolerate a missing package manager binary', () => {
+  it('should fall back to the default registry when the package manager binary is missing', () => {
     vi.stubEnv('npm_config_registry', '')
     spawnSyncMock.mockReturnValue({})
 
-    expect(getRegistry('pnpm', '/tmp/vp-update-site/missing-bin')).toBe('')
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/missing-bin')).toBe(
+      DEFAULT_REGISTRY,
+    )
+  })
+
+  it.each([
+    '',
+    'undefined',
+    'undefined/',
+    'not-a-url',
+    'ftp://registry.example.com/',
+  ])('should ignore the invalid registry output %j', (output) => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({ stdout: Buffer.from(output) })
+
+    expect(
+      getRegistry(
+        'pnpm',
+        `/tmp/vp-update-site/invalid-output/${encodeURIComponent(output)}`,
+      ),
+    ).toBe(DEFAULT_REGISTRY)
+  })
+
+  it('should prefer npm_config_registry over probing the package manager', () => {
+    vi.stubEnv('npm_config_registry', 'https://registry.example.com')
+
+    expect(getRegistry('pnpm', '/tmp/vp-update-site/env-registry')).toBe(
+      'https://registry.example.com/',
+    )
+    expect(spawnSyncMock).not.toHaveBeenCalled()
+  })
+
+  it('should ignore an invalid npm_config_registry and probe the package manager', () => {
+    vi.stubEnv('npm_config_registry', 'undefined')
+    spawnSyncMock.mockReturnValue({
+      stdout: Buffer.from(REGISTRY_OUTPUT),
+    })
+
+    expect(
+      getRegistry('pnpm', '/tmp/vp-update-site/invalid-env-registry'),
+    ).toBe(DEFAULT_REGISTRY)
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'pnpm',
+      ['config', 'get', 'registry'],
+      expect.objectContaining({
+        cwd: '/tmp/vp-update-site/invalid-env-registry',
+      }),
+    )
+  })
+
+  it('should use the npm registry command for bun without probing bun itself', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({
+      status: 0,
+      stdout: Buffer.from(REGISTRY_OUTPUT),
+    })
+
+    expect(getRegistry('bun', '/tmp/vp-update-site/bun-installed')).toBe(
+      DEFAULT_REGISTRY,
+    )
+    expect(spawnSyncMock).toHaveBeenCalledTimes(1)
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'npm',
+      ['config', 'get', 'registry'],
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/bun-installed' }),
+    )
+  })
+
+  it('should not probe bun when it reports a failing version command', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({ status: 1 })
+
+    expect(getRegistry('bun', '/tmp/vp-update-site/bun-broken')).toBe(
+      DEFAULT_REGISTRY,
+    )
+    expect(spawnSyncMock).toHaveBeenCalledTimes(1)
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      'npm',
+      ['config', 'get', 'registry'],
+      expect.objectContaining({ cwd: '/tmp/vp-update-site/bun-broken' }),
+    )
+  })
+
+  it('should use npm_config_registry for bun without spawning a command', () => {
+    vi.stubEnv('npm_config_registry', 'https://registry.example.com')
+
+    expect(getRegistry('bun', '/tmp/vp-update-site/bun-env')).toBe(
+      'https://registry.example.com/',
+    )
+    expect(spawnSyncMock).not.toHaveBeenCalled()
+  })
+
+  it('should fall back to the default registry when npm is missing for bun', () => {
+    vi.stubEnv('npm_config_registry', '')
+    spawnSyncMock.mockReturnValue({})
+
+    expect(getRegistry('bun', '/tmp/vp-update-site/bun-missing-npm')).toBe(
+      DEFAULT_REGISTRY,
+    )
   })
 
   it('should use the yarn binary and the registry key for Yarn Classic', () => {
