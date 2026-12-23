@@ -2,7 +2,7 @@
 icon: wrench
 ---
 
-# Node.js 工具 {#nodejs-utilities}
+# Node.js 工具 {#node-js-utilities}
 
 在 Node.js 一侧可通过 `@vuepress/helper` 使用的工具函数。
 

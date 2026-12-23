@@ -135,27 +135,3 @@ const text = getText('<p>Hello VuePress</p>')
 ```
 
 :::
-
-## isTocElement
-
-Check whether an element is a table of contents container by its attributes.
-
-```ts
-export const isTocElement: (
-  attribs: Record<string, string | undefined>,
-) => boolean
-```
-
-The `id` is compared as a whole, while each class name in `class` is compared separately. The recognized identifiers are `table-of-contents` and `toc`.
-
-::: details Example
-
-```ts
-import { isTocElement } from '@vuepress/helper'
-
-isTocElement({ id: 'toc' }) // true
-isTocElement({ class: 'custom-class toc' }) // true
-isTocElement({ id: 'my-toc' }) // false
-```
-
-:::

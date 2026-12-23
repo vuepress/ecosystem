@@ -25,7 +25,7 @@ icon: paintbrush-vertical
 - `--message-timing-function`：进入/离开动画的缓动函数，默认为 `ease-in-out`。
 - `--message-gap`：消息之间的间距，默认为 `0.5rem`。
 
-## 仅屏幕阅读器可见 {#sr-only}
+## 仅屏幕阅读器可见 {#screen-reader-only}
 
 `@vuepress/helper/sr-only.css` 提供 `.sr-only` 类，用于在视觉上隐藏元素，同时保持其对屏幕阅读器可见。
 
@@ -101,7 +101,7 @@ const show = ref(true)
 }
 ```
 
-## SCSS 工具 {#scss}
+## SCSS 工具 {#scss-utilities}
 
 `@vuepress/helper` 还通过其 `sass` 入口提供 SCSS 函数和混入：
 

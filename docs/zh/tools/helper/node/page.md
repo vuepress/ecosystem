@@ -135,27 +135,3 @@ const text = getText('<p>Hello VuePress</p>')
 ```
 
 :::
-
-## isTocElement
-
-根据元素属性检查其是否为目录容器。
-
-```ts
-export const isTocElement: (
-  attribs: Record<string, string | undefined>,
-) => boolean
-```
-
-`id` 会整体比较，而 `class` 中的每个类名会分别比较。可识别的标识符为 `table-of-contents` 和 `toc`。
-
-::: details 示例
-
-```ts
-import { isTocElement } from '@vuepress/helper'
-
-isTocElement({ id: 'toc' }) // true
-isTocElement({ class: 'custom-class toc' }) // true
-isTocElement({ id: 'my-toc' }) // false
-```
-
-:::
