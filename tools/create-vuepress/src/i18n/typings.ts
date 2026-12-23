@@ -38,6 +38,7 @@ export interface CreateLocaleOptions {
     preset: string
     unsupportedTheme: (themePackageName: string) => string
     dirMissing: (packageManager: PackageManager) => string
+    dirNotDirectory: (targetDir: string) => string
     dirNotEmpty: (targetDir: string) => string
   }
 }

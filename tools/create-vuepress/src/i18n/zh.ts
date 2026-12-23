@@ -43,6 +43,8 @@ export const zh: CreateLocaleOptions = {
       `当前主题不受支持，将使用 ${themePackageName} 代替`,
     dirMissing: (packageManager: PackageManager): string =>
       `你应该指定一个项目文件夹名称，例如 "my-blog", "my-docs"。\n例如: "${packageManager} init vuepress my-docs"`,
+    dirNotDirectory: (dir: string): string =>
+      `目标路径 "${dir}" 不是文件夹，请选择其他路径`,
     dirNotEmpty: (dir: string) =>
       `目标文件夹 "${dir}" 不为空，请选择一个空文件夹或者手动删除文件夹中的文件`,
   },
