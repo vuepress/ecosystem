@@ -1,42 +1,30 @@
 import { START_LOCATION, createMemoryHistory, createRouter } from 'vue-router'
 import type { Router } from 'vue-router'
 import { resolveRoute } from 'vuepress/client'
-import { normalizeRoutePath, splitPath } from 'vuepress/shared'
 
 import type { TestRouteOptions } from '../shared/types.js'
-import { getRoutesState, setTestRoutes } from './state.js'
+import { setTestRoutes } from './state.js'
 
 const resolveRouteAcrossRedirects = (
   initialPath: string,
-  routes: Record<string, unknown>,
-  redirects: Record<string, string>,
 ): ReturnType<typeof resolveRoute> => {
   const redirectChain: string[] = []
-  const visitedPathnames = new Set<string>()
   let fullPath = initialPath
 
   for (;;) {
-    const { pathname, hashAndQueries } = splitPath(fullPath)
+    const route = resolveRoute(fullPath)
 
-    redirectChain.push(pathname)
-    if (visitedPathnames.has(pathname))
-      throw new Error(`Redirect cycle detected: ${redirectChain.join(' -> ')}`)
-    visitedPathnames.add(pathname)
+    if (route.path === fullPath) return route
 
-    const normalizedRoutePath = normalizeRoutePath(pathname)
-    const encodedRoutePath = encodeURI(normalizedRoutePath)
+    if (redirectChain.includes(route.path)) {
+      throw new Error(
+        `Redirect cycle detected: ${[...redirectChain, fullPath, route.path].join(' -> ')}`,
+      )
+    }
 
-    if (routes[normalizedRoutePath] || routes[encodedRoutePath]) break
-
-    const redirectTarget =
-      redirects[normalizedRoutePath] || redirects[encodedRoutePath]
-
-    if (redirectTarget === undefined) break
-
-    fullPath = redirectTarget + hashAndQueries
+    redirectChain.push(fullPath)
+    fullPath = route.path
   }
-
-  return resolveRoute(fullPath)
 }
 
 /**
@@ -105,11 +93,7 @@ export const createTestRouter = async (
   const { base = '/', initialPath = '/', redirects = {}, routes = {} } = options
 
   setTestRoutes(routes, redirects)
-  resolveRouteAcrossRedirects(
-    initialPath,
-    getRoutesState().routes,
-    getRoutesState().redirects,
-  )
+  resolveRouteAcrossRedirects(initialPath)
 
   const router = createRouter({
     history: createMemoryHistory(base),
@@ -128,11 +112,7 @@ export const createTestRouter = async (
     if (to.path === from.path && from !== START_LOCATION) {
       to.meta = from.meta
     } else {
-      const route = resolveRouteAcrossRedirects(
-        to.fullPath,
-        getRoutesState().routes,
-        getRoutesState().redirects,
-      )
+      const route = resolveRouteAcrossRedirects(to.fullPath)
 
       if (route.path === to.fullPath)
         to.meta = { ...route.meta, _pageChunk: await route.loader() }

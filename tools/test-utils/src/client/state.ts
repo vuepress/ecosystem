@@ -122,6 +122,8 @@ export const setTestRoutes = (
   for (const path of Object.keys(state.routes))
     if (path !== '/404.html') Reflect.deleteProperty(state.routes, path)
 
+  state.routes['/404.html'] = createNotFoundRoute()
+
   for (const [path, options] of Object.entries(routes)) {
     if (path !== '/404.html')
       state.routes[path] = createTestRoute(path, options)

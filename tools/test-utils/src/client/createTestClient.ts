@@ -28,7 +28,7 @@ import {
   updateHeadSymbol,
   usePageLayout,
 } from 'vuepress/client'
-import { normalizeRoutePath } from 'vuepress/shared'
+import { normalizeRoutePath, splitPath } from 'vuepress/shared'
 
 import type {
   TestClientOptions,
@@ -167,6 +167,7 @@ const mergePageData = (
   existingPageData: Partial<PageData> | undefined,
   page: TestPageOptions | undefined,
   routePath: string,
+  defaultTitle: string = existingPageData ? routePath : '',
 ): PageData => {
   const { data = {}, frontmatter, lang, title } = page ?? {}
   const definedData: Partial<PageData> = Object.fromEntries(
@@ -176,7 +177,7 @@ const mergePageData = (
   return {
     frontmatter: {},
     lang: '',
-    title: existingPageData ? routePath : '',
+    title: defaultTitle,
     ...existingPageData,
     ...definedData,
     ...(frontmatter === undefined ? {} : { frontmatter }),
@@ -203,7 +204,8 @@ const resolveOptionRoute = (
   normalizedRoutePath: string
   redirectTarget: string | undefined
 } => {
-  const normalizedRoutePath = normalizeRoutePath(routePath)
+  const { pathname } = splitPath(routePath)
+  const normalizedRoutePath = normalizeRoutePath(pathname)
   const encodedRoutePath = encodeURI(normalizedRoutePath)
 
   if (optionRoutes[normalizedRoutePath]) {
@@ -266,16 +268,12 @@ const resolveTestRoutes = (
     pageData: mergePageData(
       existingRoute.pageData,
       options.page,
-      normalizedRoutePath,
+      existingRouteKey,
+      existingRouteKey,
     ),
   }
 
-  if (existingRouteKey === normalizedRoutePath)
-    return { ...optionRoutes, [existingRouteKey]: mergedRoute }
-
-  // When a decoded path matches an encoded route key, keep the decoded path
-  // routable with the merged data rather than shadowing the encoded route.
-  return { ...optionRoutes, [normalizedRoutePath]: mergedRoute }
+  return { ...optionRoutes, [existingRouteKey]: mergedRoute }
 }
 
 const createAppRoot = (
@@ -558,10 +556,12 @@ export const createTestClient = async (
   )
   const existingRoute =
     existingRouteKey === undefined ? undefined : optionRoutes[existingRouteKey]
+  const initialRoutePath = existingRouteKey ?? normalizedRoutePath
   const initialPageData = mergePageData(
     existingRoute?.pageData,
     page,
-    normalizedRoutePath,
+    initialRoutePath,
+    existingRoute ? initialRoutePath : undefined,
   )
 
   setSiteData({ base, ...site })
