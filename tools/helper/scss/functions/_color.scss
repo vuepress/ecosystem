@@ -1,11 +1,10 @@
 @use 'sass:color';
 @use 'sass:math';
 
-/**
- * By adjusting the brightness of a color and calculating a new opacity value based on the color's lightness, a high-contrast color within the same color scheme can be obtained.
- */
+/// By adjusting the brightness of a color and calculating a new opacity value based on the color's lightness, a high-contrast color within the same color scheme can be obtained.
 @function get-soft-color($color) {
-  $lightness: color.lightness($color);
+  $hsl-color: color.to-space($color, hsl);
+  $lightness: color.channel($hsl-color, 'lightness', $space: hsl);
   $alpha: 1;
 
   @if $lightness > 50% {
@@ -19,11 +18,12 @@
   /* stylelint-disable-next-line order/order */
   $alpha: math.div(math.floor(100 * $alpha), 100);
 
-  @return rgba(color.scale($color, $lightness: $lightness), $alpha);
+  @return rgba(color.scale($hsl-color, $lightness: $lightness), $alpha);
 }
 
 @function get-hover-color($color) {
-  $lightness: color.lightness($color);
+  $hsl-color: color.to-space($color, hsl);
+  $lightness: color.channel($hsl-color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -17%;
@@ -31,11 +31,12 @@
     $lightness: 17%;
   }
 
-  @return rgba(color.scale($color, $lightness: $lightness), 1);
+  @return rgba(color.scale($hsl-color, $lightness: $lightness), 1);
 }
 
 @function get-background-color($color) {
-  $lightness: color.lightness($color);
+  $hsl-color: color.to-space($color, hsl);
+  $lightness: color.channel($hsl-color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -36.265%;
@@ -43,5 +44,5 @@
     $lightness: 36.265%;
   }
 
-  @return rgba(color.scale($color, $lightness: $lightness), 1);
+  @return rgba(color.scale($hsl-color, $lightness: $lightness), 1);
 }
