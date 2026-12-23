@@ -59,20 +59,56 @@ export const TEST_MODULES_DIR = path.join(
   `vuepress-test-utils-${packageHash}`,
 )
 
+const INVALID_PATH_CHARACTER_PATTERN = /[%<>:"\\|?*\p{Cc}]/gu
+
+const RESERVED_DEVICE_NAME_PATTERN =
+  /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]|CONIN\$|CONOUT\$)(?:\..*)?$/iu
+
+const encodePathCharacter = (character: string): string =>
+  `%${character.codePointAt(0)!.toString(16).toUpperCase().padStart(2, '0')}`
+
+const encodePathSegment = (segment: string): string => {
+  // `.` and `..` would traverse or omit a directory, and an empty segment
+  // would be normalized away, so they are encoded as well.
+  if (segment === '') return encodePathCharacter('\0')
+  if (segment === '.' || segment === '..') return segment.replaceAll('.', '%2E')
+
+  let encoded = segment
+    .replaceAll(INVALID_PATH_CHARACTER_PATTERN, encodePathCharacter)
+    // Windows ignores trailing dots and spaces of a segment.
+    .replace(/[ .]+$/u, (characters) =>
+      characters
+        .split('')
+        .map((character) => encodePathCharacter(character))
+        .join(''),
+    )
+
+  if (RESERVED_DEVICE_NAME_PATTERN.test(encoded)) encoded = `%${encoded}`
+
+  return encoded
+}
+
 /**
  * Get the generated file path of a stubbed module
  *
  * The mapping is deterministic: the module id is appended to
  * `TEST_MODULES_DIR`, and a `.js` extension is added when the id does not
- * already end with `.js`. For example, `@temp/revealjs/index.js` is stored at
- * `<dir>/@temp/revealjs/index.js`, and `@internal/noticeOptions` at
- * `<dir>/@internal/noticeOptions.js`.
+ * already end with `.js`. Characters that are unsafe in file names (such as `:`
+ * and `\`, as well as reserved Windows device names) are percent-encoded
+ * deterministically, so every id maps to the same safe path on every platform.
+ * For example, `@temp/revealjs/index.js` is stored at
+ * `<dir>/@temp/revealjs/index.js`, `@internal/noticeOptions` at
+ * `<dir>/@internal/noticeOptions.js`, and `virtual:my-data` at
+ * `<dir>/virtual%3Amy-data.js`.
  *
  * 获取被 stub 模块的生成文件路径
  *
- * 映射是确定性的：把模块 id 追加到 `TEST_MODULES_DIR`，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。例如
- * `@temp/revealjs/index.js` 存放到 `<dir>/@temp/revealjs/index.js`， 而
- * `@internal/noticeOptions` 存放到 `<dir>/@internal/noticeOptions.js`。
+ * 映射是确定性的：把模块 id 追加到 `TEST_MODULES_DIR`，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。
+ * 文件名中不安全的字符（如 `:`、`\` 以及 Windows 保留设备名）会按确定规则进行百分号编码， 因此同一 id
+ * 在所有平台上都会映射到同一个安全路径。例如 `@temp/revealjs/index.js` 存放到
+ * `<dir>/@temp/revealjs/index.js`，`@internal/noticeOptions` 存放到
+ * `<dir>/@internal/noticeOptions.js`，而 `virtual:my-data` 存放到
+ * `<dir>/virtual%3Amy-data.js`。
  *
  * @param id - The module id / 模块 id
  * @returns The generated file path / 生成的文件路径
@@ -80,6 +116,9 @@ export const TEST_MODULES_DIR = path.join(
 export const getTestModuleFilePath = (id: string): string => {
   const [cleanId = ''] = id.split(/[?#]/u)
   const fileName = cleanId.endsWith('.js') ? cleanId : `${cleanId}.js`
+  const pathSegments = fileName
+    .split('/')
+    .map((segment) => encodePathSegment(segment))
 
-  return path.join(TEST_MODULES_DIR, fileName)
+  return path.join(TEST_MODULES_DIR, ...pathSegments)
 }

@@ -146,9 +146,9 @@ restoreNotice()
 restoreReveal()
 ```
 
-`stubTempModule(name, ...)` 是 `stubModule('@temp/<name>/index.js', ...)` 的快捷方式。任意模块 id 都可以创建存根，包括仅在构建期存在的子路径别名，如 `@vuepress/plugin-comment` 的 `@vuepress/plugin-comment/service`。
+`stubTempModule(name, ...)` 是 `stubModule('@temp/<name>/index.js', ...)` 的快捷方式。任意模块 id 都可以创建存根，包括仅在构建期存在的子路径别名，如 `@vuepress/plugin-comment` 的 `@vuepress/plugin-comment/service`。相对路径、绝对路径以及包含 `\0`（Vite 的内部虚拟模块）的 id 会留给其他解析器处理。
 
-模块 id 会映射到临时目录中的一个生成文件：把 id 追加到该目录，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。id、导出名与引用它的模块都必须与真实生成模块一致。由于生成模块会重新导出它们，导出名只支持标识符与 `default`。返回的还原函数会用先前的导出重写生成的文件，若模块此前没有创建过存根则删除该文件，因此被还原的模块不再可被解析。
+模块 id 会映射到临时目录中的一个生成文件：把 id 追加到该目录，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。文件名中不安全的字符（如 `:`、`\` 或 Windows 保留设备名）会按确定规则进行百分号编码。id、导出名与引用它的模块都必须与真实生成模块一致。由于生成模块会重新导出它们，导出名只支持标识符与 `default`。返回的还原函数会用先前的导出重写生成的文件，若模块此前没有创建过存根则删除该文件，因此被还原的模块不再可被解析。
 
 ::: warning
 
