@@ -10,8 +10,8 @@ export const devDependencies: Record<string, string> = {
   '@vuepress/plugin-blog': '2.0.0-rc.145',
   '@vuepress/theme-classic': '2.0.0-rc.145',
   '@vuepress/theme-default': '2.0.0-rc.145',
-  'sass-embedded': '^1.109.0',
-  'sass-loader': '^17.1.1',
-  'vue': '^3.5.47',
+  'sass-embedded': '^2.2.0',
+  'sass-loader': '^17.2.0',
+  'vue': '^3.5.48',
   'vuepress': '2.0.0-rc.33',
 }

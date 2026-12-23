@@ -287,8 +287,11 @@ describe('bundled themes', () => {
       'material-theme-lighter',
       'solarized-light',
     ])
-    // the translucent foregrounds of the other two are composited
+    // the translucent foregrounds of the other themes are composited
     expect(adjusted).toStrictEqual([
+      'ayu-dark',
+      'ayu-light',
+      'ayu-mirage',
       'material-theme-lighter',
       'solarized-light',
       'vitesse-black',
