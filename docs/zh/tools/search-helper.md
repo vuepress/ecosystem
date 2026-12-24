@@ -392,9 +392,14 @@ Worker 模板的路径。
 
 通过索引 id 返回页面标题。
 
+@`properties` type=`'*' | readonly SearchableProperty[]` default=`'*'`
+
+可以生成匹配项的字段。`heading` 生成页面标题与段落标题，`text` 生成文本项，`customFields` 生成自定义字段项；`id` 没有可展示的内容。省略或为 `'*'` 时使用所有字段。没有任何匹配项的页面会被省略。
+
 @`sortStrategy` type=`SearchSortStrategy` default=`'max'`
 
 页面按最佳匹配（`'max'`）排序，还是按所有匹配项之和（`'total'`）排序。
+
 :::
 
 它返回搜索词的 `SearchResult[]`，即页面标题与页面的匹配项。

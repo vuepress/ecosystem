@@ -434,6 +434,8 @@ Customize [search options](https://docs.orama.com/docs/orama-js/search/). Accept
 
 Since searching is performed inside a Web Worker, you cannot pass function-typed options directly to Orama.
 
+By default, every searchable field can produce matched result items and snippets. You can set `properties` to a list of fields to restrict which fields are searched and which fields produce matched items: `heading` for page titles and section headings, `text` for text items, and `customFields` for custom-field items. `id` has no displayable content. A page with no matched item is omitted from the results.
+
 However, to provide more accurate queries, suggestions, and results, we expose `querySplitter`, `suggestionsFilter`, and `resultsFilter` options in the client config. You can set these for specific languages or globally:
 
 ```ts
