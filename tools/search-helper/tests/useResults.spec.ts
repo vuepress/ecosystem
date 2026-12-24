@@ -242,4 +242,46 @@ describe(useResults, () => {
       cleanup(wrapper)
     }
   })
+
+  it('refreshes the current results when nested reactive options change', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    setSearchClientConfig(createConfig())
+
+    const options = ref<SearchOptions>({ boost: { heading: 5 } })
+
+    defineSearchConfig(options)
+
+    searchMock
+      .mockResolvedValueOnce([createResult('first')])
+      .mockResolvedValueOnce([createResult('second')])
+
+    const queries = ref<string[]>([])
+    const wrapper = await mountProbe(queries)
+
+    try {
+      queries.value = ['abc']
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(1)
+      expect(searchMock.mock.calls[0]?.[2]).toStrictEqual({
+        boost: { heading: 5 },
+      })
+      expect(wrapper.get('#results').text()).toBe('first')
+
+      options.value.boost!.heading = 10
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(2)
+      expect(searchMock.mock.calls[1]?.[0]).toBe('abc')
+      expect(searchMock.mock.calls[1]?.[2]).toStrictEqual({
+        boost: { heading: 10 },
+      })
+      expect(wrapper.get('#results').text()).toBe('second')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
 })

@@ -283,4 +283,43 @@ describe(useSuggestions, () => {
       cleanup(wrapper)
     }
   })
+
+  it('refreshes the current suggestions when nested reactive options change', async () => {
+    setSearchClientConfig(createConfig())
+
+    const options = ref<SearchOptions>({ boost: { heading: 5 } })
+
+    defineSearchConfig(options)
+
+    suggestMock
+      .mockResolvedValueOnce(['abcdef'])
+      .mockResolvedValueOnce(['abcghi'])
+
+    const queries = ref<string[]>([])
+    const wrapper = await mountProbe(queries)
+
+    try {
+      queries.value = ['abc']
+      await flushPromises()
+
+      expect(suggestMock).toHaveBeenCalledTimes(1)
+      expect(suggestMock.mock.calls[0]?.[2]).toStrictEqual({
+        boost: { heading: 5 },
+      })
+      expect(wrapper.get('#suggestions').text()).toBe('["abcdef"]')
+
+      options.value.boost!.heading = 10
+      await nextTick()
+      await flushPromises()
+
+      expect(suggestMock).toHaveBeenCalledTimes(2)
+      expect(suggestMock.mock.calls[1]?.[0]).toBe('abc')
+      expect(suggestMock.mock.calls[1]?.[2]).toStrictEqual({
+        boost: { heading: 10 },
+      })
+      expect(wrapper.get('#suggestions').text()).toBe('["abcghi"]')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
 })

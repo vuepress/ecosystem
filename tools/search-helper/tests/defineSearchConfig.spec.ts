@@ -3,7 +3,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref, watch } from 'vue'
 import { defineClientConfig } from 'vuepress/client'
 
 import type { SearchClientConfig } from '../src/client/define.js'
@@ -35,9 +35,21 @@ const createProbe = (): ReturnType<typeof defineComponent> =>
 
     setup() {
       const options = useSearchOptions()
+      const version = ref(0)
+
+      watch(options, () => {
+        version.value += 1
+      })
 
       return (): VNode =>
-        h('div', { id: 'options' }, JSON.stringify(options.value))
+        h(
+          'div',
+          {
+            'id': 'options',
+            'data-version': version.value,
+          },
+          JSON.stringify(options.value),
+        )
     },
   })
 
@@ -120,6 +132,90 @@ describe(defineSearchConfig, () => {
       await nextTick()
 
       expect(wrapper.get('#options').text()).toBe('{"limit":9}')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
+
+  it('updates when nested fields of a ref option change', async () => {
+    setSearchClientConfig(createConfig())
+
+    const options = ref<SearchOptions>({
+      boost: { heading: 5 },
+      locales: { '/': { limit: 1 } },
+    })
+
+    defineSearchConfig(options)
+
+    const wrapper = await mountProbe()
+
+    try {
+      expect(wrapper.get('#options').text()).toBe(
+        '{"boost":{"heading":5},"limit":1}',
+      )
+      expect(wrapper.get('#options').attributes('data-version')).toBe('0')
+
+      options.value.boost!.heading = 10
+      await nextTick()
+
+      expect(wrapper.get('#options').text()).toBe(
+        '{"boost":{"heading":10},"limit":1}',
+      )
+      expect(wrapper.get('#options').attributes('data-version')).toBe('1')
+
+      options.value.locales!['/'].limit = 2
+      await nextTick()
+
+      expect(wrapper.get('#options').text()).toBe(
+        '{"boost":{"heading":10},"limit":2}',
+      )
+      expect(wrapper.get('#options').attributes('data-version')).toBe('2')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
+
+  it('updates when nested fields of a reactive option change', async () => {
+    setSearchClientConfig(createConfig())
+
+    const options = reactive<SearchOptions>({ boost: { heading: 5 } })
+
+    defineSearchConfig(options)
+
+    const wrapper = await mountProbe()
+
+    try {
+      expect(wrapper.get('#options').text()).toBe('{"boost":{"heading":5}}')
+      expect(wrapper.get('#options').attributes('data-version')).toBe('0')
+
+      options.boost!.heading = 10
+      await nextTick()
+
+      expect(wrapper.get('#options').text()).toBe('{"boost":{"heading":10}}')
+      expect(wrapper.get('#options').attributes('data-version')).toBe('1')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
+
+  it('updates when nested fields of a getter option change', async () => {
+    setSearchClientConfig(createConfig())
+
+    const options = reactive<SearchOptions>({ boost: { heading: 5 } })
+
+    defineSearchConfig(() => options)
+
+    const wrapper = await mountProbe()
+
+    try {
+      expect(wrapper.get('#options').text()).toBe('{"boost":{"heading":5}}')
+      expect(wrapper.get('#options').attributes('data-version')).toBe('0')
+
+      options.boost!.heading = 10
+      await nextTick()
+
+      expect(wrapper.get('#options').text()).toBe('{"boost":{"heading":10}}')
+      expect(wrapper.get('#options').attributes('data-version')).toBe('1')
     } finally {
       cleanup(wrapper)
     }
