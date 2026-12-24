@@ -338,7 +338,9 @@ export default defineComponent({
           class: [
             'vp-search-result-wrapper',
             {
-              empty:
+              'vp-search-loading':
+                props.queries.length > 0 && isSearching.value,
+              'empty':
                 props.queries.length > 0
                   ? !hasResults.value
                   : !hasHistory.value,
