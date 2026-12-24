@@ -342,7 +342,7 @@ export default defineUserConfig({
 
 分词器会自动选择：
 
-- 中文与日文使用官方的 [`@orama/tokenizers`](https://docs.orama.com/docs/orama-js/supported-languages/using-chinese-with-orama) 分词器，它们使用 `Intl.Segmenter` 分词，而不是按空格拆分。
+- 中文与日文使用 `Intl.Segmenter` 分词，而不是按空格拆分。
 - Orama 支持的语言使用其内置分词器。
 - 其他语言回退到 `Intl.Segmenter`。
 

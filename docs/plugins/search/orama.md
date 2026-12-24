@@ -340,7 +340,7 @@ Each locale index is tokenized with the tokenizer of its own language, which is 
 
 The tokenizer is chosen automatically:
 
-- Chinese and Japanese use the official [`@orama/tokenizers`](https://docs.orama.com/docs/orama-js/supported-languages/using-chinese-with-orama) tokenizers, which segment words with `Intl.Segmenter` instead of splitting on whitespace.
+- Chinese and Japanese are segmented into words with `Intl.Segmenter` instead of being split on whitespace.
 - The languages supported by Orama use its built-in tokenizer.
 - Any other language falls back to `Intl.Segmenter`.
 
