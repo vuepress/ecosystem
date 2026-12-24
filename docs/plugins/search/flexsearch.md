@@ -465,7 +465,7 @@ The `cache` option of FlexSearch is passed to it as-is, while its `limit`, `offs
 
 Two more options are available:
 
-- `properties`: the fields of a page to search in. It defaults to every field, and accepts `'*'` for the same behavior. Only the fields of the index (`heading`, `text` and `customFields`) are accepted, so `'id'` is ignored instead of searched. It also restricts the fields the suggestions are collected from.
+- `properties`: the fields of a page to search in. It defaults to every field, and accepts `'*'` for the same behavior. Only the fields of the index (`heading`, `text` and `customFields`) are accepted, so `'id'` is ignored instead of searched. It also restricts the fields the suggestions are collected from, and the fields that produce matched result items and snippets: `heading` yields page titles and section headings, `text` yields text items, and `customFields` yields custom-field items (`id` has no displayable content). Pages without any matched item are omitted.
 - `boost`: the relevance boost of each field. It defaults to `{ customFields: 4, heading: 2, text: 1 }`. The given object replaces the default one instead of being merged with it, so passing `{ heading: 5 }` also lowers the boost of `customFields` from `4` to `1` — spread the default value to only change one field. FlexSearch does not score its results, so the score of a result is derived from the boosts of the fields that matched it and from its rank in each of them.
 
 The query is split with the [`querySplitter`](#definesearchconfig) of the client config before it is sent to the worker, so the words that are searched are the ones it returns.

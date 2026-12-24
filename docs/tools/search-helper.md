@@ -392,9 +392,14 @@ The terms of the query, used to highlight the matches. They must be tokenized th
 
 It returns the title of a page by its index id.
 
+@`properties` type=`'*' | readonly SearchableProperty[]` default=`'*'`
+
+The fields that may produce matched items. `heading` builds page titles and section headings, `text` builds text items, and `customFields` builds custom-field items; `id` has no displayable content. When omitted or `'*'`, all fields are used. Pages with no matched item are omitted.
+
 @`sortStrategy` type=`SearchSortStrategy` default=`'max'`
 
 Whether a page is sorted by its best match (`'max'`) or by the sum of its matches (`'total'`).
+
 :::
 
 It returns the `SearchResult[]` of the query, i.e. a title and the matched items of the page.
