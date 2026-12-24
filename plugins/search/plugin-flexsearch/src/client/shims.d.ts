@@ -5,6 +5,8 @@ declare module '@internal/pagesComponents' {
 }
 
 declare module '@temp/flexsearch/index.js' {
+  export const version: string
+
   export type SearchIndexStore = Record<
     string,
     () => Promise<{ default: string }>
