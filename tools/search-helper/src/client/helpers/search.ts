@@ -1,5 +1,12 @@
 import { watchImmediate } from '@vueuse/core'
-import type { App, ComputedRef, InjectionKey, MaybeRefOrGetter, Ref } from 'vue'
+import type {
+  App,
+  ComputedRef,
+  InjectionKey,
+  MaybeRefOrGetter,
+  Ref,
+  WatchStopHandle,
+} from 'vue'
 import { computed, inject, isRef, readonly, ref } from 'vue'
 import type { PageData } from 'vuepress/client'
 import { useLang, useRouteLocale } from 'vuepress/client'
@@ -72,30 +79,44 @@ export interface SearchOptions extends SearchLocaleOptions {
 }
 
 const searchOptions: Ref<SearchOptions> = ref({})
+let searchConfigWatcher: WatchStopHandle | undefined
 
 const searchSymbol: InjectionKey<Ref<SearchOptions>> = Symbol(
   __VUEPRESS_DEV__ ? 'search' : '',
 )
 
+const stopSearchConfigWatcher = (): void => {
+  searchConfigWatcher?.()
+  searchConfigWatcher = undefined
+}
+
 /**
  * Define options of the search box.
  *
+ * Calling this function again replaces the previous options and stops watching
+ * the previous ref or getter.
+ *
  * 定义搜索框的选项。
  *
- * @param options - Options of the search box / 搜索框的选项
+ * 再次调用会替换之前的选项，并停止监听之前的 ref 或 getter。
+ *
+ * @param options - Options of the search box or a reactive source /
+ *   搜索框的选项或响应式数据源
  */
 export const defineSearchConfig = (
   options: MaybeRefOrGetter<SearchOptions>,
 ): void => {
+  stopSearchConfigWatcher()
+
   if (isRef(options)) {
-    watchImmediate(
+    searchConfigWatcher = watchImmediate(
       () => options.value,
       (value) => {
         searchOptions.value = value
       },
     )
   } else if (isFunction(options)) {
-    watchImmediate(computed(options), (value) => {
+    searchConfigWatcher = watchImmediate(computed(options), (value) => {
       searchOptions.value = value
     })
   } else {
@@ -140,4 +161,10 @@ export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
  */
 export const injectSearchConfig = (app: App): void => {
   app.provide(searchSymbol, readonly(searchOptions))
+}
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    stopSearchConfigWatcher()
+  })
 }
