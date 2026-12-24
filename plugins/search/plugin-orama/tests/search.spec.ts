@@ -128,6 +128,67 @@ describe('createIndex and serializeIndex', () => {
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('Hello world')
   })
+
+  it('should only build matched items for the searched properties', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [
+      {
+        id: '0',
+        heading: 'Hello world',
+        text: ['Hello page content'],
+      },
+      {
+        id: `0${INDEX_ID_SEPARATOR}#install`,
+        heading: 'Hello install',
+        text: ['Hello section content'],
+      },
+      {
+        id: `0${INDEX_ID_SEPARATOR}@0`,
+        customFields: ['author: Hello'],
+      },
+    ])
+
+    const headingResults = getSearchResults('hello', index, {
+      properties: ['heading'],
+    })
+
+    expect(headingResults).toHaveLength(1)
+    expect(headingResults[0].title).toBe('Hello world')
+    expect(
+      headingResults[0].contents.map(({ type }) => type).sort(),
+    ).toStrictEqual(['heading', 'title'])
+
+    const textResults = getSearchResults('hello', index, {
+      properties: ['text'],
+    })
+
+    expect(textResults).toHaveLength(1)
+    expect(textResults[0].title).toBe('Hello world')
+    expect(textResults[0].contents.map(({ type }) => type)).toStrictEqual([
+      'text',
+      'text',
+    ])
+
+    const customFieldResults = getSearchResults('hello', index, {
+      properties: ['customFields'],
+    })
+
+    expect(customFieldResults).toStrictEqual([
+      {
+        title: 'Hello world',
+        contents: [
+          {
+            type: 'customField',
+            id: 0,
+            index: '0',
+            display: [{ text: 'author: Hello', highlights: [8, 13] }],
+          },
+        ],
+      },
+    ])
+  })
 })
 
 describe(getSuggestions, () => {
