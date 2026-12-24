@@ -331,7 +331,7 @@ The sort strategy of the results, i.e. `'max'` or `'total'`.
 
 @`languages` type=`Record<string, string>` default=`{}`
 
-The language of every locale path, keyed by locale path. The worker uses them to tokenize queries the same way as the index.
+The language of each locale, keyed by locale path. The worker uses them to tokenize queries the same way as the index.
 
 :::
 

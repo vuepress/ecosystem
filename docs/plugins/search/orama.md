@@ -67,7 +67,7 @@ export default {
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.frontmatter.author,
+          getter: (page) => page.frontmatter.author as string | undefined,
           formatter: 'Author: $content',
         },
       ],
@@ -103,7 +103,10 @@ export default defineUserConfig({
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.data.git?.updateTime.toLocaleString(),
+          getter: (page) =>
+            (
+              page.data.git as { updatedTime?: number } | undefined
+            )?.updatedTime?.toLocaleString(),
           formatter: {
             '/': 'Update time: $content',
             '/zh/': '更新时间：$content',
