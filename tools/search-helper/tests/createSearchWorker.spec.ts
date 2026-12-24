@@ -339,6 +339,125 @@ describe(createSearchWorker, () => {
     await expect(pending).resolves.toStrictEqual(results)
   })
 
+  it('should clone class instances with custom Symbol.toStringTag', async () => {
+    const noop = (): void => {}
+
+    class OwnTaggedOptions {
+      [Symbol.toStringTag] = 'OwnTag'
+      nested = reactive({ count: 1 })
+      callback = noop
+    }
+
+    class PrototypeTaggedOptions {
+      nested = reactive({ enabled: true })
+      callback = noop
+    }
+
+    Object.defineProperty(
+      PrototypeTaggedOptions.prototype,
+      Symbol.toStringTag,
+      { value: 'PrototypeTag' },
+    )
+
+    const { searchWorker, worker } = createMockWorker()
+    const options = readonly({
+      own: new OwnTaggedOptions(),
+      prototype: new PrototypeTaggedOptions(),
+    })
+    const pending = searchWorker.search('vue', '/', options)
+    const message = getLastMessage(worker)
+
+    expect(message.options).toStrictEqual({
+      own: { nested: { count: 1 } },
+      prototype: { nested: { enabled: true } },
+    })
+
+    worker.dispatch('message', {
+      data: ['search', message.id, results],
+    })
+
+    await expect(pending).resolves.toStrictEqual(results)
+  })
+
+  it('should clone Map subclasses with custom tags and sanitize entries', async () => {
+    const noop = (): void => {}
+
+    class CustomTaggedMap extends Map<string, unknown> {}
+
+    Object.defineProperty(CustomTaggedMap.prototype, Symbol.toStringTag, {
+      value: 'CustomMap',
+    })
+
+    const map = new CustomTaggedMap([
+      ['reactive', reactive({ count: 1 })],
+      ['callback', noop],
+    ])
+    const { searchWorker, worker } = createMockWorker()
+    const pending = searchWorker.search('vue', '/', readonly({ map }))
+    const message = getLastMessage(worker)
+
+    expect(message.options).toStrictEqual({
+      map: new Map<string, unknown>([['reactive', { count: 1 }]]),
+    })
+    expect(map.size).toBe(2)
+
+    worker.dispatch('message', {
+      data: ['search', message.id, results],
+    })
+
+    await expect(pending).resolves.toStrictEqual(results)
+  })
+
+  it('should preserve entries of a Map tagged as Object', async () => {
+    const map = new Map<string, unknown>([['plain', { ok: true }]])
+
+    Object.defineProperty(map, Symbol.toStringTag, {
+      value: 'Object',
+      configurable: true,
+    })
+
+    const { searchWorker, worker } = createMockWorker()
+    const pending = searchWorker.search('vue', '/', readonly({ map }))
+    const message = getLastMessage(worker)
+
+    expect(message.options).toStrictEqual({
+      map: new Map<string, unknown>([['plain', { ok: true }]]),
+    })
+    expect(map.size).toBe(1)
+
+    worker.dispatch('message', {
+      data: ['search', message.id, results],
+    })
+
+    await expect(pending).resolves.toStrictEqual(results)
+  })
+
+  it('should clone Set subclasses with custom tags and sanitize entries', async () => {
+    const noop = (): void => {}
+
+    class CustomTaggedSet extends Set<unknown> {}
+
+    Object.defineProperty(CustomTaggedSet.prototype, Symbol.toStringTag, {
+      value: 'CustomSet',
+    })
+
+    const set = new CustomTaggedSet([reactive({ id: 1 }), noop])
+    const { searchWorker, worker } = createMockWorker()
+    const pending = searchWorker.search('vue', '/', readonly({ set }))
+    const message = getLastMessage(worker)
+
+    expect(message.options).toStrictEqual({
+      set: new Set<unknown>([{ id: 1 }]),
+    })
+    expect(set.size).toBe(2)
+
+    worker.dispatch('message', {
+      data: ['search', message.id, results],
+    })
+
+    await expect(pending).resolves.toStrictEqual(results)
+  })
+
   it('should preserve cycles and shared references in container options', async () => {
     const shared = reactive({ label: 'shared' })
     const map = new Map<string, unknown>()

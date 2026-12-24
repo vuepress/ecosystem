@@ -124,6 +124,65 @@ export const isWorkerTerminatedError = (error: unknown): boolean =>
 // values that can not be sent to the worker.
 type CloneValue = (value: unknown) => unknown
 
+const hasBrand = (check: () => unknown): boolean => {
+  try {
+    check()
+    return true
+  } catch {
+    return false
+  }
+}
+
+const isMap = (value: object): value is Map<unknown, unknown> =>
+  hasBrand(() => Map.prototype.has.call(value as Map<unknown, unknown>, null))
+
+const isSet = (value: object): value is Set<unknown> =>
+  hasBrand(() => Set.prototype.has.call(value as Set<unknown>, null))
+
+const isDate = (value: object): boolean =>
+  hasBrand(() => Date.prototype.getTime.call(value as Date))
+
+const isRegExp = (value: object): boolean =>
+  hasBrand(() =>
+    Object.getOwnPropertyDescriptor(RegExp.prototype, 'source')?.get?.call(
+      value,
+    ),
+  )
+
+const isBlob = (value: object): boolean =>
+  typeof Blob !== 'undefined' &&
+  hasBrand(() =>
+    Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get?.call(value),
+  )
+
+const isArrayBuffer = (value: object): boolean =>
+  hasBrand(() =>
+    Object.getOwnPropertyDescriptor(
+      ArrayBuffer.prototype,
+      'byteLength',
+    )?.get?.call(value),
+  )
+
+const isSharedArrayBuffer = (value: object): boolean =>
+  typeof SharedArrayBuffer !== 'undefined' &&
+  hasBrand(() =>
+    Object.getOwnPropertyDescriptor(
+      SharedArrayBuffer.prototype,
+      'byteLength',
+    )?.get?.call(value),
+  )
+
+// These built-ins are cloned by the structured clone algorithm from internal
+// slots without reading nested values. Other objects, including class
+// instances and Error, are copied by their enumerable own properties below
+const isOpaqueBuiltin = (value: object): boolean =>
+  ArrayBuffer.isView(value) ||
+  isDate(value) ||
+  isRegExp(value) ||
+  isBlob(value) ||
+  isArrayBuffer(value) ||
+  isSharedArrayBuffer(value)
+
 const cloneArray = (
   raw: unknown[],
   clone: CloneValue,
@@ -223,27 +282,19 @@ const cloneOptions = (
   const clone: CloneValue = (item) => cloneOptions(item, seen)
 
   if (Array.isArray(raw)) return cloneArray(raw, clone, seen)
+  if (isMap(raw)) return cloneMap(raw, clone, seen)
+  if (isSet(raw)) return cloneSet(raw, clone, seen)
 
   const prototype = Object.getPrototypeOf(raw) as object | null
 
-  // Plain and null-prototype objects are always copied, even when they define
-  // `Symbol.toStringTag`
   if (prototype === Object.prototype || prototype == null)
     return cloneObject(raw, clone, seen)
 
-  const tag = Object.prototype.toString.call(raw)
+  if (isOpaqueBuiltin(raw)) return raw
 
-  if (tag === '[object Map]')
-    return cloneMap(raw as Map<unknown, unknown>, clone, seen)
-
-  if (tag === '[object Set]') return cloneSet(raw as Set<unknown>, clone, seen)
-
-  // Class instances (tagged `[object Object]`) are copied as plain objects;
-  // remaining built-ins such as Date, RegExp, binary buffers and Blob are
-  // opaque to structured clone, and `toRaw` already unwrapped them
-  if (tag === '[object Object]') return cloneObject(raw, clone, seen)
-
-  return raw
+  // Copy unknown objects, including class instances, from their enumerable
+  // own properties so that tag spoofing can not bypass unwrapping
+  return cloneObject(raw, clone, seen)
 }
 
 /**
