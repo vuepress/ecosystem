@@ -414,11 +414,12 @@ Worker 模板的路径。
 ### 分词 {#tokenizers}
 
 - `createWordTokenizer(language)`：返回某种语言的分词器，会转小写并折叠变音符号。
-- `foldDiacritics(text)`：把带变音符号的字符替换为基本字符，并保持文本长度不变。
+- `foldDiacritics(text)`：尽可能把每个字形的变音符号折叠为基础字符。由单个编码单元字母组成的普通拉丁预组合文本（如 `Café`）会保持 UTF-16 长度，但长度并不总能保持不变：由多个编码单元组成的字形可能折叠缩短（例如 `foldDiacritics('Cafe\u0301')` 返回 `'Cafe'`，`foldDiacritics('é\u0302')` 返回 `'e'`）。因此折叠文本中的偏移量不一定与原文本一致；需要把位置映射回原文本时，请使用 `foldText(text)`。
+- `foldText(text)`：先折叠文本的变音符号再转换为小写（例如 `İ` 先折叠为 `I` 再转换为 `i`），返回 `{ text, starts, ends }`，其中 `text` 是折叠并小写后的文本。`starts[index]` 与 `ends[index]` 把 `text` 中索引为 `index` 的 UTF-16 编码单元映射回原字形范围 `[starts[index], ends[index])`。`text` 中的匹配 `[start, end)` 对应原文本的 `original.slice(starts[start], ends[end - 1])`。
 - `segmentWords(text, segmenter)`：用 `Intl.Segmenter` 切分文本。
 - `createSegmenter(language)`：返回某种语言的分词器实例。
 - `isSegmenterAvailable()`：判断运行时是否提供 `Intl.Segmenter`。
-- `foldToken(token)`：折叠单个词条。
+- `foldToken(token)`：规范化单个词条，只折叠会变为 ASCII 字母的字形，并保留大小写。
 
 ### Worker 协议 {#worker-protocol}
 

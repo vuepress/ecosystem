@@ -18,8 +18,9 @@ describe(foldDiacritics, () => {
     expect(foldDiacritics('Hello World 123')).toBe('Hello World 123')
   })
 
-  it('should keep the length of the text', () => {
-    // The consuming highlight logic reuses the offsets of the folded text
+  it('should keep the length of ordinary precomposed text', () => {
+    // Ordinary single-code-unit precomposed text keeps its length; consumers
+    // such as getMatchedContent use foldText() starts/ends to map offsets back
     expect(foldDiacritics('Café à Paris')).toHaveLength('Café à Paris'.length)
     expect(foldDiacritics('hướng dẫn')).toHaveLength('hướng dẫn'.length)
     expect(foldDiacritics('中文内容')).toHaveLength('中文内容'.length)

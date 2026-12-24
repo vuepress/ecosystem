@@ -414,11 +414,12 @@ It returns the snippet of a content around its matches, i.e. `{ text, highlights
 ### Tokenizers
 
 - `createWordTokenizer(language)`: returns the tokenizer of a language, which lowercases the terms and folds their diacritics.
-- `foldDiacritics(text)`: replaces the accented characters by their base character, keeping the length of the text.
+- `foldDiacritics(text)`: folds the diacritics of each grapheme to a base character when possible. Ordinary Latin precomposed text made of single-code-unit letters such as `Café` keeps its UTF-16 length, but the length is not preserved in general: multi-code-unit graphemes can collapse (e.g. `foldDiacritics('Cafe\u0301')` returns `'Cafe'`, and `foldDiacritics('é\u0302')` returns `'e'`). Offsets in the folded text therefore do not necessarily match offsets in the original text; use `foldText(text)` when locations have to be mapped back.
+- `foldText(text)`: folds diacritics before lowercasing a text (e.g. `İ` is folded to `I` before lowercasing to `i`) and returns `{ text, starts, ends }`, where `text` is the folded, lowercased text. `starts[index]` and `ends[index]` map the UTF-16 code unit at `index` of `text` back to the original grapheme range `[starts[index], ends[index])`. A match `[start, end)` in `text` corresponds to `original.slice(starts[start], ends[end - 1])`.
 - `segmentWords(text, segmenter)`: splits a text with an `Intl.Segmenter`.
 - `createSegmenter(language)`: returns the segmenter of a language.
 - `isSegmenterAvailable()`: tells whether the runtime provides `Intl.Segmenter`.
-- `foldToken(token)`: folds a single token.
+- `foldToken(token)`: normalizes a single token, folds only graphemes that become ASCII letters and preserves case.
 
 ### Worker protocol
 

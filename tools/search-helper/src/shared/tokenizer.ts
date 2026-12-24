@@ -144,33 +144,36 @@ export const segmentWords = (
 /**
  * Fold the diacritics of a token that can be folded safely.
  *
- * Folding is applied grapheme by grapheme, and only to the characters that fold
- * into an ASCII letter. Folding the others can change how their words are
- * segmented: `です` folds into `てす`, which `Intl.Segmenter` then splits into `て`
- * and `す`. A token that is tokenized again after being folded would no longer
- * be a single token, which changes what a search for it means.
+ * Folding is applied grapheme by grapheme: each grapheme is normalized to NFC,
+ * and only graphemes that fold into an ASCII letter are changed further.
+ * Folding the others can change how their words are segmented: `foldDiacritics`
+ * turns `です` into `てす`, which `Intl.Segmenter` then splits into `て` and `す`. A
+ * token that is tokenized again after being folded would no longer be a single
+ * token, which changes what a search for it means.
  *
- * Each grapheme is normalized to NFC before folding, so decomposed sequences
- * fold like their precomposed forms. The case of the token is preserved: `İ`
- * folds to `I`, and `i` followed by a combining dot folds to `i`.
+ * Each grapheme is normalized to NFC before folding, so a decomposed sequence
+ * such as `cafe\u0301` produces the same token as `café`. The case of the token
+ * is preserved.
  *
  * Use `foldDiacritics` instead when the whole text is folded at once and the
- * segmentation comes first, e.g. to also match `Hướng` with `huong`.
+ * segmentation comes first, or to fold diacritics into non-ASCII base letters
+ * (e.g. `Καλημέρα` becomes `Καλημερα`).
  *
  * 折叠可以安全折叠变音符号的词条。
  *
- * 折叠是逐字形进行的，且只对折叠后为 ASCII 字母的字符生效。折叠其他字符会改变其单词的分词方式：`です` 会折叠为 `てす`，而
+ * 折叠会逐字形进行：每个字形先规范化为 NFC，只有折叠后为 ASCII
+ * 字母的字形才会进一步改变。折叠其他字符会改变其单词的分词方式：`foldDiacritics` 会把 `です` 折叠为 `てす`，而
  * `Intl.Segmenter` 会把它拆成 `て` 与 `す`。一个被折叠后再分词的词条将不再是一个词条，从而改变搜索它的语义。
  *
- * 每个字形在折叠前都会规范化为 NFC，因此分解序列会与其预组合形式一样折叠。词条的大小写会被保留：`İ` 折叠为 `I`，`i` 后跟一个组合点折叠为
- * `i`。
+ * 每个字形在折叠前都会规范化为 NFC，因此像 `cafe\u0301` 这样的分解序列会与 `café` 产生相同的词条。词条的大小写会被保留。
  *
- * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`，例如为了同时让 `Hướng` 与 `huong` 匹配。
+ * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`；需要把变音符号折叠为非 ASCII 基础字母（例如
+ * `Καλημέρα` 变为 `Καλημερα`）时也应使用它。
  *
  * @example
  *   import { foldToken } from '@vuepress/search-helper/shared'
  *
- *   foldToken('Café') // 'cafe'
+ *   foldToken('Café') // 'Cafe'
  *   foldToken('です') // 'です'
  *
  * @param token - Token to fold / 需要折叠的词条
