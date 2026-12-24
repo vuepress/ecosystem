@@ -208,10 +208,28 @@ describe(getPageExcerpt, () => {
   })
 
   describe('rendered content handling', () => {
+    const createAppWithBase = async (
+      base: `/${string}/`,
+    ): Promise<BuildApp> => {
+      const buildApp = createBuildApp({
+        base,
+        bundler: {} as Bundler,
+        source: path.resolve(__dirname, '../__fixtures__/src'),
+        theme: emptyTheme,
+      })
+
+      await buildApp.init()
+
+      return buildApp
+    }
+
     const getRenderedExcerpt = (
       contentRendered: string,
       options: PageExcerptOptions = {},
-      targetApp: BuildApp = app,
+      {
+        app: targetApp = app,
+        pagePath = '/fake.html',
+      }: { app?: BuildApp; pagePath?: string | null } = {},
     ): string =>
       getPageExcerpt(
         targetApp,
@@ -221,6 +239,7 @@ describe(getPageExcerpt, () => {
           filePath: path.resolve(__dirname, '../__fixtures__/src/fake.md'),
           filePathRelative: 'fake.md',
           frontmatter: {},
+          ...(pagePath == null ? {} : { path: pagePath }),
         } as Page,
         { length: Infinity, ...options },
       )
@@ -289,50 +308,146 @@ describe(getPageExcerpt, () => {
         expect(excerpt).toBe('')
       })
 
-      it('adds a leading slash to a relative link target', () => {
+      it('resolves a relative link target against the current page route', () => {
         const excerpt = getRenderedExcerpt(
           '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('resolves a parent relative link target against the current page route', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="../guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/deep/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('resolves a relative link target from the root page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/' },
         )
 
         expect(excerpt).toBe('<a href="/guide/" target="_blank">Guide</a>')
       })
 
-      it('joins a relative link target with a non-root base', async () => {
-        const appWithBase = createBuildApp({
-          base: '/docs/',
-          bundler: {} as Bundler,
-          source: path.resolve(__dirname, '../__fixtures__/src'),
-          theme: emptyTheme,
-        })
+      it('resolves a relative link target from a nested directory page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/' },
+        )
 
-        await appWithBase.init()
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('normalizes a relative markdown link target against the page route', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="../guide/README.md">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe('<a href="/guide/" target="_blank">Guide</a>')
+      })
+
+      it('preserves hash and query when resolving a relative link target', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/?page=2#section">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/?page=2#section" target="_blank">Guide</a>',
+        )
+      })
+
+      it('keeps a hash-only router link on the current page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="#section">Section</RouteLink>',
+        )
+
+        expect(excerpt).toBe('<a href="#section" target="_blank">Section</a>')
+      })
+
+      it('drops a relative link target when the page path is missing', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: null },
+        )
+
+        expect(excerpt).toBe('')
+      })
+
+      it('drops a relative link target when the page path cannot be resolved', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '///[/page.html' },
+        )
+
+        expect(excerpt).toBe('')
+      })
+
+      it('joins a relative link target with a non-root base', async () => {
+        const appWithBase = await createAppWithBase('/docs/')
 
         const excerpt = getRenderedExcerpt(
           '<RouteLink to="guide/">Guide</RouteLink>',
           {},
-          appWithBase,
+          { app: appWithBase, pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/docs/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('joins an absolute link target with a non-root base', async () => {
+        const appWithBase = await createAppWithBase('/docs/')
+
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="/guide/">Guide</RouteLink>',
+          {},
+          { app: appWithBase },
         )
 
         expect(excerpt).toBe('<a href="/docs/guide/" target="_blank">Guide</a>')
       })
 
-      it('joins an absolute link target with a non-root base', async () => {
-        const appWithBase = createBuildApp({
-          base: '/docs/',
-          bundler: {} as Bundler,
-          source: path.resolve(__dirname, '../__fixtures__/src'),
-          theme: emptyTheme,
-        })
-
-        await appWithBase.init()
-
-        const excerpt = getRenderedExcerpt(
-          '<RouteLink to="/guide/">Guide</RouteLink>',
-          {},
-          appWithBase,
+      it('resolves a relative link target in a separated excerpt', () => {
+        const excerpt = getPageExcerpt(
+          app,
+          {
+            content:
+              'Read <RouteLink to="guide/">the guide</RouteLink>.\n\n<!-- more -->\n\nMore content.',
+            contentRendered: '',
+            filePath: path.resolve(__dirname, '../__fixtures__/src/fake.md'),
+            filePathRelative: 'nested/fake.md',
+            frontmatter: {},
+            path: '/nested/fake.html',
+          } as Page,
+          { length: 0 },
         )
 
-        expect(excerpt).toBe('<a href="/docs/guide/" target="_blank">Guide</a>')
+        expect(excerpt).toContain(
+          '<a href="/nested/guide/" target="_blank">the guide</a>',
+        )
       })
     })
 
@@ -357,23 +472,16 @@ describe(getPageExcerpt, () => {
       })
 
       it('cleans a router link nested in a custom element under a non-root base', async () => {
-        const appWithBase = createBuildApp({
-          base: '/docs/',
-          bundler: {} as Bundler,
-          source: path.resolve(__dirname, '../__fixtures__/src'),
-          theme: emptyTheme,
-        })
-
-        await appWithBase.init()
+        const appWithBase = await createAppWithBase('/docs/')
 
         const excerpt = getRenderedExcerpt(
           '<custom-element><RouteLink to="guide/">Guide</RouteLink></custom-element>',
           { isCustomElement: (tag) => tag === 'custom-element' },
-          appWithBase,
+          { app: appWithBase, pagePath: '/nested/page.html' },
         )
 
         expect(excerpt).toBe(
-          '<custom-element><a href="/docs/guide/" target="_blank">Guide</a></custom-element>',
+          '<custom-element><a href="/docs/nested/guide/" target="_blank">Guide</a></custom-element>',
         )
       })
     })

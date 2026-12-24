@@ -5,9 +5,10 @@ import type { AnyNode, Element } from 'domhandler'
 import matter from 'gray-matter'
 import type { App, Page } from 'vuepress/core'
 import {
-  ensureLeadingSlash,
   isLinkHttp,
+  normalizeRoutePath,
   removeEndingSlash,
+  splitPath,
 } from 'vuepress/shared'
 
 import { isArray, isLinkAbsolute } from '../../shared/index.js'
@@ -36,6 +37,47 @@ interface NodeOptions extends Required<
   Pick<PageExcerptOptions, 'isCustomElement' | 'keepFenceDom'>
 > {
   base: string
+  currentPath?: string
+}
+
+/**
+ * Resolve the `href` of a static router link.
+ *
+ * Absolute targets are prefixed with the site base, relative targets are
+ * resolved against the current page route, and targets that cannot be resolved
+ * are dropped.
+ *
+ * @param to - Static `to` attribute of the router link / 路由链接的静态 `to` 属性
+ * @param base - Site base / 站点基础路径
+ * @param currentPath - Route path of the current page / 当前页面的路由路径
+ * @returns Resolved `href`, or `null` when the target cannot be resolved / 解析后的
+ *   `href`，无法解析目标时为 `null`
+ */
+const resolveRouterLinkHref = (
+  to: string,
+  base: string,
+  currentPath?: string,
+): string | null => {
+  // absolute route paths are prefixed with the site base as is
+  if (to.startsWith('/')) return `${removeEndingSlash(base)}${to}`
+
+  // hash and query only targets stay on the current page
+  if (to.startsWith('#') || to.startsWith('?')) return to
+
+  // relative route paths require an absolute page route to resolve against
+  if (!currentPath?.startsWith('/')) return null
+
+  const { pathname, hashAndQueries } = splitPath(to)
+
+  try {
+    const resolvedPath = normalizeRoutePath(pathname, currentPath)
+
+    return resolvedPath.startsWith('/')
+      ? `${removeEndingSlash(base)}${resolvedPath}${hashAndQueries}`
+      : null
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -71,7 +113,7 @@ const resolveHeadingContent = (heading: Element): AnyNode[] | null => {
 
 const handleNode = (
   node: AnyNode,
-  { base, isCustomElement, keepFenceDom }: NodeOptions,
+  { base, currentPath, isCustomElement, keepFenceDom }: NodeOptions,
 ): AnyNode | null => {
   if (node.type === 'tag') {
     // image using relative urls shall be dropped
@@ -127,6 +169,7 @@ const handleNode = (
       // oxlint-disable-next-line no-use-before-define
       node.children = handleNodes(node.children, {
         base,
+        currentPath,
         isCustomElement,
         keepFenceDom,
       })
@@ -137,19 +180,13 @@ const handleNode = (
     // we shall convert `<RouteLink>` and `<RouterLink>` to `<a>` tag, while a
     // link without a static `to` cannot be resolved in the excerpt
     if (isRouterLink(node)) {
-      node.tagName = 'a'
-      node.attribs.href = `${removeEndingSlash(base)}${ensureLeadingSlash(node.attribs.to)}`
-      node.attribs.target = '_blank'
-      delete node.attribs.to
-
       // oxlint-disable-next-line no-use-before-define
-      node.children = handleNodes(node.children, {
+      return convertRouterLink(node, {
         base,
+        currentPath,
         isCustomElement,
         keepFenceDom,
       })
-
-      return node
     }
 
     // keep custom element as is
@@ -157,6 +194,7 @@ const handleNode = (
       // oxlint-disable-next-line no-use-before-define
       node.children = handleNodes(node.children, {
         base,
+        currentPath,
         isCustomElement,
         keepFenceDom,
       })
@@ -173,19 +211,41 @@ const handleNode = (
 
 const handleNodes = (
   nodes: AnyNode[] | null,
-  { base, isCustomElement, keepFenceDom }: NodeOptions,
+  { base, currentPath, isCustomElement, keepFenceDom }: NodeOptions,
 ): AnyNode[] =>
   isArray(nodes)
     ? nodes
         .map((node) =>
           handleNode(node, {
             base,
+            currentPath,
             isCustomElement,
             keepFenceDom,
           }),
         )
         .filter((node): node is AnyNode => node != null)
     : []
+
+const convertRouterLink = (
+  node: Element,
+  options: NodeOptions,
+): AnyNode | null => {
+  const href = resolveRouterLinkHref(
+    node.attribs.to,
+    options.base,
+    options.currentPath,
+  )
+
+  if (href == null) return null
+
+  node.tagName = 'a'
+  node.attribs.href = href
+  node.attribs.target = '_blank'
+  delete node.attribs.to
+  node.children = handleNodes(node.children, options)
+
+  return node
+}
 
 const isH1Tag = (node: AnyNode): boolean =>
   node.type === 'tag' && node.tagName === 'h1'
@@ -295,7 +355,14 @@ export interface PageExcerptOptions {
  */
 export const getPageExcerpt = (
   { markdown, options: { base } }: App,
-  { content, contentRendered, filePath, filePathRelative, frontmatter }: Page,
+  {
+    content,
+    contentRendered,
+    filePath,
+    filePathRelative,
+    frontmatter,
+    path: currentPath,
+  }: Page,
   {
     isCustomElement = (): boolean => false,
     separator = '<!-- more -->',
@@ -327,6 +394,7 @@ export const getPageExcerpt = (
     return cheerio.html(
       handleNodes(rootNodes, {
         base,
+        currentPath,
         isCustomElement,
         keepFenceDom,
       }),
@@ -344,6 +412,7 @@ export const getPageExcerpt = (
     for (const node of rootNodes) {
       const resolvedNode = handleNode(node, {
         base,
+        currentPath,
         isCustomElement,
         keepFenceDom,
       })
