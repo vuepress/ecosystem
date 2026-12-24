@@ -54,6 +54,14 @@ describe(getTestModuleFilePath, () => {
     expect(relativePath).not.toMatch(/[ .]$/u)
   })
 
+  it('should encode every trailing dot and space in path segments', () => {
+    expect(getRelativePath('trailing. /file')).toBe('trailing%2E%20/file.js')
+    expect(getRelativePath('trailing...   /file')).toBe(
+      'trailing%2E%2E%2E%20%20%20/file.js',
+    )
+    expect(getRelativePath('... /file')).toBe('%2E%2E%2E%20/file.js')
+  })
+
   it('should not collide between module ids that differ by unsafe characters', () => {
     const ids = [
       'virtual:foo',
@@ -115,9 +123,11 @@ describe(getTestModuleFilePath, () => {
       'COM¹.txt',
       'LPT².any',
       'CON .txt',
+      'CON   .txt',
       'con .txt.js',
       'COM¹ .txt',
       'LPT³ .log',
+      'LPT²  .any',
     ]
 
     for (const id of ids) {
@@ -125,5 +135,7 @@ describe(getTestModuleFilePath, () => {
 
       expect(isReservedDeviceName(baseName)).toBe(false)
     }
+
+    expect(getRelativePath('CON   .txt')).toBe('%CON   .txt.js')
   })
 })

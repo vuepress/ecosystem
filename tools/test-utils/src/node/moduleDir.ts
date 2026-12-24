@@ -67,12 +67,36 @@ const RESERVED_DEVICE_NAME_PATTERN =
 const encodePathCharacter = (character: string): string =>
   `%${character.codePointAt(0)!.toString(16).toUpperCase().padStart(2, '0')}`
 
+// Scan suffixes directly instead of using anchored quantifiers so module ids
+// with long trailing runs cannot trigger quadratic regex backtracking.
+const stripTrailingSpaces = (value: string): string => {
+  let end = value.length
+
+  while (end > 0 && value[end - 1] === ' ') end -= 1
+
+  return value.slice(0, end)
+}
+
+const encodeTrailingDotsAndSpaces = (value: string): string => {
+  let end = value.length
+
+  while (end > 0 && (value[end - 1] === ' ' || value[end - 1] === '.')) end -= 1
+
+  if (end === value.length) return value
+
+  const trailing = Array.from(value.slice(end), (character) =>
+    encodePathCharacter(character),
+  ).join('')
+
+  return `${value.slice(0, end)}${trailing}`
+}
+
 const isReservedDeviceName = (segment: string): boolean => {
   // Windows ignores trailing spaces in the stem before the first extension
   // separator, so `CON .txt` still refers to the `CON` device.
   const [stem = ''] = segment.split(/[.:]/u)
 
-  return RESERVED_DEVICE_NAME_PATTERN.test(stem.replace(/ +$/u, ''))
+  return RESERVED_DEVICE_NAME_PATTERN.test(stripTrailingSpaces(stem))
 }
 
 const encodePathSegment = (segment: string): string => {
@@ -82,15 +106,10 @@ const encodePathSegment = (segment: string): string => {
   if (segment === '') return encodePathCharacter('/')
   if (segment === '.' || segment === '..') return segment.replaceAll('.', '%2E')
 
-  let encoded = segment
-    .replaceAll(INVALID_PATH_CHARACTER_PATTERN, encodePathCharacter)
-    // Windows ignores trailing dots and spaces of a segment.
-    .replace(/[ .]+$/u, (characters) =>
-      characters
-        .split('')
-        .map((character) => encodePathCharacter(character))
-        .join(''),
-    )
+  // Windows ignores trailing dots and spaces of a segment.
+  let encoded = encodeTrailingDotsAndSpaces(
+    segment.replaceAll(INVALID_PATH_CHARACTER_PATTERN, encodePathCharacter),
+  )
 
   if (isReservedDeviceName(encoded)) encoded = `%${encoded}`
 
