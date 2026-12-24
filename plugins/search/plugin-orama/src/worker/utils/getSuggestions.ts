@@ -1,5 +1,5 @@
 import { search } from '@orama/orama'
-import { foldDiacritics } from '@vuepress/search-helper/shared'
+import { foldText } from '@vuepress/search-helper/shared'
 import type { IndexItemDocument } from '@vuepress/search-helper/shared'
 
 import type {
@@ -25,15 +25,21 @@ import type {
  * @returns Original-cased token, or null if not found 原始大小写的词条，未找到时返回 null
  */
 const getOriginalToken = (field: string, token: string): string | null => {
-  const fieldFolded = foldDiacritics(field.toLowerCase())
-  const tokenFolded = foldDiacritics(token.toLowerCase())
-  let index = 0
+  const { text: tokenFolded } = foldText(token)
 
-  while ((index = fieldFolded.indexOf(tokenFolded, index)) !== -1) {
-    const original = field.slice(index, index + tokenFolded.length)
+  if (!tokenFolded) return null
 
-    if (foldDiacritics(original.toLowerCase()) === tokenFolded) return original
-    index += tokenFolded.length
+  const { text: fieldFolded, starts, ends } = foldText(field)
+  let index = fieldFolded.indexOf(tokenFolded)
+
+  while (index !== -1) {
+    const original = field.slice(
+      starts[index],
+      ends[index + tokenFolded.length - 1],
+    )
+
+    if (foldText(original).text === tokenFolded) return original
+    index = fieldFolded.indexOf(tokenFolded, index + 1)
   }
 
   return null
