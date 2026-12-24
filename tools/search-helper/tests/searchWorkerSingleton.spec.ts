@@ -281,18 +281,20 @@ describe('shared search worker', () => {
       },
     } satisfies SearchOptions
 
-    defineSearchConfig(options)
-
-    const wrapper = await mountSearchModal()
+    let wrapper: VueWrapper | undefined
 
     try {
+      defineSearchConfig(options)
+      wrapper = await mountSearchModal()
+      const modal = wrapper
+
       await setModalActive(true)
       await vi.waitFor(() => {
-        expect(wrapper.find('#vp-search-results').exists()).toBe(true)
+        expect(modal.find('#vp-search-results').exists()).toBe(true)
       })
 
       const worker = firstWorker()
-      const input = wrapper.find<HTMLInputElement>('#vp-search-input')
+      const input = modal.find<HTMLInputElement>('#vp-search-input')
 
       input.element.value = 'vue'
       input.element.dispatchEvent(new Event('input'))
@@ -333,8 +335,8 @@ describe('shared search worker', () => {
       await flushPromises()
 
       await vi.waitFor(() => {
-        expect(wrapper.text()).toContain('vuepress')
-        expect(wrapper.text()).toContain('VuePress')
+        expect(modal.text()).toContain('vuepress')
+        expect(modal.text()).toContain('VuePress')
       })
     } finally {
       defineSearchConfig({})

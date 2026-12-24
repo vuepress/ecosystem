@@ -117,10 +117,94 @@ const WORKER_TERMINATED_MESSAGE = 'Worker has been terminated.'
 export const isWorkerTerminatedError = (error: unknown): boolean =>
   error instanceof Error && error.message === WORKER_TERMINATED_MESSAGE
 
-// Options are provided through a readonly ref, so their nested objects and
-// arrays are Vue readonly proxies. `postMessage` uses the structured clone
-// algorithm, which can not clone proxies, functions or symbols: unwrap and
-// copy the plain data, dropping the values that can not be sent to the worker.
+// Options are provided through a readonly ref, so their nested objects,
+// arrays, Maps and Sets may be Vue reactive or readonly proxies. `postMessage`
+// uses the structured clone algorithm, which can not clone proxies, functions
+// or symbols: unwrap and copy each container through `clone`, dropping the
+// values that can not be sent to the worker.
+type CloneValue = (value: unknown) => unknown
+
+const cloneArray = (
+  raw: unknown[],
+  clone: CloneValue,
+  seen: WeakMap<object, unknown>,
+): unknown[] => {
+  const copy: unknown[] = []
+
+  seen.set(raw, copy)
+
+  for (const item of raw) copy.push(clone(item))
+
+  return copy
+}
+
+const cloneMap = (
+  raw: Map<unknown, unknown>,
+  clone: CloneValue,
+  seen: WeakMap<object, unknown>,
+): Map<unknown, unknown> => {
+  const copy = new Map<unknown, unknown>()
+
+  seen.set(raw, copy)
+
+  for (const [key, item] of raw) {
+    if (
+      typeof key === 'function' ||
+      typeof key === 'symbol' ||
+      typeof item === 'function' ||
+      typeof item === 'symbol'
+    )
+      continue
+
+    copy.set(clone(key), clone(item))
+  }
+
+  return copy
+}
+
+const cloneSet = (
+  raw: Set<unknown>,
+  clone: CloneValue,
+  seen: WeakMap<object, unknown>,
+): Set<unknown> => {
+  const copy = new Set<unknown>()
+
+  seen.set(raw, copy)
+
+  for (const item of raw) {
+    if (typeof item === 'function' || typeof item === 'symbol') continue
+
+    copy.add(clone(item))
+  }
+
+  return copy
+}
+
+const cloneObject = (
+  raw: object,
+  clone: CloneValue,
+  seen: WeakMap<object, unknown>,
+): Record<string, unknown> => {
+  const copy: Record<string, unknown> = {}
+
+  seen.set(raw, copy)
+
+  for (const [key, item] of Object.entries(raw)) {
+    if (typeof item === 'function' || typeof item === 'symbol') continue
+
+    // Define the property directly so that a key named `__proto__` is copied
+    // as own data instead of changing the prototype
+    Object.defineProperty(copy, key, {
+      value: clone(item),
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    })
+  }
+
+  return copy
+}
+
 const cloneOptions = (
   value: unknown,
   seen = new WeakMap<object, unknown>(),
@@ -136,37 +220,30 @@ const cloneOptions = (
 
   if (cached !== undefined) return cached
 
-  if (Array.isArray(raw)) {
-    const clone: unknown[] = []
+  const clone: CloneValue = (item) => cloneOptions(item, seen)
 
-    seen.set(raw, clone)
-
-    for (const item of raw) {
-      if (typeof item === 'function' || typeof item === 'symbol') continue
-
-      clone.push(cloneOptions(item, seen))
-    }
-
-    return clone
-  }
+  if (Array.isArray(raw)) return cloneArray(raw, clone, seen)
 
   const prototype = Object.getPrototypeOf(raw) as object | null
 
-  // Built-in objects supported by the structured clone algorithm (Date, RegExp,
-  // Map, Set, ...) do not need to be copied, `toRaw` already unwrapped them
-  if (prototype != null && prototype !== Object.prototype) return raw
+  // Plain and null-prototype objects are always copied, even when they define
+  // `Symbol.toStringTag`
+  if (prototype === Object.prototype || prototype == null)
+    return cloneObject(raw, clone, seen)
 
-  const clone: Record<string, unknown> = {}
+  const tag = Object.prototype.toString.call(raw)
 
-  seen.set(raw, clone)
+  if (tag === '[object Map]')
+    return cloneMap(raw as Map<unknown, unknown>, clone, seen)
 
-  for (const [key, item] of Object.entries(raw)) {
-    if (typeof item === 'function' || typeof item === 'symbol') continue
+  if (tag === '[object Set]') return cloneSet(raw as Set<unknown>, clone, seen)
 
-    clone[key] = cloneOptions(item, seen)
-  }
+  // Class instances (tagged `[object Object]`) are copied as plain objects;
+  // remaining built-ins such as Date, RegExp, binary buffers and Blob are
+  // opaque to structured clone, and `toRaw` already unwrapped them
+  if (tag === '[object Object]') return cloneObject(raw, clone, seen)
 
-  return clone
+  return raw
 }
 
 /**
