@@ -39,6 +39,17 @@ describe(getMatchedContent, () => {
     )
   })
 
+  it('should fold before lowercasing Turkish `İ` without shifting offsets', () => {
+    expect(getMatchedContent('İptal', 'iptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
+    expect(getMatchedContent('İki İşlem a b', 'a')).toStrictEqual({
+      text: 'İki İşlem a b',
+      highlights: [10, 11],
+    })
+  })
+
   it('should return null if no content is matched', () => {
     expect(getMatchedContent('b c d', 'a')).toBeNull()
   })

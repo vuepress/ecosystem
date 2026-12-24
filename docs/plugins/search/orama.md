@@ -338,23 +338,11 @@ Whether to include this page in the search index.
 
 Each locale index is tokenized with the tokenizer of its own language, which is detected from the `lang` of the locale.
 
-The tokenizer is chosen automatically:
-
-- Chinese and Japanese use the official [`@orama/tokenizers`](https://docs.orama.com/docs/orama-js/supported-languages/using-chinese-with-orama) tokenizers, which segment words with `Intl.Segmenter` instead of splitting on whitespace.
-- The languages supported by Orama use its built-in tokenizer.
-- Any other language falls back to `Intl.Segmenter`.
-
-Tokens are lowercased, [stop-words](https://docs.orama.com/docs/orama-js/text-analysis/stop-words) are removed and diacritics are folded, so that `VuePress` matches `vuepress` and `Café` matches `cafe`.
+Words are segmented with `Intl.Segmenter`, falling back to a regex-based splitter when it is unavailable. Tokens are lowercased, [stop-words](https://docs.orama.com/docs/orama-js/text-analysis/stop-words) are removed and diacritics are folded, so that `VuePress` matches `vuepress`, `Café` matches `cafe` and `Straße` matches `straße`.
 
 ::: tip
 
 Stop-words are embedded into the search index, so only the languages your site actually uses are shipped to the browser.
-
-:::
-
-::: note
-
-Orama's documentation lists Korean, Polish, Slovak and Vietnamese as supported, but none of its packages actually implement them. These languages fall back to `Intl.Segmenter`, which still splits them into words, but does not remove their stop-words.
 
 :::
 

@@ -222,11 +222,12 @@ export const getMatchedContent = (
   content: string,
   queryString: string,
 ): MatchedContent | null => {
-  // Tokens are lowercased and their diacritics are folded when they are
-  // indexed, so the content has to be normalized the same way. Folding keeps
-  // the length of the text, so the offsets remain valid on the original text.
-  const contentLowerCase = foldDiacritics(content.toLowerCase())
-  const queryStringLowerCase = foldDiacritics(queryString.toLowerCase())
+  // Fold before lowercasing: `İ` folds to `I` then lowercases to `i`, which
+  // keeps the length of the text so offsets remain valid on the original text.
+  // Lowercasing first would produce `i` plus a combining dot that folding
+  // leaves in place.
+  const contentLowerCase = foldDiacritics(content).toLowerCase()
+  const queryStringLowerCase = foldDiacritics(queryString).toLowerCase()
 
   // An empty query matches at every position, which would make the scan below
   // loop forever.
