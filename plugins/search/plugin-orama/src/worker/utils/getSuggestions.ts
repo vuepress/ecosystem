@@ -1,5 +1,5 @@
 import { search } from '@orama/orama'
-import { foldDiacritics } from '@vuepress/search-helper/shared'
+import { foldDiacritics, getQueryPrefix } from '@vuepress/search-helper/shared'
 import type { IndexItemDocument } from '@vuepress/search-helper/shared'
 
 import type {
@@ -43,47 +43,14 @@ const getOriginalToken = (field: string, token: string): string | null => {
 }
 
 /**
- * Get the unmodified text of the query before its last token.
- *
- * The last token is matched ignoring case and diacritics, using its last
- * occurrence so that the prefix is kept even when the token also appears in an
- * earlier word. The original text and spacing of the query are preserved.
- *
- * 获取查询中最后一个词条之前的原始文本。
- *
- * 匹配最后一个词条时忽略大小写与变音符号，并使用其最后一次出现的位置，因此即使该词条也出现在前面的单词中也能保留前缀。查询的原始文本与空格会被保留。
- *
- * @param query - Search query 搜索词
- * @param token - Last token of the query 查询的最后一个词条
- * @returns Text of the query before its last token 查询中最后一个词条之前的文本
- */
-const getQueryPrefix = (query: string, token: string): string => {
-  const foldedQuery = foldDiacritics(query.toLowerCase())
-  const foldedToken = foldDiacritics(token.toLowerCase())
-  const tokenIndex = foldedQuery.lastIndexOf(foldedToken)
-
-  if (tokenIndex !== -1) return query.slice(0, tokenIndex)
-
-  // The tokenizer can transform a token beyond case and diacritics. Fall back
-  // to the text before the last whitespace-separated word in that case.
-  // 分词器可能对词条做大小写与变音符号之外的变换，此时回退到最后一个以空白分隔的单词之前的文本。
-  const match = /\s+(?<word>\S*)$/u.exec(query.trimEnd())
-
-  return match
-    ? query.slice(
-        0,
-        match.index + match[0].length - (match.groups?.word?.length ?? 0),
-      )
-    : ''
-}
-
-/**
  * Get auto suggestions for the query.
  *
  * Orama does not provide a built-in autosuggest API, so we collect tokens from
  * the fields of matched documents that extend the last token of the query with
  * a prefix. The suggestions keep the text of the query before its last token,
- * so accepting one completes the whole query instead of replacing it.
+ * so accepting one completes the whole query instead of replacing it. The
+ * original text and spacing before the token are kept; text after it, such as
+ * trailing whitespace, is not included.
  *
  * The user limit, offset and sort options of the search do not apply to the
  * suggestions, and only the searched properties contribute tokens.
@@ -91,7 +58,7 @@ const getQueryPrefix = (query: string, token: string): string => {
  * 获取查询的自动建议。
  *
  * Orama 不提供内置的自动建议
- * API，因此我们从命中文档的字段中收集以查询最后一个词条为前缀扩展的词条。建议会保留查询中最后一个词条之前的文本，因此采纳一条建议会补全整个查询而不是替换它。
+ * API，因此我们从命中文档的字段中收集以查询最后一个词条为前缀扩展的词条。建议会保留查询中最后一个词条之前的文本，因此采纳一条建议会补全整个查询而不是替换它。词条之前的原始文本与空格会被保留，其后的文本（例如尾随空白）不会包含在内。
  *
  * 用户的 limit、offset 与排序选项不会作用于建议，且只有被搜索的属性会提供词条。
  *
@@ -130,9 +97,15 @@ export const getSuggestions = (
 
   // Use the last token of the query for prefix matching, so that a multi-word
   // query suggests completions for its final word
-  const queryToken =
-    localeIndex.tokenizer.tokenize(query).pop()?.toLowerCase() ?? query
-  const prefix = getQueryPrefix(query, queryToken)
+  const queryToken = localeIndex.tokenizer.tokenize(query).at(-1)
+
+  if (!queryToken) return []
+
+  const prefix = getQueryPrefix(
+    query,
+    (text) => localeIndex.tokenizer.tokenize(text),
+    queryToken,
+  )
 
   const completions = new Map<string, string>()
 

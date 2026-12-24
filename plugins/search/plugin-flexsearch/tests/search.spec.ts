@@ -298,6 +298,52 @@ describe('createIndex and its search helpers', () => {
     ).toStrictEqual(['Alpine'])
   })
 
+  it('should preserve a prefix whose lowercase changes length', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İstanbul plugin' })
+
+    expect(getSuggestions('İstanbul plu', index)).toStrictEqual([
+      'İstanbul plugin',
+    ])
+  })
+
+  it('should preserve spacing before the final token', () => {
+    const index = createTestIndex()
+
+    expect(getSuggestions('  VuePress   plu  ', index)).toStrictEqual([
+      '  VuePress   plugin',
+    ])
+  })
+
+  it('should preserve diacritics before the final token', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Café plugin' })
+
+    expect(getSuggestions('Café plu', index)).toStrictEqual(['Café plugin'])
+  })
+
+  it('should preserve punctuation before the final token', () => {
+    const index = createIndex('en')
+
+    index.add({ id: '0', heading: 'VuePress/plugin' })
+
+    expect(getSuggestions('VuePress/plu', index)).toStrictEqual([
+      'VuePress/plugin',
+    ])
+  })
+
+  it('should preserve CJK text before the final token', () => {
+    const index = createIndex('zh-CN')
+
+    index.add({ id: '0', heading: 'İstanbul 你好世界' })
+
+    expect(getSuggestions('İstanbul 你好世', index)).toStrictEqual([
+      'İstanbul 你好世界',
+    ])
+  })
+
   it('should roundtrip through serialization', () => {
     const index = createTestIndex()
     const serialized = serializeIndex(index)

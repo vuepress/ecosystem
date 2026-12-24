@@ -216,3 +216,54 @@ export const createWordTokenizer = (language: string): WordTokenizer => {
       .map((word) => foldToken(word.toLowerCase()))
       .filter((word) => WORD_CHAR_REGEXP.test(word))
 }
+
+/**
+ * Get the unmodified text of a query before its last token.
+ *
+ * A tokenizer can transform tokens beyond case and diacritics, so the boundary
+ * is found by tokenizing the raw query suffixes from the end and keeping the
+ * longest suffix that ends with the final token. This locates the actual span
+ * of the token in the raw query without relying on folded indices or
+ * whitespace. Text and spacing before the token are preserved; text after the
+ * token, such as trailing whitespace, is not included.
+ *
+ * 获取查询中最后一个词条之前的原始文本。
+ *
+ * 分词器可能对词条做大小写与变音符号之外的变换，因此从查询末尾开始对原始查询的后缀进行分词，并选取以最后一个词条结尾的最长后缀。这样可以不依赖折叠后的索引或空白字符，直接定位词条在原始查询中的实际范围。词条之前的文本与空格会被保留，词条之后的文本（例如尾随空白）不会包含在内。
+ *
+ * @example
+ *   import {
+ *     createWordTokenizer,
+ *     getQueryPrefix,
+ *   } from '@vuepress/search-helper/shared'
+ *
+ *   const tokenize = createWordTokenizer('en-US')
+ *   const query = 'VuePress plu'
+ *
+ *   getQueryPrefix(query, tokenize, tokenize(query).at(-1)!) // 'VuePress '
+ *
+ * @param query - Search query / 搜索词
+ * @param tokenize - Tokenizer of the index / 索引的分词器
+ * @param token - Last token of the tokenized query / 查询分词后的最后一个词条
+ * @returns Text of the query before its last token / 查询中最后一个词条之前的文本
+ */
+export const getQueryPrefix = (
+  query: string,
+  tokenize: WordTokenizer,
+  token: string,
+): string => {
+  if (!query || !token) return ''
+
+  const starts = [...query.matchAll(GRAPHEME_REGEXP)]
+    .map(({ index }) => index)
+    .reverse()
+
+  if (starts.at(-1) !== 0) starts.push(0)
+
+  for (const start of starts) {
+    if (tokenize(query.slice(start)).at(-1) === token)
+      return query.slice(0, start)
+  }
+
+  return ''
+}

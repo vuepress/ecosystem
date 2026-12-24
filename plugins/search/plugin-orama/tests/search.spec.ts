@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   INDEX_ID_SEPARATOR,
   createIndex,
+  createWordTokenizer,
   decodeIndex,
   encodeIndex,
   serializeIndex,
@@ -34,6 +35,22 @@ const docs: IndexItemDocument[] = [
     customFields: ['tag: search'],
   },
 ]
+
+const createTransformedIndex = (): ReturnType<typeof createIndex> => {
+  const tokenizeWord = createWordTokenizer('de-DE')
+
+  return createIndex('de', undefined, {
+    tokenizer: () => ({
+      language: 'de',
+      normalizationCache: new Map<string, string>(),
+      tokenize: (raw: string) => [
+        ...new Set(
+          tokenizeWord(raw).map((token) => token.replaceAll('ß', 's')),
+        ),
+      ],
+    }),
+  })
+}
 
 describe('createIndex and serializeIndex', () => {
   it('should create a searchable index', async () => {
@@ -249,5 +266,80 @@ describe(getSuggestions, () => {
     expect(suggestionsOf(['heading'])).toStrictEqual(['Alpha'])
     expect(suggestionsOf(['text'])).toStrictEqual(['Alphabet'])
     expect(suggestionsOf(['customFields'])).toStrictEqual(['Alpine'])
+  })
+
+  it('should preserve a prefix whose lowercase changes length', async () => {
+    const index = createIndex('tr')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'İstanbul plugin' }])
+
+    expect(getSuggestions('İstanbul plu', index)).toStrictEqual([
+      'İstanbul plugin',
+    ])
+  })
+
+  it('should preserve the prefix for a transformed token', async () => {
+    const index = createTransformedIndex()
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'VuePress/Straßen' }])
+
+    expect(getSuggestions('  VuePress/Straße  ', index)).toStrictEqual([
+      '  VuePress/strasen',
+    ])
+  })
+
+  it('should preserve the prefix for a repeated transformed token', async () => {
+    const index = createTransformedIndex()
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'Straßen' }])
+
+    expect(getSuggestions('strase straße', index)).toStrictEqual([
+      'strase strasen',
+    ])
+  })
+
+  it('should preserve spacing before the final token', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'VuePress plugin' }])
+
+    expect(getSuggestions('  VuePress   plu  ', index)).toStrictEqual([
+      '  VuePress   plugin',
+    ])
+  })
+
+  it('should preserve diacritics before the final token', async () => {
+    const index = createIndex('fr')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'Café plugin' }])
+
+    expect(getSuggestions('Café plu', index)).toStrictEqual(['Café plugin'])
+  })
+
+  it('should preserve punctuation before the final token', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'VuePress/plugin' }])
+
+    expect(getSuggestions('VuePress/plu', index)).toStrictEqual([
+      'VuePress/plugin',
+    ])
+  })
+
+  it('should preserve CJK text before the final token', async () => {
+    const index = createIndex('zh-CN')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'İstanbul 你好世界' }])
+
+    expect(getSuggestions('İstanbul 你好世', index)).toStrictEqual([
+      'İstanbul 你好世界',
+    ])
   })
 })
