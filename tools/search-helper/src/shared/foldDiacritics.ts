@@ -57,19 +57,19 @@ const foldedGraphemes = new Map<string, string>()
  * Fold a single grapheme, e.g. `é` -> `e`.
  *
  * The grapheme is normalized to NFC first, so that a decomposed sequence such
- * as `e\u0301` folds exactly like its precomposed form. A precomposed character
- * is only folded when it decomposes into a single character followed by
- * combining marks, or when it is a letter that is commonly written without its
- * stroke. Characters decomposing into several characters (e.g. `ﬁ`) are kept as
- * is, so that folding a precomposed text never changes its length.
+ * as `e\u0301` folds like its precomposed form. A normalized grapheme made of a
+ * single code point is folded when it decomposes into a single base character
+ * followed by combining marks, or when it is a letter that is commonly written
+ * without its stroke. Characters with other decompositions (e.g. `ﬁ`) are kept
+ * as is.
  *
  * A grapheme that is not a single precomposed character is only folded when it
  * has an ASCII letter as its base, so that combining marks of other scripts
  * (e.g. the Arabic tanween) are kept instead of being stripped.
  *
  * 字形会先规范化为 NFC，因此像 `e\u0301`
- * 这样的分解序列会与其预组合形式一样折叠。只有预组合字符（即分解为单个字符加若干组合标记的字符），以及书写时常省略笔画的字母会被折叠，分解为多个字符的字符（如
- * `ﬁ`）保持不变，因此折叠预组合文本永远不会改变文本长度。
+ * 这样的分解序列会像其预组合形式一样折叠。规范化为单个码点的字形若分解为单个基础字符后跟组合标记，或属于书写时常省略笔画的字母，则会被折叠。其他分解形式的字形（如
+ * `ﬁ`）保持不变。
  *
  * 不是单个预组合字符的字形只有在其基础字符为 ASCII 字母时才会折叠，从而保留其他文字的组合标记（如阿拉伯语的 tanween）。
  *
@@ -115,16 +115,18 @@ const foldGrapheme = (grapheme: string): string => {
  * Fold the diacritics of a text, so that `Café` and `cafe` are indexed and
  * searched identically.
  *
- * Folding is applied grapheme by grapheme. For precomposed (NFC) text the
- * length is preserved, which allows the offsets computed on a folded text to be
- * reused on the original text. Decomposed sequences are normalized to NFC
- * first, so they can be shorter than the original text: use `foldText` when the
- * offsets have to be mapped back to the original text.
+ * Folding is applied grapheme by grapheme. Ordinary Latin precomposed text made
+ * of single-code-unit letters such as `Café` keeps its UTF-16 length, but the
+ * length is not preserved in general: multi-code-unit graphemes can collapse
+ * (e.g. `Cafe\u0301` becomes `Cafe` and `é\u0302` becomes `e`). Offsets
+ * computed on a folded text therefore cannot be assumed to match offsets in the
+ * original text; use `foldText` to map them back.
  *
  * 折叠文本中的变音符号，使 `Café` 与 `cafe` 在索引与搜索时完全一致。
  *
- * 折叠会逐字形进行。对于预组合（NFC）文本，长度会被保留，因此折叠后文本的偏移量可直接用于原文本。分解序列会先规范化为
- * NFC，因此可能比原文本更短：需要把偏移量映射回原文本时应使用 `foldText`。
+ * 折叠会逐字形进行。由单个编码单元字母组成的普通拉丁预组合文本（如 `Café`）会保持 UTF-16
+ * 长度，但长度并不总能保持不变：由多个编码单元组成的字形可能折叠为更短的基础字符（例如 `Cafe\u0301` 变为 `Cafe`，`é\u0302`
+ * 变为 `e`）。因此不能假定折叠后文本的偏移量与原文本一致：需要映射回去时请使用 `foldText`。
  *
  * @param text - Text to fold / 需要折叠的文本
  * @returns Folded text / 折叠后的文本
