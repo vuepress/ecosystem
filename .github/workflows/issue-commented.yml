@@ -19,4 +19,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
-          gh api --method DELETE "repos/${GH_REPO}/issues/${ISSUE_NUMBER}/labels/stale"
+          if output="$(gh api --method DELETE "repos/${GH_REPO}/issues/${ISSUE_NUMBER}/labels/stale" --include 2>&1)"; then
+            exit 0
+          fi
+
+          # Another comment or a maintainer may have already removed the label.
+          if grep -Eq 'HTTP/[0-9.]+ 404|\(HTTP 404\)' <<< "${output}"; then
+            echo "Stale label was already removed; ignoring missing label."
+            exit 0
+          fi
+
+          printf '%s\n' "${output}" >&2
+          exit 1

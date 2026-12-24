@@ -1,5 +1,4 @@
 * text eol=lf
-*.txt text eol=crlf
 
 *.png binary
 *.jpg binary
