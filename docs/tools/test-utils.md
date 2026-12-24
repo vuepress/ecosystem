@@ -172,7 +172,9 @@ export default defineConfig({
 
 ### Testing the color mode
 
-`setColorMode()` stubs the two things that `@vuepress/theme-classic` reads to resolve the dark mode: the `(prefers-color-scheme: dark)` media query and the `vuepress-color-scheme` local storage key. It also sets `data-theme` on `<html>`. All other media queries are forwarded to the real `window.matchMedia()`.
+`setColorMode()` stubs the two things that `@vuepress/theme-classic` reads to resolve the dark mode: the `prefers-color-scheme` media queries and the `vuepress-color-scheme` local storage key. Both `(prefers-color-scheme: dark)` and `(prefers-color-scheme: light)` match according to the chosen mode. It also sets `data-theme` on `<html>`. All other media queries are forwarded to the real `window.matchMedia()`.
+
+Calling the returned `restore()` function reverts the stubs, including removing `window.matchMedia` when the environment did not provide it.
 
 ```ts
 // @vitest-environment happy-dom
