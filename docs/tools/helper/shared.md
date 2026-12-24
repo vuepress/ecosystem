@@ -221,3 +221,18 @@ Return `false` if `a` is not a string.
 ## Filename Related
 
 - `getTitleFromFilename(filename)`: Get a title from a file or directory name, e.g. `'getting-started'` becomes `'Getting Started'`.
+
+## Path Related
+
+- `normalizePath(path, removeHash?)`: Normalize a path to its URL form. The extension is normalized to `.html`, and a trailing slash or `README.md` becomes `/index.html`. The query and hash are kept as-is unless `removeHash` is `true`, and the protocol and authority of absolute or protocol-relative URLs are left untouched.
+
+  ```ts
+  import { normalizePath } from '@vuepress/helper/shared'
+
+  normalizePath('/foo/bar.md') // '/foo/bar.html'
+  normalizePath('/foo/README.md') // '/foo/index.html'
+  normalizePath('/foo/bar/') // '/foo/bar/index.html'
+  normalizePath('/foo/bar.md?x=1#section') // '/foo/bar.html?x=1#section'
+  normalizePath('/foo/bar.md#section', true) // '/foo/bar.html'
+  normalizePath('https://example.com/a?x=1#h') // 'https://example.com/a.html?x=1#h'
+  ```
