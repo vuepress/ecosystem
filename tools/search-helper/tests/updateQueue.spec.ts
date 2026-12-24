@@ -1,96 +1,96 @@
 import { describe, expect, it } from 'vitest'
 
-import { createUpdateQueue } from '../src/node/updateQueue.js'
+import { PathStore } from '../src/node/pathStore.js'
+import { runDevSearchUpdate } from '../src/node/updateQueue.js'
 
 const createDeferred = (): {
   promise: Promise<void>
   resolve: () => void
 } => {
-  let settle!: () => void
+  let resolveDeferred!: () => void
   const promise = new Promise<void>((resolve) => {
-    settle = resolve
+    resolveDeferred = resolve
   })
 
-  return { promise, resolve: settle }
+  return { promise, resolve: resolveDeferred }
 }
 
-describe(createUpdateQueue, () => {
-  it('should run the next task only after the previous one settled', async () => {
-    const queue = createUpdateQueue()
-    const events: string[] = []
-    const gate = createDeferred()
-    const first = queue.run(async () => {
-      events.push('start-1')
-      await gate.promise
-      events.push('end-1')
+describe(runDevSearchUpdate, () => {
+  it('should run updates of the same path store exclusively in invocation order', async () => {
+    const store = new PathStore()
+    const firstGate = createDeferred()
+    const order: string[] = []
 
-      return 1
+    const first = runDevSearchUpdate(store, async () => {
+      order.push('first start')
+      await firstGate.promise
+      order.push('first end')
     })
-    const second = queue.run(() => {
-      events.push('start-2')
+    const second = runDevSearchUpdate(store, () => {
+      order.push('second start', 'second end')
 
-      return 2
-    })
-    const third = queue.run(() => {
-      events.push('start-3')
-
-      return 3
+      return Promise.resolve()
     })
 
     await Promise.resolve()
 
-    expect(events).toStrictEqual(['start-1'])
+    expect(order).toStrictEqual(['first start'])
 
-    gate.resolve()
+    firstGate.resolve()
+    await Promise.all([first, second])
 
-    await expect(first).resolves.toBe(1)
-    await expect(second).resolves.toBe(2)
-    await expect(third).resolves.toBe(3)
-
-    expect(events).toStrictEqual(['start-1', 'end-1', 'start-2', 'start-3'])
+    expect(order).toStrictEqual([
+      'first start',
+      'first end',
+      'second start',
+      'second end',
+    ])
   })
 
-  it('should reject the failed task and keep running later tasks', async () => {
-    const queue = createUpdateQueue()
-    const events: string[] = []
-    const failed = queue.run(async () => {
-      events.push('start-failed')
-      await Promise.resolve()
-      throw new Error('update failed')
+  it('should allow updates of another path store to run concurrently', async () => {
+    const firstStore = new PathStore()
+    const secondStore = new PathStore()
+    const firstGate = createDeferred()
+    const order: string[] = []
+
+    const first = runDevSearchUpdate(firstStore, async () => {
+      order.push('first start')
+      await firstGate.promise
+      order.push('first end')
     })
-    const next = queue.run(() => {
-      events.push('next')
+    const second = runDevSearchUpdate(secondStore, () => {
+      order.push('second')
 
-      return 'done'
+      return Promise.resolve()
     })
 
-    await expect(failed).rejects.toThrow('update failed')
-    await expect(next).resolves.toBe('done')
+    await Promise.resolve()
 
-    expect(events).toStrictEqual(['start-failed', 'next'])
+    expect(order).toStrictEqual(['first start', 'second'])
+
+    firstGate.resolve()
+    await Promise.all([first, second])
+
+    expect(order).toStrictEqual(['first start', 'second', 'first end'])
   })
 
-  it('should serialize tasks across independent plugin queues', async () => {
-    const firstQueue = createUpdateQueue()
-    const secondQueue = createUpdateQueue()
-    const gate = createDeferred()
-    const events: string[] = []
-    const first = firstQueue.run(async () => {
-      events.push('first-start')
-      await gate.promise
-      events.push('first-end')
+  it('should keep running updates after a failure', async () => {
+    const store = new PathStore()
+    const order: string[] = []
+
+    const first = runDevSearchUpdate(store, () => {
+      order.push('first')
+
+      return Promise.reject(new Error('failed update'))
     })
-    const second = secondQueue.run(() => {
-      events.push('second')
+    const second = runDevSearchUpdate(store, () => {
+      order.push('second')
+
+      return Promise.resolve()
     })
 
-    await second
-
-    expect(events).toStrictEqual(['first-start', 'second'])
-
-    gate.resolve()
-    await first
-
-    expect(events).toStrictEqual(['first-start', 'second', 'first-end'])
+    await expect(first).rejects.toThrow('failed update')
+    await expect(second).resolves.toBeUndefined()
+    expect(order).toStrictEqual(['first', 'second'])
   })
 })

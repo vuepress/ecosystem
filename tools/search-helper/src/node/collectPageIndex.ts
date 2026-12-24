@@ -1,6 +1,7 @@
 import type { App, Page } from 'vuepress/core'
 
 import type { IndexItem, LocaleIndex } from '../shared/index.js'
+import { isPageIndexable } from './isPageIndexable.js'
 import { generatePageIndex } from './pageIndex.js'
 import type { GeneratePageIndexOptions } from './pageIndex.js'
 import type { PathStore } from './pathStore.js'
@@ -83,7 +84,7 @@ export const collectPageIndex = (
   const indexesByLocale: LocaleIndex = {}
 
   app.pages.forEach((page) => {
-    if (filter(page) && page.frontmatter.search !== false) {
+    if (isPageIndexable(page, filter)) {
       const pageIndexes: IndexItem[] = generatePageIndex(page, store, {
         customFields,
         indexContent,

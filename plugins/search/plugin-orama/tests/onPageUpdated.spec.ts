@@ -26,16 +26,13 @@ vi.mock(import('../src/node/prepare.js'), async (importOriginal) => {
 const createDeferred = (): {
   promise: Promise<void>
   resolve: () => void
-  reject: (error: Error) => void
 } => {
   let settle!: () => void
-  let fail!: (error: Error) => void
-  const promise = new Promise<void>((resolve, reject) => {
+  const promise = new Promise<void>((resolve) => {
     settle = resolve
-    fail = reject
   })
 
-  return { promise, resolve: settle, reject: fail }
+  return { promise, resolve: settle }
 }
 
 const createPage = (path: string): Page =>
@@ -51,73 +48,48 @@ describe('onPageUpdated', () => {
     for (const cleanup of cleanupTasks.splice(0)) cleanup()
   })
 
-  it('should serialize concurrent updates and continue after a rejection', async () => {
+  it('should delegate updates and removals to the serialized index operations', async () => {
     const app = await createTestApp()
 
     cleanupTasks.push(() => app.cleanup())
 
-    const events: string[] = []
-    const started = createDeferred()
-    const gate = createDeferred()
-
-    updateSearchIndexMock.mockImplementationOnce(async () => {
-      events.push('update-1:start')
-      started.resolve()
-      await gate.promise
-      events.push('update-1:end')
-    })
-    removeSearchIndexMock.mockImplementationOnce(() => {
-      events.push('delete-2')
-
-      return Promise.resolve()
-    })
-    updateSearchIndexMock.mockImplementationOnce(() => {
-      events.push('update-3')
-
-      return Promise.resolve()
-    })
-
     const plugin = oramaPlugin({ hotReload: true })(app)
     const onPageUpdated = plugin.onPageUpdated!
+    const oldPage = createPage('/old.html')
+    const newPage = createPage('/new.html')
 
-    const first = onPageUpdated(
-      app,
-      'update',
-      createPage('/first.html'),
-      createPage('/first-old.html'),
-    )
-
-    await started.promise
-
-    const second = onPageUpdated(
-      app,
-      'delete',
-      null,
-      createPage('/second.html'),
-    )
-    const third = onPageUpdated(
-      app,
-      'update',
-      createPage('/third.html'),
-      createPage('/third-old.html'),
-    )
+    await onPageUpdated(app, 'update', newPage, oldPage)
 
     expect(updateSearchIndexMock).toHaveBeenCalledTimes(1)
+    expect(updateSearchIndexMock.mock.calls[0]?.[0]).toBe(app)
+    expect(updateSearchIndexMock.mock.calls[0]?.[3]).toBe(newPage)
+    expect(updateSearchIndexMock.mock.calls[0]?.[4]).toBe(oldPage)
     expect(removeSearchIndexMock).not.toHaveBeenCalled()
-    expect(events).toStrictEqual(['update-1:start'])
 
-    gate.reject(new Error('update failed'))
+    await onPageUpdated(app, 'delete', null, oldPage)
 
-    const results = await Promise.allSettled([first, second, third])
-
-    expect(results.map(({ status }) => status)).toStrictEqual([
-      'rejected',
-      'fulfilled',
-      'fulfilled',
-    ])
-    expect(events).toStrictEqual(['update-1:start', 'delete-2', 'update-3'])
-    expect(updateSearchIndexMock).toHaveBeenCalledTimes(2)
     expect(removeSearchIndexMock).toHaveBeenCalledTimes(1)
+    expect(removeSearchIndexMock.mock.calls[0]?.[0]).toBe(app)
+    expect(removeSearchIndexMock.mock.calls[0]?.[2]).toBe(oldPage)
+  })
+
+  it('should ignore page updates when hot reload is disabled', async () => {
+    const app = await createTestApp()
+
+    cleanupTasks.push(() => app.cleanup())
+
+    const plugin = oramaPlugin({ hotReload: false })(app)
+
+    await plugin.onPageUpdated!(
+      app,
+      'update',
+      createPage('/new.html'),
+      createPage('/old.html'),
+    )
+    await plugin.onPageUpdated!(app, 'delete', null, createPage('/old.html'))
+
+    expect(updateSearchIndexMock).not.toHaveBeenCalled()
+    expect(removeSearchIndexMock).not.toHaveBeenCalled()
   })
 
   it('should not let a failing instance block another instance', async () => {

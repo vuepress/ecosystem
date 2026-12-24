@@ -6,7 +6,6 @@ import {
 } from '@vuepress/helper'
 import {
   PathStore,
-  createUpdateQueue,
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
@@ -50,7 +49,6 @@ export const oramaPlugin =
     const store = new PathStore()
     let searchIndexStore: SearchIndexStore | null = null
     const indexesByPage = new Map<string, string[]>()
-    const updateQueue = createUpdateQueue()
 
     return {
       name: PLUGIN_NAME,
@@ -130,29 +128,27 @@ export const oramaPlugin =
       onPageUpdated: async (_, type, newPage, oldPage) => {
         if (!(options.hotReload ?? app.env.isDebug)) return
 
-        await updateQueue.run(async () => {
-          const context = {
-            searchIndexStore: searchIndexStore!,
-            store,
-            indexesByPage,
-          }
+        const context = {
+          searchIndexStore: searchIndexStore!,
+          store,
+          indexesByPage,
+        }
 
-          if (type === 'delete') {
-            await removeSearchIndex(
-              app,
-              context,
-              oldPage as Page<{ excerpt?: string }>,
-            )
-          } else {
-            await updateSearchIndex(
-              app,
-              options,
-              context,
-              newPage as Page<{ excerpt?: string }>,
-              oldPage,
-            )
-          }
-        })
+        if (type === 'delete') {
+          await removeSearchIndex(
+            app,
+            context,
+            oldPage as Page<{ excerpt?: string }>,
+          )
+        } else {
+          await updateSearchIndex(
+            app,
+            options,
+            context,
+            newPage as Page<{ excerpt?: string }>,
+            oldPage,
+          )
+        }
       },
 
       onGenerated: () => generateWorker(app, options, searchIndexStore!),

@@ -10,7 +10,6 @@ import {
 } from '@vuepress/helper'
 import {
   PathStore,
-  createUpdateQueue,
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
@@ -57,7 +56,6 @@ export const flexsearchPlugin =
     const store = new PathStore()
     let searchIndexStore: SearchIndexStore | null = null
     const indexesByPage = new Map<string, string[]>()
-    const updateQueue = createUpdateQueue()
 
     return {
       name: PLUGIN_NAME,
@@ -148,31 +146,29 @@ export const flexsearchPlugin =
       onPageUpdated: async (_, type, newPage, oldPage) => {
         if (!(options.hotReload ?? app.env.isDebug)) return
 
-        await updateQueue.run(async () => {
-          const context = {
-            searchIndexStore: searchIndexStore!,
-            store,
-            indexesByPage,
-          }
+        const context = {
+          searchIndexStore: searchIndexStore!,
+          store,
+          indexesByPage,
+        }
 
-          if (type === 'delete') {
-            await removeSearchIndex(
-              app,
-              context,
-              oldPage as Page<{ excerpt?: string }>,
-            )
-          } else {
-            await updateSearchIndex(
-              app,
-              options,
-              context,
-              newPage as Page<{ excerpt?: string }>,
-              // The old page is needed to drop the documents of a page whose
-              // path changed, since they were indexed under the old path
-              (oldPage as Page<{ excerpt?: string }> | undefined) ?? undefined,
-            )
-          }
-        })
+        if (type === 'delete') {
+          await removeSearchIndex(
+            app,
+            context,
+            oldPage as Page<{ excerpt?: string }>,
+          )
+        } else {
+          await updateSearchIndex(
+            app,
+            options,
+            context,
+            newPage as Page<{ excerpt?: string }>,
+            // The old page is needed to drop the documents of a page whose
+            // path changed, since they were indexed under the old path
+            (oldPage as Page<{ excerpt?: string }> | undefined) ?? undefined,
+          )
+        }
       },
 
       onGenerated: () => generateWorker(app, options, searchIndexStore!),
