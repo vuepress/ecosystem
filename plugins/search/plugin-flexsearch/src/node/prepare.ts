@@ -4,6 +4,7 @@ import {
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
+  runDevSearchUpdate,
   writeDevSearchFiles,
 } from '@vuepress/search-helper'
 import type { PathStore } from '@vuepress/search-helper'
@@ -212,7 +213,7 @@ const removeEmptyLocales = (
  * @param oldPage - The page before the update, provided when it existed
  *   更新前的页面，存在时提供
  */
-export const updateSearchIndex = async (
+const updateSearchIndexInternal = async (
   app: App,
   options: FlexSearchPluginOptions,
   { searchIndexStore, store, indexesByPage }: DevContext,
@@ -324,7 +325,7 @@ export const updateSearchIndex = async (
  * @param context - Dev context 开发环境上下文
  * @param page - The page to remove 需要移除的页面
  */
-export const removeSearchIndex = async (
+const removeSearchIndexInternal = async (
   app: App,
   { searchIndexStore, store, indexesByPage }: DevContext,
   page: IndexablePage,
@@ -343,3 +344,57 @@ export const removeSearchIndex = async (
     locale,
   ])
 }
+
+/**
+ * Update the search index of a single page in dev mode.
+ *
+ * The update is serialized with other dev updates sharing the same path store,
+ * so that index mutations and temp file writes do not interleave.
+ *
+ * 在开发模式下更新单个页面的搜索索引。
+ *
+ * 更新操作会与共享同一路径存储的其他开发更新串行执行，因此索引修改与临时文件写入不会交错。
+ *
+ * @param app - VuePress app VuePress 应用实例
+ * @param options - Plugin options 插件选项
+ * @param context - Dev context 开发环境上下文
+ * @param newPage - The page to update 需要更新的页面
+ * @param oldPage - The page before the update, provided when it existed
+ *   更新前的页面，存在时提供
+ * @returns A promise that resolves when the update completes / 更新完成时兑现的 Promise
+ */
+export const updateSearchIndex = (
+  app: App,
+  options: FlexSearchPluginOptions,
+  context: DevContext,
+  newPage: IndexablePage,
+  oldPage?: IndexablePage,
+): Promise<void> =>
+  runDevSearchUpdate(context.store, () =>
+    updateSearchIndexInternal(app, options, context, newPage, oldPage),
+  )
+
+/**
+ * Remove the search index of a single page in dev mode.
+ *
+ * The removal is serialized with other dev updates sharing the same path store,
+ * so that index mutations and temp file writes do not interleave.
+ *
+ * 在开发模式下移除单个页面的搜索索引。
+ *
+ * 移除操作会与共享同一路径存储的其他开发更新串行执行，因此索引修改与临时文件写入不会交错。
+ *
+ * @param app - VuePress app VuePress 应用实例
+ * @param context - Dev context 开发环境上下文
+ * @param page - The page to remove 需要移除的页面
+ * @returns A promise that resolves when the removal completes / 移除完成时兑现的
+ *   Promise
+ */
+export const removeSearchIndex = (
+  app: App,
+  context: DevContext,
+  page: IndexablePage,
+): Promise<void> =>
+  runDevSearchUpdate(context.store, () =>
+    removeSearchIndexInternal(app, context, page),
+  )

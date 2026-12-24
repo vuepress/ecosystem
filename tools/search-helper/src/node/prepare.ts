@@ -45,8 +45,8 @@ export const prepareStore = async (
   tempDir: string,
   store: PathStore,
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/store.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/store.js`),
     `\
 export const store = ${store.toJSON()}
 `,
@@ -69,8 +69,8 @@ export const writeLocaleIndex = async <TIndex>(
   locale: string,
   index: TIndex,
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/${getLocaleChunkName(locale)}.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/${getLocaleChunkName(locale)}.js`),
     `export default ${JSON.stringify(encode(index))}`,
   )
 }
@@ -89,8 +89,8 @@ export const writeLocaleRegistry = async (
   tempDir: string,
   locales: string[],
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/index.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/index.js`),
     `export default {${locales
       .map(
         (locale) =>
@@ -156,11 +156,6 @@ export const writeDevSearchFiles = async <TIndex>(
   )
 
   if (removedLocales.length > 0) {
-    // `app.writeTemp` caches written content by file path, so the cache has to
-    // be cleared to write the chunk again when the locale is recreated later,
-    // even if its new index has the same content as the removed chunk
-    app.writeTemp.cleanup()
-
     await Promise.all(
       removedLocales.map((locale) =>
         fs.remove(

@@ -5,6 +5,7 @@ import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { fs, path } from 'vuepress/utils'
 
+import { createDeferredFs } from '../../../../tools/search-helper/tests/__fixtures__/deferredFs.js'
 import { getSearchIndexStore } from '../src/node/generateIndex.js'
 import {
   prepareSearchIndex,
@@ -680,5 +681,142 @@ describe('dev hot reload', () => {
         .readFileSync(app.dir.temp('slimsearch/store.js'), 'utf-8')
         .includes(page.path),
     }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
+
+  it('should not resurrect an emptied locale chunk after concurrent updates', async () => {
+    const context = await createContext()
+    const firstPage = makePage(
+      '/nl/first.html',
+      'First Dutch page',
+      '/nl/',
+      {},
+      'First Dutch content',
+    )
+    const secondPage = makePage(
+      '/nl/second.html',
+      'Second Dutch page',
+      '/nl/',
+      {},
+      'Second Dutch content',
+    )
+
+    await updateSearchIndex(app, options, context, firstPage)
+    await updateSearchIndex(app, options, context, secondPage)
+
+    const hiddenFirstPage = makePage(
+      '/nl/first.html',
+      'First Dutch page',
+      '/nl/',
+      { search: false },
+      'First Dutch content',
+    )
+    const hiddenSecondPage = makePage(
+      '/nl/second.html',
+      'Second Dutch page',
+      '/nl/',
+      { search: false },
+      'Second Dutch content',
+    )
+    const gate = createDeferredFs()
+
+    try {
+      // The first update starts writing the locale chunk while the second one
+      // removes the last indexed page of the locale
+      const firstUpdate = updateSearchIndex(
+        app,
+        options,
+        context,
+        hiddenFirstPage,
+        firstPage,
+      )
+      await gate.waitForPending()
+      const secondUpdate = updateSearchIndex(
+        app,
+        options,
+        context,
+        hiddenSecondPage,
+        secondPage,
+      )
+
+      await gate.drain('remove-first')
+      await Promise.all([firstUpdate, secondUpdate])
+    } finally {
+      gate.restore()
+    }
+
+    expect(context.searchIndexStore['/nl/']).toBeUndefined()
+    expect(context.indexesByPage.has(firstPage.path)).toBe(false)
+    expect(context.indexesByPage.has(secondPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain('/nl/')
+    expect({
+      chunk: fs.existsSync(app.dir.temp('slimsearch/nl.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('slimsearch/index.js'), 'utf-8')
+        .includes('"/nl/"'),
+      stored: fs
+        .readFileSync(app.dir.temp('slimsearch/store.js'), 'utf-8')
+        .includes('/nl/'),
+    }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
+
+  it('should not remove a locale chunk recreated by a concurrent update', async () => {
+    const context = await createContext()
+    const oldPage = makePage(
+      '/pl/old.html',
+      'Old Polish page',
+      '/pl/',
+      {},
+      'Old Polish content',
+    )
+
+    await updateSearchIndex(app, options, context, oldPage)
+
+    const newPage = makePage(
+      '/pl/new.html',
+      'New Polish page',
+      '/pl/',
+      {},
+      'New Polish content',
+    )
+    const gate = createDeferredFs()
+
+    try {
+      // The page removal removes the locale chunk while the concurrent update
+      // creates and indexes a new page in the same locale
+      const removal = removeSearchIndex(app, context, oldPage)
+      await gate.waitForPending()
+      const recreation = updateSearchIndex(app, options, context, newPage)
+
+      await gate.drain('write-first')
+      await Promise.all([removal, recreation])
+    } finally {
+      gate.restore()
+    }
+
+    expect(context.searchIndexStore['/pl/']).toBeDefined()
+    expect(context.indexesByPage.has(oldPage.path)).toBe(false)
+    expect(context.indexesByPage.has(newPage.path)).toBe(true)
+    expect(
+      countResults(context.searchIndexStore['/pl/'], 'New'),
+    ).toBeGreaterThan(0)
+    expect(context.store.toJSON()).not.toContain(oldPage.path)
+    expect(context.store.toJSON()).toContain(newPage.path)
+    expect({
+      chunk: fs.existsSync(app.dir.temp('slimsearch/pl.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('slimsearch/index.js'), 'utf-8')
+        .includes('"/pl/"'),
+      oldStored: fs
+        .readFileSync(app.dir.temp('slimsearch/store.js'), 'utf-8')
+        .includes(oldPage.path),
+      newStored: fs
+        .readFileSync(app.dir.temp('slimsearch/store.js'), 'utf-8')
+        .includes(newPage.path),
+    }).toStrictEqual({
+      chunk: true,
+      registered: true,
+      oldStored: false,
+      newStored: true,
+    })
   })
 })

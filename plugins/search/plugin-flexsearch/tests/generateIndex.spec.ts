@@ -5,6 +5,7 @@ import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { fs, path } from 'vuepress/utils'
 
+import { createDeferredFs } from '../../../../tools/search-helper/tests/__fixtures__/deferredFs.js'
 import { getSearchIndexStore } from '../src/node/generateIndex.js'
 import {
   prepareSearchIndex,
@@ -817,5 +818,143 @@ describe('dev hot reload', () => {
         .readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8')
         .includes(page.path),
     }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
+
+  it('should not resurrect an emptied locale chunk after concurrent updates', async () => {
+    const context = createContext()
+    const firstPage = makePage(
+      '/nl/first.html',
+      'First Dutch page',
+      'First Dutch content',
+      '/nl/',
+    )
+    const secondPage = makePage(
+      '/nl/second.html',
+      'Second Dutch page',
+      'Second Dutch content',
+      '/nl/',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, firstPage)
+    await updateSearchIndex(app, { indexContent: true }, context, secondPage)
+
+    const hiddenFirstPage = makePage(
+      '/nl/first.html',
+      'First Dutch page',
+      'First Dutch content',
+      '/nl/',
+      { search: false },
+    )
+    const hiddenSecondPage = makePage(
+      '/nl/second.html',
+      'Second Dutch page',
+      'Second Dutch content',
+      '/nl/',
+      { search: false },
+    )
+    const gate = createDeferredFs()
+
+    try {
+      // The first update starts writing the locale chunk while the second one
+      // removes the last indexed page of the locale
+      const firstUpdate = updateSearchIndex(
+        app,
+        { indexContent: true },
+        context,
+        hiddenFirstPage,
+        firstPage,
+      )
+      await gate.waitForPending()
+      const secondUpdate = updateSearchIndex(
+        app,
+        { indexContent: true },
+        context,
+        hiddenSecondPage,
+        secondPage,
+      )
+
+      await gate.drain('remove-first')
+      await Promise.all([firstUpdate, secondUpdate])
+    } finally {
+      gate.restore()
+    }
+
+    expect(context.searchIndexStore['/nl/']).toBeUndefined()
+    expect(context.indexesByPage.has(firstPage.path)).toBe(false)
+    expect(context.indexesByPage.has(secondPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain('/nl/')
+    expect({
+      chunk: fs.existsSync(app.dir.temp('flexsearch/nl.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('flexsearch/index.js'), 'utf-8')
+        .includes('"/nl/"'),
+      stored: fs
+        .readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8')
+        .includes('/nl/'),
+    }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
+
+  it('should not remove a locale chunk recreated by a concurrent update', async () => {
+    const context = createContext()
+    const oldPage = makePage(
+      '/pl/old.html',
+      'Old Polish page',
+      'Old Polish content',
+      '/pl/',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    const newPage = makePage(
+      '/pl/new.html',
+      'New Polish page',
+      'New Polish content',
+      '/pl/',
+    )
+    const gate = createDeferredFs()
+
+    try {
+      // The page removal removes the locale chunk while the concurrent update
+      // creates and indexes a new page in the same locale
+      const removal = removeSearchIndex(app, context, oldPage)
+      await gate.waitForPending()
+      const recreation = updateSearchIndex(
+        app,
+        { indexContent: true },
+        context,
+        newPage,
+      )
+
+      await gate.drain('write-first')
+      await Promise.all([removal, recreation])
+    } finally {
+      gate.restore()
+    }
+
+    expect(context.searchIndexStore['/pl/']).toBeDefined()
+    expect(context.indexesByPage.has(oldPage.path)).toBe(false)
+    expect(context.indexesByPage.has(newPage.path)).toBe(true)
+    expect(
+      countResults(context.searchIndexStore['/pl/'], 'New'),
+    ).toBeGreaterThan(0)
+    expect(context.store.toJSON()).not.toContain(oldPage.path)
+    expect(context.store.toJSON()).toContain(newPage.path)
+    expect({
+      chunk: fs.existsSync(app.dir.temp('flexsearch/pl.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('flexsearch/index.js'), 'utf-8')
+        .includes('"/pl/"'),
+      oldStored: fs
+        .readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8')
+        .includes(oldPage.path),
+      newStored: fs
+        .readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8')
+        .includes(newPage.path),
+    }).toStrictEqual({
+      chunk: true,
+      registered: true,
+      oldStored: false,
+      newStored: true,
+    })
   })
 })

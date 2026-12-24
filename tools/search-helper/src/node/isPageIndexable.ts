@@ -20,8 +20,13 @@ import type { Page } from 'vuepress/core'
  * @param filter - Filter pages to be indexed / 过滤需要索引的页面
  * @returns Whether the page should be indexed / 是否索引该页面
  */
-export const isPageIndexable = (
-  page: { frontmatter: Record<string, unknown> },
+export const isPageIndexable = <
+  ExtraPageData extends Record<string, unknown>,
+  ExtraPageFrontmatter extends Record<string, unknown> = Record<
+    string,
+    unknown
+  >,
+>(
+  page: Page<ExtraPageData, ExtraPageFrontmatter>,
   filter?: (page: Page) => boolean,
-): boolean =>
-  (filter?.(page as Page) ?? true) && page.frontmatter.search !== false
+): boolean => (filter?.(page) ?? true) && page.frontmatter.search !== false

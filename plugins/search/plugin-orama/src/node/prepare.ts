@@ -5,6 +5,7 @@ import {
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
+  runDevSearchUpdate,
   writeDevSearchFiles,
 } from '@vuepress/search-helper'
 import type { PathStore } from '@vuepress/search-helper'
@@ -82,7 +83,7 @@ export interface DevContext {
  * @param context - Dev context 开发环境上下文
  * @param page - The page to remove 需要移除的页面
  */
-export const removeSearchIndex = async (
+const removeSearchIndexInternal = async (
   app: App,
   { searchIndexStore, store, indexesByPage }: DevContext,
   page: Page<{ excerpt?: string }>,
@@ -135,7 +136,7 @@ export const removeSearchIndex = async (
  * @param oldPage - Previous revision of the page, `null` when the page is
  *   created 页面的上一版本，页面被创建时为 `null`
  */
-export const updateSearchIndex = async (
+const updateSearchIndexInternal = async (
   app: App,
   options: OramaPluginOptions,
   context: DevContext,
@@ -148,12 +149,12 @@ export const updateSearchIndex = async (
     oldPage &&
     (oldPage.path !== page.path || oldPage.pathLocale !== page.pathLocale)
   )
-    await removeSearchIndex(app, context, oldPage)
+    await removeSearchIndexInternal(app, context, oldPage)
 
   // A page that is filtered out or disables search must not be indexed, and the
   // documents left from when it was indexable have to be removed
   if (!isPageIndexable(page, options.filter)) {
-    await removeSearchIndex(app, context, page)
+    await removeSearchIndexInternal(app, context, page)
     return
   }
 
@@ -180,3 +181,57 @@ export const updateSearchIndex = async (
     pathLocale,
   ])
 }
+
+/**
+ * Remove the search index of a single page in dev mode.
+ *
+ * The removal is serialized with other dev updates sharing the same path store,
+ * so that index mutations and temp file writes do not interleave.
+ *
+ * 在开发模式下移除单个页面的搜索索引。
+ *
+ * 移除操作会与共享同一路径存储的其他开发更新串行执行，因此索引修改与临时文件写入不会交错。
+ *
+ * @param app - VuePress app VuePress 应用实例
+ * @param context - Dev context 开发环境上下文
+ * @param page - The page to remove 需要移除的页面
+ * @returns A promise that resolves when the removal completes / 移除完成时兑现的
+ *   Promise
+ */
+export const removeSearchIndex = (
+  app: App,
+  context: DevContext,
+  page: Page<{ excerpt?: string }>,
+): Promise<void> =>
+  runDevSearchUpdate(context.store, () =>
+    removeSearchIndexInternal(app, context, page),
+  )
+
+/**
+ * Update the search index of a single page in dev mode.
+ *
+ * The update is serialized with other dev updates sharing the same path store,
+ * so that index mutations and temp file writes do not interleave.
+ *
+ * 在开发模式下更新单个页面的搜索索引。
+ *
+ * 更新操作会与共享同一路径存储的其他开发更新串行执行，因此索引修改与临时文件写入不会交错。
+ *
+ * @param app - VuePress app VuePress 应用实例
+ * @param options - Plugin options 插件选项
+ * @param context - Dev context 开发环境上下文
+ * @param page - The page to update 需要更新的页面
+ * @param oldPage - Previous revision of the page, `null` when the page is
+ *   created 页面的上一版本，页面被创建时为 `null`
+ * @returns A promise that resolves when the update completes / 更新完成时兑现的 Promise
+ */
+export const updateSearchIndex = (
+  app: App,
+  options: OramaPluginOptions,
+  context: DevContext,
+  page: Page<{ excerpt?: string }>,
+  oldPage?: Page<{ excerpt?: string }> | null,
+): Promise<void> =>
+  runDevSearchUpdate(context.store, () =>
+    updateSearchIndexInternal(app, options, context, page, oldPage),
+  )
