@@ -4,8 +4,7 @@ import {
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
-  writeLocaleIndex,
-  writeLocaleRegistry,
+  writeDevSearchFiles,
 } from '@vuepress/search-helper'
 import type { PathStore } from '@vuepress/search-helper'
 import type { App, Page } from 'vuepress/core'
@@ -64,41 +63,6 @@ export const prepareWorkerOptions = async (
   options: FlexSearchPluginOptions,
 ): Promise<void> => {
   await prepareSortStrategy(app, TEMP_DIR, options.sortStrategy ?? 'max')
-}
-
-/**
- * Rewrite the temp files of the locales whose index changed.
- *
- * The path store is rewritten as well, because a page that is added during a
- * hot reload gets a new index id, which the client could not resolve otherwise.
- * A locale without an index is skipped, but the registry and the path store are
- * still rewritten, so that a removed page does not leave its id behind.
- *
- * 索引发生变化的语言环境的临时文件会被重写。
- *
- * 路径存储也会被重写，因为热重载期间新增的页面会获得新的索引 id，否则客户端无法解析它。
- * 没有索引的语言环境会被跳过，但注册表与路径存储仍会被重写，因此被移除的页面不会留下它的 id。
- *
- * @param app - VuePress app VuePress 应用实例
- * @param searchIndexStore - Index store 索引存储
- * @param store - Path store 路径存储
- * @param localePaths - Paths of the locales to rewrite 需要重写的语言环境的路径
- */
-const writeDevFiles = async (
-  app: App,
-  searchIndexStore: SearchIndexStore,
-  store: PathStore,
-  localePaths: Iterable<string>,
-): Promise<void> => {
-  await Promise.all([
-    ...[...new Set(localePaths)].map((localePath) => {
-      const index = searchIndexStore[localePath]
-
-      return index && writeLocaleIndex(app, prepareOptions, localePath, index)
-    }),
-    writeLocaleRegistry(app, TEMP_DIR, Object.keys(searchIndexStore)),
-    prepareStore(app, store),
-  ])
 }
 
 /** Context of the dev server. 开发服务器的上下文。 */
@@ -189,6 +153,40 @@ const removePathIndex = (
 }
 
 /**
+ * Evict the changed locales that no longer contain any indexed document.
+ *
+ * The removal helpers delete the page entries before the new revision is
+ * indexed, so this has to run only after all removals and additions are done:
+ * otherwise a locale whose only page moved to another path in the same locale
+ * would be evicted before the new documents are added.
+ *
+ * 移除那些不再包含任何已索引文档的已变化语言环境。
+ *
+ * 移除辅助函数会在新版本被索引前删除页面条目，因此必须在所有移除与新增都完成后再执行：否则，唯一页面移动到同一语言环境内的另一路径时，该语言环境会在新文档添加前就被移除。
+ *
+ * @param searchIndexStore - Index store 索引存储
+ * @param indexesByPage - Map of the index ids of each page 每个页面的索引 id 的映射
+ * @param localePaths - Paths of the changed locales 发生变化的语言环境的路径
+ */
+const removeEmptyLocales = (
+  searchIndexStore: SearchIndexStore,
+  indexesByPage: Map<string, string[]>,
+  localePaths: Iterable<string>,
+): void => {
+  for (const localePath of new Set(localePaths)) {
+    const index = searchIndexStore[localePath]
+
+    if (!index) continue
+
+    const hasDocuments = [...indexesByPage.values()].some((ids) =>
+      ids.some((id) => index.contain(id)),
+    )
+
+    if (!hasDocuments) Reflect.deleteProperty(searchIndexStore, localePath)
+  }
+}
+
+/**
  * Update the search index of a single page in dev mode.
  *
  * The index ids of a page are tracked in `indexesByPage`, so that its stale
@@ -248,7 +246,15 @@ export const updateSearchIndex = async (
       ),
     )
 
-    await writeDevFiles(app, searchIndexStore, store, changedLocales)
+    removeEmptyLocales(searchIndexStore, indexesByPage, changedLocales)
+
+    await writeDevSearchFiles(
+      app,
+      prepareOptions,
+      searchIndexStore,
+      store,
+      changedLocales,
+    )
     return
   }
 
@@ -298,7 +304,15 @@ export const updateSearchIndex = async (
   // not keep a reference to the objects of the page index
   for (const item of pageIndexes) localeSearchIndex.add({ ...item })
 
-  await writeDevFiles(app, searchIndexStore, store, changedLocales)
+  removeEmptyLocales(searchIndexStore, indexesByPage, changedLocales)
+
+  await writeDevSearchFiles(
+    app,
+    prepareOptions,
+    searchIndexStore,
+    store,
+    changedLocales,
+  )
 }
 
 /**
@@ -323,5 +337,9 @@ export const removeSearchIndex = async (
     page.pathLocale,
   )
 
-  await writeDevFiles(app, searchIndexStore, store, [locale])
+  removeEmptyLocales(searchIndexStore, indexesByPage, [locale])
+
+  await writeDevSearchFiles(app, prepareOptions, searchIndexStore, store, [
+    locale,
+  ])
 }

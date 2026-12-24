@@ -6,8 +6,7 @@ import {
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
-  writeLocaleIndex,
-  writeLocaleRegistry,
+  writeDevSearchFiles,
 } from '@vuepress/search-helper'
 import type {
   PathStore,
@@ -98,37 +97,6 @@ export const prepareWorkerOptions = async (
   )
 }
 
-/**
- * Rewrite the temp files of a locale after its index changed.
- *
- * The path store is rewritten as well, because a page that is added during a
- * hot reload gets a new index id, which the client could not resolve
- * otherwise.
- *
- * 语言环境索引变化后重写其临时文件。
- *
- * 路径存储也会被重写，因为热重载期间新增的页面会获得新的索引 id，否则客户端无法解析它。
- *
- * @param app - VuePress app VuePress 应用实例
- * @param searchIndexStore - Index store 索引存储
- * @param store - Path store 路径存储
- * @param localePath - Path of the locale 语言环境的路径
- * @param index - Index of the locale 该语言环境的索引
- */
-const writeDevFiles = async (
-  app: App,
-  searchIndexStore: SearchIndexStore,
-  store: PathStore,
-  localePath: string,
-  index: SearchIndex,
-): Promise<void> => {
-  await Promise.all([
-    writeLocaleIndex(app, prepareOptions, localePath, index),
-    writeLocaleRegistry(app, TEMP_DIR, Object.keys(searchIndexStore)),
-    prepareStore(app, store),
-  ])
-}
-
 /** Context of the dev server. 开发服务器的上下文。 */
 export interface DevContext {
   /** Index store 索引存储 */
@@ -169,13 +137,14 @@ export const removeSearchIndex = async (
 
   await vacuum(localeSearchIndex)
 
-  await writeDevFiles(
-    app,
-    searchIndexStore,
-    store,
+  // An emptied locale has no index at all, so its chunk has to be removed and
+  // it must no longer appear in the registry
+  if (localeSearchIndex.documentCount === 0)
+    Reflect.deleteProperty(searchIndexStore, pathLocale)
+
+  await writeDevSearchFiles(app, prepareOptions, searchIndexStore, store, [
     pathLocale,
-    localeSearchIndex,
-  )
+  ])
 }
 
 /**
@@ -246,11 +215,7 @@ export const updateSearchIndex = async (
 
   await vacuum(localeSearchIndex)
 
-  await writeDevFiles(
-    app,
-    searchIndexStore,
-    store,
+  await writeDevSearchFiles(app, prepareOptions, searchIndexStore, store, [
     pathLocale,
-    localeSearchIndex,
-  )
+  ])
 }

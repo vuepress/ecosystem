@@ -544,4 +544,275 @@ describe('dev hot reload', () => {
     expect(context.indexesByPage.has(newPage.path)).toBe(true)
     expect(context.store.toJSON()).toContain(newPage.path)
   })
+
+  it('should remove the locale chunk when its last page disables search', async () => {
+    const context = await createContext()
+    const oldPage = makePage(
+      '/ja/only.html',
+      'Japan-only page',
+      '/ja/',
+      {},
+      'Lonely content',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    expect(context.searchIndexStore['/ja/']).toBeDefined()
+    expect(fs.existsSync(app.dir.temp('orama/ja.js'))).toBe(true)
+    expect(fs.readFileSync(app.dir.temp('orama/index.js'), 'utf-8')).toContain(
+      '"/ja/"',
+    )
+
+    const hiddenPage = makePage(
+      '/ja/only.html',
+      'Japan-only page',
+      '/ja/',
+      { search: false },
+      'Lonely content',
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      hiddenPage,
+      oldPage,
+    )
+
+    expect(context.searchIndexStore['/ja/']).toBeUndefined()
+    expect(context.searchIndexStore['/']).toBeDefined()
+    expect(context.indexesByPage.has(hiddenPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(hiddenPage.path)
+    expect({
+      chunk: fs.existsSync(app.dir.temp('orama/ja.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('orama/index.js'), 'utf-8')
+        .includes('"/ja/"'),
+      stored: fs
+        .readFileSync(app.dir.temp('orama/store.js'), 'utf-8')
+        .includes(hiddenPage.path),
+    }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
+
+  it('should evict an emptied locale when a page moves to an excluded locale', async () => {
+    const context = await createContext()
+    const oldPage = makePage(
+      '/ko/only.html',
+      'Korean-only page',
+      '/ko/',
+      {},
+      'Moving content',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    expect(context.searchIndexStore['/ko/']).toBeDefined()
+    expect(fs.existsSync(app.dir.temp('orama/ko.js'))).toBe(true)
+
+    const newPage = makePage(
+      '/fr/moved.html',
+      'Korean-only page',
+      '/fr/',
+      { search: false },
+      'Moving content',
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      newPage,
+      oldPage,
+    )
+
+    expect(context.searchIndexStore['/ko/']).toBeUndefined()
+    expect(context.searchIndexStore['/fr/']).toBeUndefined()
+    expect(context.indexesByPage.has(oldPage.path)).toBe(false)
+    expect(context.indexesByPage.has(newPage.path)).toBe(false)
+
+    const registry = fs.readFileSync(app.dir.temp('orama/index.js'), 'utf-8')
+    const storeJson = context.store.toJSON()
+    const storeFile = fs.readFileSync(app.dir.temp('orama/store.js'), 'utf-8')
+
+    expect({
+      oldStored: storeJson.includes('/ko/only.html'),
+      newStored: storeJson.includes('/fr/moved.html'),
+      oldChunk: fs.existsSync(app.dir.temp('orama/ko.js')),
+      newChunk: fs.existsSync(app.dir.temp('orama/fr.js')),
+      oldRegistered: registry.includes('"/ko/"'),
+      newRegistered: registry.includes('"/fr/"'),
+      oldStoredFile: storeFile.includes('/ko/only.html'),
+    }).toStrictEqual({
+      oldStored: false,
+      newStored: false,
+      oldChunk: false,
+      newChunk: false,
+      oldRegistered: false,
+      newRegistered: false,
+      oldStoredFile: false,
+    })
+  })
+
+  it('should keep a locale chunk while another page in it stays indexed', async () => {
+    const context = await createContext()
+    const firstPage = makePage(
+      '/de/first.html',
+      'First German page',
+      '/de/',
+      {},
+      'First German content',
+    )
+    const secondPage = makePage(
+      '/de/second.html',
+      'Second German page',
+      '/de/',
+      {},
+      'Second German content',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, firstPage)
+    await updateSearchIndex(app, { indexContent: true }, context, secondPage)
+
+    const disabledPage = makePage(
+      '/de/first.html',
+      'First German page',
+      '/de/',
+      { search: false },
+      'First German content',
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      disabledPage,
+      firstPage,
+    )
+
+    const index = context.searchIndexStore['/de/']
+
+    expect(index).toBeDefined()
+    expect(countResults(index, 'Second')).toBeGreaterThan(0)
+    expect(countResults(index, 'First')).toBe(0)
+    expect(context.indexesByPage.has(disabledPage.path)).toBe(false)
+    expect(context.indexesByPage.has(secondPage.path)).toBe(true)
+
+    const storeJson = context.store.toJSON()
+
+    expect({
+      disabledStored: storeJson.includes(disabledPage.path),
+      secondStored: storeJson.includes(secondPage.path),
+      chunk: fs.existsSync(app.dir.temp('orama/de.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('orama/index.js'), 'utf-8')
+        .includes('"/de/"'),
+      disabledStoredFile: fs
+        .readFileSync(app.dir.temp('orama/store.js'), 'utf-8')
+        .includes(disabledPage.path),
+    }).toStrictEqual({
+      disabledStored: false,
+      secondStored: true,
+      chunk: true,
+      registered: true,
+      disabledStoredFile: false,
+    })
+  })
+
+  it('should recreate a locale after its excluded page is indexable again', async () => {
+    const context = await createContext()
+    const page = makePage(
+      '/it/again.html',
+      'Italian-only page',
+      '/it/',
+      {},
+      'Recurring content',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, page)
+
+    expect(context.searchIndexStore['/it/']).toBeDefined()
+    expect(fs.existsSync(app.dir.temp('orama/it.js'))).toBe(true)
+
+    const hiddenPage = makePage(
+      '/it/again.html',
+      'Italian-only page',
+      '/it/',
+      { search: false },
+      'Recurring content',
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      hiddenPage,
+      page,
+    )
+
+    expect(context.searchIndexStore['/it/']).toBeUndefined()
+    expect(fs.existsSync(app.dir.temp('orama/it.js'))).toBe(false)
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      page,
+      hiddenPage,
+    )
+
+    expect(context.searchIndexStore['/it/']).toBeDefined()
+    expect(
+      countResults(context.searchIndexStore['/it/'], 'Recurring'),
+    ).toBeGreaterThan(0)
+    // The recreated index has the same content as the first one, so the chunk
+    // has to be written again instead of being skipped by the temp file cache
+    expect({
+      indexed: context.indexesByPage.has(page.path),
+      stored: context.store.toJSON().includes(page.path),
+      chunk: fs.existsSync(app.dir.temp('orama/it.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('orama/index.js'), 'utf-8')
+        .includes('"/it/"'),
+      storedFile: fs
+        .readFileSync(app.dir.temp('orama/store.js'), 'utf-8')
+        .includes(page.path),
+    }).toStrictEqual({
+      indexed: true,
+      stored: true,
+      chunk: true,
+      registered: true,
+      storedFile: true,
+    })
+  })
+
+  it('should remove the locale chunk when its last page is deleted', async () => {
+    const context = await createContext()
+    const page = makePage(
+      '/da/only.html',
+      'Danish-only page',
+      '/da/',
+      {},
+      'Deleted content',
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, page)
+
+    expect(context.searchIndexStore['/da/']).toBeDefined()
+    expect(fs.existsSync(app.dir.temp('orama/da.js'))).toBe(true)
+
+    await removeSearchIndex(app, context, page)
+
+    expect(context.searchIndexStore['/da/']).toBeUndefined()
+    expect(context.indexesByPage.has(page.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(page.path)
+    expect({
+      chunk: fs.existsSync(app.dir.temp('orama/da.js')),
+      registered: fs
+        .readFileSync(app.dir.temp('orama/index.js'), 'utf-8')
+        .includes('"/da/"'),
+      stored: fs
+        .readFileSync(app.dir.temp('orama/store.js'), 'utf-8')
+        .includes(page.path),
+    }).toStrictEqual({ chunk: false, registered: false, stored: false })
+  })
 })

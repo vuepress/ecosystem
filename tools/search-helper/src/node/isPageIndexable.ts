@@ -16,7 +16,7 @@ import type { Page } from 'vuepress/core'
  *   isPageIndexable(page, (page) => page.path.startsWith('/guide/'))
  *   isPageIndexable(page)
  *
- * @param page - VuePress page or page-like object / VuePress 页面或类页面对象
+ * @param page - VuePress page / VuePress 页面
  * @param filter - Filter pages to be indexed / 过滤需要索引的页面
  * @returns Whether the page should be indexed / 是否索引该页面
  */
