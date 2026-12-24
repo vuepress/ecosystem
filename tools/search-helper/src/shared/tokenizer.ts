@@ -52,7 +52,7 @@ const GRAPHEME_REGEXP = /\P{M}\p{M}*/gu
  *
  * 匹配一个字符折叠后得到的 ASCII 字母。
  */
-const FOLDED_LETTER_REGEXP = /^[a-z]$/u
+const FOLDED_LETTER_REGEXP = /^[A-Za-z]$/u
 
 /**
  * Tokenizer that splits a text into its word tokens.
@@ -150,6 +150,9 @@ export const segmentWords = (
  * and `す`. A token that is tokenized again after being folded would no longer
  * be a single token, which changes what a search for it means.
  *
+ * Each grapheme is normalized to NFC before folding, so decomposed sequences
+ * fold like their precomposed forms. The case of the token is preserved.
+ *
  * Use `foldDiacritics` instead when the whole text is folded at once and the
  * segmentation comes first, e.g. to also match `Hướng` with `huong`.
  *
@@ -157,6 +160,8 @@ export const segmentWords = (
  *
  * 折叠是逐字形进行的，且只对折叠后为 ASCII 字母的字符生效。折叠其他字符会改变其单词的分词方式：`です` 会折叠为 `てす`，而
  * `Intl.Segmenter` 会把它拆成 `て` 与 `す`。一个被折叠后再分词的词条将不再是一个词条，从而改变搜索它的语义。
+ *
+ * 每个字形在折叠前都会规范化为 NFC，因此分解序列会与其预组合形式一样折叠。词条的大小写会被保留。
  *
  * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`，例如为了同时让 `Hướng` 与 `huong` 匹配。
  *
@@ -171,13 +176,15 @@ export const segmentWords = (
  */
 export const foldToken = (token: string): string =>
   token.replaceAll(GRAPHEME_REGEXP, (grapheme) => {
-    if (grapheme.codePointAt(0)! < 0x80) return grapheme
+    if (grapheme.length === 1 && grapheme.codePointAt(0)! < 0x80)
+      return grapheme
 
-    const folded = foldDiacritics(grapheme)
+    const normalized = grapheme.normalize('NFC')
+    const folded = foldDiacritics(normalized)
 
-    return folded !== grapheme && FOLDED_LETTER_REGEXP.test(folded)
+    return folded !== normalized && FOLDED_LETTER_REGEXP.test(folded)
       ? folded
-      : grapheme
+      : normalized
   })
 
 /**
@@ -213,6 +220,6 @@ export const createWordTokenizer = (language: string): WordTokenizer => {
 
   return (text: string): string[] =>
     segmentWords(text, segmenter)
-      .map((word) => foldToken(word.toLowerCase()))
+      .map((word) => foldToken(word).toLowerCase())
       .filter((word) => WORD_CHAR_REGEXP.test(word))
 }
