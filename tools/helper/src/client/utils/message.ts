@@ -2,22 +2,48 @@ import { keys } from '../../shared/index.js'
 
 const containerId = 'vp-message-container'
 
+const parseAnimationTimes = (value?: string): number[] =>
+  (value ?? '')
+    .split(',')
+    // CSS animation times include units
+    // oxlint-disable-next-line unicorn/prefer-number-coercion
+    .map((time) => Number.parseFloat(time))
+    .filter((time) => Number.isFinite(time))
+
 /**
- * Check whether the closing animation of a message is applied
+ * Get the expected duration of the closing animation in seconds
  *
- * 检查消息的关闭动画是否已应用
+ * 获取关闭动画的预期持续时间（秒）
  *
  * @param element - Message element / 消息元素
- * @returns Whether the closing animation exists / 关闭动画是否存在
+ * @returns Expected animation duration in seconds, or 0 when disabled /
+ *   预期动画持续时间（秒），禁用时为 0
  */
-const hasCloseAnimation = (element: HTMLElement): boolean => {
+const getCloseAnimationDuration = (element: HTMLElement): number => {
   // `getComputedStyle` is not available in non-browser environments
-  if (typeof getComputedStyle !== 'function') return false
+  if (typeof getComputedStyle !== 'function') return 0
 
-  const { animationName } = getComputedStyle(element)
+  const { animationDelay, animationDuration, animationName } =
+    getComputedStyle(element)
 
-  return Boolean(animationName) && animationName !== 'none'
+  if (!animationName || animationName === 'none') return 0
+
+  const durations = parseAnimationTimes(animationDuration)
+  const delays = parseAnimationTimes(animationDelay)
+
+  return animationName.split(',').reduce((longest, name, index) => {
+    if (name.trim() === 'none') return longest
+
+    const duration = durations.length ? durations[index % durations.length] : 0
+    const delay = delays.length ? delays[index % delays.length] : 0
+    const total = duration + delay
+
+    return Number.isFinite(total) && total > longest ? total : longest
+  }, 0)
 }
+
+// extra time to wait for `animationend` before forcing removal
+const closeAnimationFallbackBuffer = 100
 
 /**
  * Message utility class for displaying toast messages
@@ -61,9 +87,10 @@ export class Message {
    * 根据 ID 获取消息元素
    *
    * @param messageId - Message ID / 消息 ID
-   * @returns Message element / 消息元素
+   * @returns Message element, or undefined if it does not exist / 消息元素，不存在时为
+   *   undefined
    */
-  getElement(messageId: number): HTMLDivElement {
+  getElement(messageId: number): HTMLDivElement | undefined {
     return this.elements[messageId]
   }
 
@@ -129,6 +156,9 @@ export class Message {
     delete this.timers[messageId]
 
     const removeElement = (): void => {
+      clearTimeout(this.timers[messageId])
+      // oxlint-disable-next-line typescript/no-dynamic-delete
+      delete this.timers[messageId]
       messageElement.remove()
       // oxlint-disable-next-line typescript/no-dynamic-delete
       delete this.elements[messageId]
@@ -149,12 +179,20 @@ export class Message {
     // the close animation is missing when the stylesheet is not loaded, or when
     // animations are disabled. In that case, `animationend` never fires, so the
     // element is removed right away instead of leaking in the DOM.
-    if (!hasCloseAnimation(messageElement)) {
+    const animationDuration = getCloseAnimationDuration(messageElement)
+
+    if (animationDuration <= 0) {
       removeElement()
       return
     }
 
     messageElement.addEventListener('animationend', handleAnimationEnd)
+    // `animationend` does not fire when the message is hidden, so fall back to
+    // a timer to avoid leaking the element and its state.
+    this.timers[messageId] = setTimeout(
+      removeElement,
+      Math.ceil(animationDuration * 1000) + closeAnimationFallbackBuffer,
+    )
   }
 
   /**
@@ -166,7 +204,18 @@ export class Message {
     keys(this.timers).forEach((id) => {
       clearTimeout(this.timers[Number(id)])
     })
-    document.querySelector<HTMLElement>(`#${containerId}`)?.remove()
+    keys(this.elements).forEach((id) => {
+      this.elements[Number(id)].remove()
+    })
+
+    const containerElement = document.querySelector<HTMLElement>(
+      `#${containerId}`,
+    )
+
+    // the container is shared by all Message instances
+    if (containerElement && !containerElement.hasChildNodes())
+      containerElement.remove()
+
     this.elements = {}
     this.timers = {}
   }
