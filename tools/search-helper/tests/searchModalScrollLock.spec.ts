@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mountVuePress } from '@vuepress/test-utils/client'
+import { createTestClient, mountVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { defineClientConfig } from 'vuepress/client'
@@ -85,6 +85,36 @@ const mountSearchModal = async (): Promise<
   })
 }
 
+const mountSearchModalWithRouter = async (): Promise<{
+  client: Awaited<ReturnType<typeof createTestClient>>
+  wrapper: Awaited<ReturnType<typeof mountVuePress>>
+}> => {
+  const container = document.createElement('div')
+
+  document.body.append(container)
+
+  const client = await createTestClient({
+    clientConfigs: [
+      defineClientConfig({
+        enhance: ({ app }) => {
+          injectSearchConfig(app)
+        },
+      }),
+    ],
+    page: { path: '/' },
+    rootComponent: () => h(SearchModal),
+    routes: {
+      '/next': {
+        component: { render: () => null },
+      },
+    },
+    site: { locales: { '/': { lang: 'en-US' } } },
+  })
+  const wrapper = await client.mount({ attachTo: container })
+
+  return { client, wrapper }
+}
+
 const setModalActive = async (value: boolean): Promise<void> => {
   const [, toggleActive] = useActiveState()
 
@@ -127,5 +157,59 @@ describe('search modal scroll lock', () => {
     await nextTick()
 
     expect(isPageScrollLocked()).toBe(false)
+  })
+
+  it('should close the modal and unlock the page when the route changes', async () => {
+    prepareModal()
+
+    const { client, wrapper } = await mountSearchModalWithRouter()
+
+    try {
+      await setModalActive(true)
+
+      expect(wrapper.find('.vp-search-modal').exists()).toBe(true)
+      expect(isPageScrollLocked()).toBe(true)
+
+      await client.router.push('/next')
+      await nextTick()
+      await nextTick()
+
+      expect(wrapper.find('.vp-search-modal').exists()).toBe(false)
+      expect(isPageScrollLocked()).toBe(false)
+    } finally {
+      wrapper.unmount()
+      document.body.innerHTML = ''
+      useActiveState()[1](false)
+    }
+  })
+
+  it('should close the modal and unlock the page when navigating back', async () => {
+    prepareModal()
+
+    const { client, wrapper } = await mountSearchModalWithRouter()
+
+    try {
+      await client.router.push('/next')
+      await nextTick()
+      await setModalActive(true)
+
+      expect(wrapper.find('.vp-search-modal').exists()).toBe(true)
+      expect(isPageScrollLocked()).toBe(true)
+
+      client.router.back()
+
+      await vi.waitFor(() => {
+        expect(client.router.currentRoute.value.path).toBe('/')
+      })
+      await nextTick()
+      await nextTick()
+
+      expect(wrapper.find('.vp-search-modal').exists()).toBe(false)
+      expect(isPageScrollLocked()).toBe(false)
+    } finally {
+      wrapper.unmount()
+      document.body.innerHTML = ''
+      useActiveState()[1](false)
+    }
   })
 })

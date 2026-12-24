@@ -2,7 +2,7 @@
 import { isPlainObject, useLocale } from '@vuepress/helper/client'
 import { useEventListener } from '@vueuse/core'
 import type { PropType, VNode } from 'vue'
-import { computed, defineComponent, h, toRef, watch } from 'vue'
+import { computed, defineComponent, h, toRef, useId, watch } from 'vue'
 import { RouteLink, useRouteLocale, useRouter } from 'vuepress/client'
 
 import type { MatchedContent, MatchedItem } from '../../shared/index.js'
@@ -69,6 +69,7 @@ export default defineComponent({
   setup(props, { emit }) {
     const router = useRouter()
     const routeLocale = useRouteLocale()
+    const recordIdPrefix = useId()
     const locale = useLocale(getSearchClientConfig().locales)
     const {
       enabled: enableQueryHistory,
@@ -218,47 +219,49 @@ export default defineComponent({
                       'role': 'option',
                       'aria-selected': active,
                     },
-                    h(
-                      RouteLink,
-                      {
-                        to: item.link,
-                        onClick: () => {
-                          resetSearchResult()
-                        },
-                      },
-                      () => [
-                        h(HistoryIcon, {
-                          class: 'vp-search-record-type',
-                        }),
-                        h('div', { class: 'vp-search-record-content' }, [
-                          item.header
-                            ? h(
-                                'div',
-                                { class: 'vp-search-record-content-header' },
-                                item.header,
-                              )
-                            : null,
-                          h(
-                            'div',
-                            item.display.flatMap((content) =>
-                              renderMatchedContent(content),
-                            ),
-                          ),
-                        ]),
-                        h('button', {
-                          'type': 'button',
-                          'class': 'vp-search-remove-icon',
-                          'title': locale.value.remove,
-                          'aria-label': locale.value.remove,
-                          'innerHTML': CLOSE_ICON,
-                          'onClick': (event: Event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
-                            removeResultHistory(historyIndex)
+                    [
+                      h(
+                        RouteLink,
+                        {
+                          to: item.link,
+                          onClick: () => {
+                            resetSearchResult()
                           },
-                        }),
-                      ],
-                    ),
+                        },
+                        () => [
+                          h(HistoryIcon, {
+                            class: 'vp-search-record-type',
+                          }),
+                          h('div', { class: 'vp-search-record-content' }, [
+                            item.header
+                              ? h(
+                                  'div',
+                                  { class: 'vp-search-record-content-header' },
+                                  item.header,
+                                )
+                              : null,
+                            h(
+                              'div',
+                              item.display.flatMap((content) =>
+                                renderMatchedContent(content),
+                              ),
+                            ),
+                          ]),
+                        ],
+                      ),
+                      h('button', {
+                        'type': 'button',
+                        'class': 'vp-search-remove-icon',
+                        'title': locale.value.remove,
+                        'aria-label': locale.value.remove,
+                        'innerHTML': CLOSE_ICON,
+                        'onClick': (event: Event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          removeResultHistory(historyIndex)
+                        },
+                      }),
+                    ],
                   )
                 }),
               ),
@@ -275,8 +278,10 @@ export default defineComponent({
         if (!hasHistory.value) return
 
         if (event.key === 'ArrowUp') {
+          event.preventDefault()
           activePreviousHistory()
         } else if (event.key === 'ArrowDown') {
+          event.preventDefault()
           activeNextHistory()
         } else if (event.key === 'Enter') {
           // the lists may have changed before the watcher is flushed
@@ -302,8 +307,10 @@ export default defineComponent({
         }
       } else if (!isSearching.value && hasResults.value) {
         if (event.key === 'ArrowUp') {
+          event.preventDefault()
           activePreviousResultContent()
         } else if (event.key === 'ArrowDown') {
+          event.preventDefault()
           activeNextResultContent()
         } else if (event.key === 'Enter') {
           const item = activatedContent.value
@@ -324,6 +331,18 @@ export default defineComponent({
         document
           .querySelector(
             '.vp-search-record.active .vp-search-record-matches.active',
+          )
+          ?.scrollIntoView(false)
+      },
+      { flush: 'post' },
+    )
+
+    watch(
+      () => [activatedHistoryStatus.isQuery, activatedHistoryStatus.index],
+      () => {
+        document
+          .querySelector(
+            '.vp-search-record-contents .vp-search-record-matches.active',
           )
           ?.scrollIntoView(false)
       },
@@ -359,6 +378,7 @@ export default defineComponent({
                   results.value.map(({ title, contents }, index) => {
                     const isCurrentResultActive =
                       activatedResultIndex.value === index
+                    const titleId = `${recordIdPrefix}-${index}`
 
                     return h(
                       'div',
@@ -368,12 +388,12 @@ export default defineComponent({
                           { active: isCurrentResultActive },
                         ],
                         'role': 'group',
-                        'aria-selected': isCurrentResultActive,
+                        'aria-labelledby': titleId,
                       },
                       [
                         h(
                           'div',
-                          { class: 'vp-search-record-title' },
+                          { id: titleId, class: 'vp-search-record-title' },
                           title || locale.value.defaultTitle,
                         ),
                         h(
