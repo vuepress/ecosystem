@@ -52,4 +52,19 @@ describe(isKeyMatched, () => {
       isKeyMatched(createEvent('k', { ctrlKey: true }), [{ key: 'k' }]),
     ).toBe(false)
   })
+
+  it('should not match a string hotkey when ctrl, meta or alt is pressed', () => {
+    for (const hotKey of ['s', 'f', '/']) {
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey'] as const) {
+        expect(
+          isKeyMatched(createEvent(hotKey, { [modifier]: true }), [hotKey]),
+        ).toBe(false)
+      }
+    }
+  })
+
+  it('should match a string hotkey when shift is pressed for shifted characters', () => {
+    expect(isKeyMatched(createEvent('?', { shiftKey: true }), ['?'])).toBe(true)
+    expect(isKeyMatched(createEvent('/', { shiftKey: true }), ['/'])).toBe(true)
+  })
 })

@@ -277,6 +277,8 @@ export const isKeyMatched: (
 - `event`: 要检查的键盘事件
 - `hotKeys`: 热键定义的数组，可以是字符串（仅键名）或 `KeyOptions` 对象
 
+  字符串热键仅在不按下 `ctrl`、`meta` 或 `alt` 修饰键时匹配。`shift` 会被忽略，以便 `?` 等需要 Shift 输入的字符仍可匹配。
+
 **KeyOptions 接口:**
 
 ```ts

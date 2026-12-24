@@ -280,6 +280,8 @@ export const isKeyMatched: (
 - `event`: The keyboard event to check
 - `hotKeys`: An array of hotkey definitions, which can be either a string (just the key) or a `KeyOptions` object
 
+  A string hotkey matches only when no `ctrl`, `meta` or `alt` modifier is pressed. `shift` is ignored so characters that require it, such as `?`, still match.
+
 **KeyOptions Interface:**
 
 ```ts
