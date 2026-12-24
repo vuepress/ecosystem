@@ -5,6 +5,28 @@ import { resolveRoute } from 'vuepress/client'
 import type { TestRouteOptions } from '../shared/types.js'
 import { setTestRoutes } from './state.js'
 
+const resolveRouteAcrossRedirects = (
+  initialPath: string,
+): ReturnType<typeof resolveRoute> => {
+  const redirectChain: string[] = []
+  let fullPath = initialPath
+
+  for (;;) {
+    const route = resolveRoute(fullPath)
+
+    if (route.path === fullPath) return route
+
+    if (redirectChain.includes(route.path)) {
+      throw new Error(
+        `Redirect cycle detected: ${[...redirectChain, fullPath, route.path].join(' -> ')}`,
+      )
+    }
+
+    redirectChain.push(fullPath)
+    fullPath = route.path
+  }
+}
+
 /**
  * Options to create a test router
  *
@@ -71,6 +93,7 @@ export const createTestRouter = async (
   const { base = '/', initialPath = '/', redirects = {}, routes = {} } = options
 
   setTestRoutes(routes, redirects)
+  resolveRouteAcrossRedirects(initialPath)
 
   const router = createRouter({
     history: createMemoryHistory(base),
@@ -89,7 +112,7 @@ export const createTestRouter = async (
     if (to.path === from.path && from !== START_LOCATION) {
       to.meta = from.meta
     } else {
-      const route = resolveRoute(to.fullPath)
+      const route = resolveRouteAcrossRedirects(to.fullPath)
 
       if (route.path === to.fullPath)
         to.meta = { ...route.meta, _pageChunk: await route.loader() }

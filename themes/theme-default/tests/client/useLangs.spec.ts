@@ -187,7 +187,7 @@ describe(useLangs, () => {
       themeData: { locales: themeLocales },
     })
 
-    expect(html).toContain('href="/zh/指南/config.html"')
+    expect(html).toContain('href="/zh/%E6%8C%87%E5%8D%97/config.html"')
   })
 
   it('should derive the corresponding page from the route for a page without a file', async () => {
