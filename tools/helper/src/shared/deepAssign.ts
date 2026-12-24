@@ -3,6 +3,49 @@ import { entries, isArray, isPlainObject } from './helper.js'
 // oxlint-disable-next-line typescript/no-explicit-any
 type IAnyObject = Record<string, any>
 
+const cloneValue = <ValueType>(
+  value: ValueType,
+  cache: WeakMap<object, unknown>,
+): ValueType => {
+  if (isArray(value)) {
+    const cached = cache.get(value)
+
+    if (cached) return cached as ValueType
+
+    const clonedArray: unknown[] = []
+
+    cache.set(value, clonedArray)
+    value.forEach((item) => {
+      clonedArray.push(cloneValue(item, cache))
+    })
+
+    return clonedArray as unknown as ValueType
+  }
+
+  if (isPlainObject(value)) {
+    const cached = cache.get(value)
+
+    if (cached) return cached as ValueType
+
+    const clonedObject: Record<string, unknown> = {}
+
+    cache.set(value, clonedObject)
+    entries(value).forEach(([property, item]) => {
+      if (
+        property === '__proto__' ||
+        property === 'constructor' ||
+        property === 'prototype'
+      )
+        return
+      clonedObject[property] = cloneValue<unknown>(item, cache)
+    })
+
+    return clonedObject as unknown as ValueType
+  }
+
+  return value
+}
+
 /**
  * Deep merge objects to the first one
  *
@@ -42,13 +85,14 @@ export const deepAssign = <
         return
       if (isPlainObject(originObject[property]) && isPlainObject(value)) {
         deepAssign(originObject[property], value)
-      } else if (isArray(value)) {
-        ;(originObject as IAnyObject)[property] = [...value]
-      } else if (isPlainObject(value)) {
-        // Clone the object, so that the result never shares nested references
-        // with the merged source (the sources are often shared locale tables).
-        const clonedObject = deepAssign<IAnyObject>({}, value as IAnyObject)
-        ;(originObject as IAnyObject)[property] = clonedObject
+      } else if (isArray(value) || isPlainObject(value)) {
+        // Deep clone the value so that the result never shares nested
+        // references with the merged source (the sources are often shared
+        // locale tables).
+        ;(originObject as IAnyObject)[property] = cloneValue(
+          value,
+          new WeakMap(),
+        )
       } else {
         ;(originObject as IAnyObject)[property] = assignObject[
           property
