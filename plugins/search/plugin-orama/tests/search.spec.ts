@@ -152,4 +152,25 @@ describe(getSuggestions, () => {
 
     expect(suggestions).toContain('VuePress')
   })
+
+  it('should preserve decomposed tokens in suggestions', async () => {
+    const index = createIndex('fr-FR')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'Cafe\u0301s chaud' }])
+
+    // The shared segmenter keeps the whole word instead of splitting at the
+    // combining mark.
+    expect(getSuggestions('caf', index)).toContain('Cafe\u0301s')
+  })
+
+  it('should preserve Turkish dotted capital I in suggestions', async () => {
+    // `vi-VN` uses the `Intl.Segmenter` tokenizer, which keeps the whole word
+    const index = createIndex('vi-VN')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [{ id: '0', heading: 'Go İptal now' }])
+
+    expect(getSuggestions('ip', index)).toContain('İptal')
+  })
 })

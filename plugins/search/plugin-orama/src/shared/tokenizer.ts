@@ -47,19 +47,19 @@ const WORD_CHAR_REGEXP = /[\p{L}\p{N}]/u
 /**
  * Normalize a word token for indexing.
  *
- * Lowercasing first and folding with the shared `foldToken` keeps `İptal` and
+ * Folding with the shared `foldToken` before lowercasing keeps `İptal` and
  * `iptal` identical, including when JavaScript lowercases `İ` (U+0130) into `i`
  * followed by a combining dot above.
  *
  * 规范化用于索引的单词词条。
  *
- * 先转换为小写再用共用的 `foldToken` 折叠，可使 `İptal` 与 `iptal` 保持一致，包括 JavaScript 会将
+ * 在转换为小写之前使用共用的 `foldToken` 折叠，可使 `İptal` 与 `iptal` 保持一致，包括 JavaScript 会将
  * `İ`（U+0130）转换为小写 `i` 加一个组合点的情况。
  *
  * @param word - Word token 单词词条
  * @returns Normalized token 规范化后的词条
  */
-const normalizeWord = (word: string): string => foldToken(word.toLowerCase())
+const normalizeWord = (word: string): string => foldToken(word).toLowerCase()
 
 /**
  * Loaders of the tokenizers provided by `@orama/tokenizers`.

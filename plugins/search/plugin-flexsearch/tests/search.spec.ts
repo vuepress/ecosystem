@@ -266,6 +266,39 @@ describe('createIndex and its search helpers', () => {
     expect(getSuggestions('nowhere', index)).toHaveLength(0)
   })
 
+  it('should match Turkish dotted capital I', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İptal İşlemi' })
+
+    expect(getSearchResults('iptal', index)).toHaveLength(1)
+  })
+
+  it('should match decomposed words like precomposed ones', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Cafe\u0301s' })
+    index.add({ id: '1', heading: 'Cafés' })
+
+    expect(getSearchResults('cafes', index)).toHaveLength(2)
+  })
+
+  it('should preserve the original Turkish token of suggestions', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'Go İptal now' })
+
+    expect(getSuggestions('i', index)).toContain('İptal')
+  })
+
+  it('should preserve the original decomposed token of suggestions', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Cafe\u0301stic chaud' })
+
+    expect(getSuggestions('cafés', index)).toContain('Cafe\u0301stic')
+  })
+
   it('should roundtrip through serialization', () => {
     const index = createTestIndex()
     const serialized = serializeIndex(index)
