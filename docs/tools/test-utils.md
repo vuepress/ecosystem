@@ -146,9 +146,9 @@ restoreNotice()
 restoreReveal()
 ```
 
-`stubTempModule(name, ...)` is a shortcut for `stubModule('@temp/<name>/index.js', ...)`. Any module id can be stubbed, including a sub-path alias that only exists at build time, such as `@vuepress/plugin-comment/service` of `@vuepress/plugin-comment`.
+`stubTempModule(name, ...)` is a shortcut for `stubModule('@temp/<name>/index.js', ...)`. Any module id can be stubbed, including a sub-path alias that only exists at build time, such as `@vuepress/plugin-comment/service` of `@vuepress/plugin-comment`. Module ids that are relative or absolute paths (including Windows drive paths), or contain `\0` (Vite's internal virtual modules), are left to the other resolvers.
 
-The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them. The returned restore function rewrites the generated file with the previous exports, or removes it when the module had no previous stub, so a restored module is no longer resolvable.
+The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. Characters that are unsafe in file names (such as `:` and `\`) and trailing dots or spaces are percent-encoded deterministically, and reserved Windows device names are prefixed with `%`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them. The returned restore function rewrites the generated file with the previous exports, or removes it when the module had no previous stub, so a restored module is no longer resolvable.
 
 ::: warning
 
