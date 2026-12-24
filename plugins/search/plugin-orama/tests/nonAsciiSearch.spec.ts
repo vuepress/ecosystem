@@ -137,6 +137,41 @@ describe('search results of non-ASCII text', () => {
     }
   })
 
+  it('should return and highlight decomposed Turkish documents', async () => {
+    const heading = 'I\u0307ptal işlemi'
+    const index = await createSearchableIndex('tr-TR', [
+      { id: '0', heading, text: ['I\u0307ptal edildi'] },
+    ])
+
+    for (const query of ['iptal', 'İptal', 'i\u0307ptal']) {
+      const results = getSearchResults(query, index)
+
+      expect(results).toHaveLength(1)
+      expect(results[0].title).toBe(heading)
+      expect(results[0].contents).toContainEqual({
+        type: 'title',
+        id: 0,
+        display: [{ text: heading, highlights: [0, 6] }],
+      })
+      expect(getHighlights(results).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('should return and highlight decomposed French documents', async () => {
+    const heading = 'un tre\u0300s chaud'
+    const index = await createSearchableIndex('fr-FR', [{ id: '0', heading }])
+
+    const results = getSearchResults('très', index)
+
+    expect(results).toHaveLength(1)
+    expect(results[0].title).toBe(heading)
+    expect(results[0].contents).toContainEqual({
+      type: 'title',
+      id: 0,
+      display: [{ text: heading, highlights: [3, 8] }],
+    })
+  })
+
   it('should distinguish Japanese words with and without voiced marks', async () => {
     const index = await createSearchableIndex('ja-JP', [
       { id: '0', heading: 'バグの報告', text: ['バグを修正しました'] },

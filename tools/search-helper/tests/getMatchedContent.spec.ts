@@ -244,6 +244,24 @@ describe('unicode case folding and normalization', () => {
       highlights: [9, 12],
     })
   })
+
+  it('should highlight decomposed Turkish content for all query forms', () => {
+    const content = 'I\u0307ptal işlemi'
+
+    for (const query of ['İptal', 'iptal', 'i\u0307ptal']) {
+      expect(getMatchedContent(content, query)).toStrictEqual({
+        text: content,
+        highlights: [0, 6],
+      })
+    }
+  })
+
+  it('should expand a mid-word match in decomposed `très` to its original range', () => {
+    expect(getMatchedContent('un tre\u0300s chaud', 'rès')).toStrictEqual({
+      text: 'un tre\u0300s chaud',
+      highlights: [3, 8],
+    })
+  })
 })
 
 interface SegmentsPrototype {

@@ -31,4 +31,26 @@ describe('search with the index tokenizer', () => {
       })
     }
   })
+
+  it('should search and highlight decomposed Turkish content', () => {
+    const heading = 'I\u0307ptal işlemi'
+    const index: SearchIndex = createIndex({
+      tokenize: createIndexTokenizer('tr-TR'),
+      ...INDEX_FIELD_CONFIG,
+    })
+
+    addAll(index, [{ id: '0', heading, text: ['I\u0307ptal edildi'] }])
+
+    for (const query of ['İptal', 'iptal', 'i\u0307ptal']) {
+      const results = getSearchResults(query, index)
+
+      expect(results).toHaveLength(1)
+      expect(results[0].title).toBe(heading)
+      expect(results[0].contents).toContainEqual({
+        type: 'title',
+        id: 0,
+        display: [{ text: heading, highlights: [0, 6] }],
+      })
+    }
+  })
 })
