@@ -59,8 +59,13 @@ jobs:
       - name: Linter Test
         run: pnpm run lint:check
 
+      # Every bundler build is checked for deployment under the production
+      # defaults, so the PR gate validates the same deployment as the release.
       - name: Docs Test
         run: |
           pnpm run --filter @vuepress/ecosystem-docs docs:build
+          pnpm run docs:check
           pnpm run --filter @vuepress/ecosystem-docs docs:build-webpack
+          pnpm run docs:check
           pnpm run --filter @vuepress/ecosystem-docs docs:build-rspack
+          pnpm run docs:check
