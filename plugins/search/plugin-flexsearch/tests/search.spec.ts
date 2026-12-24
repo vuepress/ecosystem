@@ -63,6 +63,24 @@ describe('createIndex and its search helpers', () => {
     expect(results[0].title).toBe('你好世界')
   })
 
+  it('should search Turkish content containing `İ`', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İptal işlemi', text: ['İptal edildi'] })
+
+    for (const query of ['İptal', 'iptal']) {
+      const results = getSearchResults(query, index)
+
+      expect(results).toHaveLength(1)
+      expect(results[0].title).toBe('İptal işlemi')
+      expect(results[0].contents).toContainEqual({
+        type: 'title',
+        id: 0,
+        display: [{ text: 'İptal işlemi', highlights: [0, 5] }],
+      })
+    }
+  })
+
   it('should support prefix search', () => {
     const index = createTestIndex()
 

@@ -44,6 +44,10 @@ describe(getMatchedContent, () => {
       text: 'İptal',
       highlights: [0, 5],
     })
+    expect(getMatchedContent('İptal', 'i\u0307ptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
     expect(getMatchedContent('İki İşlem a b', 'a')).toStrictEqual({
       text: 'İki İşlem a b',
       highlights: [10, 11],

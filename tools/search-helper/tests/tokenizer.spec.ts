@@ -23,6 +23,11 @@ describe(foldToken, () => {
     expect(foldToken('中文')).toBe('中文')
     expect(foldToken('한국어')).toBe('한국어')
   })
+
+  it('should fold Turkish `İ` that lowercases into `i` and a combining dot', () => {
+    expect(foldToken('i\u0307')).toBe('i')
+    expect(foldToken('i\u0307ptal')).toBe('iptal')
+  })
 })
 
 describe(createWordTokenizer, () => {
@@ -62,6 +67,13 @@ describe(createWordTokenizer, () => {
     expect(createWordTokenizer('fr-FR')('Café cafe')).toStrictEqual([
       'cafe',
       'cafe',
+    ])
+  })
+
+  it('should normalize Turkish `İ` and `i` identically', () => {
+    expect(createWordTokenizer('tr-TR')('İptal iptal')).toStrictEqual([
+      'iptal',
+      'iptal',
     ])
   })
 })

@@ -47,22 +47,19 @@ const WORD_CHAR_REGEXP = /[\p{L}\p{N}]/u
 /**
  * Normalize a word token for indexing.
  *
- * JavaScript lowercases `İ` (U+0130) into `i` followed by a combining dot
- * above, which `foldToken` would leave unfolded, while folding it first would
- * yield uppercase `I` and be rejected by `foldToken`. Lowercasing it directly
- * keeps `İptal` and `iptal` identical, and the other diacritics are folded
- * after lowercasing.
+ * Lowercasing first and folding with the shared `foldToken` keeps `İptal` and
+ * `iptal` identical, including when JavaScript lowercases `İ` (U+0130) into `i`
+ * followed by a combining dot above.
  *
  * 规范化用于索引的单词词条。
  *
- * JavaScript 会将 `İ`（U+0130）转换为小写 `i` 加一个组合点，`foldToken` 无法再折叠它；而先折叠会得到大写的 `I`，被
- * `foldToken` 拒绝。直接将其转换为小写 `i` 可使 `İptal` 与 `iptal` 保持一致，其他变音符号则在转换为小写后折叠。
+ * 先转换为小写再用共用的 `foldToken` 折叠，可使 `İptal` 与 `iptal` 保持一致，包括 JavaScript 会将
+ * `İ`（U+0130）转换为小写 `i` 加一个组合点的情况。
  *
  * @param word - Word token 单词词条
  * @returns Normalized token 规范化后的词条
  */
-const normalizeWord = (word: string): string =>
-  foldToken(word.replaceAll('İ', 'i').toLowerCase())
+const normalizeWord = (word: string): string => foldToken(word.toLowerCase())
 
 /**
  * Loaders of the tokenizers provided by `@orama/tokenizers`.

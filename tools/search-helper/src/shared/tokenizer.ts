@@ -52,7 +52,7 @@ const GRAPHEME_REGEXP = /\P{M}\p{M}*/gu
  *
  * 匹配一个字符折叠后得到的 ASCII 字母。
  */
-const FOLDED_LETTER_REGEXP = /^[a-z]$/u
+const FOLDED_LETTER_REGEXP = /^[A-Za-z]$/u
 
 /**
  * Tokenizer that splits a text into its word tokens.
@@ -151,7 +151,9 @@ export const segmentWords = (
  * be a single token, which changes what a search for it means.
  *
  * Use `foldDiacritics` instead when the whole text is folded at once and the
- * segmentation comes first, e.g. to also match `Hướng` with `huong`.
+ * segmentation comes first, e.g. to also match `Hướng` with `huong`. Each
+ * grapheme is decomposed first, so letters with combining marks fold to their
+ * ASCII base and `İ` (or `i` followed by a combining dot) becomes `i`.
  *
  * 折叠可以安全折叠变音符号的词条。
  *
@@ -159,11 +161,12 @@ export const segmentWords = (
  * `Intl.Segmenter` 会把它拆成 `て` 与 `す`。一个被折叠后再分词的词条将不再是一个词条，从而改变搜索它的语义。
  *
  * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`，例如为了同时让 `Hướng` 与 `huong` 匹配。
+ * 折叠前会先分解每个字形，因此带组合标记的字母会折叠为 ASCII 基字母，`İ`（或 `i` 后跟一个组合点）会变为 `i`。
  *
  * @example
  *   import { foldToken } from '@vuepress/search-helper/shared'
  *
- *   foldToken('Café') // 'cafe'
+ *   foldToken('café') // 'cafe'
  *   foldToken('です') // 'です'
  *
  * @param token - Token to fold / 需要折叠的词条
@@ -171,21 +174,25 @@ export const segmentWords = (
  */
 export const foldToken = (token: string): string =>
   token.replaceAll(GRAPHEME_REGEXP, (grapheme) => {
-    if (grapheme.codePointAt(0)! < 0x80) return grapheme
+    if (grapheme.length === 1 && grapheme.codePointAt(0)! < 0x80)
+      return grapheme
 
-    const folded = foldDiacritics(grapheme)
+    const [base, ...marks] = grapheme.normalize('NFD')
 
-    return folded !== grapheme && FOLDED_LETTER_REGEXP.test(folded)
-      ? folded
-      : grapheme
+    if (marks.length > 0 && FOLDED_LETTER_REGEXP.test(base))
+      return base.toLowerCase()
+
+    const folded = foldDiacritics(grapheme.normalize('NFC'))
+
+    return FOLDED_LETTER_REGEXP.test(folded) ? folded.toLowerCase() : grapheme
   })
 
 /**
  * Create the tokenizer that splits a text into its word tokens.
  *
  * Tokens are lowercased and the diacritics of the letters that fold into an
- * ASCII letter are folded, so that `VuePress` matches `vuepress` and `Café`
- * matches `cafe`.
+ * ASCII letter are folded, so that `VuePress` matches `vuepress`, `Café`
+ * matches `cafe` and `İptal` matches `iptal`.
  *
  * The repetitions are kept: the engines that score their results by term
  * frequency (e.g. MiniSearch) rank a text higher when a word is repeated, so
@@ -195,7 +202,7 @@ export const foldToken = (token: string): string =>
  * 创建将文本拆分为单词词条的分词器。
  *
  * 词条会被转换为小写，且折叠折叠后为 ASCII 字母的字母的变音符号，因此 `VuePress` 能匹配 `vuepress`，`Café` 能匹配
- * `cafe`。
+ * `cafe`、`İptal` 能匹配 `iptal`。
  *
  * 重复项会被保留：按词频为结果评分的引擎（如
  * MiniSearch）会给重复出现某个单词的文本更高的排名，移除它们会改变相关度顺序。不需要它们的引擎可以自行去重。

@@ -1,5 +1,6 @@
 import { foldDiacritics } from './foldDiacritics.js'
 import type { MatchedContent } from './result.js'
+import { foldToken } from './tokenizer.js'
 
 const MAX_LENGTH = 100
 const SUFFIX_LENGTH = 20
@@ -225,9 +226,13 @@ export const getMatchedContent = (
   // Fold before lowercasing: `İ` folds to `I` then lowercases to `i`, which
   // keeps the length of the text so offsets remain valid on the original text.
   // Lowercasing first would produce `i` plus a combining dot that folding
-  // leaves in place.
+  // leaves in place. Folding the query through `foldToken` after the same
+  // folding and lowercasing also accepts tokens produced by lowercasing `İ`
+  // directly (`i` plus a combining dot).
   const contentLowerCase = foldDiacritics(content).toLowerCase()
-  const queryStringLowerCase = foldDiacritics(queryString).toLowerCase()
+  const queryStringLowerCase = foldToken(
+    foldDiacritics(queryString).toLowerCase(),
+  )
 
   // An empty query matches at every position, which would make the scan below
   // loop forever.
