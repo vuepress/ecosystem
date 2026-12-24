@@ -7,7 +7,10 @@ import {
   encodeIndex,
   serializeIndex,
 } from '../src/shared/index.js'
-import type { IndexItemDocument } from '../src/shared/index.js'
+import type {
+  IndexItemDocument,
+  SearchableProperty,
+} from '../src/shared/index.js'
 import { getSearchResults } from '../src/worker/utils/getSearchResults.js'
 import { getSuggestions } from '../src/worker/utils/getSuggestions.js'
 
@@ -151,5 +154,100 @@ describe(getSuggestions, () => {
     const suggestions = getSuggestions('vue', index)
 
     expect(suggestions).toContain('VuePress')
+  })
+
+  it('should preserve the prefix of a multi-word query', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, docs)
+
+    const suggestions = getSuggestions('VuePress plu', index)
+
+    expect(suggestions).toContain('VuePress plugin')
+    expect(suggestions).not.toContain('plugin')
+    expect(
+      suggestions.every((suggestion) => suggestion.startsWith('VuePress ')),
+    ).toBe(true)
+  })
+
+  it('should deduplicate suggestions that only differ by case', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [
+      { id: '0', heading: 'Plugin guide', text: ['plugin details'] },
+    ])
+
+    expect(getSuggestions('plu', index)).toStrictEqual(['Plugin'])
+  })
+
+  it('should ignore limit and offset of the search options', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, docs)
+
+    expect(
+      getSuggestions('vue', index, { limit: 1, offset: 10 }),
+    ).toStrictEqual(getSuggestions('vue', index))
+    expect(getSuggestions('vue', index, { limit: 1, offset: 10 })).toContain(
+      'VuePress',
+    )
+  })
+
+  it('should ignore the sort of the search options', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+
+    await insertMultiple(index, [
+      { id: '0', heading: 'Alpha alpaca' },
+      { id: '1', heading: 'Alpha alpine' },
+    ])
+
+    const suggestions = getSuggestions('al', index)
+
+    expect(suggestions).toStrictEqual(['Alpha', 'alpaca', 'alpine'])
+    expect(
+      getSuggestions('al', index, {
+        sortBy: { property: 'heading', order: 'DESC' },
+      }),
+    ).toStrictEqual(suggestions)
+  })
+
+  it('should only collect suggestion tokens from the searched properties', async () => {
+    const index = createIndex('en')
+    const { insertMultiple } = await import('@orama/orama')
+    const { search } = await import('@orama/orama')
+
+    await insertMultiple(index, [
+      {
+        id: '0',
+        heading: 'Alpha heading',
+        text: ['Alphabet text'],
+        customFields: ['Alpine custom'],
+      },
+    ])
+
+    const suggestionsOf = (properties: SearchableProperty[]): string[] => {
+      const results = search(index, {
+        term: 'alp',
+        threshold: 0,
+        limit: 10,
+        properties,
+      }) as { hits: unknown[] }
+
+      // Ensure the query matches at least one document in the searched properties
+      expect(results.hits.length).toBeGreaterThan(0)
+
+      return getSuggestions('alp', index, { properties })
+    }
+
+    const allSuggestions = getSuggestions('alp', index, { properties: '*' })
+
+    expect(allSuggestions).toStrictEqual(['Alpha', 'Alphabet', 'Alpine'])
+    expect(suggestionsOf(['heading'])).toStrictEqual(['Alpha'])
+    expect(suggestionsOf(['text'])).toStrictEqual(['Alphabet'])
+    expect(suggestionsOf(['customFields'])).toStrictEqual(['Alpine'])
   })
 })

@@ -248,6 +248,56 @@ describe('createIndex and its search helpers', () => {
     expect(getSuggestions('nowhere', index)).toHaveLength(0)
   })
 
+  it('should preserve the prefix of a multi-word query', () => {
+    const index = createTestIndex()
+
+    const suggestions = getSuggestions('VuePress plu', index)
+
+    expect(suggestions).toContain('VuePress plugin')
+    expect(suggestions).not.toContain('plugin')
+    expect(
+      suggestions.every((suggestion) => suggestion.startsWith('VuePress ')),
+    ).toBe(true)
+  })
+
+  it('should deduplicate suggestions that only differ by case', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Plugin guide',
+      text: ['plugin details'],
+    })
+
+    expect(getSuggestions('plu', index)).toStrictEqual(['Plugin'])
+  })
+
+  it('should only collect suggestion tokens from the searched properties', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Alpha heading',
+      text: ['Alphabet text'],
+      customFields: ['Alpine custom'],
+    })
+
+    expect(getSuggestions('alp', index, { properties: '*' })).toStrictEqual([
+      'Alpha',
+      'Alphabet',
+      'Alpine',
+    ])
+    expect(
+      getSuggestions('alp', index, { properties: ['heading'] }),
+    ).toStrictEqual(['Alpha'])
+    expect(
+      getSuggestions('alp', index, { properties: ['text'] }),
+    ).toStrictEqual(['Alphabet'])
+    expect(
+      getSuggestions('alp', index, { properties: ['customFields'] }),
+    ).toStrictEqual(['Alpine'])
+  })
+
   it('should roundtrip through serialization', () => {
     const index = createTestIndex()
     const serialized = serializeIndex(index)
