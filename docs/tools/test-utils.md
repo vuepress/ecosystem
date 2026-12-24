@@ -255,6 +255,10 @@ The value to store under `storageKey`. It defaults to the `colorMode` argument.
 Shared by `createTestClient()`, `renderVuePress()` and `mountVuePress()`.
 
 :::: fields
+@`base` type=string default=`'/'`
+
+The base of the site.
+
 @`content` type=`Component | string`
 
 The content of the current page, i.e. the page chunk. A string is rendered as raw HTML.
@@ -301,7 +305,11 @@ The layout components. Its defaults are `Content` for `Layout` and `NotFound`.
 
 @`routes` type=`Record<string, TestRouteOptions>`
 
-Extra routes. Each route accepts `component` and `pageData`.
+Extra routes. Each route accepts `component`, `pageData` and `meta`.
+
+@@`routes.<routePath>.meta` type=`Record<string, unknown>` default=`{}`
+
+The route meta of the route.
 
 @`redirects` type=`Record<string, string>`
 
@@ -318,6 +326,17 @@ The client configs to apply. Their `setup`, `enhance`, `layouts` and `rootCompon
 @`ssr` type=boolean
 
 Whether to simulate the SSR mode. It defaults to `true` for `renderToString()` and `false` for `mount()`.
+
+::::
+
+### Test mount options
+
+Used by `mountVuePress()` and `client.mount()`.
+
+:::: fields
+@`attachTo` type=Element
+
+The element to attach the app to.
 
 ::::
 
@@ -338,7 +357,7 @@ The source directory. It defaults to a temporary directory, which is removed by 
 
 The theme of the app.
 
-@`init` type=boolean
+@`init` type=boolean default=`true`
 
 Whether to initialize the app.
 
