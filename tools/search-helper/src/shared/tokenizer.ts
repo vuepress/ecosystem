@@ -70,6 +70,11 @@ export type WordTokenizer = (text: string) => string[]
  *
  * 它在 Chrome 87+、Edge 87+、Safari 14.1+ 与 Firefox 125+ 中可用。
  *
+ * @example
+ *   import { isSegmenterAvailable } from '@vuepress/search-helper/shared'
+ *
+ *   isSegmenterAvailable() // true in modern runtimes
+ *
  * @returns Whether `Intl.Segmenter` is available / `Intl.Segmenter` 是否可用
  */
 export const isSegmenterAvailable = (): boolean =>
@@ -84,6 +89,11 @@ export const isSegmenterAvailable = (): boolean =>
  * 为给定语言创建 `Intl.Segmenter`。
  *
  * 当给定语言缺失或不是合法的语言标签时，会改用回退语言。
+ *
+ * @example
+ *   import { createSegmenter } from '@vuepress/search-helper/shared'
+ *
+ *   const segmenter = createSegmenter('en-US')
  *
  * @param language - Language tag / 语言标签
  * @returns Segmenter, or `null` when unavailable / 分词器，不可用时返回 `null`

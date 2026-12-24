@@ -25,8 +25,8 @@ type IndexablePage = Page<{ excerpt?: string }>
  *
  * 将插件的路径存储写入临时文件。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param store - Path store 路径存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param store - Path store / 路径存储
  */
 export const prepareStore = async (
   app: App,
@@ -40,8 +40,8 @@ export const prepareStore = async (
  *
  * 将所有语言环境的搜索索引写入临时分块。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param searchIndexStore - Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param searchIndexStore - Index store / 索引存储
  */
 export const prepareSearchIndex = async (
   app: App,
@@ -55,8 +55,8 @@ export const prepareSearchIndex = async (
  *
  * 将工作线程选项写入临时文件。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
  */
 export const prepareWorkerOptions = async (
   app: App,
@@ -78,10 +78,10 @@ export const prepareWorkerOptions = async (
  * 路径存储也会被重写，因为热重载期间新增的页面会获得新的索引 id，否则客户端无法解析它。
  * 没有索引的语言环境会被跳过，但注册表与路径存储仍会被重写，因此被移除的页面不会留下它的 id。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param searchIndexStore - Index store 索引存储
- * @param store - Path store 路径存储
- * @param localePaths - Paths of the locales to rewrite 需要重写的语言环境的路径
+ * @param app - VuePress app / VuePress 应用实例
+ * @param searchIndexStore - Index store / 索引存储
+ * @param store - Path store / 路径存储
+ * @param localePaths - Paths of the locales to rewrite / 需要重写的语言环境的路径
  */
 const writeDevFiles = async (
   app: App,
@@ -122,11 +122,11 @@ export interface DevContext {
  * 路径本身会保留在路径存储中：页面被重新索引时会由 `generatePageIndex` 登记它，因此只有彻底消失的页面才需要删除其条目，见
  * `removePathIndex`。
  *
- * @param searchIndexStore - Index store 索引存储
- * @param indexesByPage - Map of the index ids of each page 每个页面的索引 id 的映射
- * @param path - Path the documents were indexed under 文档被索引时所用的路径
- * @param pathLocale - Locale the documents were indexed in 文档被索引时所用的语言环境
- * @returns Path of the locale to rewrite 需要重写的语言环境的路径
+ * @param searchIndexStore - Index store / 索引存储
+ * @param indexesByPage - Map of the index ids of each page / 每个页面的索引 id 的映射
+ * @param path - Path the documents were indexed under / 文档被索引时所用的路径
+ * @param pathLocale - Locale the documents were indexed in / 文档被索引时所用的语言环境
+ * @returns Path of the locale to rewrite / 需要重写的语言环境的路径
  */
 const removeDocuments = (
   searchIndexStore: SearchIndexStore,
@@ -161,12 +161,12 @@ const removeDocuments = (
  *
  * 路径存储也会被清理，因为语言环境没有索引（其所有页面都被过滤掉）的页面仍会被登记在其中。
  *
- * @param searchIndexStore - Index store 索引存储
- * @param indexesByPage - Map of the index ids of each page 每个页面的索引 id 的映射
- * @param store - Path store 路径存储
- * @param path - Path the documents were indexed under 文档被索引时所用的路径
- * @param pathLocale - Locale the documents were indexed in 文档被索引时所用的语言环境
- * @returns Path of the locale to rewrite 需要重写的语言环境的路径
+ * @param searchIndexStore - Index store / 索引存储
+ * @param indexesByPage - Map of the index ids of each page / 每个页面的索引 id 的映射
+ * @param store - Path store / 路径存储
+ * @param path - Path the documents were indexed under / 文档被索引时所用的路径
+ * @param pathLocale - Locale the documents were indexed in / 文档被索引时所用的语言环境
+ * @returns Path of the locale to rewrite / 需要重写的语言环境的路径
  */
 const removePathIndex = (
   searchIndexStore: SearchIndexStore,
@@ -206,11 +206,11 @@ const removePathIndex = (
  * 路径发生变化的页面必须以它被索引时所用的路径与语言环境来移除，也就是旧页面的那两个：两者都由文件路径推导而来，无法从新页面推断。路径未变化的页面会保留其在路径存储中的条目，因为新的索引
  * id 正登记在该路径下。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param context - Dev context 开发环境上下文
- * @param newPage - The page to update 需要更新的页面
- * @param oldPage - The page before the update, provided when it existed
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param context - Dev context / 开发环境上下文
+ * @param newPage - The page to update / 需要更新的页面
+ * @param oldPage - The page before the update, provided when it existed /
  *   更新前的页面，存在时提供
  */
 export const updateSearchIndex = async (
@@ -274,9 +274,9 @@ export const updateSearchIndex = async (
  *
  * 在开发模式下移除单个页面的搜索索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param context - Dev context 开发环境上下文
- * @param page - The page to remove 需要移除的页面
+ * @param app - VuePress app / VuePress 应用实例
+ * @param context - Dev context / 开发环境上下文
+ * @param page - The page to remove / 需要移除的页面
  */
 export const removeSearchIndex = async (
   app: App,
