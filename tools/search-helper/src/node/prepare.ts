@@ -75,10 +75,21 @@ export const writeLocaleIndex = async <TIndex>(
   )
 }
 
+// A new version is written on every rewrite so that bundlers see a changed
+// static dependency and propagate the update to the self-accepting dev client
+// config. Dynamic imports of the locale chunks alone are not enough for every
+// bundler (notably Rspack) to invalidate it.
+let localeRegistryVersion = 0
+
 /**
  * Write the registry that lazily imports the temp chunk of each locale.
  *
+ * The registry also carries a version that changes on every write, so that the
+ * dev client config depending on it is refreshed after index updates.
+ *
  * 写入懒加载各语言环境临时分块的注册表。
+ *
+ * 注册表还带有一个每次写入都会变化的版本号，使依赖它的开发客户端配置在索引更新后刷新。
  *
  * @param app - VuePress app / VuePress 应用实例
  * @param tempDir - Name of the temp directory / 临时目录名称
@@ -89,9 +100,14 @@ export const writeLocaleRegistry = async (
   tempDir: string,
   locales: string[],
 ): Promise<void> => {
+  localeRegistryVersion += 1
+
   await fs.outputFile(
     app.dir.temp(`${tempDir}/index.js`),
-    `export default {${locales
+    `export const version = ${JSON.stringify(
+      `${Date.now().toString(36)}-${localeRegistryVersion}`,
+    )}
+export default {${locales
       .map(
         (locale) =>
           `${JSON.stringify(locale)}: () => import('./${getLocaleChunkName(
