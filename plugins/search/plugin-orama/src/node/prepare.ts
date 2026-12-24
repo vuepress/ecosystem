@@ -1,6 +1,7 @@
 import { insertMultiple, removeMultiple } from '@orama/orama'
 import {
   generatePageIndex,
+  isPageIndexable,
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
@@ -179,6 +180,13 @@ export const updateSearchIndex = async (
     (oldPage.path !== page.path || oldPage.pathLocale !== page.pathLocale)
   )
     await removeSearchIndex(app, context, oldPage)
+
+  // A page that is filtered out or disables search must not be indexed, and the
+  // documents left from when it was indexable have to be removed
+  if (!isPageIndexable(page, options.filter)) {
+    await removeSearchIndex(app, context, page)
+    return
+  }
 
   const pageIndexes = generatePageIndex(page, store, options)
   const { pathLocale } = page

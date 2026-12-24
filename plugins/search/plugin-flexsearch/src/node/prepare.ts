@@ -1,5 +1,6 @@
 import {
   generatePageIndex,
+  isPageIndexable,
   prepareSearchIndex as prepareIndex,
   prepareStore as preparePathStore,
   prepareWorkerOptions as prepareSortStrategy,
@@ -220,6 +221,37 @@ export const updateSearchIndex = async (
   newPage: IndexablePage,
   oldPage?: IndexablePage,
 ): Promise<void> => {
+  // A page that is filtered out or disables search must not be indexed, and the
+  // documents left from when it was indexable have to be removed
+  if (!isPageIndexable(newPage, options.filter)) {
+    const changedLocales = new Set<string>()
+
+    if (oldPage) {
+      changedLocales.add(
+        removePathIndex(
+          searchIndexStore,
+          indexesByPage,
+          store,
+          oldPage.path,
+          oldPage.pathLocale,
+        ),
+      )
+    }
+
+    changedLocales.add(
+      removePathIndex(
+        searchIndexStore,
+        indexesByPage,
+        store,
+        newPage.path,
+        newPage.pathLocale,
+      ),
+    )
+
+    await writeDevFiles(app, searchIndexStore, store, changedLocales)
+    return
+  }
+
   const pageIndexes = generatePageIndex(newPage, store, options)
   const { pathLocale } = newPage
 

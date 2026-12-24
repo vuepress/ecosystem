@@ -1,5 +1,6 @@
 export * from './collectPageIndex.js'
 export * from './generateWorker.js'
+export * from './isPageIndexable.js'
 export * from './locales.js'
 export * from './pageIndex.js'
 export * from './pathStore.js'

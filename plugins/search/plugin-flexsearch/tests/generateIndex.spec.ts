@@ -1,7 +1,7 @@
 import { decodeData } from '@vuepress/helper/shared'
 import { PathStore, getLocaleLanguage } from '@vuepress/search-helper'
 import { describe, expect, it } from 'vitest'
-import type { Bundler } from 'vuepress/core'
+import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { fs, path } from 'vuepress/utils'
 
@@ -14,7 +14,7 @@ import {
   updateSearchIndex,
 } from '../src/node/prepare.js'
 import { decodeIndex } from '../src/shared/index.js'
-import type { SearchIndex } from '../src/shared/index.js'
+import type { SearchIndex, SearchIndexStore } from '../src/shared/index.js'
 import { getSearchResults } from '../src/worker/utils/getSearchResults.js'
 import { emptyTheme } from './__fixtures__/theme/empty.js'
 
@@ -116,15 +116,34 @@ describe('dev hot reload', () => {
     pagePath: string,
     title: string,
     content = 'Fresh content',
+    pathLocale = '/',
+    frontmatter: Record<string, unknown> = {},
   ): Parameters<typeof updateSearchIndex>[3] =>
     ({
       path: pagePath,
-      pathLocale: '/',
+      pathLocale,
       title,
-      frontmatter: {},
+      frontmatter,
       data: {},
       contentRendered: `<h2 id="a">Section</h2><p>${content}</p>`,
     }) as unknown as Parameters<typeof updateSearchIndex>[3]
+
+  const createContext = (): {
+    searchIndexStore: SearchIndexStore
+    store: PathStore
+    indexesByPage: Map<string, string[]>
+  } => {
+    const store = new PathStore()
+    const indexesByPage = new Map<string, string[]>()
+    const searchIndexStore = getSearchIndexStore(
+      app,
+      { indexContent: true },
+      store,
+      indexesByPage,
+    )
+
+    return { searchIndexStore, store, indexesByPage }
+  }
 
   it('should rewrite the path store when a page is added', async () => {
     const store = new PathStore()
@@ -279,5 +298,253 @@ describe('dev hot reload', () => {
     // be dropped from the locale it belonged to
     expect(storeContent).not.toContain('/old-path.html')
     expect(storeContent).toContain('/new-path.html')
+  })
+
+  it('should not index a page excluded by the filter during hot reload', async () => {
+    const context = createContext()
+    const page = makePage(
+      '/filtered/new-page.html',
+      'Filtered out page',
+      'Filtered content',
+      '/zh/',
+    )
+    const filter = (candidate: Page): boolean =>
+      !candidate.path.includes('/filtered/')
+
+    await updateSearchIndex(app, { filter, indexContent: true }, context, page)
+
+    // An excluded page must neither get indexed nor create the index of its
+    // locale
+    expect(context.searchIndexStore['/zh/']).toBeUndefined()
+    expect(context.indexesByPage.has(page.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(page.path)
+  })
+
+  it('should not index a page with `search: false` during hot reload', async () => {
+    const context = createContext()
+    const page = makePage(
+      '/hidden.html',
+      'Unsearchable page',
+      'Unindexed content',
+      '/',
+      { search: false },
+    )
+    const index = context.searchIndexStore['/']
+
+    await updateSearchIndex(app, { indexContent: true }, context, page)
+
+    expect(countResults(index, 'Unsearchable')).toBe(0)
+    expect(countResults(index, 'Unindexed')).toBe(0)
+    expect(context.indexesByPage.has(page.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(page.path)
+  })
+
+  it('should remove the index and store entry when a page disables search', async () => {
+    const context = createContext()
+    const oldPage = makePage(
+      '/toggle.html',
+      'Toggle page',
+      'Visible content',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    expect(
+      countResults(context.searchIndexStore['/'], 'Visible'),
+    ).toBeGreaterThan(0)
+    expect(context.indexesByPage.has(oldPage.path)).toBe(true)
+    expect(context.store.toJSON()).toContain(oldPage.path)
+
+    const hiddenPage = makePage(
+      '/toggle.html',
+      'Toggle page',
+      'Hidden content',
+      '/',
+      { search: false },
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      hiddenPage,
+      oldPage,
+    )
+
+    expect(countResults(context.searchIndexStore['/'], 'Visible')).toBe(0)
+    expect(countResults(context.searchIndexStore['/'], 'Hidden')).toBe(0)
+    expect(context.indexesByPage.has(hiddenPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(hiddenPage.path)
+    expect(
+      fs.readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8'),
+    ).not.toContain(hiddenPage.path)
+  })
+
+  it('should keep a page with `search: false` excluded on later edits', async () => {
+    const context = createContext()
+    const oldPage = makePage(
+      '/toggle-edit.html',
+      'Toggle page',
+      'Visible content',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    const hiddenPage = makePage(
+      '/toggle-edit.html',
+      'Toggle page',
+      'Hidden content',
+      '/',
+      { search: false },
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      hiddenPage,
+      oldPage,
+    )
+
+    const editedPage = makePage(
+      '/toggle-edit.html',
+      'Toggle page edited',
+      'Still hidden',
+      '/',
+      { search: false },
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      editedPage,
+      hiddenPage,
+    )
+
+    expect(countResults(context.searchIndexStore['/'], 'Still')).toBe(0)
+    expect(countResults(context.searchIndexStore['/'], 'Hidden')).toBe(0)
+    expect(context.indexesByPage.has(editedPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(editedPage.path)
+    expect(
+      fs.readFileSync(app.dir.temp('flexsearch/store.js'), 'utf-8'),
+    ).not.toContain(editedPage.path)
+  })
+
+  it('should remove the index and store entry when a page stops matching the filter', async () => {
+    const context = createContext()
+    const filter = (page: Page): boolean => page.frontmatter.exclude !== true
+    const filterOptions = { filter, indexContent: true }
+    const oldPage = makePage(
+      '/filtered-change.html',
+      'Filtered page',
+      'Filtered before',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, filterOptions, context, oldPage)
+
+    expect(
+      countResults(context.searchIndexStore['/'], 'Filtered'),
+    ).toBeGreaterThan(0)
+    expect(context.indexesByPage.has(oldPage.path)).toBe(true)
+    expect(context.store.toJSON()).toContain(oldPage.path)
+
+    const excludedPage = makePage(
+      '/filtered-change.html',
+      'Filtered page',
+      'Excluded now',
+      '/',
+      { exclude: true },
+    )
+
+    await updateSearchIndex(app, filterOptions, context, excludedPage, oldPage)
+
+    expect(countResults(context.searchIndexStore['/'], 'Filtered')).toBe(0)
+    expect(countResults(context.searchIndexStore['/'], 'Excluded')).toBe(0)
+    expect(context.indexesByPage.has(excludedPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(excludedPage.path)
+  })
+
+  it('should drop the documents of a page that moves to an excluded path', async () => {
+    const context = createContext()
+    const oldPage = makePage(
+      '/move-eligible.html',
+      'Movable page',
+      'Movable content',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, { indexContent: true }, context, oldPage)
+
+    expect(
+      countResults(context.searchIndexStore['/'], 'Movable'),
+    ).toBeGreaterThan(0)
+
+    const newPage = makePage(
+      '/zh/move-filtered.html',
+      'Movable page',
+      'Movable content',
+      '/zh/',
+      { search: false },
+    )
+
+    await updateSearchIndex(
+      app,
+      { indexContent: true },
+      context,
+      newPage,
+      oldPage,
+    )
+
+    expect(countResults(context.searchIndexStore['/'], 'Movable')).toBe(0)
+    expect(context.searchIndexStore['/zh/']).toBeUndefined()
+    expect(context.indexesByPage.has(oldPage.path)).toBe(false)
+    expect(context.indexesByPage.has(newPage.path)).toBe(false)
+    expect(context.store.toJSON()).not.toContain(oldPage.path)
+    expect(context.store.toJSON()).not.toContain(newPage.path)
+  })
+
+  it('should update an eligible page when a filter is configured', async () => {
+    const context = createContext()
+    const filter = (page: Page): boolean => !page.path.includes('ignored')
+    const filterOptions = { filter, indexContent: true }
+    const oldPage = makePage(
+      '/kept.html',
+      'Kept page',
+      'Original eligible',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, filterOptions, context, oldPage)
+
+    expect(
+      countResults(context.searchIndexStore['/'], 'Original'),
+    ).toBeGreaterThan(0)
+    expect(context.indexesByPage.has(oldPage.path)).toBe(true)
+
+    const newPage = makePage(
+      '/kept.html',
+      'Kept page updated',
+      'Replacement eligible',
+      '/',
+      {},
+    )
+
+    await updateSearchIndex(app, filterOptions, context, newPage, oldPage)
+
+    expect(countResults(context.searchIndexStore['/'], 'Original')).toBe(0)
+    expect(
+      countResults(context.searchIndexStore['/'], 'Replacement'),
+    ).toBeGreaterThan(0)
+    expect(context.indexesByPage.has(newPage.path)).toBe(true)
+    expect(context.store.toJSON()).toContain(newPage.path)
   })
 })
