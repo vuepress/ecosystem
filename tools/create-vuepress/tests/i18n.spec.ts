@@ -5,6 +5,7 @@ import { en } from '../src/i18n/en.js'
 import type { CreateLocaleOptions } from '../src/i18n/index.js'
 import { getLanguage } from '../src/i18n/index.js'
 import { zh } from '../src/i18n/zh.js'
+import type { PackageManager } from '../src/utils/getPackageManager.js'
 
 type Select = typeof select
 
@@ -47,6 +48,30 @@ describe('locales', () => {
   it('should keep the translation keys in sync', () => {
     expect(localeShape(zh)).toBe(localeShape(en))
   })
+
+  it('should not keep the fields the scaffold never uses', () => {
+    for (const locale of [en, zh]) {
+      expect(locale.flow).not.toHaveProperty('getVersion')
+      expect(locale.question).not.toHaveProperty('i18n')
+    }
+  })
+})
+
+describe('dirMissing', () => {
+  it.each<[PackageManager, string]>([
+    ['npm', 'npm init vuepress@latest my-docs'],
+    ['pnpm', 'pnpm create vuepress my-docs'],
+    ['yarn', 'yarn create vuepress my-docs'],
+  ])(
+    'should suggest how to create a project with %s',
+    (packageManager, command) => {
+      for (const locale of [en, zh]) {
+        expect(locale.error.dirMissing(packageManager)).toContain(
+          `"${command}"`,
+        )
+      }
+    },
+  )
 })
 
 describe(getLanguage, () => {

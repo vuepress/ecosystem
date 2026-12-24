@@ -37,7 +37,7 @@ You can [add extra style][style] with `.vuepress/styles/index.css` file.
 [content]: https://vuejs.press/guide/page.html#content
 [syntax-extensions]: https://vuejs.press/guide/markdown.html#syntax-extensions
 [vue-feature]: https://vuejs.press/guide/markdown.html#using-vue-in-markdown
-[config]: https://vuejs.press/guide/configuration.html#client-config-file
+[config]: https://vuejs.press/guide/configuration.html#config-file
 [client-config]: https://vuejs.press/guide/configuration.html#client-config-file
 [frontmatter]: https://vuejs.press/guide/page.html#frontmatter
 [navbar]: https://ecosystem.vuejs.press/themes/default/config.html#navbar
