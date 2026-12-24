@@ -37,6 +37,6 @@ jobs:
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
-          printf 'Hello @%s. Please provide a [minimal reproduction](https://stackoverflow.com/help/minimal-reproducible-example) using a GitHub repository or [vuepress.vuejs.org/new](https://v2.vuepress.vuejs.org/new). Issues marked with `need reproduction` will be closed if they have no activity within 7 days.\n' "${ISSUE_AUTHOR}" > "${RUNNER_TEMP}/need-reproduction-comment.md"
+          printf 'Hello @%s. Please provide a [minimal reproduction](https://stackoverflow.com/help/minimal-reproducible-example) using a GitHub repository or [vuepress.vuejs.org/new](https://vuepress.vuejs.org/new). Issues marked with `need reproduction` will be closed if they have no activity within 7 days.\n' "${ISSUE_AUTHOR}" > "${RUNNER_TEMP}/need-reproduction-comment.md"
 
           gh issue comment "${ISSUE_NUMBER}" --repo "${GH_REPO}" --body-file "${RUNNER_TEMP}/need-reproduction-comment.md"
