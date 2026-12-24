@@ -1,4 +1,5 @@
 import { values } from '@vuepress/helper/client'
+import { toRaw } from 'vue'
 
 import type {
   QueryResult,
@@ -116,6 +117,58 @@ const WORKER_TERMINATED_MESSAGE = 'Worker has been terminated.'
 export const isWorkerTerminatedError = (error: unknown): boolean =>
   error instanceof Error && error.message === WORKER_TERMINATED_MESSAGE
 
+// Options are provided through a readonly ref, so their nested objects and
+// arrays are Vue readonly proxies. `postMessage` uses the structured clone
+// algorithm, which can not clone proxies, functions or symbols: unwrap and
+// copy the plain data, dropping the values that can not be sent to the worker.
+const cloneOptions = (
+  value: unknown,
+  seen = new WeakMap<object, unknown>(),
+): unknown => {
+  if (value == null || typeof value !== 'object') {
+    return typeof value === 'function' || typeof value === 'symbol'
+      ? undefined
+      : value
+  }
+
+  const raw = toRaw(value)
+  const cached = seen.get(raw)
+
+  if (cached !== undefined) return cached
+
+  if (Array.isArray(raw)) {
+    const clone: unknown[] = []
+
+    seen.set(raw, clone)
+
+    for (const item of raw) {
+      if (typeof item === 'function' || typeof item === 'symbol') continue
+
+      clone.push(cloneOptions(item, seen))
+    }
+
+    return clone
+  }
+
+  const prototype = Object.getPrototypeOf(raw) as object | null
+
+  // Built-in objects supported by the structured clone algorithm (Date, RegExp,
+  // Map, Set, ...) do not need to be copied, `toRaw` already unwrapped them
+  if (prototype != null && prototype !== Object.prototype) return raw
+
+  const clone: Record<string, unknown> = {}
+
+  seen.set(raw, clone)
+
+  for (const [key, item] of Object.entries(raw)) {
+    if (typeof item === 'function' || typeof item === 'symbol') continue
+
+    clone[key] = cloneOptions(item, seen)
+  }
+
+  return clone
+}
+
 /**
  * Create a search worker
  *
@@ -178,7 +231,9 @@ export const createSearchWorker = (
           id,
           query,
           locale,
-          options: searchOptions,
+          options: cloneOptions(searchOptions) as
+            | WorkerSearchOptions
+            | undefined,
           // oxlint-disable-next-line unicorn/require-post-message-target-origin
         })
       } catch (err) {

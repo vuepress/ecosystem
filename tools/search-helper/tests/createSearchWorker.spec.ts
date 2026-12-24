@@ -1,17 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
+import { readonly } from 'vue'
 
 import type { SearchClientConfig } from '../src/client/define.js'
 import { setSearchClientConfig } from '../src/client/define.js'
 import { createSearchWorker } from '../src/client/utils/createSearchWorker.js'
-import type { SearchResult } from '../src/shared/index.js'
+import type { SearchResult, WorkerSearchOptions } from '../src/shared/index.js'
 
 type WorkerListener = (event: unknown) => void
+
+interface MockWorkerMessage {
+  id: number
+  options?: WorkerSearchOptions
+}
 
 class MockWorker {
   static instance: MockWorker | null = null
 
   readonly listeners = new Map<string, Set<WorkerListener>>()
-  readonly messages: { id: number }[] = []
+  readonly messages: MockWorkerMessage[] = []
   terminated = false
 
   constructor() {
@@ -25,8 +31,10 @@ class MockWorker {
     this.listeners.set(type, listeners)
   }
 
-  postMessage(message: { id: number }): void {
-    this.messages.push(message)
+  postMessage(message: MockWorkerMessage): void {
+    // A real worker clones every message with the structured clone algorithm,
+    // which rejects Vue reactive and readonly proxies
+    this.messages.push(structuredClone(message))
   }
 
   terminate(): void {
@@ -69,7 +77,7 @@ const createMockWorker = (): {
   return { searchWorker, worker: MockWorker.instance }
 }
 
-const getLastMessage = (worker: MockWorker): { id: number } => {
+const getLastMessage = (worker: MockWorker): MockWorkerMessage => {
   const message = worker.messages.at(-1)
 
   if (!message) throw new Error('No message has been posted')
@@ -77,7 +85,7 @@ const getLastMessage = (worker: MockWorker): { id: number } => {
   return message
 }
 
-const getMessage = (worker: MockWorker, index: number): { id: number } => {
+const getMessage = (worker: MockWorker, index: number): MockWorkerMessage => {
   const message = worker.messages[index]
 
   if (!message) throw new Error(`No message has been posted at index ${index}`)
@@ -183,6 +191,37 @@ describe(createSearchWorker, () => {
     })
 
     await expect(next).resolves.toStrictEqual(['b'])
+  })
+
+  it('should send search options as structured-cloneable plain data', async () => {
+    const { searchWorker, worker } = createMockWorker()
+    const normalize = (score: number): number => score
+    const options = readonly({
+      boost: { heading: 5, text: 1 },
+      nested: { weights: [1, 2] },
+      properties: ['heading', 'text'] as const,
+      weights: { fuzzy: 0.2, normalize },
+      querySplitter: (): Promise<string[]> => Promise.resolve(['vue']),
+    })
+
+    const pending = searchWorker.search('vue', '/', options)
+    const message = getLastMessage(worker)
+
+    expect(message.options).toStrictEqual({
+      boost: { heading: 5, text: 1 },
+      nested: { weights: [1, 2] },
+      properties: ['heading', 'text'],
+      weights: { fuzzy: 0.2 },
+    })
+    // The shared reactive options must not be modified while cloning them
+    expect(options.weights.normalize).toBe(normalize)
+    expect(options.properties).toStrictEqual(['heading', 'text'])
+
+    worker.dispatch('message', {
+      data: ['search', message.id, results],
+    })
+
+    await expect(pending).resolves.toStrictEqual(results)
   })
 
   it('should reject pending requests when terminated', async () => {
