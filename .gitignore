@@ -11,6 +11,10 @@ coverage/
 # E2E temp files
 e2e/playwright-report/
 e2e/test-results/
+
+# Generated E2E fixture, because the auto-frontmatter plugin writes the
+# frontmatter it generates back into the source file
+e2e/docs/auto-frontmatter/README.md
 # Node modules
 node_modules/
 
