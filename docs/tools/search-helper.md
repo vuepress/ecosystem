@@ -100,7 +100,7 @@ const store = new PathStore()
 store.addPath('/guide/') // 0
 store.addPaths(['/guide/a.html', '/guide/b.html']) // [1, 2]
 store.deletePath('/guide/a.html')
-store.toJSON() // { '0': '/guide/', '2': '/guide/b.html' }
+store.toJSON() // '{"0":"/guide/","2":"/guide/b.html"}'
 ```
 
 `generatePageIndex()` generates the items of a single page, which is what a dev server needs to update the index of a page without rebuilding everything.
@@ -113,13 +113,13 @@ The index of every locale is written into the temp directory of the plugin, wher
 - `writeLocaleIndex()` writes the encoded index of a locale into its own chunk.
 - `writeLocaleRegistry()` writes `<tempDir>/index.js`, which lazily imports the chunks of every locale.
 - `prepareSearchIndex()` writes the chunks and the registry of every locale of an index store.
-- `prepareWorkerOptions()` writes the sort strategy into `<tempDir>/worker-options.js`.
+- `prepareWorkerOptions()` writes the sort strategy and the language of every locale into `<tempDir>/worker-options.js`.
 
 In dev, the client loads these files; in build, the index is embedded into the worker by `generateSearchWorker()`, which is why the worker must be generated on the `onGenerated` hook, once every page is known.
 
 ### Generating the search worker
 
-`generateSearchWorker()` reads a worker template, replaces the placeholders of the index and of the sort strategy, and writes the result into the output directory. The template is a normal worker module, so it imports the engine, decodes the embedded index and answers every message with the shared protocol:
+`generateSearchWorker()` reads a worker template, replaces the placeholders of the index and of the sort strategy as well as any extra placeholders, and writes the result into the output directory. The template is a normal worker module, so it imports the engine, decodes the embedded index and answers every message with the shared protocol:
 
 ```ts title="src/worker/build.ts"
 import { entries, fromEntries } from '@vuepress/helper/shared'
@@ -161,9 +161,12 @@ import { buildSearchResults } from '@vuepress/search-helper/shared'
 const results = buildSearchResults({
   hits,
   displayTerms: terms,
-  getPageTitle: (pageId) => store[pageId],
+  // Get the page title from the page item in the locale index
+  getPageTitle: (pageId) => getPageItem(localeIndex, pageId)?.heading,
 })
 ```
+
+`getPageTitle` receives the numeric page id and reads the title from the page item in the locale index of the engine, not from the path store of the client. Here `getPageItem` stands for the page lookup of your engine, such as `getStoredFields()` in SlimSearch.
 
 Every matched item keeps the ranges that `getMatchedContent()` computed, so the client can highlight the query without parsing the content again.
 
@@ -197,6 +200,7 @@ The path store of the plugin.
 @`indexesByPage` type=`Map<string, string[]>`
 
 The map to fill with the index ids of every page, which is used to remove the stale items of a page on update.
+
 :::
 
 It returns `CollectedPageIndex`, i.e. `{ indexesByLocale, indexesByPage }`, where the items are grouped by locale path.
@@ -215,6 +219,7 @@ The path store of the plugin.
 @`options` type=`GeneratePageIndexOptions`
 
 The `indexContent`, `customFields` and `preserveTags` options.
+
 :::
 
 It returns the `IndexItem[]` of a single page: the page item, a section item per heading and a custom field item per indexable field.
@@ -227,7 +232,7 @@ The class that maps the numeric ids of the index to the page paths.
 - `addPaths(paths)`: returns the ids of the paths.
 - `deletePath(path)`: frees the id of the path, which is reused by a later path.
 - `clear()`: removes every path.
-- `toJSON()`: returns the `Record<number, string>` of the stored paths.
+- `toJSON()`: returns a JSON string that maps the stored ids to their page paths.
 
 ### prepareStore
 
@@ -243,6 +248,7 @@ The name of the temp directory of the plugin.
 @`store` type=`PathStore` required
 
 The path store of the plugin.
+
 :::
 
 It writes the store into `<tempDir>/store.js`.
@@ -265,6 +271,7 @@ The path of the locale.
 @`index` type=`TIndex` required
 
 The index of the locale.
+
 :::
 
 It writes the encoded index of a locale into its own chunk of the temp directory.
@@ -283,6 +290,7 @@ The name of the temp directory of the plugin.
 @`locales` type=`string[]` required
 
 The paths of the locales.
+
 :::
 
 It writes `<tempDir>/index.js`, whose entries lazily import the chunk of every locale.
@@ -301,6 +309,7 @@ The `tempDir` of the plugin and the `encode` function that serializes an index.
 @`searchIndexStore` type=`SearchIndexStore<TIndex>` required
 
 The index of every locale.
+
 :::
 
 It writes the chunks of every locale, then the registry.
@@ -316,16 +325,25 @@ The VuePress app of the site.
 
 The name of the temp directory of the plugin.
 
-@`sortStrategy` type=`SearchSortStrategy` required
+@`sortStrategy` type=string required
 
 The sort strategy of the results, i.e. `'max'` or `'total'`.
+
+@`languages` type=`Record<string, string>` default=`{}`
+
+The language of every locale path, keyed by locale path. The worker uses them to tokenize queries the same way as the index.
+
 :::
 
-It writes the sort strategy into `<tempDir>/worker-options.js`.
+It writes the sort strategy and the language of every locale into `<tempDir>/worker-options.js`.
 
 ### generateSearchWorker
 
 ::: fields
+@`app` type=`App` required
+
+The VuePress app of the site.
+
 @`workerFile` type=string required
 
 The path of the worker template.
@@ -350,12 +368,28 @@ The function that serializes an index, which is the same one as the `encode` of 
 
 The sort strategy of the results.
 
+@`extraPlaceholders` type=`Record<string, unknown>` default=`{}`
+
+Extra placeholders to replace in the worker template. Every value is serialized as JSON; a placeholder whose value serializes to `undefined` is left untouched.
+
 @`searchIndexStore` type=`SearchIndexStore<TIndex>` required
 
 The index of every locale.
+
 :::
 
-It embeds the encoded index of every locale into the worker template and writes the result to the output directory. It must be called on the `onGenerated` hook.
+It embeds the encoded index of every locale into the worker template, replaces the sort strategy and any extra placeholders, and writes the result to the output directory. It must be called on the `onGenerated` hook.
+
+### resolveWorkerIdleTimeout
+
+::: fields
+@`timeout` type=number default=`60000`
+
+The idle timeout in milliseconds. `Infinity` keeps the worker alive for the lifetime of the page, while negative and other non-finite values are normalized to `0`.
+
+:::
+
+It returns the resolved idle timeout in milliseconds. Because client defines are serialized as JSON, it encodes `Infinity` as `Number.MAX_SAFE_INTEGER` and clamps negative values to `0`.
 
 ### createSearchLogger
 
@@ -395,6 +429,7 @@ It returns the title of a page by its index id.
 @`sortStrategy` type=`SearchSortStrategy` default=`'max'`
 
 Whether a page is sorted by its best match (`'max'`) or by the sum of its matches (`'total'`).
+
 :::
 
 It returns the `SearchResult[]` of the query, i.e. a title and the matched items of the page.
@@ -457,6 +492,7 @@ The factory of the worker in the dev server. It must use the `new Worker(new URL
 @`getLocaleSearchOptions` type=`(lang: string) => WorkerSearchOptions`
 
 The engine specific defaults of the search options of a locale, merged before the user options.
+
 :::
 
 It returns the client config of the plugin, which injects the options, registers the `SearchBox` component and mounts the `SearchModal` root component.
@@ -490,7 +526,7 @@ The returned worker is a `SharedSearchWorker` and does not expose `terminate()`,
 
 The worker is long-lived by default, but the search plugins destroy it once the search modal has been closed for `workerIdleTimeout` milliseconds: `scheduleWorkerIdleTermination(timeout)` starts the timer (replacing a pending one), `cancelWorkerIdleTermination()` cancels it, and `terminateSearchWorker()` stops the worker immediately. A timeout of `0` destroys the worker as soon as the modal is closed, a positive value waits until the modal has been closed for that long, and `Infinity` keeps the worker alive for the lifetime of the page.
 
-`resolveWorkerIdleTimeout(timeout?)` resolves the option on the node side, because `Infinity` can not pass through the JSON serialized client defines.
+`resolveWorkerIdleTimeout(timeout?)` resolves the option on the node side, because `Infinity` cannot pass through the JSON serialized client defines.
 
 ### defineSearchConfig, injectSearchConfig and useSearchOptions
 

@@ -321,6 +321,7 @@ export default defineUserConfig({
 @@`locales.<localePath>.emptyResult` type=string
 
 结果为空提示。
+
 ::::
 
 ## Frontmatter

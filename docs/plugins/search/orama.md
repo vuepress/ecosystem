@@ -321,6 +321,7 @@ Empty history hint.
 @@`locales.<localePath>.emptyResult` type=string
 
 Empty result hint.
+
 ::::
 
 ## Frontmatter
