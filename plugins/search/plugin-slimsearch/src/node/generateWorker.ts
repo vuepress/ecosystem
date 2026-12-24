@@ -22,9 +22,9 @@ import { WORKER_FILE } from './utils.js'
  *
  * 工作线程无法访问应用实例，因此每个语言环境的语言都会被嵌入到工作线程中，以便用构建索引时相同的分词器还原索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param localePaths - Paths of the locales 语言环境的路径
- * @returns Language of every locale 每个语言环境的语言
+ * @param app - VuePress app / VuePress 应用实例
+ * @param localePaths - Paths of the locales / 语言环境的路径
+ * @returns Language of every locale / 每个语言环境的语言
  */
 export const getLocaleLanguages = (
   app: App,
@@ -42,9 +42,9 @@ export const getLocaleLanguages = (
  *
  * 生成插件的搜索工作线程。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param searchIndexStore - Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param searchIndexStore - Index store / 索引存储
  */
 export const generateWorker = async (
   app: App,

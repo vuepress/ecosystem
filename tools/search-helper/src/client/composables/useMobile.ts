@@ -8,6 +8,11 @@ import { computed } from 'vue'
  *
  * 判断当前设备是否为移动设备
  *
+ * @example
+ *   import { useMobile } from '@vuepress/search-helper/client'
+ *
+ *   const isMobile = useMobile()
+ *
  * @returns Whether the device is mobile / 是否为移动设备
  */
 export const useMobile = (): ComputedRef<boolean> => {

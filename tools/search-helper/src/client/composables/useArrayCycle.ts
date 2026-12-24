@@ -18,6 +18,14 @@ export interface ArrayCycle<T> {
  *
  * 在数组上创建循环游标
  *
+ * @example
+ *   import { useArrayCycle } from '@vuepress/search-helper/client'
+ *   import { ref } from 'vue'
+ *
+ *   const items = ref(['a', 'b'])
+ *   const { item, next, prev } = useArrayCycle(items)
+ *   next() // item.value === 'b'
+ *
  * @default false
  * @param target - Array to iterate / 要遍历的数组
  * @param preserveIndexWhenChange - Whether to keep the current index when the

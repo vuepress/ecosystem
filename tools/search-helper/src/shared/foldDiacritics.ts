@@ -93,6 +93,11 @@ const foldChar = (char: string): string => {
  *
  * 文本长度会被保留，因此折叠后文本的偏移量可直接用于原文本（用于高亮搜索结果）。
  *
+ * @example
+ *   import { foldDiacritics } from '@vuepress/search-helper/shared'
+ *
+ *   foldDiacritics('Café') // 'Cafe'
+ *
  * @param text - Text to fold / 需要折叠的文本
  * @returns Folded text / 折叠后的文本
  */
