@@ -106,7 +106,10 @@ describe('slimsearch client config', () => {
       const { getLocaleSearchOptions } = getSearchClientConfig()
 
       expect(getLocaleSearchOptions?.('en-US')).toStrictEqual({ prefix: true })
+      expect(getLocaleSearchOptions?.('fr-FR')).toStrictEqual({ prefix: true })
       expect(getLocaleSearchOptions?.('zh-CN')).toStrictEqual({ prefix: false })
+      expect(getLocaleSearchOptions?.('ja-JP')).toStrictEqual({ prefix: false })
+      expect(getLocaleSearchOptions?.('ko-KR')).toStrictEqual({ prefix: false })
     } finally {
       restore()
       app.cleanup()

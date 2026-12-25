@@ -25,11 +25,12 @@ export interface Results {
  * Search the pages and get the matched results
  *
  * The search is debounced and only the result of the latest query is kept. The
- * `resultsFilter` option is applied to the matched results.
+ * `resultsFilter` option is applied to the matched results. Changing the search
+ * options refreshes the results for the current queries.
  *
  * 搜索页面并获取匹配到的结果
  *
- * 搜索会被防抖处理，且只保留最新一次查询的结果。匹配到的结果会经过 `resultsFilter` 选项处理。
+ * 搜索会被防抖处理，且只保留最新一次查询的结果。匹配到的结果会经过 `resultsFilter` 选项处理。 搜索选项变化时会刷新当前搜索词的结果。
  *
  * @example
  *   import { useResults } from '@vuepress/search-helper/client'
@@ -99,7 +100,7 @@ export const useResults = (queries: Ref<string[]>): Results => {
   )
 
   onMounted(() => {
-    watchImmediate([queries, routeLocale], ([newQueries]) => {
+    watchImmediate([queries, routeLocale, searchOptions], ([newQueries]) => {
       const query = newQueries.join(' ')
 
       if (!query) {

@@ -2,11 +2,15 @@ import { startsWith } from '@vuepress/helper/client'
 import { useDebounceFn, watchImmediate } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { useData } from 'vuepress/client'
+import { useData, useLang } from 'vuepress/client'
 
 import { getSearchClientConfig } from '../define.js'
 import { useSearchOptions } from '../helpers/index.js'
-import { getSearchWorker, isWorkerTerminatedError } from '../utils/index.js'
+import {
+  getSearchWorker,
+  isCJKLang,
+  isWorkerTerminatedError,
+} from '../utils/index.js'
 
 /**
  * Search suggestions state
@@ -25,13 +29,16 @@ export interface SuggestionsRef {
  * Get the suggested queries of the search queries
  *
  * The suggestions are only requested when they are enabled by the plugin, and
- * the query must be at least 3 characters long. The query is prepended to the
- * result when the first suggestion does not start with it. The
+ * the query must be at least 3 characters long for non-CJK languages or at
+ * least 1 character long for CJK languages. Changing the search options
+ * refreshes the suggestions for the current queries. The query is prepended to
+ * the result when the first suggestion does not start with it. The
  * `suggestionsFilter` option is applied to the suggested queries.
  *
  * 获取搜索词的建议查询
  *
- * 只有在插件启用搜索建议、且搜索词不少于 3 个字符时才会请求建议。当第一个建议不以搜索词开头时，搜索词会被添加到结果最前面。建议的搜索词会经过
+ * 只有在插件启用搜索建议，且搜索词在非 CJK 语言中不少于 3 个字符、在 CJK 语言中不少于 1
+ * 个字符时才会请求建议。搜索选项变化时会刷新当前搜索词的建议。当第一个建议不以搜索词开头时，搜索词会被添加到结果最前面。建议的搜索词会经过
  * `suggestionsFilter` 选项处理。
  *
  * @example
@@ -53,6 +60,7 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
 
   if (suggestion) {
     const { page, routeLocale } = useData()
+    const lang = useLang()
     const searchOptions = useSearchOptions()
 
     let suggestRunId = 0
@@ -100,18 +108,22 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
     )
 
     onMounted(() => {
-      watchImmediate([queries, routeLocale], ([newQueries]) => {
-        const query = newQueries.join(' ')
+      watchImmediate(
+        [queries, routeLocale, searchOptions, lang],
+        ([newQueries]) => {
+          const query = newQueries.join(' ')
+          const minQueryLength = isCJKLang(lang.value) ? 1 : 3
 
-        if (query.length < 3) {
-          suggestRunId += 1
-          performSuggestion.cancel()
-          suggestions.value = []
-          return
-        }
+          if (query.length < minQueryLength) {
+            suggestRunId += 1
+            performSuggestion.cancel()
+            suggestions.value = []
+            return
+          }
 
-        void performSuggestion(query)
-      })
+          void performSuggestion(query)
+        },
+      )
     })
 
     // A pending suggestion must not write back after the modal is closed

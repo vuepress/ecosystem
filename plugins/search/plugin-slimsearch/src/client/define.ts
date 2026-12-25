@@ -31,7 +31,8 @@ export const searchConfig: SearchClientConfig = {
   locales,
   customFieldConfig,
   store,
-  // SlimSearch matches prefixes, so prefix search is enabled for languages
-  // that are not separated by whitespace
+  // Prefix search is disabled for languages that are not separated by
+  // whitespace (CJK): their tokenizers produce short tokens, which would make
+  // prefix expansion overly broad and expensive
   getLocaleSearchOptions: (lang) => ({ prefix: !isCJKLang(lang) }),
 }
