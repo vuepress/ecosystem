@@ -2,7 +2,7 @@ import type { Tokenizer } from '@orama/orama'
 import {
   FALLBACK_LANGUAGE,
   createSegmenter,
-  foldToken,
+  foldDiacritics,
   isSegmenterAvailable,
   segmentWords,
 } from '@vuepress/search-helper/shared'
@@ -47,19 +47,24 @@ const WORD_CHAR_REGEXP = /[\p{L}\p{N}]/u
 /**
  * Normalize a word token for indexing.
  *
- * Folding with the shared `foldToken` before lowercasing keeps `İptal` and
- * `iptal` identical, including when JavaScript lowercases `İ` (U+0130) into `i`
- * followed by a combining dot above.
+ * Words are segmented before normalization, then folded with the same
+ * `foldDiacritics` used to match and highlight content. This keeps `İptal` and
+ * `iptal` identical, preserves `ß` and Japanese sound marks, and folds accents
+ * in other scripts as well as Latin. With the shared `foldToken` those
+ * non-ASCII accents were kept instead, so unaccented Greek, Russian and Arabic
+ * queries could no longer find accented content.
  *
  * 规范化用于索引的单词词条。
  *
- * 在转换为小写之前使用共用的 `foldToken` 折叠，可使 `İptal` 与 `iptal` 保持一致，包括 JavaScript 会将
- * `İ`（U+0130）转换为小写 `i` 加一个组合点的情况。
+ * 词条先分词再规范化，随后使用与匹配高亮内容相同的 `foldDiacritics` 折叠。这样既能让 `İptal` 与 `iptal` 保持一致，保留
+ * `ß` 与日语浊音标记，也能折叠拉丁语系之外文字的变音符号。若使用共用的 `foldToken`，这些非 ASCII
+ * 变音符号会被保留，导致不带重音的希腊语、俄语和阿拉伯语查询无法再找到带重音的内容。
  *
  * @param word - Word token 单词词条
  * @returns Normalized token 规范化后的词条
  */
-const normalizeWord = (word: string): string => foldToken(word).toLowerCase()
+const normalizeWord = (word: string): string =>
+  foldDiacritics(word).toLowerCase()
 
 /**
  * Loaders of the tokenizers provided by `@orama/tokenizers`.

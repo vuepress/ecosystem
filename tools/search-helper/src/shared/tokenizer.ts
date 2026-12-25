@@ -155,11 +155,10 @@ export const segmentWords = (
  * Fold the diacritics of a token that can be folded safely.
  *
  * Folding is applied grapheme by grapheme: each grapheme is normalized to NFC,
- * and only graphemes that fold into an ASCII letter are changed further.
- * Folding the others can change how their words are segmented: `foldDiacritics`
- * turns `です` into `てす`, which `Intl.Segmenter` then splits into `て` and `す`. A
- * token that is tokenized again after being folded would no longer be a single
- * token, which changes what a search for it means.
+ * and only graphemes that fold into an ASCII letter are changed further. This
+ * keeps the tokenizer's folding scope restricted to ASCII base letters; callers
+ * that have already segmented text and need broader accent folding (e.g. Greek
+ * or Cyrillic) should use `foldDiacritics`.
  *
  * Each grapheme is normalized to NFC before folding, so a decomposed sequence
  * such as `cafe\u0301` produces the same token as `café`. The case of the token
@@ -171,9 +170,8 @@ export const segmentWords = (
  *
  * 折叠可以安全折叠变音符号的词条。
  *
- * 折叠会逐字形进行：每个字形先规范化为 NFC，只有折叠后为 ASCII
- * 字母的字形才会进一步改变。折叠其他字符会改变其单词的分词方式：`foldDiacritics` 会把 `です` 折叠为 `てす`，而
- * `Intl.Segmenter` 会把它拆成 `て` 与 `す`。一个被折叠后再分词的词条将不再是一个词条，从而改变搜索它的语义。
+ * 折叠会逐字形进行：每个字形先规范化为 NFC，只有折叠后为 ASCII 字母的字形才会进一步改变。这样该分词器的折叠范围保持为 ASCII
+ * 基础字母；已经完成分词且需要更广泛变音符号折叠（例如希腊语或西里尔语）的调用方应改用 `foldDiacritics`。
  *
  * 每个字形在折叠前都会规范化为 NFC，因此像 `cafe\u0301` 这样的分解序列会与 `café` 产生相同的词条。词条的大小写会被保留。
  *

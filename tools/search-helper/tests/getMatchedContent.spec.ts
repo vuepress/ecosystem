@@ -262,6 +262,24 @@ describe('unicode case folding and normalization', () => {
       highlights: [3, 8],
     })
   })
+
+  it('should preserve Japanese voiced sound marks in highlights', () => {
+    expect(getMatchedContent('ハクとバグの報告', 'バグ')).toStrictEqual({
+      text: 'ハクとバグの報告',
+      highlights: [3, 5],
+    })
+  })
+
+  it('should preserve Japanese semi-voiced sound marks in highlights', () => {
+    expect(getMatchedContent('ハンとパンの報告', 'パン')).toStrictEqual({
+      text: 'ハンとパンの報告',
+      highlights: [3, 5],
+    })
+    expect(getMatchedContent('はんだとぱんだの報告', 'ぱんだ')).toStrictEqual({
+      text: 'はんだとぱんだの報告',
+      highlights: [4, 7],
+    })
+  })
 })
 
 interface SegmentsPrototype {
