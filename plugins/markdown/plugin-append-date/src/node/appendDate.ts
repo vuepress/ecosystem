@@ -76,10 +76,12 @@ export const appendDateToPage = async (
 
   const markdownContent = await fs.readFile(filePath, 'utf-8')
 
-  // Match the opening frontmatter delimiter, tolerating a BOM and CRLF
-  const frontmatterMatch = /^(?<bom>\uFEFF)?---(?<eol>\r?\n)/u.exec(
-    markdownContent,
-  )
+  // Match the opening frontmatter delimiter only when a closing `---` delimiter
+  // line exists, tolerating a BOM, CRLF, and trailing horizontal whitespace
+  const frontmatterMatch =
+    /^(?<bom>\uFEFF)?---(?<eol>\r?\n)(?=(?:[^\r\n]*\r?\n)*?---[ \t]*(?:\r?\n|$))/u.exec(
+      markdownContent,
+    )
 
   if (frontmatterMatch) {
     const { bom = '', eol = '\n' } = frontmatterMatch.groups ?? {}
@@ -99,9 +101,12 @@ export const appendDateToPage = async (
   const bom = markdownContent.startsWith('\uFEFF') ? '\uFEFF' : ''
   const content = bom ? markdownContent.slice(1) : markdownContent
 
+  // Use the EOL of the file's first line, defaulting to LF when it has none
+  const eol = /\r\n|\n/u.exec(content)?.[0] ?? '\n'
+
   await fs.writeFile(
     filePath,
-    `${bom}---\n${key}: ${frontmatterText}\n---\n\n${content}`,
+    `${bom}---${eol}${key}: ${frontmatterText}${eol}---${eol}${eol}${content}`,
     'utf-8',
   )
 }

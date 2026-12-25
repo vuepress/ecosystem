@@ -11,6 +11,11 @@ import { getBundlerName } from '../getBundlerName.js'
  *
  * 配置 webpack 选项
  *
+ * @example
+ *   configWebpack(bundlerOptions, app, (config, isServer) => {
+ *     console.log(config, isServer)
+ *   })
+ *
  * @param bundlerOptions - VuePress Bundler config / VuePress 打包器配置
  * @param app - VuePress Node App / VuePress Node 应用
  * @param configureWebpack - Function to configure webpack / 配置 webpack 的函数

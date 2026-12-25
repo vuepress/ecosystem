@@ -1,7 +1,7 @@
 import { useThemeData } from '@vuepress/plugin-theme-data/client'
 import type { ComputedRef } from 'vue'
 import { computed } from 'vue'
-import { useRouteLocale, useSiteLocaleData } from 'vuepress/client'
+import { useRouteLocale, useSiteData } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 
@@ -13,12 +13,14 @@ import type { ThemeConfig } from '../../shared/index.js'
 export interface ThemeLocale {
   /** Text direction of the locale / 语言的文本方向 */
   dir: 'ltr' | 'rtl' | 'auto'
-  /** Language of the locale / 语言代码 */
+  /**
+   * Language of the target locale, read from the site locales
+   *
+   * 目标语言的语言代码，取自站点 locales
+   */
   lang: string
   /** Label of the locale / 语言名称 */
   label: string
-  /** Link of the locale / 语言链接 */
-  link: string
 }
 
 /**
@@ -30,6 +32,11 @@ export interface ThemeLocale {
  * 解析当前路由的路由语言路径
  *
  * VuePress 从站点 locales 推导路由语言，它同时也是主题语言数据合并的依据，因此主题直接复用。
+ *
+ * @example
+ *   import { useThemeLocalePath } from '@vuepress/theme-default/client'
+ *
+ *   const localePath = useThemeLocalePath()
  *
  * @returns Computed route locale path / 计算出的路由语言路径
  */
@@ -47,11 +54,16 @@ export const useThemeLocalePath = (): ComputedRef<string> => useRouteLocale()
  * 原始主题数据保留了以路径为键的语言映射，而主题数据插件提供的合并后的主题 语言数据会丢掉 `locales` 字段。缺失的字段会回退到站点 locale
  * 数据。
  *
+ * @example
+ *   import { useThemeLocales } from '@vuepress/theme-default/client'
+ *
+ *   const locales = useThemeLocales()
+ *
  * @returns Computed locale map keyed by locale path / 以语言路径为键的计算语言映射
  */
 export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
   const themeData = useThemeData<ThemeConfig>()
-  const siteLocale = useSiteLocaleData()
+  const siteData = useSiteData()
 
   return computed(() => {
     const locales = themeData.value.locales ?? {}
@@ -61,8 +73,12 @@ export const useThemeLocales = (): ComputedRef<Record<string, ThemeLocale>> => {
         localePath,
         {
           label: locale.label ?? localePath,
-          link: locale.link ?? localePath,
-          lang: locale.lang ?? siteLocale.value.lang,
+          // the language is declared by the site `locales`, and the locale path
+          // of the theme is the route locale path, so the tag of the target
+          // language comes from the site data; the default locale falls back to
+          // the language of the site itself
+          lang:
+            siteData.value.locales?.[localePath]?.lang ?? siteData.value.lang,
           dir: locale.dir ?? 'ltr',
         },
       ]),

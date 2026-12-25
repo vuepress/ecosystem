@@ -49,14 +49,14 @@ const isDarkMode = useDarkMode()
 
 <template>
   <ParentLayout>
-    <template #page-bottom>
+    <template #doc-after>
       <CommentService :darkmode="isDarkMode" />
     </template>
   </ParentLayout>
 </template>
 ```
 
-包装组件会继承主题的页面类型、侧边栏、导航栏和暗色模式，因此 `page-bottom` 会在每个渲染它的页面类型中被填充。
+包装组件会继承主题的页面类型、侧边栏、导航栏和暗色模式，因此插槽会在该页面类型渲染它的位置被填充。`doc-after` 在 `type: doc` 页面上渲染；用于 `type: page` 页面的布局则应填充 `page-bottom`。
 
 主题的布局与组件也以子路径导出，因此布局可以只引入需要的文件，而不必经过客户端入口：
 
@@ -80,14 +80,14 @@ import Layout from '@vuepress/theme-default/layouts/Layout.vue'
 
 ### 导航栏 {#navbar}
 
-| 插槽                        | 说明                                 |
-| --------------------------- | ------------------------------------ |
-| `nav-bar-title-before`      | logo 和站点标题之前。                |
-| `nav-bar-title-after`       | logo 和站点标题之后。                |
-| `nav-bar-content-before`    | 导航项之前。                         |
-| `nav-bar-content-after`     | 导航项之后，外观切换和社交链接之前。 |
-| `nav-screen-content-before` | 移动端菜单的顶部。                   |
-| `nav-screen-content-after`  | 移动端菜单的底部。                   |
+| 插槽                        | 说明                                     |
+| --------------------------- | ---------------------------------------- |
+| `nav-bar-title-before`      | logo 和站点标题之前。                    |
+| `nav-bar-title-after`       | logo 和站点标题之后。                    |
+| `nav-bar-content-before`    | 搜索框和导航项之前。                     |
+| `nav-bar-content-after`     | 搜索框、导航项、外观切换和社交链接之后。 |
+| `nav-screen-content-before` | 移动端菜单的顶部。                       |
+| `nav-screen-content-after`  | 移动端菜单的底部。                       |
 
 ### 侧边栏 {#sidebar}
 
@@ -98,24 +98,24 @@ import Layout from '@vuepress/theme-default/layouts/Layout.vue'
 
 ### 文档页面 {#document-page}
 
-| 插槽                | 说明                                   |
-| ------------------- | -------------------------------------- |
-| `doc-top`           | 内容和侧栏之上。                       |
-| `doc-before`        | 内容之上，文档标题之下。               |
-| `doc-after`         | 内容之下，文档页脚之上。               |
-| `doc-bottom`        | 内容和侧栏之下。                       |
-| `doc-footer-before` | 编辑链接、最后更新时间和页面导航之上。 |
+| 插槽                | 说明                                           |
+| ------------------- | ---------------------------------------------- |
+| `doc-top`           | 内容和侧栏之上。                               |
+| `doc-before`        | 内容之上，位于内容容器内部。                   |
+| `doc-after`         | 内容与文档页脚之下，位于内容容器内部。         |
+| `doc-bottom`        | 内容和侧栏之下。                               |
+| `doc-footer-before` | 编辑链接、最后更新时间、贡献者和页面导航之上。 |
 
 ### 侧栏 {#aside}
 
-| 插槽                   | 说明                         |
-| ---------------------- | ---------------------------- |
-| `aside-top`            | 大纲之上。                   |
-| `aside-outline-before` | 大纲列表之上，大纲标题之下。 |
-| `aside-outline-after`  | 大纲列表之下。               |
-| `aside-ads-before`     | 侧栏广告之上，大纲之下。     |
-| `aside-ads-after`      | 侧栏广告之下。               |
-| `aside-bottom`         | 侧栏中其他所有内容之下。     |
+| 插槽                   | 说明                     |
+| ---------------------- | ------------------------ |
+| `aside-top`            | 侧栏顶部。               |
+| `aside-outline-before` | 大纲之上。               |
+| `aside-outline-after`  | 大纲之下。               |
+| `aside-ads-before`     | 侧栏广告之上，大纲之下。 |
+| `aside-ads-after`      | 侧栏广告之下。           |
+| `aside-bottom`         | 侧栏中其他所有内容之下。 |
 
 ### 页面 {#page}
 

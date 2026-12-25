@@ -1,6 +1,6 @@
 import { entries } from '@vuepress/helper/shared'
 
-import type { IndexItemDocument } from './data.js'
+import type { IndexItemDocument, SearchableProperty } from './data.js'
 import { parseIndexId } from './data.js'
 import { getMatchedContent } from './getMatchedContent.js'
 import type {
@@ -52,10 +52,26 @@ export interface BuildSearchResultsOptions {
    *
    * 通过索引 id 获取页面标题
    *
-   * @param pageId - Index id of the page 页面的索引 id
-   * @returns Title of the page 页面的标题
+   * @param pageId - Index id of the page / 页面的索引 id
+   * @returns Title of the page / 页面的标题
    */
   getPageTitle: (pageId: number) => string | undefined
+  /**
+   * Properties of the document to build matched items from
+   *
+   * Only the allowed fields generate matched items: `heading` for titles and
+   * headings, `text` for contents and `customFields` for custom fields. The
+   * `id` property has no displayable content, so it never generates a matched
+   * item. When it is omitted or `'*'`, every field is used.
+   *
+   * 用于构建匹配项的文档属性
+   *
+   * 只有被允许的字段才会生成匹配项：`heading` 生成标题与段落标题，`text` 生成正文，`customFields` 生成自定义字段。`id`
+   * 属性没有可展示的内容，因此不会生成匹配项。省略或为 `'*'` 时使用所有字段。
+   *
+   * @default '*'
+   */
+  properties?: '*' | readonly SearchableProperty[]
   /**
    * Strategy to sort the results
    *
@@ -155,16 +171,26 @@ const getMatchedContents = (
  *     getPageTitle: (pageId) => '',
  *   })
  *
- * @param options - Build options 构建选项
- * @returns Search results 搜索结果
+ * @param options - Build options / 构建选项
+ * @returns Search results / 搜索结果
  */
 export const buildSearchResults = ({
   hits,
   displayTerms,
   getPageTitle,
+  properties,
   sortStrategy = 'max',
 }: BuildSearchResultsOptions): SearchResult[] => {
   const resultMap: ResultMap = {}
+  const allowsProperty = (
+    property: Exclude<SearchableProperty, 'id'>,
+  ): boolean =>
+    properties === undefined ||
+    properties === '*' ||
+    properties.includes(property)
+  const allowsHeading = allowsProperty('heading')
+  const allowsText = allowsProperty('text')
+  const allowsCustomFields = allowsProperty('customFields')
 
   hits.forEach(({ id, score, document, terms = displayTerms }) => {
     const { pageId, kind, info } = parseIndexId(id)
@@ -183,38 +209,42 @@ export const buildSearchResults = ({
 
     // CustomFieldIndexItem
     if (isCustomField) {
-      const fields = document.customFields ?? []
-      const display = fields.flatMap((field) =>
-        getMatchedContents(field, terms),
-      )
+      if (allowsCustomFields) {
+        const fields = document.customFields ?? []
+        const display = fields.flatMap((field) =>
+          getMatchedContents(field, terms),
+        )
 
-      if (display.length > 0) {
-        contents.push([
-          {
-            type: 'customField',
-            id: pageId,
-            index: info,
-            display,
-          },
-          score,
-        ])
+        if (display.length > 0) {
+          contents.push([
+            {
+              type: 'customField',
+              id: pageId,
+              index: info,
+              display,
+            },
+            score,
+          ])
+        }
       }
     } else {
-      const headerContent = getMatchedContents(document.heading ?? '', terms)
+      if (allowsHeading) {
+        const headerContent = getMatchedContents(document.heading ?? '', terms)
 
-      if (headerContent.length > 0) {
-        contents.push([
-          {
-            type: isSection ? 'heading' : 'title',
-            id: pageId,
-            ...(isSection && { anchor: info }),
-            display: headerContent,
-          } as HeadingMatchedItem | TitleMatchedItem,
-          score,
-        ])
+        if (headerContent.length > 0) {
+          contents.push([
+            {
+              type: isSection ? 'heading' : 'title',
+              id: pageId,
+              ...(isSection && { anchor: info }),
+              display: headerContent,
+            } as HeadingMatchedItem | TitleMatchedItem,
+            score,
+          ])
+        }
       }
 
-      if (document.text) {
+      if (allowsText && document.text) {
         for (const text of document.text) {
           const matchedContent = getMatchedContents(text, terms)
 

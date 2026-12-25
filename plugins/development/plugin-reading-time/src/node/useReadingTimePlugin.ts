@@ -13,7 +13,7 @@ import { readingTimePlugin } from './readingTimePlugin.js'
  *
  *   export default (options) => (app) => {
  *     useReadingTimePlugin(app, {
- *       wordPerMinute: 250,
+ *       wordsPerMinute: 250,
  *     })
  *
  *     return {
@@ -21,8 +21,8 @@ import { readingTimePlugin } from './readingTimePlugin.js'
  *     }
  *   }
  *
- * @param app - VuePress app instance
- * @param options - Plugin options
+ * @param app - VuePress app instance / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
  */
 export const useReadingTimePlugin = (
   app: App,
@@ -52,7 +52,7 @@ export const useReadingTimePlugin = (
  *     }
  *   }
  *
- * @param app - VuePress app instance
+ * @param app - VuePress app instance / VuePress 应用实例
  */
 export const removeReadingTimePlugin = (app: App): void => {
   const { plugins } = app.pluginApi

@@ -5,6 +5,11 @@ import type { TwoslashShikiReturn, TwoslashTypesCache } from '@shikijs/twoslash'
 import type { TwoslashExecuteOptions } from 'twoslash'
 import { hash as createHash } from 'vuepress/utils'
 
+/**
+ * Options for the file system twoslash types cache
+ *
+ * 文件系统 twoslash 类型缓存的选项
+ */
 export interface FileSystemTypeResultCacheOptions {
   /**
    * The directory to store the cache files

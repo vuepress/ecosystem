@@ -324,7 +324,7 @@ export const docSearchLocaleInfo: DefaultLocaleInfo<DocSearchLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       placeholder: 'Пошук документації',
       translations: {

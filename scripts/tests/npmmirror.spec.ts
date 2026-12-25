@@ -37,7 +37,8 @@ const createWorkspace = async (
   return root
 }
 
-const manifest = (name: string): string => JSON.stringify({ name }, null, 2)
+const manifest = (name: string, isPrivate = false): string =>
+  JSON.stringify(isPrivate ? { name, private: true } : { name }, null, 2)
 
 const okRequest = (): SyncRequest => () =>
   Promise.resolve(new Response(null, { status: 200 }))
@@ -86,6 +87,7 @@ describe('npmmirror sync', () => {
         'plugins/.hidden/plugin-c/package.json': manifest('@vuepress/plugin-c'),
         'themes/theme-a/package.json': manifest('@vuepress/theme-a'),
         'tools/tool-a/package.json': manifest('create-a'),
+        'tools/private-tool/package.json': manifest('private-tool', true),
       })
 
       const names = await discoverPackages(root)
@@ -99,6 +101,39 @@ describe('npmmirror sync', () => {
           'create-a',
         ].sort(),
       )
+    })
+
+    it('skips private packages', async () => {
+      const root = await createWorkspace({
+        'plugins/features/plugin-a/package.json':
+          manifest('@vuepress/plugin-a'),
+        'themes/theme-a/package.json': manifest('@vuepress/theme-a'),
+        'tools/private-tool/package.json': manifest('private-tool', true),
+      })
+
+      const names = await discoverPackages(root)
+
+      expect(names.sort()).toStrictEqual(
+        ['@vuepress/plugin-a', '@vuepress/theme-a'].sort(),
+      )
+    })
+
+    it('skips private packages without a name', async () => {
+      const root = await createWorkspace({
+        'plugins/features/plugin-a/package.json':
+          manifest('@vuepress/plugin-a'),
+        'themes/theme-a/package.json': manifest('@vuepress/theme-a'),
+        'tools/private-tool/package.json': JSON.stringify(
+          { private: true },
+          null,
+          2,
+        ),
+      })
+
+      await expect(discoverPackages(root)).resolves.toStrictEqual([
+        '@vuepress/plugin-a',
+        '@vuepress/theme-a',
+      ])
     })
 
     it('discovers the packages of this repository', async () => {

@@ -4,11 +4,27 @@ import { isLinkHttp, removeEndingSlash } from 'vuepress/shared'
 import { colors } from 'vuepress/utils'
 
 import type { SitemapPluginOptions } from '../typings/index.js'
-import { getSiteMap } from './getSitemap.js'
+import { getSiteMap, getSitemapFilename } from './getSitemap.js'
 import { getSiteMapTemplate } from './getSitemapTemplate.js'
 import { PLUGIN_NAME, logger } from './logger.js'
 import { outputSitemap } from './outputSitemap.js'
 
+/**
+ * VuePress plugin to generate a sitemap
+ *
+ * VuePress 插件，用于生成 Sitemap
+ *
+ * @example
+ *   import { sitemapPlugin } from '@vuepress/plugin-sitemap'
+ *
+ *   export default {
+ *     plugins: [
+ *       sitemapPlugin({
+ *         hostname: 'https://example.com',
+ *       }),
+ *     ],
+ *   }
+ */
 export const sitemapPlugin =
   (options: SitemapPluginOptions): PluginFunction =>
   (app) => {
@@ -33,24 +49,44 @@ export const sitemapPlugin =
       isLinkHttp(hostname) ? hostname : `https://${hostname}`,
     )
 
+    const reportedLocales: string[] = []
+
     return {
       ...plugin,
 
-      extendsBundlerOptions: async (config) => {
+      extendsBundlerOptions: (config) => {
         if (options.devServer) {
-          ;[
-            await getSiteMap(app, options, hostname),
-            getSiteMapTemplate(options),
-          ].forEach(([path, content]) => {
-            customizeDevServer(config, app, {
-              path,
-              response: () => Promise.resolve(content),
-              errMsg: 'Unexpected sitemap generation error',
-            })
+          customizeDevServer(config, app, {
+            path: getSitemapFilename(options),
+            response: async (_request, response) => {
+              response.setHeader('Content-Type', 'application/xml')
+
+              const [, content] = await getSiteMap(
+                app,
+                options,
+                hostname,
+                reportedLocales,
+              )
+
+              return content
+            },
+            errMsg: 'Unexpected sitemap generation error',
+          })
+
+          const [templatePath, templateContent] = getSiteMapTemplate(options)
+
+          customizeDevServer(config, app, {
+            path: templatePath,
+            response: (_request, response) => {
+              response.setHeader('Content-Type', 'application/xml')
+
+              return Promise.resolve(templateContent)
+            },
+            errMsg: 'Unexpected sitemap generation error',
           })
         }
       },
 
-      onGenerated: () => outputSitemap(app, options, hostname),
+      onGenerated: () => outputSitemap(app, options, hostname, reportedLocales),
     }
   }

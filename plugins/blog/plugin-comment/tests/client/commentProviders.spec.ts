@@ -33,12 +33,15 @@ const componentLoaders: Record<
  * @param provider - The comment provider / 评论服务
  * @param options - The comment plugin options / 评论插件配置
  * @param props - The props of the comment component / 评论组件属性
+ * @param pageAnchorId - An id of an element rendered before the component,
+ *   simulating a page anchor / 在组件前渲染的元素 id，用于模拟页面锚点
  * @returns The rendered HTML / 渲染出的 HTML
  */
 const renderComment = async (
   provider: Provider,
   options: CommentPluginOptions,
   props: Record<string, unknown> = {},
+  pageAnchorId?: string,
 ): Promise<string> => {
   const app = await createTestApp({ plugins: [commentPlugin(options)] })
 
@@ -68,11 +71,16 @@ const renderComment = async (
 
       const wrapper = defineComponent({
         name: 'CommentWrapper',
-        setup: (): (() => VNode) => () =>
-          h(commentComponent, {
+        setup: (): (() => VNode | VNode[]) => () => {
+          const comment = h(commentComponent, {
             identifier: '/page/',
             ...props,
-          }),
+          })
+
+          return pageAnchorId
+            ? [h('div', { id: pageAnchorId }), comment]
+            : comment
+        },
       })
 
       return await renderVuePress({
@@ -100,7 +108,7 @@ describe('comment provider components', () => {
     })
 
     expect(html).toContain('class="giscus-wrapper input-top"')
-    expect(html).toContain('id="comment"')
+    expect(html).toContain('id="vp-comment-giscus"')
   })
 
   it('should render nothing when giscus is not fully configured', async () => {
@@ -148,6 +156,7 @@ describe('comment provider components', () => {
     })
 
     expect(html).toContain('class="twikoo-wrapper"')
+    expect(html).toContain('id="vp-comment-twikoo"')
     expect(html).toContain('id="twikoo-comment"')
   })
 
@@ -164,6 +173,7 @@ describe('comment provider components', () => {
     })
 
     expect(html).toContain('class="waline-wrapper"')
+    expect(html).toContain('id="vp-comment-waline"')
   })
 
   it('should render nothing when the waline serverURL is missing', async () => {
@@ -171,4 +181,50 @@ describe('comment provider components', () => {
 
     expect(html).not.toContain('waline-wrapper')
   })
+})
+
+const configuredOptions: Record<Provider, CommentPluginOptions> = {
+  Artalk: { provider: 'Artalk', server: 'https://artalk.example.com' },
+  Giscus: {
+    provider: 'Giscus',
+    repo: 'vuepress/ecosystem',
+    repoId: 'R_123',
+    category: 'Comments',
+    categoryId: 'DIC_123',
+  },
+  Twikoo: { provider: 'Twikoo', envId: 'https://twikoo.example.com' },
+  Waline: { provider: 'Waline', serverURL: 'https://waline.example.com' },
+}
+
+const wrapperClasses: Record<Provider, string> = {
+  Artalk: 'artalk-wrapper',
+  Giscus: 'giscus-wrapper',
+  Twikoo: 'twikoo-wrapper',
+  Waline: 'waline-wrapper',
+}
+
+const getDuplicateIds = (html: string): string[] => {
+  const ids = [...html.matchAll(/\sid="(?<id>[^"]+)"/gu)].map(
+    (match) => match.groups!.id,
+  )
+
+  return [...new Set(ids.filter((id, index) => ids.lastIndexOf(id) !== index))]
+}
+
+describe('comment provider element ids', () => {
+  it.each(Object.keys(wrapperClasses) as Provider[])(
+    'should keep a page #comment anchor unique and render the %s container',
+    async (provider) => {
+      const html = await renderComment(
+        provider,
+        configuredOptions[provider],
+        {},
+        'comment',
+      )
+
+      expect(html).toContain('id="comment"')
+      expect(getDuplicateIds(html)).toStrictEqual([])
+      expect(html).toContain(`class="${wrapperClasses[provider]}`)
+    },
+  )
 })

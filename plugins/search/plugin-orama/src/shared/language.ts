@@ -124,8 +124,8 @@ const LANGUAGE_BY_SUBTAG: Record<string, OramaLanguage> = {
  *   getLanguageSubtag('zh-Hant-TW') // 'zh'
  *   getLanguageSubtag('en_US') // 'en'
  *
- * @param language - Language tag 语言标签
- * @returns Primary language subtag 主语言子标签
+ * @param language - Language tag / 语言标签
+ * @returns Primary language subtag / 主语言子标签
  */
 export const getLanguageSubtag = (language: string): string =>
   (language ?? '').replaceAll('_', '-').split('-')[0].toLowerCase()
@@ -141,8 +141,8 @@ export const getLanguageSubtag = (language: string): string =>
  *   getOramaLanguage('zh-CN') // 'mandarin'
  *   getOramaLanguage('ko-KR') // null
  *
- * @param language - Language tag 语言标签
- * @returns Orama language, or `null` when Orama does not support it Orama
+ * @param language - Language tag / 语言标签
+ * @returns Orama language, or `null` when Orama does not support it / Orama
  *   语言，Orama 不支持时返回 `null`
  */
 export const getOramaLanguage = (language: string): OramaLanguage | null =>

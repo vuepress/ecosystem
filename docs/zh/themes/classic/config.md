@@ -414,12 +414,12 @@ export default {
 
 是否启用 _最近更新时间戳_。
 
-你可以通过页面的 [lastUpdated](./frontmatter.md#lastupdated) frontmatter 来覆盖这个全局配置。要注意的是，如果你已经将该选项设为了 `false`，那么这个功能会被完全禁用，并且无法在 locales 或页面 frontmatter 中启用。
+当该选项与所有语言配置都禁用它时，不会收集 Git 数据。你可以在 [locales](./locale.md) 中按语言覆盖该选项，也可以通过页面的 [lastUpdated](./frontmatter.md#lastupdated) frontmatter 覆盖它；当数据未被收集时，页面无法重新启用它。
 
 @`contributors` type=boolean default=`true`
 
 是否启用 _贡献者列表_。
 
-你可以通过页面的 [contributors](./frontmatter.md#contributors) frontmatter 来覆盖这个全局配置。要注意的是，如果你已经将该选项设为了 `false`，那么这个功能会被完全禁用，并且无法在 locales 或页面 frontmatter 中启用。
+当该选项与所有语言配置都禁用它时，不会收集 Git 数据。你可以在 [locales](./locale.md) 中按语言覆盖该选项，也可以通过页面的 [contributors](./frontmatter.md#contributors) frontmatter 覆盖它；当数据未被收集时，页面无法重新启用它。
 
 ::::

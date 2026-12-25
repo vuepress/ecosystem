@@ -411,7 +411,7 @@ See [theme-helper](../../tools/theme-helper.md#default-frontmatter-mapping) for 
 
 ::: tip
 
-`'structure'` is only supported in the theme config, not in the frontmatter of a page.
+`'structure'` is only supported in the theme config, not in the frontmatter of a page. A page that uses it gets a warning, and its frontmatter sidebar is ignored, so the theme sidebar is used instead.
 
 :::
 
@@ -432,7 +432,7 @@ The heading levels of the outline.
 
 The title of the outline.
 
-Set `outline` to `false` to remove the outline and the aside entirely. It can be overridden per page in the frontmatter.
+Set `outline` to `false` to hide the outline. The aside itself is controlled by `aside`; set `aside: false` to hide it.
 
 @`aside` type=`boolean | 'left'`
 
@@ -590,7 +590,7 @@ The text of the "skip to content" link, which is the first focusable element of 
 :::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-The theme config of each language. The key is the locale path and the value contains any theme option plus the language information `label`, `lang`, `dir` and `link`.
+The theme config of each language. The key is the route locale path and the value contains any theme option plus the language information `label` and `dir`. The language and the routes of a locale are declared by the site `locales`.
 
 The site-wide options (`appearance`, `sidebarSorter`, `themePlugins`, `markdownPlugins`) cannot be set per locale, they are read from the root theme config.
 

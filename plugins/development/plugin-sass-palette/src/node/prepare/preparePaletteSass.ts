@@ -1,6 +1,6 @@
 import type { App } from 'vuepress/core'
 
-import { getIdPrefix, getPath } from '../utils.js'
+import { getFileUrl, getIdPrefix } from '../utils.js'
 
 export interface PreparePaletteOptions {
   id: string
@@ -16,8 +16,8 @@ export const preparePaletteSass = (
   app.writeTemp(
     `sass-palette/${getIdPrefix(id)}palette.scss`,
     `\
-${defaultPalette ? `@import "file:///${getPath(defaultPalette)}";` : ''}
-@import "file:///${getPath(userPalette)}";
-@import "file:///${getPath(generator)}";
+${defaultPalette ? `@import "${getFileUrl(defaultPalette)}";` : ''}
+@import "${getFileUrl(userPalette)}";
+@import "${getFileUrl(generator)}";
 `,
   )

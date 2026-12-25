@@ -6,6 +6,59 @@ import { fileTree } from '../src/node/fileTree.js'
 describe(fileTree, () => {
   const md = markdownIt({ linkify: true }).use(fileTree)
 
+  it('should interrupt a paragraph', () => {
+    const result = md.render(`Some text
+::: file-tree
+- file1.js
+:::
+`)
+
+    expect(result).toContain('<VPFileTree>')
+    expect(result).not.toContain('::: file-tree')
+  })
+
+  it('should keep the token range within the document when unclosed', () => {
+    const tokens = md.parse('::: file-tree\n- file1.js', {})
+    const containerToken = tokens.find(
+      (token) => token.type === 'file-tree_container',
+    )
+
+    expect(containerToken?.map).toStrictEqual([0, 2])
+  })
+
+  it('should render comments with the markdown env', () => {
+    let linkEnv: unknown
+
+    md.renderer.rules.link_open = (
+      _tokens,
+      _index,
+      _options,
+      env,
+      _self,
+    ): string => {
+      linkEnv = env
+
+      return '<a>'
+    }
+
+    try {
+      const result = md.render(
+        `::: file-tree
+- file1.js # see [docs](./docs.md)
+:::
+`,
+        { filePathRelative: 'guide/index.md' },
+      )
+
+      expect(result).toContain(
+        '<template #comment># see <a>docs</a></template>',
+      )
+      expect(linkEnv).toMatchObject({ filePathRelative: 'guide/index.md' })
+    } finally {
+      delete md.renderer.rules.link_open
+    }
+  })
+
   it('should render basic file tree', () => {
     const content = `
 ::: file-tree
@@ -75,6 +128,47 @@ describe(fileTree, () => {
 
     expect(result).toContain('This is a comment')
     expect(result).toMatchSnapshot()
+  })
+
+  it('should keep inline code and HTML entities in a comment', () => {
+    const content = `
+::: file-tree
+- file.js # see \`#private\` and it&#39;s fine
+:::
+`
+    const result = md.render(content)
+
+    // `#` is inert in inline Markdown, so it must reach the inline code as is
+    expect(result).toContain('<code>#private</code>')
+    expect(result).not.toContain(String.raw`\#`)
+    // the entity must be decoded once, not twice
+    expect(result).toContain("it's fine")
+    expect(result).not.toContain('&amp;#39;')
+  })
+
+  it('should parse a focused file with a comment without a space', () => {
+    const content = `
+::: file-tree
+- **file.js**# a comment
+:::
+`
+    const result = md.render(content)
+
+    expect(result).toContain('filename="file.js"')
+    expect(result).toContain('focus')
+    expect(result).toContain('<template #comment># a comment</template>')
+  })
+
+  it('should not treat a longer container name as the file tree', () => {
+    const content = `
+::: file-tree-custom
+- file.js
+:::
+`
+    const result = md.render(content)
+
+    expect(result).not.toContain('<VPFileTree')
+    expect(result).toContain('file-tree-custom')
   })
 
   it('should handle focus', () => {

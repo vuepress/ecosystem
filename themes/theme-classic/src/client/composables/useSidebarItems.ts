@@ -1,4 +1,9 @@
-import { isLinkRelative, keys, startsWith } from '@vuepress/helper/client'
+import {
+  ensureLeadingSlash,
+  isLinkRelative,
+  keys,
+  startsWith,
+} from '@vuepress/helper/client'
 import type { SidebarStructureItem } from '@vuepress/theme-helper/client'
 import { getSidebarStructure } from '@vuepress/theme-helper/client/sidebar'
 import { tryDecodePath } from '@vuepress/theme-helper/shared'
@@ -31,10 +36,23 @@ import type {
 } from '../typings.js'
 
 /**
- * Util to transform page header to sidebar item
+ * Transform a page header to a sidebar item
  *
- * @param header Page header
- * @returns Sidebar item from header
+ * 将页面标题转换为侧边栏条目
+ *
+ * @example
+ *   import { resolveSidebarPageHeader } from '@vuepress/theme-classic/client'
+ *
+ *   const item = resolveSidebarPageHeader({
+ *     level: 2,
+ *     title: 'Getting Started',
+ *     slug: 'getting-started',
+ *     link: '/getting-started.html#getting-started',
+ *     children: [],
+ *   })
+ *
+ * @param header - Page header / 页面标题
+ * @returns Sidebar item of the header / 标题对应的侧边栏条目
  */
 export const resolveSidebarPageHeader = (
   header: PageHeader,
@@ -48,8 +66,15 @@ export const resolveSidebarPageHeader = (
 /**
  * Get sidebar header items from page headers
  *
- * @param headers Page headers
- * @returns Sidebar header items
+ * 从页面标题获取侧边栏标题条目
+ *
+ * @example
+ *   import { resolveSidebarPageHeaders } from '@vuepress/theme-classic/client'
+ *
+ *   const items = resolveSidebarPageHeaders()
+ *
+ * @param headers - Page headers / 页面标题
+ * @returns Sidebar header items / 侧边栏标题条目
  */
 export const resolveSidebarPageHeaders = (
   headers?: PageHeader[],
@@ -60,9 +85,19 @@ export const resolveSidebarPageHeaders = (
  * Resolve current page and its header to sidebar items if the config is
  * `heading`
  *
- * @param page Current page data
- * @param headers Current page headers
- * @returns Sidebar items
+ * 当配置为 `heading` 时，将当前页面及其标题解析为侧边栏条目
+ *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveSidebarHeadingItem } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *
+ *   const items = resolveSidebarHeadingItem(page, [])
+ *
+ * @param page - Current page data / 当前页面数据
+ * @param headers - Current page headers / 当前页面标题
+ * @returns Sidebar items / 侧边栏条目
  */
 export const resolveSidebarHeadingItem = (
   page: PageData,
@@ -146,11 +181,22 @@ const resolveStructureSidebarItems = (
 /**
  * Resolve sidebar items if the config is an array
  *
- * @param sidebarConfig Sidebar config array
- * @param headers Current page headers
- * @param path Current page path
- * @param prefix Path prefix
- * @returns Resolved sidebar items
+ * 当配置为数组时解析侧边栏条目
+ *
+ * @example
+ *   import { resolveArraySidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   const items = resolveArraySidebarItems(
+ *     [{ text: 'Guide', link: '/guide/' }],
+ *     [],
+ *     '/guide/',
+ *   )
+ *
+ * @param sidebarConfig - Sidebar config array / 侧边栏配置数组
+ * @param headers - Current page headers / 当前页面标题
+ * @param path - Current page path / 当前页面路径
+ * @param prefix - Path prefix / 路径前缀
+ * @returns Resolved sidebar items / 解析后的侧边栏条目
  */
 export const resolveArraySidebarItems = (
   sidebarConfig: SidebarArrayOptions,
@@ -245,11 +291,26 @@ export const resolveArraySidebarItems = (
  * Resolve sidebar items if the config is a key -> value (path-prefix -> array)
  * object
  *
- * @param sidebarConfig Sidebar config object
- * @param page Current page data
- * @param headers Current page headers
- * @param path Current page path
- * @returns Resolved sidebar items
+ * 当配置为键值对象（路径前缀 -> 数组）时解析侧边栏条目
+ *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveMultiSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *
+ *   const items = resolveMultiSidebarItems(
+ *     { '/guide/': [{ text: 'Guide', link: '/guide/' }] },
+ *     page,
+ *     [],
+ *     '/guide/',
+ *   )
+ *
+ * @param sidebarConfig - Sidebar config object / 侧边栏配置对象
+ * @param page - Current page data / 当前页面数据
+ * @param headers - Current page headers / 当前页面标题
+ * @param path - Current page path / 当前页面路径
+ * @returns Resolved sidebar items / 解析后的侧边栏条目
  */
 export const resolveMultiSidebarItems = (
   sidebarConfig: SidebarObjectOptions,
@@ -264,7 +325,11 @@ export const resolveMultiSidebarItems = (
 
   // Find matching config
   for (const base of sidebarRoutes) {
-    if (startsWith(decodedPath, base)) {
+    // a sidebar key may be written without the leading slash, while the route
+    // path always has it
+    const basePath = ensureLeadingSlash(base)
+
+    if (startsWith(decodedPath, basePath)) {
       const matched = sidebarConfig[base]
 
       return matched === false
@@ -272,8 +337,8 @@ export const resolveMultiSidebarItems = (
         : matched === 'heading'
           ? resolveSidebarHeadingItem(page, headers)
           : matched === 'structure'
-            ? resolveStructureSidebarItems(base, path, headers)
-            : resolveArraySidebarItems(matched, headers, path, base)
+            ? resolveStructureSidebarItems(basePath, path, headers)
+            : resolveArraySidebarItems(matched, headers, path, basePath)
     }
   }
 
@@ -283,15 +348,32 @@ export const resolveMultiSidebarItems = (
   return []
 }
 
+/**
+ * Ref of the resolved sidebar items
+ *
+ * 解析后的侧边栏条目的引用
+ */
 export type SidebarItemsRef = ComputedRef<SidebarItem[]>
 
+/**
+ * Injection key of the sidebar items ref
+ *
+ * 侧边栏条目引用的注入键
+ */
 export const sidebarItemsSymbol: InjectionKey<SidebarItemsRef> =
   Symbol('sidebarItems')
 
 /**
- * Inject sidebar items global computed
+ * Inject the global computed of the sidebar items
  *
- * @returns Sidebar items global computed
+ * 注入侧边栏条目的全局计算属性
+ *
+ * @example
+ *   import { useSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   const sidebarItems = useSidebarItems()
+ *
+ * @returns The global computed of the sidebar items / 侧边栏条目的全局计算属性
  */
 export const useSidebarItems = (): SidebarItemsRef => {
   const sidebarItems = inject(sidebarItemsSymbol)
@@ -302,16 +384,29 @@ export const useSidebarItems = (): SidebarItemsRef => {
 }
 
 /**
- * Resolve sidebar items global computed
+ * Resolve the global computed of the sidebar items
  *
- * It should only be resolved and provided once
+ * It should only be resolved and provided once.
  *
- * @param sidebarConfig Sidebar config
- * @param page Current page data
- * @param path Current page path
- * @param routeLocale Current route locale
- * @param headers Current page headers
- * @returns Resolved sidebar items
+ * 解析侧边栏条目的全局计算属性
+ *
+ * 只应解析并提供一次。
+ *
+ * @example
+ *   import type { PageData } from 'vuepress/client'
+ *   import { resolveSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   declare const page: PageData
+ *   declare const sidebarConfig: false
+ *
+ *   const items = resolveSidebarItems(sidebarConfig, page, '/', '/', [])
+ *
+ * @param sidebarConfig - Sidebar config / 侧边栏配置
+ * @param page - Current page data / 当前页面数据
+ * @param path - Current page path / 当前页面路径
+ * @param routeLocale - Current route locale / 当前路由语言
+ * @param headers - Current page headers / 当前页面标题
+ * @returns Resolved sidebar items / 解析后的侧边栏条目
  */
 
 export const resolveSidebarItems = (
@@ -339,7 +434,16 @@ export const resolveSidebarItems = (
   return []
 }
 
-/** Create sidebar items ref and provide as global computed in setup */
+/**
+ * Create the sidebar items ref and provide it as a global computed in setup
+ *
+ * 创建侧边栏条目引用，并在 setup 中作为全局计算属性提供
+ *
+ * @example
+ *   import { setupSidebarItems } from '@vuepress/theme-classic/client'
+ *
+ *   setupSidebarItems()
+ */
 export const setupSidebarItems = (): void => {
   const { frontmatter, page, routeLocale, themeLocale } = useData<
     ClassicThemeHomePageFrontmatter | ClassicThemeNormalPageFrontmatter

@@ -6,15 +6,38 @@ import { path } from 'vuepress/utils'
 import type { GitContributorInfo, SubmoduleInfo } from '../../shared/index.js'
 import type { GitPluginOptions } from '../options.js'
 import type { MergedRawCommit, RawCommit } from '../typings.js'
-import { getRemoteUrl, normalizeRepoUrl } from './inferGitProvider.js'
+import { limitGitCommand } from './gitProcessLimit.js'
+import { normalizeRepoUrl } from './inferGitProvider.js'
 import { logger } from './logger.js'
+import { clearRemoteUrlCache, getCachedRemoteUrl } from './remoteUrlCache.js'
 
-const INFO_SPLITTER = '[|]'
-const COMMIT_SPLITTER = String.raw`\|/`
+// control characters used as log separators; a commit message would have to
+// contain a typed U+001F or U+001E to collide, which only garbles that record
+const INFO_SPLITTER = '\u001F'
+const COMMIT_SPLITTER = '\u001E'
 const RE_CO_AUTHOR = /^ *Co-authored-by: ?(?<name>[^<]*)<(?<email>[^>]*)> */gimu
 
 const gitRepoRootResultCache = new Map<string, string | null>()
 const gitRepoRootTaskCache = new Map<string, Promise<string | null>>()
+const realDirCache = new Map<string, string | null>()
+
+// Resolving the real path of a directory is expensive, and all pages share
+// their directory, so the result is cached per directory instead of per file.
+const resolveRealDir = (dir: string): string | null => {
+  if (realDirCache.has(dir)) return realDirCache.get(dir) ?? null
+
+  try {
+    const realDir = realpathSync(dir)
+
+    realDirCache.set(dir, realDir)
+
+    return realDir
+  } catch {
+    realDirCache.set(dir, null)
+
+    return null
+  }
+}
 
 const getCoAuthorsFromCommitBody = (
   body: string,
@@ -51,39 +74,44 @@ const getGitLogFormat = ({
  * @returns A promise that resolves with the stdout of the git command
  */
 const runGit = (args: string[], cwd: string): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const gitProcess = spawn('git', args, {
-      cwd,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+  limitGitCommand(
+    () =>
+      new Promise((resolve, reject) => {
+        const gitProcess = spawn('git', args, {
+          cwd,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
 
-    let stdoutData = ''
-    let stderrData = ''
+        let stdoutData = ''
+        let stderrData = ''
 
-    gitProcess.stdout.on('data', (chunk: Buffer) => {
-      stdoutData += chunk.toString('utf-8')
-    })
+        gitProcess.stdout.on('data', (chunk: Buffer) => {
+          stdoutData += chunk.toString('utf-8')
+        })
 
-    gitProcess.stderr.on('data', (chunk: Buffer) => {
-      stderrData += chunk.toString('utf-8')
-    })
+        gitProcess.stderr.on('data', (chunk: Buffer) => {
+          stderrData += chunk.toString('utf-8')
+        })
 
-    gitProcess.on('error', (error) => {
-      reject(new Error(`Failed to spawn 'git ${args[0]}': ${error.message}`))
-    })
+        gitProcess.on('error', (error) => {
+          reject(
+            new Error(`Failed to spawn 'git ${args[0]}': ${error.message}`),
+          )
+        })
 
-    gitProcess.on('close', (code) => {
-      if (code === 0) {
-        resolve(stdoutData)
-      } else {
-        reject(
-          new Error(
-            `'git ${args[0]}' failed with exit code ${code}: ${stderrData.trim()}`,
-          ),
-        )
-      }
-    })
-  })
+        gitProcess.on('close', (code) => {
+          if (code === 0) {
+            resolve(stdoutData)
+          } else {
+            reject(
+              new Error(
+                `'git ${args[0]}' failed with exit code ${code}: ${stderrData.trim()}`,
+              ),
+            )
+          }
+        })
+      }),
+  )
 
 /**
  * Get git repository root directory for a given file path.
@@ -91,11 +119,15 @@ const runGit = (args: string[], cwd: string): Promise<string> =>
  * This function runs `git rev-parse --show-toplevel` in the directory of the
  * target file to determine the top-level directory of the git repository.
  *
+ * 获取指定文件路径所属的 Git 仓库根目录。
+ *
+ * 该函数在目标文件所在目录执行 `git rev-parse --show-toplevel`，以确定 Git 仓库的顶级目录。
+ *
  * @param filePath - File path (relative or absolute) whose repository root is
- *   requested
- * @param cwd - Current working directory
+ *   requested / 要获取仓库根目录的文件路径（相对或绝对路径）
+ * @param cwd - Current working directory / 当前工作目录
  * @returns Promise that resolves to normalized git root path, or null if not in
- *   a git repository
+ *   a git repository / 解析为规范化 Git 根目录路径的 Promise，不在 Git 仓库中时为 null
  */
 export const getGitRepoRoot = async (
   filePath: string,
@@ -105,17 +137,14 @@ export const getGitRepoRoot = async (
     ? filePath
     : path.resolve(cwd, filePath)
 
-  // Resolve symlinks to use real path as cache key, preventing collisions
-  // when the same directory is accessed via different symlink chains
-  let realPath: string
-  try {
-    realPath = realpathSync(absFilePath)
-  } catch {
-    // File does not exist or cannot be resolved; skip safely
-    return null
-  }
+  // Resolve symlinks of the directory to use the real path as the cache key,
+  // preventing collisions when the same directory is accessed via different
+  // symlink chains
+  const realDir = resolveRealDir(path.dirname(absFilePath))
 
-  const dir = path.normalize(path.dirname(realPath))
+  if (realDir == null) return null
+
+  const dir = path.normalize(realDir)
 
   if (gitRepoRootResultCache.has(dir))
     return gitRepoRootResultCache.get(dir) ?? null
@@ -157,8 +186,12 @@ export const getGitRepoRoot = async (
 /**
  * Get raw commits for a specific file
  *
- * ${commit_hash} ${author_name} ${author_email} ${author_date} ${subject}
- * ${ref} ${body}
+ * The commits are formatted with the fields configured by the plugin options.
+ * See `getGitLogFormat` for the exact order and separator.
+ *
+ * 获取指定文件的原始提交记录
+ *
+ * 提交记录使用插件选项配置的字段格式化，具体的字段顺序与分隔符参见 `getGitLogFormat`。
  *
  * @param filepath - The file path to get commits for / 要获取提交记录的文件路径
  * @param cwd - The working directory to run git command / 运行 git 命令的工作目录
@@ -190,19 +223,27 @@ export const getRawCommits = async (
         gitRoot !== cwd && relative !== '' && !relative.startsWith('..')
 
       if (isSubmodule) {
-        const remoteUrl = getRemoteUrl(gitRoot)
+        const remoteUrl = getCachedRemoteUrl(gitRoot)
 
         if (remoteUrl) submodule = { repoUrl: normalizeRepoUrl(remoteUrl) }
       }
     }
 
+    // when neither the creation time nor the changelog nor the contributors
+    // are needed, only the latest commit is used to compute the update time
+    const onlyLatestCommit =
+      options.createdTime === false &&
+      !options.contributors &&
+      !options.changelog
+
     const stdout = await runGit(
       [
         'log',
-        '--max-count=-1',
+        `--max-count=${onlyLatestCommit ? '1' : '-1'}`,
         `--format=${format}${COMMIT_SPLITTER}`,
         '--date=unix',
-        '--follow',
+        // following renames is only needed when the whole history is parsed
+        ...(onlyLatestCommit ? [] : ['--follow']),
         '--',
         repoRelativeFilePath,
       ],
@@ -306,7 +347,15 @@ export const getCommits = async (
   return mergeRawCommits(rawCommits).sort((a, b) => b.time - a.time)
 }
 
+/**
+ * Clear the cache of git repository roots, together with the cached remote URLs
+ * that are derived from them.
+ *
+ * 清除 Git 仓库根目录缓存，以及由这些根目录得到的远程 URL 缓存。
+ */
 export const clearGitRepoRootCache = (): void => {
   gitRepoRootResultCache.clear()
   gitRepoRootTaskCache.clear()
+  realDirCache.clear()
+  clearRemoteUrlCache()
 }

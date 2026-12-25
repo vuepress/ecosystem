@@ -1,10 +1,18 @@
-import type { SlotsType, VNode } from 'vue'
-import { defineComponent, h, onMounted, provide, ref, watch } from 'vue'
+import type { ComponentPublicInstance, SlotsType, VNode } from 'vue'
+import {
+  defineComponent,
+  h,
+  nextTick,
+  onMounted,
+  onUpdated,
+  provide,
+  ref,
+  watch,
+} from 'vue'
 
 import { activeFileKey } from '../utils.js'
 import { VPFileTree } from './VPFileTree.js'
 
-import '../styles/vars.scss'
 import '../styles/codeTree.scss'
 
 /**
@@ -53,10 +61,30 @@ export const VPCodeTree = defineComponent({
   setup(props, { slots }) {
     const activeFile = ref(props.entry)
     const codePanel = ref<HTMLDivElement | null>(null)
+    const fileTreeInstance = ref<ComponentPublicInstance | null>(null)
+    const toggleButton = ref<HTMLButtonElement | null>(null)
     // The file tree is collapsible and collapsed by default on small screens
     const showFileTree = ref(false)
 
     provide(activeFileKey, activeFile)
+
+    /**
+     * Set the instance of the file tree
+     *
+     * Used to find out whether the focus is inside the file tree before it is
+     * collapsed.
+     *
+     * 设置文件树实例
+     *
+     * 用于在文件树折叠前判断焦点是否位于文件树内。
+     *
+     * @param instance - File tree instance / 文件树实例
+     */
+    const setFileTree = (
+      instance: ComponentPublicInstance | Element | null,
+    ): void => {
+      fileTreeInstance.value = instance as ComponentPublicInstance | null
+    }
 
     /**
      * Code blocks are rendered from the markdown content, which is not managed
@@ -70,14 +98,16 @@ export const VPCodeTree = defineComponent({
       if (!panel) return
 
       const blocks = [
-        ...panel.querySelectorAll<HTMLElement>('.code-block-with-title'),
+        ...panel.querySelectorAll<HTMLElement>(
+          ':scope > .vp-code-block-with-title',
+        ),
       ]
 
       if (blocks.length === 0) return
 
       const titles = blocks.map(
         (block) =>
-          block.querySelector<HTMLElement>('.code-block-title-bar')?.dataset
+          block.querySelector<HTMLElement>('.vp-code-block-title-bar')?.dataset
             .title ?? '',
       )
       // Fallback to the first code block when the entry file is not found
@@ -93,12 +123,45 @@ export const VPCodeTree = defineComponent({
       })
     }
 
-    watch(activeFile, () => {
-      syncActiveFile()
-      // Collapse the file tree, so that the opened file gets the full width
-      showFileTree.value = false
-    })
+    watch(
+      activeFile,
+      () => {
+        syncActiveFile()
+
+        // On small screens the file tree is an overlay, so selecting a file
+        // hides the element that has the focus. Move the focus to the toggle
+        // afterwards, so that keyboard users do not lose their position.
+        const activeElement =
+          typeof document === 'undefined' ? null : document.activeElement
+        const fileTreeElement = fileTreeInstance.value?.$el as
+          | HTMLElement
+          | undefined
+        const shouldRestoreFocus =
+          showFileTree.value &&
+          activeElement instanceof HTMLElement &&
+          fileTreeElement?.contains(activeElement) === true
+
+        // Collapse the file tree, so that the opened file gets the full width
+        showFileTree.value = false
+
+        if (shouldRestoreFocus) {
+          void nextTick(() => {
+            toggleButton.value?.focus()
+          })
+        }
+      },
+      // The code blocks are rendered through slots, so the DOM must be updated
+      // before resolving the active entry against their titles.
+      { flush: 'post' },
+    )
+    watch(
+      () => props.entry,
+      (entry) => {
+        activeFile.value = entry
+      },
+    )
     onMounted(syncActiveFile)
+    onUpdated(syncActiveFile)
 
     return (): VNode => {
       const fileTree = slots['file-tree']
@@ -120,6 +183,7 @@ export const VPCodeTree = defineComponent({
             ? h(
                 'button',
                 {
+                  'ref': toggleButton,
                   'type': 'button',
                   'class': 'vp-code-tree-toggle',
                   'aria-label': 'Toggle file tree',
@@ -139,7 +203,11 @@ export const VPCodeTree = defineComponent({
               )
             : null,
           fileTree
-            ? h(VPFileTree, { title: props.title }, { default: fileTree })
+            ? h(
+                VPFileTree,
+                { ref: setFileTree, title: props.title },
+                { default: fileTree },
+              )
             : null,
           fileTree
             ? h('div', {

@@ -31,7 +31,7 @@ exports[`getMermaidContent > should work with content > sequence 1`] = `
 
 exports[`getMermaidContent > should work with title and content > flowchart 1`] = `
 "---
-title: Sample Title
+title: "Sample Title"
 ---
 
 flowchart TB
@@ -52,7 +52,7 @@ flowchart TB
 
 exports[`getMermaidContent > should work with title and content > sequence 1`] = `
 "---
-title: Sample Title
+title: "Sample Title"
 ---
 
 sequenceDiagram
@@ -119,7 +119,7 @@ exports[`mermaid plugin > should render \`\`\`mermaid 1`] = `"<Mermaid code="eJx
 
 exports[`mermaid plugin > should render \`\`\`pie 1`] = `"<Mermaid code="eJwryEzlUlAoySzJSVUIz0gsUQjLz0lJzc0vKlFIyU8tznvUMLNEISOxLNUeqExBQcktyNPVzyVYScFKwQgq4ujr6RMJEjCGCPj5B7uCuCamXAB+DBmY"></Mermaid>"`;
 
-exports[`mermaid plugin > should render \`\`\`sequence > with title 1`] = `"<Mermaid code="eJxtkL1OxDAQhPs8xdCfQx+hIH4kfgp6Sie3Z1vneIW9UcLbsw7hkBDdaubzeHeMMY0EidThKRNJSK40VWwKfcyURnoM1mU7NcBdDCPB9D3ueejwTDFyHQ/wvMBmwifPtwqqZhR7ZZ8Uq97As1QXVbsg63dkhxfYCY75CPE2ncvVTqwb/7//xkLIwXkBn3ZO3ygRlIBF5ORuhnzd1wESJjqg8K+sUaI0QWgVHJnKJicWnIKGJs3IvLTN5aJ92wdP41mLwhLEbz+3bfvTj9nPfqei6ub+6ecL4yd1lw==" title="eJxzL0pNLcnMSy8GABGsA6k="></Mermaid>"`;
+exports[`mermaid plugin > should render \`\`\`sequence > with title 1`] = `"<Mermaid code="eJxtkL1uwzAMhHc/xTVz5O5G4aI/QH+G7h1lh7GEyCIq0bD79qVcNwWCbMTdpxN5xphKvARqsHtJROLjkHdVkatMXxPFnp69HZIdK+Ah+J5g2haP3DV4pRC4jHs4nmET4ZunewVVM4q9s4uKFa/jSYqLop2R5TeywRvsiIH5AHE2nvLNRiwrf93/YCEkPzgBHzdO3yjhlYBF4Djcdem2LQPEj7RH5n9Zo0RpgtAiODDlVY4sOHoNjZqReK6r80Xbtk+O+pM2hdmLW3+u6/qvH7Od/UlZ1dW96OcHS8512w==" title="eJxzL0pNLcnMSy8GABGsA6k="></Mermaid>"`;
 
 exports[`mermaid plugin > should render \`\`\`sequence > without title 1`] = `"<Mermaid code="eJxtkL2OwjAQhHueYq4nuR6dcuKnAAp6SicssUXiFfZGCW/POgSQEN1q5tvZn0jXjnxFG2fqYNoZsGxcRciKAisuF9hS03Aq57DcwwTCjbt/BVXLFNuz9Yolr+ROkoukvZDhEbnADqZFzXyCWOMv8WcihpH/7h9YCMHVVsDnidMeJZwSMGjY139l+C1SAXEtzRH5LWuUKE0QGgQnpjjKngVnp6FeMwL3+ex10bTt2lJ1cZrZO7Hj5DzPn//JprOPFFUd3Y//3AGRcm49"></Mermaid>"`;
 

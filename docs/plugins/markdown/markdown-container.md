@@ -37,7 +37,7 @@ export default {
 ```
 
 - The `type` is required and should be specified via [type](#type) option.
-- The `info` is optional, and the default value can be specified via `defaultInfo` in [locales](#locales) option.
+- The `info` is optional, supports inline markdown, and its default value can be specified via `defaultInfo` in [locales](#locales) option. It is rendered as inline markdown by the default renderer, and the unrendered `info` is passed to custom [before](#before) and [after](#after) functions.
 - The `content` can be any valid markdown content.
 
 ::: tip
@@ -91,12 +91,7 @@ The first param is the `info` part of [container syntax](#container-syntax).
 
 This option will not take effect if you don't specify the [after](#after) option.
 
-Its default value is:
-
-```ts
-;(info: string): string =>
-  `<div class="custom-container ${type}">${info ? `<p class="custom-container-title">${info}</p>` : ''}\n`
-```
+Unless both this option and [after](#after) are specified, the plugin renders the container itself: it escapes `type`, renders the explicit `info` as inline markdown, and escapes the default `info` from [locales](#locales) as plain text.
 
 @`after` type=`(info: string) => string` default=`(): string => '</div>\n'`
 

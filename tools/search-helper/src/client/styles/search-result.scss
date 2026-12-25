@@ -60,10 +60,6 @@ li.vp-search-record {
   font-size: 0.875em;
   line-height: 2rem;
   text-indent: 0.5em;
-
-  .vp-search-record-matches.active & {
-    color: var(--vp-c-accent);
-  }
 }
 
 .vp-search-record-contents {
@@ -94,8 +90,10 @@ li.vp-search-record {
     color: inherit;
   }
 
-  strong {
+  mark {
+    background: transparent;
     color: var(--vp-c-accent);
+    font-weight: bold;
   }
 
   &:hover,
@@ -106,7 +104,7 @@ li.vp-search-record {
 
     .vp-search-record-type,
     .vp-search-remove-icon,
-    strong {
+    mark {
       color: var(--vp-c-white);
     }
   }

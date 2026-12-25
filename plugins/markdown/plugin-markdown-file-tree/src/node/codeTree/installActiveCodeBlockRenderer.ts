@@ -38,34 +38,46 @@ export const installActiveCodeBlockRenderer = (md: Markdown): void => {
 
   installed.add(md)
 
-  const rawFence = md.renderer.rules.fence
+  let activeCodeBlockRenderer: RendererRule | undefined
 
-  const activeCodeBlockRenderer: RendererRule = (
-    tokens,
-    index,
-    options,
-    env: CodeTreeEnv | undefined,
-    self,
-  ): string => {
-    const result = rawFence(tokens, index, options, env, self)
-    const activeFile = env?.codeTreeActiveFile
+  // Other markdown-it plugins, such as the code block title plugin, may wrap
+  // the fence rule during their own `extendMarkdown` hooks. Wrap the current
+  // rule at render time so that all plugins have been applied first.
+  md.core.ruler.push('code_tree_fence_renderer', () => {
+    const rawFence = md.renderer.rules.fence
 
-    if (!activeFile) return result
+    if (!rawFence || rawFence === activeCodeBlockRenderer) return
 
-    const token = tokens[index]
-    // The info string is parsed the same way as the code block title plugin
-    const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
-    const title = resolveAttrs(info, 'title')?.trim()
+    activeCodeBlockRenderer = (
+      tokens,
+      index,
+      options,
+      env: CodeTreeEnv | undefined,
+      self,
+    ): string => {
+      const result = rawFence(tokens, index, options, env, self)
+      const activeFile = env?.codeTreeActiveFile
 
-    if (title !== activeFile) return result
+      if (!activeFile) return result
 
-    // The default title markup is required by the code tree, so a custom title
-    // that does not use it is left untouched
-    return result.replace(
-      '<div class="code-block-with-title">',
-      '<div class="code-block-with-title active">',
-    )
-  }
+      const token = tokens[index]
+      // The info string is parsed the same way as the code block title plugin
+      const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
+      const title = resolveAttrs(info, 'title')?.trim()
 
-  md.renderer.rules.fence = activeCodeBlockRenderer
+      if (title !== activeFile) return result
+
+      // Only the first matching block of a code tree is active
+      delete env.codeTreeActiveFile
+
+      // The default title markup is required by the code tree, so a custom title
+      // that does not use it is left untouched
+      return result.replace(
+        '<div class="vp-code-block-with-title">',
+        '<div class="vp-code-block-with-title active">',
+      )
+    }
+
+    md.renderer.rules.fence = activeCodeBlockRenderer
+  })
 }

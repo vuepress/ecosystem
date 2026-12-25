@@ -1,3 +1,8 @@
+/**
+ * Behavior options of `@vuepress/plugin-redirect`
+ *
+ * `@vuepress/plugin-redirect` 的行为选项
+ */
 export interface RedirectBehaviorOptions {
   /**
    * Whether enable locales redirection
@@ -39,15 +44,22 @@ export interface RedirectBehaviorOptions {
    * 默认语言路径
    *
    * 如果缺失，则使用第一个语言
+   *
+   * @default The first locale path in the locale config
    */
   defaultLocale?: string
 }
 
+/**
+ * Resolved behavior config of `@vuepress/plugin-redirect`
+ *
+ * `@vuepress/plugin-redirect` 解析后的行为配置
+ */
 export interface RedirectBehaviorConfig extends Required<RedirectBehaviorOptions> {
   /**
-   * Locale language config
+   * Locale paths and their languages
    *
-   * 多语言语言配置
+   * 语言路径及其语言
    */
   config: Record<string, string[]>
 }

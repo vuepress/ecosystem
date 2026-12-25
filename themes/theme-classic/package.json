@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/theme-classic",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "Classic theme of VuePress",
   "keywords": [
     "classic",
@@ -27,7 +27,7 @@
   "sideEffects": [
     "./dist/client/components/**/*.vue",
     "./dist/client/layouts/*.vue",
-    "./dist/client/styles/*.scss"
+    "./dist/client/styles/**/*.scss"
   ],
   "main": "./dist/node/index.js",
   "types": "./dist/node/index.d.ts",
@@ -79,13 +79,13 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@volar/typescript": "^2.4.31",
-    "@vue/language-core": "^3.3.14",
-    "vue-sfc-transformer": "^0.3.6"
+    "@volar/typescript": "^2.4.36",
+    "@vue/language-core": "^3.4.4",
+    "vue-sfc-transformer": "^0.3.7"
   },
   "peerDependencies": {
-    "sass": "catalog:",
-    "sass-embedded": "catalog:",
+    "sass": "^1.109.0 || ^2.2.0",
+    "sass-embedded": "^1.109.0 || ^2.2.0",
     "sass-loader": "catalog:",
     "vuepress": "catalog:"
   },

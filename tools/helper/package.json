@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/helper",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress helper",
   "keywords": [
     "bundler-helper",
@@ -83,10 +83,10 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@vue/shared": "^3.5.47",
+    "@vue/shared": "^3.5.48",
     "@vueuse/core": "catalog:",
     "cheerio": "^1.2.0",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "gray-matter": "^4.0.3",
     "vue": "catalog:"
   },
@@ -96,7 +96,7 @@
     "@vuepress/bundler-vite": "catalog:",
     "@vuepress/bundler-webpack": "catalog:",
     "domhandler": "^5.0.3",
-    "vite": "^8.4.1"
+    "vite": "~8.4.5"
   },
   "peerDependencies": {
     "@vuepress/bundler-rspack": "catalog:",

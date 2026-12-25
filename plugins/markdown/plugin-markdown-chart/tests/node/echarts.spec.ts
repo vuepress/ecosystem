@@ -1,7 +1,8 @@
 import markdownIt from 'markdown-it'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { echarts } from '../../src/node/markdown-it-plugins/echarts.js'
+import { logger } from '../../src/node/utils.js'
 
 describe(echarts, () => {
   const md = markdownIt({ linkify: true }).use(echarts, {
@@ -75,6 +76,65 @@ const option = {
     expect(result).toContain(`title="${encodeURIComponent('A line chart')}"`)
     expect(result).toContain('type="js"')
     expect(result).toMatchSnapshot()
+  })
+
+  it('should ignore other markdown blocks inside the container', () => {
+    const result = md.render(
+      `
+::: echarts A line chart
+
+Some text that is not part of the chart.
+
+\`\`\`json
+{ "series": [] }
+\`\`\`
+
+:::
+`,
+      {},
+    )
+
+    expect(result).toMatch(/<ECharts[^>]*><\/ECharts>/u)
+    expect(result).not.toContain('<p>')
+    expect(result).not.toContain('Some text')
+    expect(result).not.toContain('<pre')
+  })
+
+  it('should ignore a chart container nested inside the container', () => {
+    const result = md.render(
+      `
+:::: echarts Outer
+
+::: echarts Inner
+
+\`\`\`json
+{ "series": [] }
+\`\`\`
+
+:::
+
+::::
+`,
+      {},
+    )
+
+    expect(result).toMatch(
+      /^<ECharts config="[^"]*" title="Outer"><\/ECharts>$/u,
+    )
+    expect(result).not.toContain('Inner')
+  })
+
+  it('should keep colons in the fence title', () => {
+    const result = md.render(
+      `
+\`\`\`echarts:Top: 10
+{ "series": [] }
+\`\`\`
+`,
+      {},
+    )
+
+    expect(result).toContain(`title="${encodeURIComponent('Top: 10')}"`)
   })
 
   it('should resolve echarts container with javascript block', () => {
@@ -188,9 +248,11 @@ const a = 1;
 
   it('should remove unsafe script block by default', () => {
     const mdWithoutScripts = markdownIt({ linkify: true }).use(echarts)
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
-    const result = mdWithoutScripts.render(
-      `
+    try {
+      const result = mdWithoutScripts.render(
+        `
 ::: echarts A bar chart
 
 \`\`\`js
@@ -216,9 +278,18 @@ const option = {
 
 :::
 `,
-      {},
-    )
 
-    expect(result).toBe('')
+        { filePathRelative: 'example.md' },
+      )
+
+      expect(result).toBe('')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('JavaScript in echarts block'),
+      )
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('example.md'))
+    } finally {
+      warn.mockRestore()
+    }
   })
 })

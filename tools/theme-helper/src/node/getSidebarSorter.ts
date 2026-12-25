@@ -16,6 +16,11 @@ import { isIndexFile } from './getSidebarInfo.js'
  *
  * `README.md` 与 `index.md` 都是目录的索引页。
  *
+ * @example
+ *   import { sidebarReadmeSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarReadmeSorter)
+ *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
  * @returns The comparison result / 比较结果
@@ -57,6 +62,11 @@ const getOrderGroup = (order: number | null | undefined): number => {
  *
  * 正数按升序排在未设置顺序的条目之前，负数按升序排在它们之后，`0` 视作未设置顺序。
  *
+ * @example
+ *   import { sidebarOrderSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarOrderSorter)
+ *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
  * @returns The comparison result / 比较结果
@@ -81,6 +91,11 @@ export const sidebarOrderSorter = (
  *
  * 按条目的规范化 `date` 升序排序
  *
+ * @example
+ *   import { sidebarDateSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarDateSorter)
+ *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
  * @returns The comparison result / 比较结果
@@ -104,6 +119,11 @@ export const sidebarDateSorter = (
  * Sort the items by their normalized `date` in descending order
  *
  * 按条目的规范化 `date` 降序排序
+ *
+ * @example
+ *   import { sidebarDateDescSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarDateDescSorter)
  *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
@@ -136,6 +156,11 @@ const getFilename = (info: SidebarInfo): string =>
  *
  * 同名时文件排在目录之前。
  *
+ * @example
+ *   import { sidebarFilenameSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarFilenameSorter)
+ *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
  * @returns The comparison result / 比较结果
@@ -165,6 +190,11 @@ export const sidebarFilenameSorter = (
  * Sort the items by their text
  *
  * 按条目文本排序
+ *
+ * @example
+ *   import { sidebarTitleSorter } from '@vuepress/theme-helper'
+ *
+ *   infos.sort(sidebarTitleSorter)
  *
  * @param infoA - First sidebar item / 第一个侧边栏条目
  * @param infoB - Second sidebar item / 第二个侧边栏条目
@@ -197,6 +227,11 @@ const availableKeywords = keys(sortKeyMap)
  * 从侧边栏排序器选项中获取排序函数
  *
  * 默认使用 `readme`、`order`、`title` 和 `filename` 排序器。
+ *
+ * @example
+ *   import { getSidebarSorter } from '@vuepress/theme-helper'
+ *
+ *   const sorters = getSidebarSorter(['readme', 'order'])
  *
  * @param sorter - Sorter option / 排序器选项
  * @returns The sorter functions / 排序函数

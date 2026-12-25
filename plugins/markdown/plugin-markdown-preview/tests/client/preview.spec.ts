@@ -98,8 +98,16 @@ describe('preview', () => {
       rootComponent: createPreviewHost(),
     })
     const root = wrapper.find('.vp-preview')
+    const code = root.find('.vp-preview-code')
+    const codeWrapper = root.find('.vp-preview-code-wrapper')
+
+    Object.defineProperty(code.element, 'clientHeight', {
+      configurable: true,
+      value: 120,
+    })
 
     expect(root.classes()).not.toContain('is-expanded')
+    expect(codeWrapper.attributes('style')).toContain('height: 0')
 
     await wrapper.find('.vp-preview-toggle-button').trigger('click')
 
@@ -107,6 +115,7 @@ describe('preview', () => {
     expect(
       wrapper.find('.vp-preview-toggle-button').attributes('aria-expanded'),
     ).toBe('true')
+    expect(codeWrapper.attributes('style')).toContain('height: 120px')
 
     await wrapper.find('.vp-preview-toggle-button').trigger('click')
 
@@ -114,6 +123,32 @@ describe('preview', () => {
     expect(
       wrapper.find('.vp-preview-toggle-button').attributes('aria-expanded'),
     ).toBe('false')
+    expect(codeWrapper.attributes('style')).toContain('height: 0')
+  })
+
+  it('should toggle inert and code height with expansion', async () => {
+    const wrapper = await mountVuePress({
+      rootComponent: createPreviewHost(),
+    })
+    const root = wrapper.find('.vp-preview')
+    const codeWrapper = root.find('.vp-preview-code-wrapper')
+
+    Object.defineProperty(
+      root.find('.vp-preview-code').element,
+      'clientHeight',
+      {
+        configurable: true,
+        value: 120,
+      },
+    )
+
+    expect(codeWrapper.attributes('inert')).toBeDefined()
+    expect(codeWrapper.attributes('style')).toContain('height: 0')
+
+    await wrapper.find('.vp-preview-toggle-button').trigger('click')
+
+    expect(codeWrapper.attributes('inert')).toBeUndefined()
+    expect(codeWrapper.attributes('style')).toContain('height: 120px')
   })
 
   it('should expand the source code before printing and collapse it after', async () => {
@@ -121,16 +156,30 @@ describe('preview', () => {
       rootComponent: createPreviewHost(),
     })
     const root = wrapper.find('.vp-preview')
+    const codeWrapper = root.find('.vp-preview-code-wrapper')
+
+    Object.defineProperty(
+      root.find('.vp-preview-code').element,
+      'clientHeight',
+      {
+        configurable: true,
+        value: 120,
+      },
+    )
 
     window.dispatchEvent(new Event('beforeprint'))
     await flushPromises()
 
     expect(root.classes()).toContain('is-expanded')
+    expect(codeWrapper.attributes('style')).toContain('height: 120px')
+    expect(codeWrapper.attributes('inert')).toBeUndefined()
 
     window.dispatchEvent(new Event('afterprint'))
     await flushPromises()
 
     expect(root.classes()).not.toContain('is-expanded')
+    expect(codeWrapper.attributes('style')).toContain('height: 0')
+    expect(codeWrapper.attributes('inert')).toBeDefined()
   })
 
   it('should use the locale defined in Node', async () => {

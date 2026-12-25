@@ -76,7 +76,7 @@ export const hintLocaleInfo: DefaultLocaleInfo<MarkdownHintPluginLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       important: 'Важливо',
       info: 'Інформація',

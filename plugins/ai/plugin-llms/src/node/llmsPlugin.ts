@@ -8,12 +8,19 @@ import { generateLLMsFullTxt } from './generateLLMsFullTxt.js'
 import { generateLLMsTxt } from './generateLLMsTxt.js'
 import { llmExcludePlugin, llmOnlyPlugin } from './markdown-it-plugins/index.js'
 import type { LlmsPluginOptions } from './options.js'
-import { resolveLLMPages } from './resolveLLMPages.js'
-import type { LLMState } from './types.js'
+import { resolveLLMPagesForLocales } from './resolveLLMPages.js'
+import type { LLMPage, LLMState } from './types.js'
 import { logger } from './utils/index.js'
 
 /**
  * Plugin to generate LLM-friendly documentation files
+ *
+ * It generates `llms.txt`, `llms-full.txt` and LLM-friendly Markdown pages
+ * during the build.
+ *
+ * 用于生成 LLM 友好文档文件的插件
+ *
+ * 它会在构建期间生成 `llms.txt`、`llms-full.txt` 以及 LLM 友好的 Markdown 页面。
  *
  * @example
  *   import { llmsPlugin } from '@vuepress/plugin-llms'
@@ -27,6 +34,9 @@ import { logger } from './utils/index.js'
  *       }),
  *     ],
  *   })
+ *
+ * @param options - Plugin options, `{}` by default / 插件选项，默认为 `{}`
+ * @returns VuePress plugin object / VuePress 插件对象
  */
 export const llmsPlugin =
   (options: LlmsPluginOptions = {}): Plugin =>
@@ -57,8 +67,25 @@ export const llmsPlugin =
 
         const linkExtension = llmsPageTxt ? '.md' : '.html'
         const { locales, ...base } = app.siteData
+        const targetLocales =
+          locale === 'all'
+            ? // Generate llms for all locales
+              keys(app.siteData.locales)
+            : // Generate llms for the specified locale
+              [locale]
 
-        const generateLLM = async (localePath: string): Promise<void> => {
+        // Resolve pages once for every requested locale
+        const pagesByLocale = await resolveLLMPagesForLocales(app, {
+          locales: targetLocales,
+          stripHTML,
+          filter,
+          transformMarkdown,
+        })
+
+        const generateLLM = async (
+          localePath: string,
+          llmPages: LLMPage[],
+        ): Promise<void> => {
           const llmState: LLMState = {
             app,
             base: app.options.base,
@@ -71,13 +98,6 @@ export const llmsPlugin =
             },
             allLocales: locale === 'all',
           }
-
-          const llmPages = await resolveLLMPages(app, {
-            stripHTML,
-            filter,
-            currentLocale: localePath,
-            transformMarkdown,
-          })
 
           if (llmsTxt) {
             await generateLLMsTxt(llmPages, llmState, {
@@ -92,12 +112,9 @@ export const llmsPlugin =
         }
 
         await Promise.all(
-          (locale === 'all'
-            ? // Generate llms for all locales
-              keys(app.siteData.locales)
-            : // Generate llms for the specified locale
-              [locale]
-          ).map((localePath) => generateLLM(localePath)),
+          targetLocales.map((localePath) =>
+            generateLLM(localePath, pagesByLocale.get(localePath) ?? []),
+          ),
         )
       },
     }

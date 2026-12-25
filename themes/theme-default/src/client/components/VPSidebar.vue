@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, useTemplateRef, watch } from 'vue'
+import { useTemplateRef, watch } from 'vue'
 
 import {
   useBodyScrollLock,
@@ -27,15 +27,6 @@ watch(
   },
   { immediate: true, flush: 'post' },
 )
-const key = ref(0)
-
-watch(
-  sidebarGroups,
-  () => {
-    key.value += 1
-  },
-  { deep: true },
-)
 </script>
 
 <template>
@@ -50,7 +41,7 @@ watch(
       tabindex="-1"
     >
       <slot name="sidebar-nav-before" />
-      <VPSidebarGroup :items="sidebarGroups" :key />
+      <VPSidebarGroup :items="sidebarGroups" />
       <slot name="sidebar-nav-after" />
     </nav>
   </aside>

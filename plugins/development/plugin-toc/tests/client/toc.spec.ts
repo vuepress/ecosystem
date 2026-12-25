@@ -1,3 +1,4 @@
+import { useHeaders } from '@vuepress/helper/client'
 import {
   collectClientDefines,
   createTestApp,
@@ -11,6 +12,15 @@ import type { PageHeader } from 'vuepress/client'
 
 import { Toc } from '../../src/client/components/Toc.js'
 import { tocPlugin } from '../../src/node/index.js'
+
+vi.mock(import('@vuepress/helper/client'), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return {
+    ...actual,
+    useHeaders: vi.fn<typeof actual.useHeaders>(actual.useHeaders),
+  }
+})
 
 const headers: PageHeader[] = [
   {
@@ -52,9 +62,9 @@ describe('toc component', () => {
       page: { path: '/guide/', title: 'Guide' },
     })
 
-    expect(html).toContain('<nav class="vuepress-toc">')
-    expect(html).toContain('class="vuepress-toc-list"')
-    expect(html).toContain('class="vuepress-toc-item"')
+    expect(html).toContain('<nav class="vp-toc">')
+    expect(html).toContain('class="vp-toc-list"')
+    expect(html).toContain('class="vp-toc-item"')
     expect(html).toContain('First')
     expect(html).toContain('Second')
   })
@@ -67,7 +77,7 @@ describe('toc component', () => {
 
     // children are rendered in a nested list
     expect(html).toContain('Sub')
-    expect(html.match(/vuepress-toc-list/gu)).toHaveLength(2)
+    expect(html.match(/vp-toc-list/gu)).toHaveLength(2)
     // the links point at the header anchors
     expect(html).toContain('#first')
     expect(html).toContain('#sub')
@@ -83,7 +93,7 @@ describe('toc component', () => {
     })
 
     // a plain anchor is rendered instead of a route link
-    expect(html).toContain('<a href="#first" class="vuepress-toc-link"')
+    expect(html).toContain('<a href="#first" class="vp-toc-link"')
     expect(html).not.toContain('route-link')
   })
 
@@ -116,7 +126,7 @@ describe('toc component', () => {
 
     expect(html).not.toContain('<nav')
     expect(html).not.toContain('my-toc')
-    expect(html).toContain('vuepress-toc-list')
+    expect(html).toContain('vp-toc-list')
   })
 
   it('should mark the header of the current route hash as active', async () => {
@@ -129,8 +139,8 @@ describe('toc component', () => {
 
     const html = await client.renderToString()
 
-    expect(html).toContain('vuepress-toc-link active')
-    expect(html.match(/vuepress-toc-link active/gu)).toHaveLength(1)
+    expect(html).toContain('vp-toc-link active')
+    expect(html.match(/vp-toc-link active/gu)).toHaveLength(1)
   })
 
   it('should mark a header with an active child hash as active', async () => {
@@ -185,7 +195,31 @@ describe('toc component', () => {
     const html = await client.renderToString()
 
     // the deep link, its parent and its grandparent are all marked as active
-    expect(html.match(/vuepress-toc-link active/gu)).toHaveLength(3)
+    expect(html.match(/vp-toc-link active/gu)).toHaveLength(3)
+  })
+})
+
+describe('toc headers source', () => {
+  it('should not query the page headers when they are given', async () => {
+    vi.mocked(useHeaders).mockClear()
+
+    await renderVuePress({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createTocProbe({ headers }),
+    })
+
+    expect(useHeaders).not.toHaveBeenCalled()
+  })
+
+  it('should query the page headers when they are not given', async () => {
+    vi.mocked(useHeaders).mockClear()
+
+    await renderVuePress({
+      page: { path: '/guide/', title: 'Guide' },
+      rootComponent: createTocProbe({}),
+    })
+
+    expect(useHeaders).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -234,7 +268,7 @@ describe('toc client config', () => {
 
         expect(html).toContain('<nav class="my-toc">')
         expect(html).toContain('my-link')
-        expect(html).not.toContain('class="vuepress-toc"')
+        expect(html).not.toContain('class="vp-toc"')
       } finally {
         restore()
       }

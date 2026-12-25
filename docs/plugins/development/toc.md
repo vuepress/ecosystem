@@ -58,11 +58,11 @@ Specify the name of the TOC component.
 
 @`headersOptions` type=GetHeadersOptions default=`{}`
 
-Override the default values of the component [headersOptions](#headersoptions-1) prop.
+The default value of the component [headersOptions](#headersoptions-1) prop. The keys you pass to the prop override this default.
 
 @`renderOptions` type=TocRenderOptions default=`{}`
 
-Override the default values of the component [renderOptions](#renderoptions-1) prop.
+The default value of the component [renderOptions](#renderoptions-1) prop. The keys you pass to the prop override this default.
 
 :::
 
@@ -105,35 +105,35 @@ The children headers.
 
 Customize header extracting behavior.
 
-See [GetHeadersOptions](../../tools/helper/client.md#getheaders) for the available options. It can be overridden by the [headersOptions](#headersoptions) option in plugin options.
+See [GetHeadersOptions](../../tools/helper/client.md#getheaders) for the available options. The keys you pass to this prop override the [headersOptions](#headersoptions) plugin option, and the keys you do not pass keep its value.
 
 @`renderOptions` type=TocRenderOptions
 
-Customize TOC component render behavior. It can be overridden by the [renderOptions](#renderoptions) option in plugin options.
+Customize TOC component render behavior. The keys you pass to this prop override the [renderOptions](#renderoptions) plugin option, and the keys you do not pass keep its value.
 
 The rendered TOC component with default options looks like:
 
 ```vue
 <template>
   <!-- container -->
-  <nav class="vuepress-toc">
+  <nav class="vp-toc">
     <!-- list -->
-    <ul class="vuepress-toc-list">
+    <ul class="vp-toc-list">
       <!-- item -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link -->
-        <RouteLink class="vuepress-toc-link" to="#foo">Foo</RouteLink>
+        <RouteLink class="vp-toc-link" to="#foo">Foo</RouteLink>
       </li>
       <!-- item with children -->
-      <li class="vuepress-toc-item">
+      <li class="vp-toc-item">
         <!-- link (children active) -->
-        <RouteLink class="vuepress-toc-link active" to="#bar">Bar</RouteLink>
+        <RouteLink class="vp-toc-link active" to="#bar">Bar</RouteLink>
         <!-- list (children) -->
-        <ul class="vuepress-toc-list">
+        <ul class="vp-toc-list">
           <!-- item -->
-          <li class="vuepress-toc-item">
+          <li class="vp-toc-item">
             <!-- link (active) -->
-            <RouteLink class="vuepress-toc-link active" to="#bar-child">
+            <RouteLink class="vp-toc-link active" to="#bar-child">
               Bar Child
             </RouteLink>
           </li>
@@ -148,15 +148,15 @@ The rendered TOC component with default options looks like:
 
 Container tag name. If the `containerTag` is set to an empty string `''`, the `<nav>` container will be removed totally.
 
-@@`renderOptions.containerClass` type=string default=`'vuepress-toc'`
+@@`renderOptions.containerClass` type=string default=`'vp-toc'`
 
 Container class name.
 
-@@`renderOptions.listClass` type=string default=`'vuepress-toc-list'`
+@@`renderOptions.listClass` type=string default=`'vp-toc-list'`
 
 List class name.
 
-@@`renderOptions.itemClass` type=string default=`'vuepress-toc-item'`
+@@`renderOptions.itemClass` type=string default=`'vp-toc-item'`
 
 Item class name.
 
@@ -164,7 +164,7 @@ Item class name.
 
 Link tag type.
 
-@@`renderOptions.linkClass` type=string default=`'vuepress-toc-link'`
+@@`renderOptions.linkClass` type=string default=`'vp-toc-link'`
 
 Link class name.
 

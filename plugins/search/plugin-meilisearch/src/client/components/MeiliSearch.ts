@@ -1,15 +1,7 @@
-import { useLocale } from '@vuepress/helper/client'
+import { useAsyncInit, useLocale } from '@vuepress/helper/client'
 import type { ExactLocaleConfig } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineComponent, h, onMounted, watch } from 'vue'
 import { useData } from 'vuepress/client'
 
 import type {
@@ -42,64 +34,59 @@ export const MeiliSearch = defineComponent({
       translations: locale.value,
     }))
 
-    const hasInitialized = ref(false)
-    let currentInitialization: Promise<void>
-    let destroy: () => void
+    const { loaded, run: initialize } = useAsyncInit({
+      load: async () => {
+        const { docsearch } = await import('meilisearch-docsearch')
 
-    const initialize = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+        return docsearch
+      },
+      setup: (docsearch) => {
+        const { searchParams } = meilisearchOptions.value
+        let rawFilter: (string[] | string)[] = []
 
-      const { docsearch } = await import('meilisearch-docsearch')
-      const { searchParams } = meilisearchOptions.value
-      let rawFilter: (string[] | string)[] = []
+        if (searchParams?.filter) {
+          if (typeof searchParams.filter === 'string')
+            rawFilter.push(searchParams.filter)
+          else if (Array.isArray(searchParams.filter))
+            rawFilter = searchParams.filter
+        }
+        const filter = [`lang=${lang.value}`, ...rawFilter]
 
-      if (searchParams?.filter) {
-        if (typeof searchParams.filter === 'string')
-          rawFilter.push(searchParams.filter)
-        else if (Array.isArray(searchParams.filter))
-          rawFilter = searchParams.filter
-      }
-      const filter = [`lang=${lang.value}`, ...rawFilter]
-
-      destroy = docsearch({
-        ...meilisearchOptions.value,
-        searchParams: {
-          ...meilisearchOptions.value.searchParams,
-          filter,
-        },
-        container: '#docsearch',
-      })
-
-      hasInitialized.value = true
-    }
-
-    onMounted(() => {
-      currentInitialization = initialize()
-
-      // reinitialize when locale changes
-      watch(routeLocale, async () => {
-        await currentInitialization
-
-        destroy()
-        hasInitialized.value = false
-        currentInitialization = initialize()
-      })
+        return docsearch({
+          ...meilisearchOptions.value,
+          searchParams: {
+            ...meilisearchOptions.value.searchParams,
+            filter,
+          },
+          container: '#docsearch',
+        })
+      },
+      onError: (err) => {
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-meilisearch] Failed to initialize search',
+          err,
+        )
+      },
     })
 
-    onUnmounted(() => {
-      destroy?.()
+    onMounted(() => {
+      void initialize()
+
+      // reinitialize when locale changes
+      watch(routeLocale, () => {
+        void initialize()
+      })
     })
 
     return (): (VNode | null)[] => [
       h('div', {
         id: 'docsearch',
-        style: { display: hasInitialized.value ? 'block' : 'none' },
+        style: { display: loaded.value ? 'block' : 'none' },
       }),
-      hasInitialized.value
+      loaded.value
         ? null
-        : h('div', {
-            innerHTML: getSearchButtonTemplate(locale.value.button),
-          }),
+        : h('div', { innerHTML: getSearchButtonTemplate(locale.value.button) }),
     ]
   },
 })

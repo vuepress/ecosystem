@@ -39,7 +39,7 @@
 
     font-size: 1.25rem;
 
-    mask-image: var(--code-copy-icon);
+    mask-image: var(--copy-code-icon-copy);
     mask-position: 50%;
     mask-size: 1em;
     mask-repeat: no-repeat;
@@ -57,7 +57,7 @@
 
   &.copied {
     &::before {
-      mask-image: var(--code-copied-icon);
+      mask-image: var(--copy-code-icon-copied);
     }
 
     &::after {

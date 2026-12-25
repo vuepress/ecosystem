@@ -59,7 +59,7 @@ export const fieldLocaleInfo: DefaultLocaleInfo<MarkdownFieldPluginLocaleData> =
       },
     ],
     [
-      ['uk'],
+      ['uk', 'uk-UA'],
       {
         default: 'За замовчуванням',
         required: "Обов'язково",

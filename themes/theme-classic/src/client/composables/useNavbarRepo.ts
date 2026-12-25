@@ -10,7 +10,14 @@ import type { NavbarItem } from '../typings.js'
 /**
  * Repository link in navbar
  *
- * @returns Navbar config of repository link / 仓库链接的导航栏配置
+ * 导航栏中的仓库链接
+ *
+ * @example
+ *   import { useNavbarRepo } from '@vuepress/theme-classic/client'
+ *
+ *   const repoNavbar = useNavbarRepo()
+ *
+ * @returns Resolved navbar items of the repository link / 解析后的仓库链接导航栏条目
  */
 export const useNavbarRepo = (): ComputedRef<NavbarItem[]> => {
   const { themeLocale } = useData()

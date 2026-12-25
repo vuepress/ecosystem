@@ -1,7 +1,7 @@
 // oxlint-disable vitest/no-conditional-in-test
 // oxlint-disable vitest/max-expects
 import { getPageExcerpt } from '@vuepress/helper'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
@@ -130,6 +130,139 @@ describe(generatePageIndex, () => {
     expect(section?.heading).toBe('foo bar')
   })
 
+  it('should index the content before an excerpt marker without page.data.excerpt', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/excerpt-marker.html',
+      title: 'Excerpt marker',
+      contentRendered:
+        '<p>Content before the marker.</p><!-- more --><h2 id="after">After</h2><p>Content after the marker.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(normalizeIndexIds(generatePageIndex(page, store))).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Excerpt marker',
+        text: ['Content before the marker.'],
+      },
+      { id: '0<nul>#after', heading: 'After' },
+    ])
+  })
+
+  it('should not collect text after an excerpt marker', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/excerpt-marker-skip.html',
+      title: 'Excerpt marker skip',
+      contentRendered:
+        '<p>Indexed lead.</p><!-- more --><p>Hidden tail.</p><h2 id="tail">Tail heading</h2><p>Nested hidden tail.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    // Normalizing a text node is the first step of collecting it, so `trim`
+    // acts as a canary for text nodes that must not be collected at all.
+    const trimSpy = vi.spyOn(String.prototype, 'trim')
+    let result: IndexItem[]
+    let trimmedValues: string[]
+
+    try {
+      result = generatePageIndex(page, store)
+      trimmedValues = trimSpy.mock.contexts.map(String)
+    } finally {
+      trimSpy.mockRestore()
+    }
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Excerpt marker skip',
+        text: ['Indexed lead.'],
+      },
+      { id: '0<nul>#tail', heading: 'Tail heading' },
+    ])
+    expect(trimmedValues).toContain('Indexed lead.')
+    expect(trimmedValues).not.toContain('Hidden tail.')
+    expect(trimmedValues).not.toContain('Nested hidden tail.')
+  })
+
+  it('should index only the auto-generated excerpt when indexContent is disabled', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/auto-excerpt.html',
+      title: 'Auto excerpt',
+      contentRendered:
+        '<p>Content of the whole page.</p><h2 id="details">Details</h2><p>More content.</p>',
+      data: { excerpt: '<p>Auto-generated excerpt.</p>' },
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(normalizeIndexIds(generatePageIndex(page, store))).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Auto excerpt',
+        text: ['Auto-generated excerpt.'],
+      },
+      { id: '0<nul>#details', heading: 'Details' },
+    ])
+  })
+
+  it('should not collect text nodes when content indexing is disabled', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/skip-body.html',
+      title: 'Skip body',
+      contentRendered:
+        '<div class="wrapper"><p>Unindexed body paragraph.</p><h2 id="nested">Nested heading</h2></div><p>Another unindexed paragraph.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const trimSpy = vi.spyOn(String.prototype, 'trim')
+    let result: IndexItem[]
+    let trimmedValues: string[]
+
+    try {
+      result = generatePageIndex(page, store, {
+        customFields: [{ getter: (): string => 'tag' }],
+      })
+      trimmedValues = trimSpy.mock.contexts.map(String)
+    } finally {
+      trimSpy.mockRestore()
+    }
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      { id: '0', heading: 'Skip body' },
+      { id: '0<nul>#nested', heading: 'Nested heading' },
+      { id: '0<nul>@0', customFields: ['tag'] },
+    ])
+    expect(trimmedValues).not.toContain('Unindexed body paragraph.')
+    expect(trimmedValues).not.toContain('Another unindexed paragraph.')
+  })
+
+  it('should index the tags of every tag table', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/tag-tables.html',
+      title: 'Tag tables',
+      contentRendered:
+        '<h3 id="h3-heading">H3 heading</h3><ul><li>List item with <strong>inline</strong> and <code>code</code></li></ul><blockquote><p>Quote in a block</p></blockquote>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(
+      normalizeIndexIds(generatePageIndex(page, store, { indexContent: true })),
+    ).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Tag tables',
+      },
+      {
+        id: '0<nul>#h3-heading',
+        heading: 'H3 heading',
+        text: ['List item with inline and code', 'Quote in a block'],
+      },
+    ])
+  })
+
   it('should support customFields', () => {
     const store = new PathStore()
 
@@ -151,6 +284,64 @@ describe(generatePageIndex, () => {
         ),
       ).toMatchSnapshot()
     })
+  })
+
+  it('should skip custom fields whose getter returns only empty values', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/empty-custom-fields.html',
+      title: 'Empty custom fields',
+      contentRendered: '',
+      data: {},
+      frontmatter: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(
+      generatePageIndex(page, store, {
+        customFields: [
+          {
+            getter: ({ frontmatter }: Page): string[] =>
+              (frontmatter.tags as string[] | undefined) ?? [],
+          },
+        ],
+      }),
+    ).toStrictEqual([])
+  })
+
+  it('should filter empty custom field values without shifting field ids', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/mixed-custom-fields.html',
+      title: 'Mixed custom fields',
+      contentRendered: '<p>Page content.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, {
+      customFields: [
+        { getter: (): string[] => [] },
+        { getter: (): string[] => ['', 'first'] },
+        { getter: (): string[] => [''] },
+        { getter: (): string[] => ['a', '', 'b'] },
+        { getter: (): string | null => null },
+        { getter: (): string => 'scalar' },
+        {
+          getter: (): string[] =>
+            ['', false, null, undefined, 0, 'kept', ' '] as unknown as string[],
+        },
+        { getter: (): string => '' },
+        { getter: (): string => ' ' },
+      ],
+    })
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      { id: '0', heading: 'Mixed custom fields' },
+      { id: '0<nul>@1', customFields: ['first'] },
+      { id: '0<nul>@3', customFields: ['a', 'b'] },
+      { id: '0<nul>@5', customFields: ['scalar'] },
+      { id: '0<nul>@6', customFields: ['kept', ' '] },
+      { id: '0<nul>@8', customFields: [' '] },
+    ])
   })
 
   it('should support customFields with full index', () => {

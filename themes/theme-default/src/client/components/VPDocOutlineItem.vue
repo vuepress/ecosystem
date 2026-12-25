@@ -9,7 +9,7 @@ defineProps<{
 
 <template>
   <ul class="vp-doc-outline-item" :class="root ? 'root' : 'nested'">
-    <li v-for="{ children, link, title } in headers">
+    <li v-for="{ children, link, title } in headers" :key="link">
       <a class="outline-link" :href="link" :title>
         <bdi>{{ title }}</bdi>
       </a>

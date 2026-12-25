@@ -33,6 +33,23 @@ describe(resolveAttr, () => {
   it('reads an attribute name that contains regular expression characters', () => {
     expect(resolveAttr('js data.file="a.js"', 'data.file')).toBe('a.js')
   })
+
+  it('returns null for an empty attribute value', () => {
+    expect(resolveAttr('js title=""', 'title')).toBeNull()
+  })
+
+  it('does not match across an empty attribute into a following attribute', () => {
+    expect(resolveAttr('js title="" other="foo"', 'title')).toBeNull()
+  })
+
+  it('returns null for an empty attribute value in single quotes', () => {
+    expect(resolveAttr("js title=''", 'title')).toBeNull()
+  })
+
+  it('allows the other quote character inside a value', () => {
+    expect(resolveAttr('js title="it\'s"', 'title')).toBe("it's")
+    expect(resolveAttr(`js title='say "hi"'`, 'title')).toBe('say "hi"')
+  })
 })
 
 describe(resolveLineNumbers, () => {

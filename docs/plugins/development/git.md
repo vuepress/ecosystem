@@ -122,7 +122,7 @@ The pattern for commit URLs.
 
 @@`changelog.issueUrlPattern` type=string default=`':repo/issues/:issue'`
 
-The pattern for issue URLs. Issue references (`#123`) in the commit message are linked with it, while the text and the URL of an existing link are left untouched.
+The pattern for issue URLs. Issue references (`#123`) in the commit message are linked with it, while the text and the URL of an existing link, and the content of inline code, are left untouched.
 
 - `:repo` - The URL of the Git repository
 - `:issue` - The ID of the issue
@@ -137,6 +137,10 @@ The pattern for tag URLs.
 @`filter` type=`(page: Page) => boolean`
 
 A function to filter pages. Git information will only be collected if this function returns `true`.
+
+@`transformContributors` type=`(contributors: GitContributorInfo[]) => GitContributorInfo[]` deprecated
+
+Deprecated and will be removed in 2.0 stable. It is kept until the 2.0 rc series ends. Use `contributors.transform` instead. A warning is logged when this option is passed.
 
 @`locales` type=`Record<string, GitLocaleData>`
 

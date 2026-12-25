@@ -1,4 +1,8 @@
-/** Base nav item, displayed as an icon and a text */
+/**
+ * Base nav item, displayed as an icon and a text
+ *
+ * 基础导航条目，显示为图标与文本
+ */
 export interface NavItemOptions {
   /**
    * The icon of the item
@@ -28,20 +32,24 @@ export interface NavItemOptions {
   ariaLabel?: string
 }
 
-/** Options for `<AutoLink>` */
+/**
+ * Options for `<AutoLink>`
+ *
+ * `<AutoLink>` 的配置项
+ */
 export interface AutoLinkOptions extends NavItemOptions {
-  /** Link of item */
+  /** Link of item / 条目链接 */
   link: string
 
-  /** Rel of `<a>` tag */
+  /** Rel of `<a>` tag / `<a>` 标签的 rel 属性 */
   rel?: string
 
-  /** Target of `<a>` tag */
+  /** Target of `<a>` tag / `<a>` 标签的 target 属性 */
   target?: string
 
-  /** Regexp mode to be active */
+  /** Regexp mode to be active / 激活时匹配的正则表达式 */
   activeMatch?: string
 
-  /** Whether it's active only when exact match */
+  /** Whether it's active only when exact match / 是否仅在完全匹配时激活 */
   exact?: boolean
 }

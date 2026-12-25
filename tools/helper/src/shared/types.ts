@@ -6,6 +6,8 @@ type NotNill<T> = T extends null | undefined ? never : T
 /**
  * Recursively make all properties of an object required
  *
+ * 递归地将对象的所有属性变为必填
+ *
  * @example
  *   type A = {
  *     a?: {
@@ -23,8 +25,8 @@ type NotNill<T> = T extends null | undefined ? never : T
  *   //   }
  *   // }
  *
- * @template T - The type to make required
- * @returns The type with all properties required
+ * @template T - The type to make required / 要变为必填的类型
+ * @returns The type with all properties required / 所有属性均为必填的类型
  */
 export type DeepRequired<T> = T extends Primitive
   ? NotNill<T>
@@ -40,6 +42,10 @@ export type DeepRequired<T> = T extends Primitive
  * A literal type that supports custom further strings but preserves
  * autocompletion in IDEs.
  *
+ * 允许传入更多自定义字符串，同时保留 IDE 自动补全的字面量类型。
+ *
+ * @template Union - The union of known string literals / 已知字符串字面量的联合类型
+ * @template Base - The base string type / 基础字符串类型
  * @see {@link https://github.com/microsoft/TypeScript/issues/29729#issuecomment-471566609 | copied from issue}
  */
 export type LiteralUnion<Union extends Base, Base = string> =
@@ -49,6 +55,11 @@ export type LiteralUnion<Union extends Base, Base = string> =
 /**
  * Convert a union type to an intersection type using [distributive conditional
  * types](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html#distributive-conditional-types).
+ *
+ * 使用[分布式条件类型](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html#distributive-conditional-types)
+ * 将联合类型转换为交叉类型。
+ *
+ * @template Union - The union type to convert / 要转换的联合类型
  */
 export type UnionToIntersection<Union> =
   // `extends unknown` is always going to be the case and is used to convert the

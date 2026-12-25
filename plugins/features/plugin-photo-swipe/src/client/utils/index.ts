@@ -1,4 +1,6 @@
 export * from './createPhotoSwipe.js'
+export * from './createSlideResolver.js'
+export * from './destroyPhotoSwipe.js'
 export * from './errorPlaceholder.js'
 export * from './images.js'
 export * from './loadingIcon.js'

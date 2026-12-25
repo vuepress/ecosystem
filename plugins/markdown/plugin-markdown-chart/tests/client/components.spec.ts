@@ -65,12 +65,12 @@ describe('echarts component', () => {
 })
 
 describe('mermaid component', () => {
-  it('should render the actions and a placeholder during SSR', async () => {
+  it('should render a placeholder without actions during SSR', async () => {
     const html = await render(Mermaid, { code: 'graph%20TD' })
 
-    expect(html).toContain('class="mermaid-actions"')
-    expect(html).toContain('class="preview-button"')
-    expect(html).toContain('class="download-button"')
+    expect(html).not.toContain('mermaid-actions')
+    expect(html).not.toContain('preview-button')
+    expect(html).not.toContain('download-button')
     expect(html).toContain('class="mermaid-wrapper"')
     expect(html).toContain('mermaid-loading')
     // the diagram is only rendered on the client

@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- **plugin-markdown-ext:** align client config styles and skip empty configs ([#1798](https://github.com/vuepress/ecosystem/issues/1798)) ([64fe4a8](https://github.com/vuepress/ecosystem/commit/64fe4a88b78e2df22acfdf284f2d8d276dd3a4de))
+
+### Documentation
+
+- **plugins:** complete JSDoc for small markdown plugins ([#1701](https://github.com/vuepress/ecosystem/issues/1701)) ([1e2349f](https://github.com/vuepress/ecosystem/commit/1e2349f61e957b12d289aaa250ada792a5c6359c))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-ext:** escape component props and reject invalid fences ([#1448](https://github.com/vuepress/ecosystem/issues/1448)) ([6a228b7](https://github.com/vuepress/ecosystem/commit/6a228b73cac8ae8dd26637d4165ffceb4637a5bd))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Miscellaneous Chores

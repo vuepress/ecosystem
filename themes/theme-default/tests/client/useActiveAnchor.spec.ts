@@ -11,34 +11,74 @@ import { useActiveAnchor } from '../../src/client/composables/useActiveAnchor.js
 
 const ASIDE_VISIBLE_QUERY = '(min-width: 80rem)'
 
-const noopListener = (): void => undefined
 const noopDispatch = (): boolean => false
 
-const createMediaQueryList = (query: string): MediaQueryList => ({
-  addEventListener: noopListener,
-  // eslint-disable-next-line typescript/no-deprecated
-  addListener: noopListener,
-  dispatchEvent: noopDispatch,
-  matches: query === ASIDE_VISIBLE_QUERY,
-  media: query,
-  onchange: null,
-  removeEventListener: noopListener,
-  // eslint-disable-next-line typescript/no-deprecated
-  removeListener: noopListener,
-})
+type MediaQueryListener = (event: MediaQueryListEvent) => void
+
+const createMediaQueryList = (
+  query: string,
+  getMatches: () => boolean,
+  listeners: Set<MediaQueryListener>,
+): MediaQueryList =>
+  ({
+    addEventListener: (type: string, listener: MediaQueryListener): void => {
+      if (type === 'change') listeners.add(listener)
+    },
+    // eslint-disable-next-line typescript/no-deprecated
+    addListener: (listener: MediaQueryListener): void => {
+      listeners.add(listener)
+    },
+    dispatchEvent: noopDispatch,
+    get matches(): boolean {
+      return getMatches()
+    },
+    media: query,
+    onchange: null,
+    removeEventListener: (type: string, listener: MediaQueryListener): void => {
+      if (type === 'change') listeners.delete(listener)
+    },
+    // eslint-disable-next-line typescript/no-deprecated
+    removeListener: (listener: MediaQueryListener): void => {
+      listeners.delete(listener)
+    },
+  }) as MediaQueryList
 
 // the outline is hidden on small screens, and the composable only tracks the
-// active anchor when it is visible
-const stubAsideVisible = (): (() => void) => {
+// active anchor when it is visible, so a test can resize across the breakpoint
+interface MatchMediaStub {
+  setMatches: (matches: boolean) => void
+  restore: () => void
+}
+
+const stubAsideVisibility = (initialMatches: boolean): MatchMediaStub => {
   const originalMatchMedia = window.matchMedia
+  const listeners = new Set<MediaQueryListener>()
+  let matches = initialMatches
+  const mediaQueryList = createMediaQueryList(
+    ASIDE_VISIBLE_QUERY,
+    () => matches,
+    listeners,
+  )
 
   window.matchMedia = (query: string): MediaQueryList =>
-    createMediaQueryList(query)
+    query === ASIDE_VISIBLE_QUERY
+      ? mediaQueryList
+      : createMediaQueryList(query, () => false, new Set<MediaQueryListener>())
 
-  return () => {
-    window.matchMedia = originalMatchMedia
+  return {
+    setMatches(value: boolean): void {
+      matches = value
+
+      for (const listener of listeners)
+        listener({ matches: value } as MediaQueryListEvent)
+    },
+    restore(): void {
+      window.matchMedia = originalMatchMedia
+    },
   }
 }
+
+const stubAsideVisible = (): (() => void) => stubAsideVisibility(true).restore
 
 // `bar`/`foobar` guard the suffix trap of the previous `[href$=...]` lookup;
 // the ids with a leading `x` guard it for the decoded ids below
@@ -196,5 +236,30 @@ describe(useActiveAnchor, () => {
 
       expect(activeLinks(wrapper)).toStrictEqual(['#x%a'])
     })
+  })
+
+  it('should activate the current link once the aside becomes visible', async () => {
+    // the page may load (or its hash may change) below `80rem`, which skips the
+    // sync; widening the viewport past the breakpoint has to catch up
+    const stub = stubAsideVisibility(false)
+
+    try {
+      const { client, wrapper } = await mountOutline()
+
+      try {
+        await activateHash(client, '#bar')
+
+        expect(activeLinks(wrapper)).toStrictEqual([])
+
+        stub.setMatches(true)
+        await nextTick()
+
+        expect(activeLinks(wrapper)).toStrictEqual(['#bar'])
+      } finally {
+        wrapper.unmount()
+      }
+    } finally {
+      stub.restore()
+    }
   })
 })

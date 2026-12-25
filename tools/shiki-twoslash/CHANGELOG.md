@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper, search-helper, shiki-twoslash:** correct style declarations ([#1585](https://github.com/vuepress/ecosystem/issues/1585)) ([a48f574](https://github.com/vuepress/ecosystem/commit/a48f574f588c29f82e15375b3e18fb8baa6e1ffe))
+- **plugin-shiki:** keep v-pre for blocks twoslash skips ([#1574](https://github.com/vuepress/ecosystem/issues/1574)) ([6ddf46a](https://github.com/vuepress/ecosystem/commit/6ddf46abca0ffef23c0e90b661a2e8e030a17ffa))
+
+### Documentation
+
+- add missing JSDoc comments to tool packages ([#1584](https://github.com/vuepress/ecosystem/issues/1584)) ([64143c4](https://github.com/vuepress/ecosystem/commit/64143c46e07c0b722c2c782bfded6ed82b4d1e56))
+- **tools:** complete bilingual JSDoc for public APIs ([#1706](https://github.com/vuepress/ecosystem/issues/1706)) ([964caad](https://github.com/vuepress/ecosystem/commit/964caad061c1a04a068ed9a283a1c1f72b8c348b))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- keep code content LTR on RTL pages ([#1353](https://github.com/vuepress/ecosystem/issues/1353)) ([df64585](https://github.com/vuepress/ecosystem/commit/df64585448f62ade3231819c095c8803b309f48c))
+- **plugin-shiki:** dedupe style import and fix twoslash cleanup transformer ([#1402](https://github.com/vuepress/ecosystem/issues/1402)) ([23162b6](https://github.com/vuepress/ecosystem/commit/23162b61262567d7b1a6b8271fd6595e94dc7ed0))
+- **shiki-twoslash:** key types cache by language and options ([#1331](https://github.com/vuepress/ecosystem/issues/1331)) ([1b0bdad](https://github.com/vuepress/ecosystem/commit/1b0bdaded3e0baf2ad838150da85e4f64ec99a55))
+- **shiki-twoslash:** let user paths override tsconfig paths ([#1329](https://github.com/vuepress/ecosystem/issues/1329)) ([8863ef0](https://github.com/vuepress/ecosystem/commit/8863ef03ea45ea2244699a69fe7233880ef94561))
+- **shiki-twoslash:** support jsonc and extends in tsconfig ([#1334](https://github.com/vuepress/ecosystem/issues/1334)) ([64402ae](https://github.com/vuepress/ecosystem/commit/64402ae748ce8ed4e33bfc6bdc04bfafb872b824))
+
+### Miscellaneous Chores
+
+- **shiki-twoslash:** remove duplicate vue dev dependency ([#1347](https://github.com/vuepress/ecosystem/issues/1347)) ([e78b3e7](https://github.com/vuepress/ecosystem/commit/e78b3e792a664214a8a3734e4a276c683c98aae2))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ✨ Features

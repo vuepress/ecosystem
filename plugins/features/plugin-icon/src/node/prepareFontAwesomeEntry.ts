@@ -10,8 +10,7 @@ import {
   isFontAwesomeInstalled,
   isFontAwesomeStyleInstalled,
 } from './getFontAwesomeOffline.js'
-import { getScannedIcons } from './getScannedIcons.js'
-import { getUsedIcons } from './getUsedIcons.js'
+import { getIconsToBundle } from './getIconsToBundle.js'
 import type { FontAwesomeStyle, IconPluginOptions } from './options.js'
 import { parseFontAwesomeIcon } from './parseFontAwesomeIcon.js'
 import { logger, resolveModule } from './utils.js'
@@ -28,7 +27,7 @@ import { logger, resolveModule } from './utils.js'
  */
 export const prepareFontAwesomeEntry = async (
   app: App,
-  { component = 'VPIcon', scan }: IconPluginOptions,
+  options: IconPluginOptions,
   all: boolean,
 ): Promise<string> => {
   const names: Record<FontAwesomeStyle, Set<string>> = {
@@ -38,10 +37,7 @@ export const prepareFontAwesomeEntry = async (
   }
   const icons = all
     ? []
-    : [
-        ...getUsedIcons(app, component),
-        ...(await getScannedIcons(app, scan)),
-      ].flatMap((icon) => {
+    : (await getIconsToBundle(app, options)).flatMap((icon) => {
         const result = parseFontAwesomeIcon(icon)
 
         // image icons never use FontAwesome

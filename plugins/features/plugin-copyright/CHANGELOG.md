@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **plugin-copyright:** support the copyright frontmatter key ([#1721](https://github.com/vuepress/ecosystem/issues/1721)) ([efc41cd](https://github.com/vuepress/ecosystem/commit/efc41cdf60b612c87569735bd53da1ed16761eec))
+
+### 🐛 Bug Fixes
+
+- **plugin-copyright:** resolve the copy text once and guard the app element ([#1720](https://github.com/vuepress/ecosystem/issues/1720)) ([1ba5005](https://github.com/vuepress/ecosystem/commit/1ba5005d9a5d977affb6d423ba2bed60bf1a99f2))
+
+### Documentation
+
+- complete the bilingual JSDoc of the affected exports ([#1716](https://github.com/vuepress/ecosystem/issues/1716)) ([ec1c8fa](https://github.com/vuepress/ecosystem/commit/ec1c8fa88dcc8d9c9a39b5f7d8fa8d1a65e59b9c))
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Tests
+
+- **plugin-back-to-top:** verify the locale tables ([#1718](https://github.com/vuepress/ecosystem/issues/1718)) ([af2acaf](https://github.com/vuepress/ecosystem/commit/af2acaf3fb988dca8e9eb7ba96c4e5fde5e9a45c))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-copyright:** honor canonical, clearable getters and escaped clipboard text ([#1403](https://github.com/vuepress/ecosystem/issues/1403)) ([1cf0c6a](https://github.com/vuepress/ecosystem/commit/1cf0c6abca6fb2d0f83d6b6fbd1300a282fc5fcb))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-copyright

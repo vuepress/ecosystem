@@ -7,8 +7,18 @@ import { onContentUpdated } from 'vuepress/client'
 
 import { useData } from '@theme/useData'
 
+/**
+ * Ref of the headers of the current page
+ *
+ * 当前页面标题的引用
+ */
 export type HeadersRef = Ref<HeaderItem[]>
 
+/**
+ * Injection key of the headers ref
+ *
+ * 标题引用的注入键
+ */
 export const headersSymbol: InjectionKey<HeadersRef> = Symbol('headers')
 
 /**
@@ -26,6 +36,11 @@ export const useHeaders = (): HeadersRef => {
   return headers
 }
 
+/**
+ * Create the headers ref and provide it as a global computed in setup
+ *
+ * 创建标题引用，并在 setup 中作为全局计算属性提供
+ */
 export const setupHeaders = (): void => {
   const { frontmatter, themeLocale } = useData()
 

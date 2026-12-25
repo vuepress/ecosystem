@@ -29,7 +29,7 @@
   }
 }
 
-#message-container {
+#vp-message-container {
   position: fixed;
   inset: var(--message-offset) 0 auto;
   z-index: 75;
@@ -40,9 +40,12 @@
   align-items: center;
 
   text-align: center;
+
+  /* the container spans the whole viewport width, so it must not swallow clicks */
+  pointer-events: none;
 }
 
-.message-item {
+.vp-message-item {
   display: inline-block;
 
   padding: 8px 10px;
@@ -53,6 +56,9 @@
   box-shadow: 0 0 10px 0 var(--vp-c-shadow);
 
   font-size: 14px;
+
+  /* only the message itself is interactive, the gap of the container is not */
+  pointer-events: auto;
 
   &.move-in {
     animation: message-move-in var(--message-timing-duration)

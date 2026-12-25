@@ -28,6 +28,8 @@ const clientConfig: ClientConfig = defineClientConfig({
   },
 
   setup() {
+    if (__VUEPRESS_SSR__ || !selector) return
+
     const zoom = useMediumZoom()
 
     onContentUpdated((reason) => {

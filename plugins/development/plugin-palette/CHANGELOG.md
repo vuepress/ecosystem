@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **plugin-palette:** complete bilingual JSDoc for options and helper ([#1678](https://github.com/vuepress/ecosystem/issues/1678)) ([5e94056](https://github.com/vuepress/ecosystem/commit/5e94056dad1d7b766f1cf4b078b8113910bf1484))
+
+### Tests
+
+- **plugin-palette:** cover palette plugin lifecycle ([#1661](https://github.com/vuepress/ecosystem/issues/1661)) ([6edbcd4](https://github.com/vuepress/ecosystem/commit/6edbcd4e5c91accbeb01e1cc95bd8567337d6800))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/plugin-palette
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System

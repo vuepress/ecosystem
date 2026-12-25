@@ -108,7 +108,16 @@ export default {
 
 我们建议你为你的站点设置 [`favicon`](#favicon)。
 
-此外，该插件默认不处理清单中的任何内容，而是按原样输出。这意味着，如果你计划部署到子目录，则应自行将 URL 前缀附加到自己的清单 URLs 中。如果你需要的所有内容都在 `base` 文件夹下，你可以在插件选项中设置 [`appendBase`](#appendbase) 为 `true` 让插件将 `base` 自动附加到任何地址。
+此外，该插件默认不处理清单中的任何内容，而是按原样输出。这意味着，如果你计划部署到子目录，则应自行将 URL 前缀附加到自己的清单 URLs 中。如果你需要的所有内容都在 `base` 文件夹下，你可以在插件选项中设置 [`appendBase`](#appendbase) 为 `true`，插件会为选项的以下字段中的绝对链接添加 `base`：
+
+- `favicon`
+- `apple.icon`、`apple.maskIcon`
+- `manifest.start_url`、`manifest.scope`
+- `manifest.icons[].src`、`manifest.screenshots[].src`
+- `manifest.shortcuts[].url`、`manifest.shortcuts[].icons[].src`
+- `manifest.related_applications[].url`
+
+外链（`https://`、`http://`、`//`）与相对链接保持原样，已带有 `base` 的链接不会重复拼接。其余 URL 字段（如 `manifest.id`）不会被处理。放置在 `public/` 中的清单文件中的链接不会被添加 `base`，但其中的字段会作为清单的回退值参与合并。
 
 ### 缓存控制 {#cache-control}
 
@@ -299,7 +308,7 @@ Safari 状态栏颜色。相关标签尚未标准化，你应该避免声明它�
 
 @`appendBase` type=boolean default=`false`
 
-是否为选项中所有绝对链接添加 base。
+是否为受支持的选项字段中的绝对链接添加 base。
 
 参考：[网络 App 清单](#web-app-manifests)。
 
@@ -356,6 +365,10 @@ iOS 安装文字。
 @@`locales.<localePath>.update` type=string
 
 更新内容可用文字。
+
+@@`locales.<localePath>.gotIt` type=string
+
+确认按钮文字。
 
 :::
 

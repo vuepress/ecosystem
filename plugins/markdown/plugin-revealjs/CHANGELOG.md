@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-revealjs:** drop duplicate Lato font faces ([#1769](https://github.com/vuepress/ecosystem/issues/1769)) ([3b016a6](https://github.com/vuepress/ecosystem/commit/3b016a60d7c6477a056db092cc303d323b9dfba4))
+- **plugin-revealjs:** load Source Sans 3 for bundled themes ([#1764](https://github.com/vuepress/ecosystem/issues/1764)) ([ff84af8](https://github.com/vuepress/ecosystem/commit/ff84af8973651f2b97d7cadf0d734b1592d75614))
+- **plugin-revealjs:** localize slide navigation labels ([#1766](https://github.com/vuepress/ecosystem/issues/1766)) ([b34a5a8](https://github.com/vuepress/ecosystem/commit/b34a5a86c03e1ae62088063e539fb4485df86f5d))
+- **plugin-revealjs:** stop emitting normalize partial as a theme ([#1771](https://github.com/vuepress/ecosystem/issues/1771)) ([e9077d0](https://github.com/vuepress/ecosystem/commit/e9077d03acb023ebc60e09519391d85dbbb24649))
+
+### Documentation
+
+- **plugin-revealjs:** add missing JSDoc for public exports ([#1679](https://github.com/vuepress/ecosystem/issues/1679)) ([4c1bbf0](https://github.com/vuepress/ecosystem/commit/4c1bbf0afb408406fb4f7e9a1fa3f2b6724ebdbc))
+
+### Miscellaneous Chores
+
+- **plugin-revealjs:** remove unused logger ([#1767](https://github.com/vuepress/ecosystem/issues/1767)) ([d207f32](https://github.com/vuepress/ecosystem/commit/d207f320ac283eb02555ba332e7c9ed8da0a75b1))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- keep code content LTR on RTL pages ([#1353](https://github.com/vuepress/ecosystem/issues/1353)) ([df64585](https://github.com/vuepress/ecosystem/commit/df64585448f62ade3231819c095c8803b309f48c))
+- **plugin-revealjs:** escape the markdown template and theme attribute ([#1443](https://github.com/vuepress/ecosystem/issues/1443)) ([8e7e1fd](https://github.com/vuepress/ecosystem/commit/8e7e1fd27f5fe3c83721909a07a506eac4ebda47))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

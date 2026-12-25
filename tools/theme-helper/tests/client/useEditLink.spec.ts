@@ -92,6 +92,38 @@ describe(useEditLink, () => {
     expect(useEditLink().value).toBeNull()
   })
 
+  it('should resolve a custom pattern without a repository', () => {
+    expect(
+      resolve({ editLinkPattern: 'https://example.com/edit/:path' }),
+    ).toStrictEqual({
+      text: 'Edit this page',
+      link: 'https://example.com/edit/guide/index.md',
+    })
+  })
+
+  it('should resolve a custom pattern when repo is null', () => {
+    expect(
+      resolve({
+        repo: null,
+        editLinkPattern: 'https://example.com/edit/:path',
+      }),
+    ).toStrictEqual({
+      text: 'Edit this page',
+      link: 'https://example.com/edit/guide/index.md',
+    })
+  })
+
+  it('should resolve a custom frontmatter pattern without a repository', () => {
+    state.theme = {}
+    state.frontmatter = { editLinkPattern: 'https://example.com/page/:path' }
+    state.page = { filePathRelative: 'guide/index.md' }
+
+    expect(useEditLink().value).toStrictEqual({
+      text: 'Edit this page',
+      link: 'https://example.com/page/guide/index.md',
+    })
+  })
+
   it('should return null when the edit link can not be resolved', () => {
     expect(resolve()).toBeNull()
 

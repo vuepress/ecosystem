@@ -45,26 +45,31 @@ const getPackages = (rootDir: string, nested = false): PackageInfo[] =>
  *
  * The packages are aliased to `src/`, so that unit tests do not need a build
  * step, and always run against the current source. The root entry of a package
- * is `src/node/index.ts`, which is re-exported as the published entry.
+ * is `src/node/index.ts`, which is re-exported as the published entry. Plain
+ * CLI packages without that entry are skipped.
  *
  * @param packages - The packages to alias / 要创建别名的包
  * @returns The aliases / 别名
  */
 const createSourceAliases = (packages: PackageInfo[]): Alias[] =>
-  packages.flatMap(({ dir, name }) => [
-    {
-      find: new RegExp(`^@vuepress/${name}$`, 'u'),
-      replacement: path.resolve(__dirname, `${dir}/src/node/index.ts`),
-    },
-    {
-      find: new RegExp(`^@vuepress/${name}/(client|shared)/([\\w-]+)$`, 'u'),
-      replacement: path.resolve(__dirname, `${dir}/src/$1/$2.ts`),
-    },
-    {
-      find: new RegExp(`^@vuepress/${name}/(client|shared)$`, 'u'),
-      replacement: path.resolve(__dirname, `${dir}/src/$1/index.ts`),
-    },
-  ])
+  packages
+    .filter(({ dir }) =>
+      existsSync(path.resolve(__dirname, `${dir}/src/node/index.ts`)),
+    )
+    .flatMap(({ dir, name }) => [
+      {
+        find: new RegExp(`^@vuepress/${name}$`, 'u'),
+        replacement: path.resolve(__dirname, `${dir}/src/node/index.ts`),
+      },
+      {
+        find: new RegExp(`^@vuepress/${name}/(client|shared)/([\\w-]+)$`, 'u'),
+        replacement: path.resolve(__dirname, `${dir}/src/$1/$2.ts`),
+      },
+      {
+        find: new RegExp(`^@vuepress/${name}/(client|shared)$`, 'u'),
+        replacement: path.resolve(__dirname, `${dir}/src/$1/index.ts`),
+      },
+    ])
 
 const pluginPackages = getPackages('plugins', true)
 const themePackages = getPackages('themes')
@@ -141,6 +146,18 @@ export default defineConfig({
     coverage: {
       provider: 'istanbul',
       reporter: ['clover', 'json', 'lcov', 'text'],
+      // Keep the thresholds slightly below the current coverage, so that a
+      // regression fails the run while small refactors do not. Raise them as
+      // the coverage improves
+      //
+      // 阈值略低于当前覆盖率，覆盖率回退时会让运行失败，小幅重构不会。
+      // 覆盖率提升后应同步上调。
+      thresholds: {
+        branches: 64,
+        functions: 74,
+        lines: 80,
+        statements: 78,
+      },
     },
     environmentOptions: {
       happyDOM: {

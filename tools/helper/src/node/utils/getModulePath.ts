@@ -12,6 +12,9 @@ import { path } from 'vuepress/utils'
  *
  * 返回的路径为 POSIX 风格，可以安全地嵌入生成的 ESM 字符串中。
  *
+ * @example
+ *   getModulePath('vue', import.meta)
+ *
  * @param module - Module name / 模块名称
  * @param meta - Import meta object / 导入元数据对象
  * @returns Normalized POSIX-style file path / 标准化的 POSIX 风格文件路径

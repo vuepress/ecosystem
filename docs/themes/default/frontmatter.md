@@ -161,9 +161,9 @@ The icon of the card. It accepts:
 
 The title of the card. HTML is allowed.
 
-@`features[*].details` type=string required
+@`features[*].details` type=`string | string[]` required
 
-The description of the card. HTML is allowed.
+The description of the card. HTML is allowed. Pass an array to render the items as a list.
 
 @`features[*].link` type=string
 
@@ -260,9 +260,9 @@ A document page is a page without a `type` field, or with `type: doc`. It render
 The following fields override the theme options for one page:
 
 ::: fields
-@`outline` type=`Outline | Outline['level'] | false`
+@`outline` type=`Outline['level'] | false`
 
-The heading levels of the outline. See [outline](./config.md#page).
+The heading levels of the outline. See [outline](./config.md#page). The outline `label` is a theme option and cannot be set per page.
 
 @`aside` type=`boolean | 'left'`
 
@@ -301,13 +301,15 @@ The next page link of this page, with the same shapes as `prev`.
 @`sidebar` type=`SidebarOptions | false`
 
 The sidebar configuration of this page. The classic syntax, including string items, `children` and `prefix`, is normalized at build time. See [sidebar](./config.md#sidebar).
+
+`'structure'` is not supported here: the sidebar generated from the file structure is only available in the theme config. A page that uses it gets a warning, and its frontmatter sidebar is ignored, so the theme sidebar is used instead.
 :::
 
 By default the previous/next links are the neighbours of the page in the sidebar. The link text falls back to the `docFooterText` of the sidebar item, then to the item text.
 
 ## Sidebar Structure
 
-The fields in this section are used when the sidebar is generated from the file structure, i.e. when [sidebar](./config.md#generate-from-the-file-structure) is `'structure'`, `'/path/': 'structure'` or `{ items: 'structure' }`. They have no effect on a sidebar that is configured manually.
+The fields in this section are used when the sidebar in the theme config is generated from the file structure, i.e. when [sidebar](./config.md#generate-from-the-file-structure) is `'structure'`, `'/path/': 'structure'` or `{ items: 'structure' }`. They have no effect on a sidebar that is configured manually, nor on the frontmatter sidebar of a page.
 
 :::: fields
 @`index` type=boolean
@@ -365,34 +367,34 @@ Whether to wrap the home page content in the document styles. It only applies to
 
 ## Frontmatter Reference
 
-| Field            | Type                                             | Page type | See also                                   |
-| ---------------- | ------------------------------------------------ | --------- | ------------------------------------------ |
-| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`         | all       | [Page Type](#page-type)                    |
-| `layout`         | `string`                                         | all       | [Extending](./extending.md#custom-layouts) |
-| `navbar`         | `boolean`                                        | all       | [All Pages](#all-pages)                    |
-| `pageClass`      | `string`                                         | all       | [All Pages](#all-pages)                    |
-| `markdownStyles` | `boolean`                                        | home      | [All Pages](#all-pages)                    |
-| `hero`           | `ThemeHero`                                      | home      | [Hero](#hero)                              |
-| `home`           | `boolean`                                        | home      | [Home Page](#home-page)                    |
-| `heroText`       | `string \| null`                                 | home      | [Home Page](#home-page)                    |
-| `tagline`        | `string \| null`                                 | home      | [Home Page](#home-page)                    |
-| `heroImage`      | `string`                                         | home      | [Home Page](#home-page)                    |
-| `heroImageDark`  | `string`                                         | home      | [Home Page](#home-page)                    |
-| `heroAlt`        | `string`                                         | home      | [Home Page](#home-page)                    |
-| `actions`        | `ThemeHeroAction[]`                              | home      | [Home Page](#home-page)                    |
-| `features`       | `ThemeFeature[]`                                 | home      | [Features](#features)                      |
-| `footer`         | `boolean \| string`                              | all       | [Home Footer](#home-footer)                |
-| `footerHtml`     | `boolean`                                        | all       | [Home Footer](#home-footer)                |
-| `outline`        | `Outline \| number \| [number, number] \| false` | doc       | [Document Page](#document-page)            |
-| `aside`          | `boolean \| 'left'`                              | doc       | [Document Page](#document-page)            |
-| `editLink`       | `boolean`                                        | doc       | [Document Page](#document-page)            |
-| `lastUpdated`    | `boolean \| number`                              | doc       | [Document Page](#document-page)            |
-| `contributors`   | `boolean`                                        | doc       | [Document Page](#document-page)            |
-| `prev`           | `string \| ThemePageLink \| false`               | doc       | [Document Page](#document-page)            |
-| `next`           | `string \| ThemePageLink \| false`               | doc       | [Document Page](#document-page)            |
-| `sidebar`        | `SidebarOptions \| false`                        | doc       | [Document Page](#document-page)            |
-| `index`          | `boolean`                                        | doc       | [Sidebar Structure](#sidebar-structure)    |
-| `order`          | `number`                                         | doc       | [Sidebar Structure](#sidebar-structure)    |
-| `shortTitle`     | `string`                                         | doc       | [Sidebar Structure](#sidebar-structure)    |
-| `icon`           | `string`                                         | doc       | [Sidebar Structure](#sidebar-structure)    |
-| `dir`            | `SidebarDirOptions`                              | doc       | [Sidebar Structure](#sidebar-structure)    |
+| Field            | Type                                            | Page type | See also                                   |
+| ---------------- | ----------------------------------------------- | --------- | ------------------------------------------ |
+| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`        | all       | [Page Type](#page-type)                    |
+| `layout`         | `string`                                        | all       | [Extending](./extending.md#custom-layouts) |
+| `navbar`         | `boolean`                                       | all       | [All Pages](#all-pages)                    |
+| `pageClass`      | `string`                                        | all       | [All Pages](#all-pages)                    |
+| `markdownStyles` | `boolean`                                       | home      | [All Pages](#all-pages)                    |
+| `hero`           | `ThemeHero`                                     | home      | [Hero](#hero)                              |
+| `home`           | `boolean`                                       | home      | [Home Page](#home-page)                    |
+| `heroText`       | `string \| null`                                | home      | [Home Page](#home-page)                    |
+| `tagline`        | `string \| null`                                | home      | [Home Page](#home-page)                    |
+| `heroImage`      | `string`                                        | home      | [Home Page](#home-page)                    |
+| `heroImageDark`  | `string`                                        | home      | [Home Page](#home-page)                    |
+| `heroAlt`        | `string`                                        | home      | [Home Page](#home-page)                    |
+| `actions`        | `ThemeHeroAction[]`                             | home      | [Home Page](#home-page)                    |
+| `features`       | `ThemeFeature[]`                                | home      | [Features](#features)                      |
+| `footer`         | `boolean \| string`                             | all       | [Home Footer](#home-footer)                |
+| `footerHtml`     | `boolean`                                       | all       | [Home Footer](#home-footer)                |
+| `outline`        | `number \| [number, number] \| 'deep' \| false` | doc       | [Document Page](#document-page)            |
+| `aside`          | `boolean \| 'left'`                             | doc       | [Document Page](#document-page)            |
+| `editLink`       | `boolean`                                       | doc       | [Document Page](#document-page)            |
+| `lastUpdated`    | `boolean \| number`                             | doc       | [Document Page](#document-page)            |
+| `contributors`   | `boolean`                                       | doc       | [Document Page](#document-page)            |
+| `prev`           | `string \| ThemePageLink \| false`              | doc       | [Document Page](#document-page)            |
+| `next`           | `string \| ThemePageLink \| false`              | doc       | [Document Page](#document-page)            |
+| `sidebar`        | `SidebarOptions \| false`                       | doc       | [Document Page](#document-page)            |
+| `index`          | `boolean`                                       | doc       | [Sidebar Structure](#sidebar-structure)    |
+| `order`          | `number`                                        | doc       | [Sidebar Structure](#sidebar-structure)    |
+| `shortTitle`     | `string`                                        | doc       | [Sidebar Structure](#sidebar-structure)    |
+| `icon`           | `string`                                        | doc       | [Sidebar Structure](#sidebar-structure)    |
+| `dir`            | `SidebarDirOptions`                             | doc       | [Sidebar Structure](#sidebar-structure)    |

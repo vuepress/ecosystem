@@ -1,5 +1,5 @@
 // oxlint-disable vitest/max-expects
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getMatchedContent } from '../src/shared/getMatchedContent.js'
 
@@ -193,5 +193,122 @@ describe('whole word highlighting', () => {
       text: 'foo bar baz',
       highlights: [0, 7],
     })
+  })
+})
+
+describe('unicode case folding and normalization', () => {
+  it('should keep highlight offsets after Turkish dotted capital I', () => {
+    expect(getMatchedContent('İki İşlem a b', 'a')).toStrictEqual({
+      text: 'İki İşlem a b',
+      highlights: [10, 11],
+    })
+    expect(getMatchedContent('İptal', 'iptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
+    expect(getMatchedContent('İstanbul ve İzmir', 'izmir')).toStrictEqual({
+      text: 'İstanbul ve İzmir',
+      highlights: [12, 17],
+    })
+  })
+
+  it('should match decomposed and precomposed text equivalently', () => {
+    expect(getMatchedContent('Cafe\u0301s chaud', 'cafes')).toStrictEqual({
+      text: 'Cafe\u0301s chaud',
+      highlights: [0, 6],
+    })
+    expect(getMatchedContent('Cafés chaud', 'cafe\u0301s')).toStrictEqual({
+      text: 'Cafés chaud',
+      highlights: [0, 5],
+    })
+  })
+
+  it('should keep highlight offsets after decomposed characters', () => {
+    expect(getMatchedContent('Cafe\u0301 et thé', 'the')).toStrictEqual({
+      text: 'Cafe\u0301 et thé',
+      highlights: [9, 12],
+    })
+  })
+})
+
+interface SegmentsPrototype {
+  containing?: (index: number) => Intl.SegmentData | undefined
+}
+
+// `Segments.containing` lives on the prototype of the object returned by
+// `segment()`, not on the segmenter itself
+const segmentsPrototype = Object.getPrototypeOf(
+  new Intl.Segmenter().segment(''),
+) as SegmentsPrototype
+
+describe('segments.containing support', () => {
+  it('should use segments.containing to expand word matches', () => {
+    const containing = vi.spyOn(
+      segmentsPrototype as Required<SegmentsPrototype>,
+      'containing',
+    )
+
+    try {
+      expect(getMatchedContent('The Quick Brown Fox', 'quic')).toStrictEqual({
+        text: 'The Quick Brown Fox',
+        highlights: [4, 9],
+      })
+      expect(containing).toHaveBeenCalledWith(4)
+    } finally {
+      containing.mockRestore()
+      vi.resetModules()
+    }
+  })
+
+  it('should not expand a match inside a non-word segment', () => {
+    expect(getMatchedContent('a -- b', '--')).toStrictEqual({
+      text: 'a -- b',
+      highlights: [2, 4],
+    })
+  })
+
+  it('should expand a match inside a multi-code-unit non-word segment', () => {
+    expect(getMatchedContent('👨‍👩‍👧‍👦 x', '👨')).toStrictEqual({
+      text: '👨‍👩‍👧‍👦 x',
+      highlights: [0, 11],
+    })
+  })
+
+  it('should fall back when segments.containing is missing', async () => {
+    const originalContaining = segmentsPrototype.containing
+
+    Object.defineProperty(segmentsPrototype, 'containing', {
+      configurable: true,
+      value: undefined,
+      writable: true,
+    })
+    vi.resetModules()
+
+    try {
+      const { getMatchedContent: getMatchedContentWithoutContaining } =
+        await import('../src/shared/getMatchedContent.js')
+
+      expect(
+        getMatchedContentWithoutContaining('The Quick Brown Fox', 'quic'),
+      ).toStrictEqual({
+        text: 'The Quick Brown Fox',
+        highlights: [4, 9],
+      })
+      expect(
+        getMatchedContentWithoutContaining('上海交通大学', '上海'),
+      ).toStrictEqual({
+        text: '上海交通大学',
+        highlights: [0, 2],
+      })
+      expect(
+        getMatchedContentWithoutContaining('foo bar baz', 'foo bar'),
+      ).toStrictEqual({
+        text: 'foo bar baz',
+        highlights: [0, 7],
+      })
+    } finally {
+      segmentsPrototype.containing = originalContaining
+      vi.resetModules()
+    }
   })
 })

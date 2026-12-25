@@ -1,6 +1,10 @@
 import { extractInfo, icon, stringifyAttrs } from '@mdit/plugin-icon'
-import { addCustomElement, addViteSsrNoExternal } from '@vuepress/helper'
-import type { Plugin } from 'vuepress/core'
+import {
+  addCustomElement,
+  addViteSsrNoExternal,
+  escapeHtmlAttribute,
+} from '@vuepress/helper'
+import type { PluginFunction } from 'vuepress/core'
 
 import { getAssetsType } from './getAssetsType.js'
 import { getFontAwesomePackages } from './getFontAwesomeOffline.js'
@@ -30,7 +34,7 @@ import { logger, PLUGIN_NAME } from './utils.js'
  *     ],
  *   }
  */
-export const iconPlugin = (options: IconPluginOptions = {}): Plugin => {
+export const iconPlugin = (options: IconPluginOptions = {}): PluginFunction => {
   const { offline } = options
   const iconType = options.type ?? getAssetsType(options)
   const offlineOptions = offline ? resolveOffline(iconType, offline) : null
@@ -41,47 +45,51 @@ export const iconPlugin = (options: IconPluginOptions = {}): Plugin => {
     )
   }
 
-  return {
-    name: PLUGIN_NAME,
+  return (app) => {
+    if (app.env.isDebug) logger.info('Options:', options)
 
-    extendsBundlerOptions: (bundlerOptions, app) => {
-      addViteSsrNoExternal(bundlerOptions, app, [
-        '@vuepress/helper',
-        ...(offlineOptions?.type === 'fontawesome'
-          ? getFontAwesomePackages(true)
-          : []),
-        ...(offlineOptions?.type === 'iconify' ? [ICONIFY_ICON] : []),
-      ])
+    return {
+      name: PLUGIN_NAME,
 
-      if (iconType === 'iconify')
-        addCustomElement(bundlerOptions, app, 'iconify-icon')
-    },
+      extendsBundlerOptions: (bundlerOptions) => {
+        addViteSsrNoExternal(bundlerOptions, app, [
+          '@vuepress/helper',
+          ...(offlineOptions?.type === 'fontawesome'
+            ? getFontAwesomePackages(true)
+            : []),
+          ...(offlineOptions?.type === 'iconify' ? [ICONIFY_ICON] : []),
+        ])
 
-    extendsMarkdown: (md) => {
-      if (options.markdown ?? true) {
-        md.use(icon, {
-          render: (raw) => {
-            const { attrs, content, color, size } = extractInfo({
-              content: raw,
-            })
+        if (iconType === 'iconify')
+          addCustomElement(bundlerOptions, app, 'iconify-icon')
+      },
 
-            if (color && !attrs.color) attrs.color = color
-            if (size && !attrs.size) attrs.size = size
+      extendsMarkdown: (md) => {
+        if (options.markdown ?? true) {
+          md.use(icon, {
+            render: (raw) => {
+              const { attrs, content, color, size } = extractInfo({
+                content: raw,
+              })
 
-            return `<${options.component ?? 'VPIcon'} icon="${content}"${stringifyAttrs(attrs)} />`
-          },
-        })
-      }
-    },
+              if (color && !attrs.color) attrs.color = color
+              if (size && !attrs.size) attrs.size = size
 
-    onPrepared: offlineOptions
-      ? async (app) => {
-          await (offlineOptions.type === 'fontawesome'
-            ? prepareFontAwesomeEntry(app, options, offlineOptions.all)
-            : prepareIconifyEntry(app, options))
+              return `<${options.component ?? 'VPIcon'} icon="${escapeHtmlAttribute(content)}"${stringifyAttrs(attrs)} />`
+            },
+          })
         }
-      : undefined,
+      },
 
-    clientConfigFile: (app) => prepareConfigFile(app, options, iconType),
+      onPrepared: offlineOptions
+        ? async () => {
+            await (offlineOptions.type === 'fontawesome'
+              ? prepareFontAwesomeEntry(app, options, offlineOptions.all)
+              : prepareIconifyEntry(app, options))
+          }
+        : undefined,
+
+      clientConfigFile: () => prepareConfigFile(app, options, iconType),
+    }
   }
 }

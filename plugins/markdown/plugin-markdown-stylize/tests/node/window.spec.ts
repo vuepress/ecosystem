@@ -88,6 +88,37 @@ Content
     )
   })
 
+  it('should parse multiple attributes with mixed quoting', () => {
+    const md = markdownIt().use(windowPlugin)
+
+    const result = md.render(
+      `::: window windows title='Demo "App"' height=300 padding="1.5rem" no-padding
+Content
+:::
+`,
+    )
+
+    expect(result).toContain(`<div class="vp-window vp-window-windows">
+<div class="vp-window-header">
+<span class="vp-window-controls" aria-hidden="true"><i class="vp-window-control-minimize"></i><i class="vp-window-control-maximize"></i><i class="vp-window-control-close"></i></span>
+<span class="vp-window-title">Demo &quot;App&quot;</span>`)
+    expect(result).toContain(
+      '<div class="vp-window-content" style="--vp-window-height:300px;--vp-window-padding:0">',
+    )
+  })
+
+  it('should not parse an unclosed quote as a bare value', () => {
+    const md = markdownIt().use(windowPlugin)
+
+    const result = md.render(`::: window title="Hello world
+Content
+:::
+`)
+
+    expect(result).not.toContain('vp-window-title')
+    expect(result).not.toContain('&quot;Hello')
+  })
+
   it('should escape the title', () => {
     const md = markdownIt().use(windowPlugin)
 

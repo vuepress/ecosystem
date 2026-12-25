@@ -3,10 +3,12 @@ import type { App } from 'vuepress/core'
 
 import {
   extractIconsFromComponents,
-  parseComponentField,
+  parseComponentFields,
 } from './extractIconsFromComponents.js'
-import type { ComponentField } from './extractIconsFromComponents.js'
 import { extractIconsFromFields } from './extractIconsFromFields.js'
+import { getComponentFieldsTagNames } from './getComponentFieldsTagNames.js'
+import { getPageElements } from './getPageElements.js'
+import type { PageElements } from './getPageElements.js'
 import type { IconScan } from './options.js'
 import { logger } from './utils.js'
 
@@ -22,11 +24,14 @@ import { logger } from './utils.js'
  *
  * @param app - VuePress app / VuePress 应用
  * @param scan - Value of the `scan` option / `scan` 选项的值
+ * @param pages - Elements of the pages, which are parsed when they are not
+ *   given / 页面的元素，未传入时会进行解析
  * @returns Icons to bundle / 需要打包的图标
  */
 export const getScannedIcons = async (
   app: App,
   scan: IconScan = {},
+  pages?: PageElements[],
 ): Promise<string[]> => {
   // the `icon` field of the front matter is scanned by default
   const { frontmatter = ['icon'], components, scanner } = scan
@@ -41,11 +46,15 @@ export const getScannedIcons = async (
   }
 
   if (components) {
-    const componentFields = components
-      .map((component) => parseComponentField(component))
-      .filter((field): field is ComponentField => field != null)
+    const componentFields = parseComponentFields(components)
+    const tags = getComponentFieldsTagNames(componentFields)
 
-    icons.push(...extractIconsFromComponents(app, componentFields))
+    icons.push(
+      ...extractIconsFromComponents(
+        pages ?? app.pages.map((page) => getPageElements(page, { tags })),
+        componentFields,
+      ),
+    )
   }
 
   if (scanner) {

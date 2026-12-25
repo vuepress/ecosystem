@@ -57,6 +57,9 @@ export const isNumber = (val: any): val is number => typeof val === 'number'
  *
  * 检查值是否为数组
  *
+ * @example
+ *   isArray<number>([1, 2, 3]) // true
+ *
  * @param val - The value to check / 要检查的值
  * @returns Whether the value is array / 值是否为数组
  */
@@ -121,9 +124,44 @@ export {
 } from 'vuepress/shared'
 
 /* Object helper */
+/**
+ * Returns an array of a given object's own enumerable string-keyed property
+ * `[key, value]` pairs
+ *
+ * 返回给定对象自身可枚举字符串键属性的 `[键, 值]` 对数组
+ *
+ * @example
+ *   entries({ a: 1, b: 2 }) // [['a', 1], ['b', 2]]
+ *
+ * @param obj - The object to get the entries from / 要获取键值对的对象
+ * @returns The entries of the object / 对象的键值对数组
+ */
 export const { entries } = Object
+/**
+ * Returns a new object from an array of `[key, value]` pairs
+ *
+ * 根据 `[键, 值]` 对数组创建新对象
+ *
+ * @example
+ *   fromEntries([['a', 1], ['b', 2]]) // { a: 1, b: 2 }
+ *
+ * @param entries - The entries to create the object from / 用于创建对象的键值对
+ * @returns The created object / 创建的对象
+ */
 export const { fromEntries } = Object
 
+/**
+ * Returns an array of a given object's own enumerable string-keyed property
+ * names
+ *
+ * 返回给定对象自身可枚举字符串键属性名组成的数组
+ *
+ * @example
+ *   keys({ a: 1, b: 2 }) // ['a', 'b']
+ *
+ * @param obj - The object to get the keys from / 要获取键的对象
+ * @returns The keys of the object / 对象的键数组
+ */
 export const keys = <ObjectType extends object>(
   obj: ObjectType,
 ): `${keyof ObjectType & (string | number | boolean | null | undefined)}`[] =>
@@ -131,4 +169,16 @@ export const keys = <ObjectType extends object>(
     obj,
   ) as `${keyof ObjectType & (string | number | boolean | null | undefined)}`[]
 
+/**
+ * Returns an array of a given object's own enumerable string-keyed property
+ * values
+ *
+ * 返回给定对象自身可枚举字符串键属性值组成的数组
+ *
+ * @example
+ *   values({ a: 1, b: 2 }) // [1, 2]
+ *
+ * @param obj - The object to get the values from / 要获取值的对象
+ * @returns The values of the object / 对象的值数组
+ */
 export const { values } = Object

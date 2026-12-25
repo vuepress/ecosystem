@@ -9,7 +9,7 @@ export const prepareInjectSass = (app: App, id: string): Promise<string> =>
 @use "sass:meta";
 @use "@sass-palette/helper";
 @use "@sass-palette/${getIdPrefix(id)}palette";
-
+${app.env.isDebug ? `@use "@sass-palette/${getIdPrefix(id)}config";\n` : ''}
 $palette-variables: meta.module-variables("${getIdPrefix(id)}palette");
 ${
   app.env.isDebug

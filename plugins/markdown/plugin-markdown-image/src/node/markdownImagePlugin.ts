@@ -32,7 +32,7 @@ declare module 'vuepress/markdown' {
  *   })
  */
 export const markdownImagePlugin =
-  (options: MarkdownImagePluginOptions): Plugin =>
+  (options: MarkdownImagePluginOptions = {}): Plugin =>
   (app) => {
     const opts = deepAssign({}, app.options.markdown.image, options)
     app.options.markdown.image = opts
@@ -52,6 +52,10 @@ export const markdownImagePlugin =
         if (mark) md.use(imgMark, isPlainObject(mark) ? mark : {})
       },
 
-      clientConfigFile: () => prepareClientConfigFile(app, opts),
+      ...(opts.figure || opts.mark
+        ? {
+            clientConfigFile: () => prepareClientConfigFile(app, opts),
+          }
+        : {}),
     }
   }

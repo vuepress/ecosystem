@@ -176,7 +176,7 @@ The state returned by `createPhotoSwipe`, which controls the PhotoSwipe instance
 ::: fields
 @`open` type=`(index: number) => void`
 
-Open PhotoSwipe at the given image index.
+Open PhotoSwipe at the given image index. A previously opened instance is destroyed first.
 
 @`close` type=`() => void`
 

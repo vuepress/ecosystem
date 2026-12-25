@@ -20,7 +20,7 @@ const lastUpdated = useLastUpdated(
 <template>
   <footer class="vp-page-meta">
     <div v-if="editLink" class="vp-meta-item edit-link">
-      <VPAutoLink class="label" :config="editLink">
+      <VPAutoLink class="vp-meta-label" :config="editLink">
         <template #before>
           <VPEditIcon />
         </template>
@@ -29,11 +29,11 @@ const lastUpdated = useLastUpdated(
 
     <div class="vp-meta-item git-info">
       <div v-if="lastUpdated" class="vp-meta-item last-updated">
-        <span class="meta-item-label"
+        <span class="vp-meta-label"
           >{{ themeLocale.lastUpdatedText ?? lastUpdated.locale }}:
         </span>
         <time
-          class="meta-item-info"
+          class="vp-meta-info"
           :datetime="lastUpdated.iso"
           data-allow-mismatch
           >{{ lastUpdated.text }}</time
@@ -41,10 +41,8 @@ const lastUpdated = useLastUpdated(
       </div>
 
       <div v-if="contributors.length" class="vp-meta-item contributors">
-        <span class="meta-item-label"
-          >{{ themeLocale.contributorsText }}:
-        </span>
-        <span class="meta-item-info">
+        <span class="vp-meta-label">{{ themeLocale.contributorsText }}: </span>
+        <span class="vp-meta-info">
           <template v-for="(contributor, index) in contributors" :key="index">
             <span class="contributor" :title="`email: ${contributor.email}`">
               {{ contributor.name }}

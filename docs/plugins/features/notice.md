@@ -98,6 +98,8 @@ To prevent notices from appearing again after users close them (even in future v
 
 Notice state is remembered based on the notice title and content. You can set a custom `key` option to use your own identifier, allowing you to edit notice content without bothering users who have already acknowledged them.
 
+When the browser does not allow the site to read the state in its storage, notices are not displayed, so that a notice which may have been closed before is never shown again.
+
 ### Fullscreen Mode
 
 To display a fullscreen popup, use `fullscreen: true` in the notice options. We recommend combining this with `confirm: true`.

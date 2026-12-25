@@ -5,7 +5,7 @@ export const SearchLoading: FunctionalComponent<{
   hint: string
   class?: string
 }> = ({ class: className, hint }) =>
-  h('div', { class: [className, 'loading'] }, [
+  h('div', { class: [className, 'vp-search-loading'] }, [
     h(
       'svg',
       {
@@ -33,7 +33,7 @@ export const SearchLoading: FunctionalComponent<{
           'path',
           {
             'fill': 'none',
-            'stroke': '#88baf0',
+            'stroke': 'currentColor',
             'stroke-width': '10',
             'd': 'M28 47a28 28 0 0 1 28 28',
           },
@@ -50,7 +50,7 @@ export const SearchLoading: FunctionalComponent<{
           'path',
           {
             'fill': 'none',
-            'stroke': '#88baf0',
+            'stroke': 'currentColor',
             'stroke-width': '10',
             'd': 'M28 25a50 50 0 0 1 50 50',
           },

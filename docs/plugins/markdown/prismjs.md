@@ -419,6 +419,8 @@ console.log(msg) // prints Hello World
 
 :::
 
+The words are matched literally. This is a behavior change from earlier versions, which treated the content between slashes as a regular expression: `/Hello|Hi/` now looks for the literal text `Hello|Hi`; write `/Hello/ /Hi/` to highlight both words.
+
 ### Render Whitespace
 
 Whitespace rendering is disabled by default. Set `whitespace` to enable it, then use markers to control a single code block:

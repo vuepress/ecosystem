@@ -26,6 +26,9 @@ const toPackageManager = (type: DetectedPackageManager): PackageManager =>
  *
  * 检查包管理器是否已全局安装
  *
+ * @example
+ *   isPackageManagerInstalled('pnpm')
+ *
  * @param packageManager - Package manager / 包管理器
  * @returns Whether the package manager is installed / 包管理器是否已安装
  */
@@ -43,7 +46,12 @@ export const isPackageManagerInstalled = (
  * 获取 package.json 中的包管理器设置
  *
  * 优先检查 `cwd` 自己的 package.json。开启 `deep` 时会逐级向上搜索到根目录，第一个声明了 `packageManager` 的
- * package.json 生效。
+ * package.json 生效。结果（包括未找到）会在进程内缓存。
+ *
+ * The result, including a miss, is cached for the lifetime of the process.
+ *
+ * @example
+ *   getPackageManagerSetting()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -63,6 +71,13 @@ export const getPackageManagerSetting = (
  *
  * 获取锁文件的类型
  *
+ * The result, including a miss, is cached for the lifetime of the process.
+ *
+ * 结果（包括未找到）会在进程内缓存。
+ *
+ * @example
+ *   getTypeofLockFile()
+ *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
  * @returns The type of lock file / 锁文件类型
@@ -80,6 +95,9 @@ export const getTypeofLockFile = (
  * Detect the package manager used in the current project.
  *
  * 检测当前项目使用的包管理器
+ *
+ * @example
+ *   getPackageManager()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索

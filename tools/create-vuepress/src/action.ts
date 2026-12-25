@@ -5,6 +5,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { confirm, select } from '@inquirer/prompts'
+import { getSpawnCommand } from '@vuepress/helper/packageManager'
 import type { Command } from 'commander'
 
 import {
@@ -142,11 +143,15 @@ const runThemeCommand = (
   themeCommand: string,
   targetDir: string,
 ): void => {
-  const { status, error } = spawnSync(
+  const { args, command, shell } = getSpawnCommand(
     packageManager,
     getThemeCommandArgs(packageManager, themeCommand, targetDir),
-    { stdio: 'inherit', shell: process.platform === 'win32' },
   )
+
+  const { status, error } = spawnSync(command, args, {
+    stdio: 'inherit',
+    shell,
+  })
 
   if (error) throw error
 
@@ -202,6 +207,10 @@ export const mainAction = async function (
   // get packageManager
   const packageManager = await getPackageManager(locale.question.packageManager)
 
+  // check if the user is a noob and warn him
+  if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
+    this.error(locale.error.dirMissing(packageManager))
+
   // delegate to the scaffold command shipped by the requested theme
   const themeCommand = theme
     ? KNOWN_THEME_COMMANDS[normalizeThemeName(theme)]
@@ -212,10 +221,6 @@ export const mainAction = async function (
 
     return
   }
-
-  // check if the user is a noob and warn him
-  if (!targetDir || (targetDir.startsWith('[') && targetDir.endsWith(']')))
-    this.error(locale.error.dirMissing(packageManager))
 
   const targetDirPath = path.resolve(process.cwd(), targetDir)
 

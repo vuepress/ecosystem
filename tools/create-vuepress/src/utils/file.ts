@@ -1,42 +1,24 @@
-import {
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { cpSync, mkdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 export const ensureDirExistSync = (dirPath: string): void => {
   try {
-    readdirSync(dirPath)
+    mkdirSync(dirPath, { recursive: true })
   } catch {
-    try {
-      mkdirSync(dirPath, { recursive: true })
-    } catch {
-      // this is the case where the directory already exists but can not read, e.g.: D:\
-    }
+    // the directory may already exist but not be readable, e.g.: D:\
   }
 }
 
 export const copyFile = (srcFile: string, targetFile: string): void => {
-  const targetDir = path.dirname(targetFile)
-
-  ensureDirExistSync(targetDir)
-  writeFileSync(targetFile, readFileSync(srcFile))
+  ensureDirExistSync(path.dirname(targetFile))
+  cpSync(srcFile, targetFile)
 }
 
 export const copyDir = (srcDir: string, targetDir: string): void => {
   ensureDirExistSync(targetDir)
-
-  const files = readdirSync(srcDir, { withFileTypes: true })
-
-  files.forEach((file) => {
-    if (file.isFile())
-      copyFile(`${srcDir}/${file.name}`, `${targetDir}/${file.name}`)
-    else if (file.isDirectory())
-      copyDir(`${srcDir}/${file.name}`, `${targetDir}/${file.name}`)
-  })
+  // `cpSync` merges into an existing directory, which keeps the previous
+  // recursive copy behavior of copying every entry without removing others.
+  cpSync(srcDir, targetDir, { recursive: true })
 }
 
 export const copy = (src: string, target: string): void => {

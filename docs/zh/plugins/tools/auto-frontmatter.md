@@ -243,10 +243,12 @@ function addCreateDate(
   data: AutoFrontmatterData,
   context: AutoFrontmatterContext,
   options?: AddCreateDateOptions,
-): void
+): Promise<void>
 ```
 
 根据文件创建时间添加 date，该函数会优先从 `git` 记录中读取创建时间，如果没有则使用 `fs.stats` 获取创建时间。
+
+创建日期是异步读取的，因此处理函数需要等待其返回的 Promise。
 
 ```ts title=".vuepress/config.ts"
 import path from 'node:path'
@@ -258,8 +260,8 @@ import {
 
 export default {
   plugins: [
-    autoFrontmatterPlugin((data, context) => {
-      addCreateDate(data, context, { format: 'full' }) // [!code ++]
+    autoFrontmatterPlugin(async (data, context) => {
+      await addCreateDate(data, context, { format: 'full' }) // [!code ++]
       return data
     }),
   ],

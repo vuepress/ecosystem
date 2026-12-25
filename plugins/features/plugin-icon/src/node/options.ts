@@ -2,6 +2,8 @@ import type { App } from 'vuepress/core'
 
 import type { IconType } from '../shared/index.js'
 
+export type { FontAwesomeStyle } from '../shared/index.js'
+
 /**
  * Built-in icon types
  *
@@ -18,13 +20,6 @@ export type IconLink =
   | `/${string}` // including `//${string}`
   | `http://${string}`
   | `https://${string}`
-
-/**
- * FontAwesome icon style
- *
- * FontAwesome 图标样式
- */
-export type FontAwesomeStyle = 'brands' | 'regular' | 'solid'
 
 /**
  * Scanner of the icons used by the site
@@ -149,6 +144,8 @@ export interface IconPluginOptions {
    * Icon type, inferred from `assets` by default
    *
    * 图标类型，默认从 `assets` 推断
+   *
+   * @default Inferred from the `assets` option
    */
   type?: IconType
 
@@ -242,6 +239,8 @@ export interface IconPluginOptions {
    *       components: ['VPCustom.icon'],
    *     },
    *   })
+   *
+   * @default {}
    */
   scan?: IconScan
 }

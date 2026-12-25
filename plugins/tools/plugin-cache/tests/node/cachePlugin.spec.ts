@@ -34,6 +34,37 @@ describe(cachePlugin, () => {
     expect(plugin.extendsMarkdown).toBeTypeOf('function')
   })
 
+  it('should warn when the deprecated enableInCi option is passed', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      // oxlint-disable-next-line typescript/no-deprecated
+      const plugin = cachePlugin({ enableInCi: true }) as PluginObject
+
+      expect(warn).toHaveBeenCalledWith(
+        '[@vuepress/plugin-cache] `enableInCi` is deprecated and will be removed in 2.0.0 stable; it stays compatible during the 2.0 rc series. Use `enableInCI` instead.',
+      )
+      // the alias still enables the cache in CI
+      expect(plugin).toHaveProperty('extendsMarkdown')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('should not warn when the deprecated option is not passed', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      cachePlugin()
+      cachePlugin({ type: 'filesystem' })
+      cachePlugin({ enableInCI: true })
+
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   it('should prune the entries of the removed pages on initialization', async () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
     const cacheDir = '.vuepress/.cache/markdown/rendered'
@@ -78,9 +109,6 @@ describe(cachePlugin, () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
     const cacheDir = path.join(source, '.vuepress/.cache/markdown/rendered')
 
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(cacheDir)
-
     const plugin = cachePlugin({ enableInCI: true }) as PluginObject
     const app = await createTestApp({ plugins: [plugin], source })
 
@@ -108,9 +136,6 @@ describe(cachePlugin, () => {
 
   it('should cache the render result of the app markdown', async () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
-
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(path.join(source, '.vuepress/.cache/markdown/rendered'))
 
     const app = await createTestApp({
       plugins: [cachePlugin({ enableInCI: true })],
@@ -148,9 +173,6 @@ describe(cachePlugin, () => {
     const source = await fs.mkdtemp(path.join(tmpdir(), 'vuepress-cache-'))
     const files = { 'a.md': '---\ntitle: Hello\n---\n\n# hi\n' }
     const plugins = [cachePlugin({ enableInCI: true })]
-
-    // the memory cache is only used when the cache directory already exists
-    await fs.ensureDir(path.join(source, '.vuepress/.cache/markdown/rendered'))
 
     try {
       const firstApp = await createTestApp({ files, plugins, source })

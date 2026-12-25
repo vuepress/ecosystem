@@ -63,7 +63,7 @@ import '@vuepress/highlighter-helper/styles/code-block-title.css'
 
 ### 行号 {#line-numbers}
 
-该装饰会在代码旁添加一个 `.line-numbers` 元素，并把代码块切换为 `line-numbers-mode` 布局，样式位于 `styles/line-numbers.css`。
+该装饰会在代码旁添加一个 `.vp-line-numbers` 元素，并把代码块切换为 `line-numbers-mode` 布局，样式位于 `styles/line-numbers.css`。
 
 `lineNumbers: true` 为所有代码块启用行号，`lineNumbers: <number>` 只为行数不少于该数字的代码块启用行号。单个代码块可以在信息串中覆盖全局配置：
 
@@ -84,7 +84,7 @@ md.use(lineNumbers, {
 
 ### 折叠代码行 {#collapsed-lines}
 
-该装饰会为代码块添加 `.collapsed-lines` 元素，并把其切换为 `has-collapsed-lines collapsed` 布局，可见行数存放在 `--vp-collapsed-lines` CSS 变量中。样式位于 `styles/collapsed-lines.css`，展开行为由客户端的 `setupCollapsedLines()` 提供。
+该装饰会为代码块添加 `.vp-collapsed-lines` 元素，并把其切换为 `has-collapsed-lines collapsed` 布局，可见行数存放在 `--vp-collapsed-lines` CSS 变量中。样式位于 `styles/collapsed-lines.css`，展开行为由客户端的 `setupCollapsedLines()` 提供。
 
 该元素是一个无障碍按钮：带有 `role="button"`、`tabindex="0"` 与 `aria-expanded`，按 Enter 或空格键即可展开、折叠代码块，因此代码块可以用键盘访问。
 
@@ -104,7 +104,7 @@ export const foo = 'bar'
 ```
 ````
 
-默认的渲染会转义标题，并把代码块包裹为 `.code-block-with-title` 与 `.code-block-title-bar` 元素，样式位于 `styles/code-block-title.css`。传入函数会替换默认的渲染。该函数收到的是未经转义的原始标题，因此插入标记前请先转义：
+默认的渲染会转义标题，并把代码块包裹为 `.vp-code-block-with-title` 与 `.vp-code-block-title-bar` 元素，样式位于 `styles/code-block-title.css`。传入函数会替换默认的渲染。该函数收到的是未经转义的原始标题，因此插入标记前请先转义：
 
 ```ts title="src/node/myHighlighterPlugin.ts"
 export const myHighlighterPlugin = (): Plugin => ({
@@ -205,7 +205,7 @@ export const myHighlighterPlugin = (): Plugin => ({
 ### setupCollapsedLines
 
 ::: fields
-@`selector` type=string default=`'div[class*="language-"].has-collapsed-lines > .collapsed-lines'`
+@`selector` type=string default=`'div[class*="language-"].has-collapsed-lines > .vp-collapsed-lines'`
 
 展开已折叠代码块的元素选择器。
 :::

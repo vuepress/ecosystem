@@ -1,5 +1,5 @@
 import type { AudioPlayerElement } from '@videojs/html/audio'
-import { LoadingIcon, isString } from '@vuepress/helper/client'
+import { LoadingIcon } from '@vuepress/helper/client'
 import type { PropType, VNode } from 'vue'
 import {
   computed,
@@ -13,21 +13,11 @@ import {
 import { usePageLang } from 'vuepress/client'
 
 import { getVideoJsLocale, isHlsSource } from '../../shared/index.js'
+import { getSizeValue } from '../composables/index.js'
 import { getLink } from '../utils/getLink.js'
 import { loadVideoJs } from './loadVideoJs.js'
 
 import '../styles/audio-player.scss'
-
-/**
- * Get the CSS value of a size
- *
- * 获取尺寸的 CSS 值
- *
- * @param value - Size value / 尺寸值
- * @returns CSS value / CSS 值
- */
-const getCssValue = (value?: string | number): string | undefined =>
-  value === undefined ? undefined : isString(value) ? value : `${value}px`
 
 /**
  * Video.js audio player
@@ -98,6 +88,10 @@ export const AudioPlayer = defineComponent({
      *
      * 组件宽度
      *
+     * A number or a numeric string is a pixel value.
+     *
+     * 数字与数字字符串是像素值。
+     *
      * @default '100%'
      */
     width: {
@@ -109,6 +103,10 @@ export const AudioPlayer = defineComponent({
      * Component height
      *
      * 组件高度
+     *
+     * A number or a numeric string is a pixel value.
+     *
+     * 数字与数字字符串是像素值。
      *
      * @default 'auto'
      */
@@ -129,8 +127,8 @@ export const AudioPlayer = defineComponent({
   setup(props, { attrs }) {
     const lang = usePageLang()
 
-    const width = computed(() => getCssValue(props.width) ?? '100%')
-    const height = computed(() => getCssValue(props.height))
+    const width = computed(() => getSizeValue(props.width) ?? '100%')
+    const height = computed(() => getSizeValue(props.height))
 
     const el = ref<HTMLDivElement>()
 

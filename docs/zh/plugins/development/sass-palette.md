@@ -201,7 +201,7 @@ $code-c-bg: abc-config.$highlighter == 'shiki' ? #fff : #f8f8f8;
 
 参考：[配置](#config)。
 
-@`defaultConfig` type=string default="@vuepress/plugin-sass-palette/styles/default/config.scss"
+@`defaultConfig` type=string default="内置的空样式文件"
 
 默认配置文件的绝对路径。
 

@@ -54,7 +54,7 @@ export const collapsedLines = (
 
     if (lines < startLines) return code
 
-    const collapsedLinesCode = `<div class="collapsed-lines" role="button" tabindex="0" aria-expanded="false" aria-label="Expand code block"></div>`
+    const collapsedLinesCode = `<div class="vp-collapsed-lines" role="button" tabindex="0" aria-expanded="false" aria-label="Expand code block"></div>`
     const styles = `--vp-collapsed-lines:${startLines};`
 
     const finalCode = code

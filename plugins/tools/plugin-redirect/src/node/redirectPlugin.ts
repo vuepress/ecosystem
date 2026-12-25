@@ -20,6 +20,35 @@ import type { RedirectPluginOptions } from './types/index.js'
 
 const __dirname = import.meta.dirname
 
+/**
+ * Redirect plugin
+ *
+ * 重定向插件
+ *
+ * Generate redirect files for the configured redirect map, and optionally
+ * redirect visitors to their preferred locale.
+ *
+ * 为配置的重定向映射生成重定向文件，并可将访问者重定向到其首选语言。
+ *
+ * @example
+ *   import { redirectPlugin } from '@vuepress/plugin-redirect'
+ *
+ *   export default {
+ *     plugins: [
+ *       redirectPlugin({
+ *         config: {
+ *           '/foo.html': '/bar.html',
+ *         },
+ *         switchLocale: 'modal',
+ *         autoLocale: true,
+ *         localeConfig: {
+ *           '/': ['en-US', 'en'],
+ *           '/zh/': ['zh-CN', 'zh'],
+ *         },
+ *       }),
+ *     ],
+ *   }
+ */
 export const redirectPlugin =
   (options: RedirectPluginOptions = {}): PluginFunction =>
   (app) => {
@@ -45,12 +74,15 @@ export const redirectPlugin =
           options.switchLocale === 'modal' || options.switchLocale === 'popup',
         __REDIRECT_CONFIG__: behaviorConfig,
         __REDIRECT_DIRECT__: options.switchLocale === 'direct',
-        __REDIRECT_LOCALES__: getFullLocaleConfig({
-          app,
-          name: PLUGIN_NAME,
-          config: options.locales,
-          default: redirectLocaleInfo,
-        }),
+        __REDIRECT_LOCALES__:
+          options.switchLocale === 'modal' || options.switchLocale === 'popup'
+            ? getFullLocaleConfig({
+                app,
+                name: PLUGIN_NAME,
+                config: options.locales,
+                default: redirectLocaleInfo,
+              })
+            : {},
       },
 
       extendsBundlerOptions: (bundlerOptions: unknown) => {

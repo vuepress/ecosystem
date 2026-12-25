@@ -15,10 +15,17 @@ declare const __GIT_CONTRIBUTORS__: boolean
  *
  * 贡献者组合式函数
  *
+ * @example
+ *   import { useContributors } from '@vuepress/plugin-git/client'
+ *
+ *   const contributors = useContributors()
+ *
  * @param enabled - Whether to enable contributors / 是否启用贡献者
  * @returns The contributors information / 贡献者信息
  */
-export const useContributors =
+export const useContributors: (
+  enabled?: MaybeRefOrGetter<boolean>,
+) => ComputedRef<GitContributorInfo[]> =
   typeof __GIT_CONTRIBUTORS__ === 'boolean' && __GIT_CONTRIBUTORS__
     ? (
         enabled: MaybeRefOrGetter<boolean> = true,
@@ -32,7 +39,7 @@ export const useContributors =
           if (frontmatter.value.contributors === false || !toValue(enabled))
             return []
 
-          return page.value.git.contributors ?? []
+          return page.value.git?.contributors ?? []
         })
       }
     : (): ComputedRef<GitContributorInfo[]> => computed(() => [])

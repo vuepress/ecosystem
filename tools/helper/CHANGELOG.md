@@ -2,6 +2,85 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** `#message-container` is now `#vp-message-container` and `.message-item` is now `.vp-message-item`. Custom styles must use the new selectors; no compatibility alias is provided.
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+- **helper:** add createLimiter concurrency utility ([#1660](https://github.com/vuepress/ecosystem/issues/1660)) ([0b6bb66](https://github.com/vuepress/ecosystem/commit/0b6bb66c37af8ed64ac1decc1c816a96ef402112))
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- **helper:** avoid header mutation, bare logger prefix and locale typo ([#1582](https://github.com/vuepress/ecosystem/issues/1582)) ([b64cdfd](https://github.com/vuepress/ecosystem/commit/b64cdfdd7e83b84d89e608f683d031bc36c22cca))
+- **helper:** fix loading icon variable and transition styles ([#1578](https://github.com/vuepress/ecosystem/issues/1578)) ([3adb84b](https://github.com/vuepress/ecosystem/commit/3adb84bfacd782082df063a8e024c3c364111317))
+- **helper:** guard dark mode subscription by scope ([#1586](https://github.com/vuepress/ecosystem/issues/1586)) ([83bd943](https://github.com/vuepress/ecosystem/commit/83bd943bf596b827df66d0afb84807d60d3fcee5))
+- **helper:** key package manager cache by depth ([#1567](https://github.com/vuepress/ecosystem/issues/1567)) ([7b75370](https://github.com/vuepress/ecosystem/commit/7b753700a8cfc50eeb526b1202ebaf6367a5c87b))
+- **helper:** match page DOM by class tokens and separate block text ([#1572](https://github.com/vuepress/ecosystem/issues/1572)) ([51699c8](https://github.com/vuepress/ecosystem/commit/51699c8311456de9b14e7107bc792768674bb18d))
+- **helper:** normalize a bare README path to index.html ([#1573](https://github.com/vuepress/ecosystem/issues/1573)) ([7961238](https://github.com/vuepress/ecosystem/commit/796123816b28dbb6d010bd4d541d0b285c9992d8))
+- **helper:** prefix message classes with vp ([#1588](https://github.com/vuepress/ecosystem/issues/1588)) ([2ed310e](https://github.com/vuepress/ecosystem/commit/2ed310e185183e115b4aff4e275409c931ff0b60))
+- **helper:** skip excerpt parsing when separator is absent ([#1591](https://github.com/vuepress/ecosystem/issues/1591)) ([7ffa02c](https://github.com/vuepress/ecosystem/commit/7ffa02c4e5105fb6e2be3ba1e6903a9f533470f2))
+- **helper:** unblock page clicks and harden toast close ([#1575](https://github.com/vuepress/ecosystem/issues/1575)) ([e74e2d3](https://github.com/vuepress/ecosystem/commit/e74e2d3d55abb4edcf6ba4551cb6f8801ad26112))
+
+### 🚀 Performance Improvements
+
+- **helper:** use a set for removed tags in page text ([#1593](https://github.com/vuepress/ecosystem/issues/1593)) ([3398cfb](https://github.com/vuepress/ecosystem/commit/3398cfb048401689cd4719b42c301ef37b5e6d69))
+
+### Documentation
+
+- **helper:** complete bilingual JSDoc for public APIs ([#1703](https://github.com/vuepress/ecosystem/issues/1703)) ([3691248](https://github.com/vuepress/ecosystem/commit/36912481d83cb3ee0fd6e2886f359aaa0fc496a5))
+- **helper:** complete bilingual JSDoc for public exports ([#1580](https://github.com/vuepress/ecosystem/issues/1580)) ([88e0c85](https://github.com/vuepress/ecosystem/commit/88e0c8586cce37e054a2fd0f99dfd7d8002732be))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369))
+
+### ✨ Features
+
+- **helper:** add tolerant decode helpers ([#1411](https://github.com/vuepress/ecosystem/issues/1411)) ([fd67936](https://github.com/vuepress/ecosystem/commit/fd67936f67b9162aacf90ea5d54bedf1d57b01fe))
+
+### 🐛 Bug Fixes
+
+- **helper:** add a path containment check that survives windows volumes ([#1551](https://github.com/vuepress/ecosystem/issues/1551)) ([e441448](https://github.com/vuepress/ecosystem/commit/e441448decda5baaeb5338502f639e46fd41d8c0))
+- **helper:** cache a negative package manager detection ([#1321](https://github.com/vuepress/ecosystem/issues/1321)) ([da64b28](https://github.com/vuepress/ecosystem/commit/da64b28bc6e18664ea01972b2104ef6e66f37543))
+- **helper:** collapse horizontal transitions along the width ([#1335](https://github.com/vuepress/ecosystem/issues/1335)) ([c19bb01](https://github.com/vuepress/ecosystem/commit/c19bb014be5061992423e160152faaacb2ed01b4))
+- **helper:** deep clone new objects in deepAssign ([#1327](https://github.com/vuepress/ecosystem/issues/1327)) ([1e9f3af](https://github.com/vuepress/ecosystem/commit/1e9f3afc0e19007bf80d368a86c3d78574e980fb))
+- **helper:** detect editable regions in isFocusingTextControl ([#1342](https://github.com/vuepress/ecosystem/issues/1342)) ([047b730](https://github.com/vuepress/ecosystem/commit/047b7303353dabfa68427604d30d9df320a767eb))
+- **helper:** detect the Bun text lock file as well ([#1323](https://github.com/vuepress/ecosystem/issues/1323)) ([225d58c](https://github.com/vuepress/ecosystem/commit/225d58c9faa00e095e88ea0009c154d015129dbc))
+- **helper:** handle date boundaries in getDate and dateSorter ([#1328](https://github.com/vuepress/ecosystem/issues/1328)) ([733ab23](https://github.com/vuepress/ecosystem/commit/733ab2325d0be5a9447f4921274c6779abc3cac7))
+- **helper:** keep query and hash in normalizePath ([#1330](https://github.com/vuepress/ecosystem/issues/1330)) ([9a7e6e4](https://github.com/vuepress/ecosystem/commit/9a7e6e473573791a7071c7e19bbd62413d2da339))
+- **helper:** observe dark mode lazily with consumers ([#1368](https://github.com/vuepress/ecosystem/issues/1368)) ([ed1b953](https://github.com/vuepress/ecosystem/commit/ed1b953441aa6be9f9c2afd9715c28d8c3b6bbcd))
+- **helper:** prefer maintained package managers when detecting from lock files ([#1395](https://github.com/vuepress/ecosystem/issues/1395)) ([bb00349](https://github.com/vuepress/ecosystem/commit/bb00349fdf3479abd3b6f9048614109dc081ab76))
+- **helper:** preserve heading content and strip code fence markers in excerpts ([#1326](https://github.com/vuepress/ecosystem/issues/1326)) ([c11ca5f](https://github.com/vuepress/ecosystem/commit/c11ca5f008ef8a1dc836eeefe60b87c81d9e456d))
+- **helper:** reject out-of-range dates instead of returning invalid ones ([#1553](https://github.com/vuepress/ecosystem/issues/1553)) ([827e1b9](https://github.com/vuepress/ecosystem/commit/827e1b99b2f65bde17be784c43af0c0dd673d27c))
+- **helper:** remove messages without a close animation ([#1354](https://github.com/vuepress/ecosystem/issues/1354)) ([712bc41](https://github.com/vuepress/ecosystem/commit/712bc41a0d7e74cd3f984f786f415966f5dae7aa))
+- **helper:** treat an empty module name as unavailable ([#1341](https://github.com/vuepress/ecosystem/issues/1341)) ([95ef4a6](https://github.com/vuepress/ecosystem/commit/95ef4a6e2827824f629dcb6fd0cf7421ede1cf67))
+- **helper:** use the config returned by bundler hooks ([#1343](https://github.com/vuepress/ecosystem/issues/1343)) ([d5970a4](https://github.com/vuepress/ecosystem/commit/d5970a43fb71529ee5ac48fb4e11ebc2e4204d9b))
+- keep code content LTR on RTL pages ([#1353](https://github.com/vuepress/ecosystem/issues/1353)) ([df64585](https://github.com/vuepress/ecosystem/commit/df64585448f62ade3231819c095c8803b309f48c))
+- **theme-default:** keep a registered Badge component ([#1388](https://github.com/vuepress/ecosystem/issues/1388)) ([51e5ced](https://github.com/vuepress/ecosystem/commit/51e5ced7f9c0b7aa859cbb846cc28f69d963cc71))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+- **helper:** bump lodash in package manager fixtures ([#1417](https://github.com/vuepress/ecosystem/issues/1417)) ([22ce17e](https://github.com/vuepress/ecosystem/commit/22ce17e48926b53e59daa3cd192ad3a7c739c08e))
+
+### Code Refactoring
+
+- **helper:** deduplicate package manager utilities ([#1355](https://github.com/vuepress/ecosystem/issues/1355)) ([cfc38c0](https://github.com/vuepress/ecosystem/commit/cfc38c0533df6d212eb555077e1c2d73a9dd8a7a))
+- **helper:** remove unused base parameter and duplicate tag ([#1369](https://github.com/vuepress/ecosystem/issues/1369)) ([55dc9ca](https://github.com/vuepress/ecosystem/commit/55dc9cae4e797ca899ae225f577d6ee3d4bc4de1))
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

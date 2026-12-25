@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper, search-helper, shiki-twoslash:** correct style declarations ([#1585](https://github.com/vuepress/ecosystem/issues/1585)) ([a48f574](https://github.com/vuepress/ecosystem/commit/a48f574f588c29f82e15375b3e18fb8baa6e1ffe))
+- **highlighter-helper:** guard collapsed lines event targets ([#1565](https://github.com/vuepress/ecosystem/issues/1565)) ([57af19f](https://github.com/vuepress/ecosystem/commit/57af19ff9787ef7ca79041e26593cf40d182b477))
+- **highlighter-helper:** resolve empty fence attributes ([#1579](https://github.com/vuepress/ecosystem/issues/1579)) ([fe8e11c](https://github.com/vuepress/ecosystem/commit/fe8e11cb79252ac072d9ce80ec33dcc7f5402fe8))
+
+### 🚀 Performance Improvements
+
+- **highlighter-helper:** skip unneeded code parsing for disabled line numbers ([#1604](https://github.com/vuepress/ecosystem/issues/1604)) ([66312e1](https://github.com/vuepress/ecosystem/commit/66312e1d3eae6d65ef244e5d3f2df3160f406b1b))
+
+### Documentation
+
+- add missing JSDoc comments to tool packages ([#1584](https://github.com/vuepress/ecosystem/issues/1584)) ([64143c4](https://github.com/vuepress/ecosystem/commit/64143c46e07c0b722c2c782bfded6ed82b4d1e56))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **highlighter-helper:** locate rendered code lines by element ([#1344](https://github.com/vuepress/ecosystem/issues/1344)) ([335992e](https://github.com/vuepress/ecosystem/commit/335992e1a798f24715aceddd6ddf1eeec45f80d8))
+- **highlighter-helper:** make collapsed lines toggle keyboard accessible ([#1337](https://github.com/vuepress/ecosystem/issues/1337)) ([c46f676](https://github.com/vuepress/ecosystem/commit/c46f676c3310e8e3f5fa683c12d11c7562038e5b))
+- **highlighter-helper:** match attr names literally ([#1338](https://github.com/vuepress/ecosystem/issues/1338)) ([7bd529b](https://github.com/vuepress/ecosystem/commit/7bd529bafd4e98a4e4c77c2c9f5210b8645ede2b))
+- **highlighter-helper:** use logical properties for rtl ([#1340](https://github.com/vuepress/ecosystem/issues/1340)) ([fe9ff8a](https://github.com/vuepress/ecosystem/commit/fe9ff8a0797d8306645adf357db7b8181890cf75))
+- keep code content LTR on RTL pages ([#1353](https://github.com/vuepress/ecosystem/issues/1353)) ([df64585](https://github.com/vuepress/ecosystem/commit/df64585448f62ade3231819c095c8803b309f48c))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

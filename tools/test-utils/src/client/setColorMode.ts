@@ -40,6 +40,9 @@ const globals = globalThis as unknown as {
 
 const DEFAULT_STORAGE_KEY = 'vuepress-color-scheme'
 
+const PREFERS_COLOR_SCHEME_QUERY =
+  /prefers-color-scheme\s*:\s*(?<scheme>dark|light)/iu
+
 const noopListener = (): void => {
   /* The stub does not support event listeners. */
 }
@@ -71,20 +74,20 @@ const createMediaQueryList = (
  * stub.
  *
  * `setColorMode()` stubs `window.matchMedia()` so that `(prefers-color-scheme:
- * dark)` matches according to `colorMode`, and writes `storage` (which defaults
- * to `colorMode`) to `localStorage[storageKey]`. It also sets `data-theme` on
- * `<html>`. All other media queries are forwarded to the real
- * `window.matchMedia()`.
+ * dark)` and `(prefers-color-scheme: light)` match according to `colorMode`,
+ * and writes `storage` (which defaults to `colorMode`) to
+ * `localStorage[storageKey]`. It also sets `data-theme` on `<html>`. All other
+ * media queries are forwarded to the real `window.matchMedia()`.
  *
- * 为站点伪造颜色模式
+ * 为站点模拟颜色模式
  *
  * `@vuepress/theme-classic` 的夜间模式由 `(prefers-color-scheme: dark)` 与
- * `vuepress-color-scheme` 本地存储键驱动，因此组件测试在没有 DOM 桩的情况下无法进入其夜间分支。
+ * `vuepress-color-scheme` 本地存储键驱动，因此组件测试在没有 DOM 存根的情况下无法进入其夜间分支。
  *
- * `setColorMode()` 会伪造 `window.matchMedia()`，使 `(prefers-color-scheme: dark)`
- * 根据 `colorMode` 匹配，并把 `storage`（默认为 `colorMode`）写入
- * `localStorage[storageKey]`，同时设置 `<html>` 上的 `data-theme`。其他媒体查询会转发给真实的
- * `window.matchMedia()`。
+ * `setColorMode()` 会模拟 `window.matchMedia()`，使 `(prefers-color-scheme: dark)` 与
+ * `(prefers-color-scheme: light)` 根据 `colorMode` 匹配，并把 `storage`（默认为
+ * `colorMode`）写入 `localStorage[storageKey]`，同时设置 `<html>` 上的
+ * `data-theme`。其他媒体查询会转发给真实的 `window.matchMedia()`。
  *
  * @example
  *   // @vitest-environment happy-dom
@@ -97,7 +100,7 @@ const createMediaQueryList = (
  *   restore()
  *
  * @param colorMode - The color mode to simulate / 需要模拟的颜色模式
- * @param options - Options of the stub / 桩选项
+ * @param options - Options of the stub / 存根选项
  * @returns A function to restore the previous state / 用于还原先前状态的函数
  */
 export const setColorMode = (
@@ -107,6 +110,7 @@ export const setColorMode = (
   const { storage = colorMode, storageKey = DEFAULT_STORAGE_KEY } = options
   const { localStorage, window: win } = globals
   const originalMatchMedia = win?.matchMedia
+  const hadMatchMedia = win ? 'matchMedia' in win : false
   const previousStorage = localStorage?.getItem(storageKey)
   const documentElement = win?.document.documentElement
   const previousTheme = documentElement?.dataset.theme
@@ -117,8 +121,10 @@ export const setColorMode = (
 
   if (win) {
     win.matchMedia = (query: string): MediaQueryList => {
-      if (query.includes('prefers-color-scheme'))
-        return createMediaQueryList(query, colorMode === 'dark')
+      const scheme = PREFERS_COLOR_SCHEME_QUERY.exec(query)?.groups?.scheme
+
+      if (scheme)
+        return createMediaQueryList(query, scheme.toLowerCase() === colorMode)
 
       return originalMatchMedia
         ? originalMatchMedia.call(win, query)
@@ -127,7 +133,11 @@ export const setColorMode = (
   }
 
   return () => {
-    if (win && originalMatchMedia) win.matchMedia = originalMatchMedia
+    if (win) {
+      if (!hadMatchMedia || originalMatchMedia === undefined)
+        Reflect.deleteProperty(win, 'matchMedia')
+      else win.matchMedia = originalMatchMedia
+    }
 
     if (previousStorage == null) localStorage?.removeItem(storageKey)
     else localStorage?.setItem(storageKey, previousStorage)

@@ -45,7 +45,7 @@ self.addEventListener('activate', async (event) => {
 });
 `
 
-  await fs.writeFile(
+  await fs.outputFile(
     app.dir.dest(removeLeadingSlash(swLocation)),
     serviceWorkerContent,
     'utf-8',

@@ -1,3 +1,8 @@
+/**
+ * Options for matching a keyboard shortcut
+ *
+ * 匹配键盘快捷键的选项
+ */
 export interface KeyOptions {
   /**
    * Value of `event.key` to trigger the hot key

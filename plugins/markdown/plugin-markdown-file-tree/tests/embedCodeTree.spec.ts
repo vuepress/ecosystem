@@ -9,6 +9,7 @@ import markdownIt from 'markdown-it'
 import type { MarkdownIt } from 'markdown-it'
 import { describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
+import { fs as vuepressFs } from 'vuepress/utils'
 
 import { embedCodeTree } from '../src/node/codeTree/embedCodeTree.js'
 import type { CodeTreeEnv } from '../src/node/codeTree/renderCodeTree.js'
@@ -148,6 +149,28 @@ const readAttr = (html: string, attr: string): string[] => {
 }
 
 describe(embedCodeTree, () => {
+  it('should resolve the real path of the source directory only once', () => {
+    const realpathSyncSpy = vi.spyOn(vuepressFs, 'realpathSync')
+
+    try {
+      const md = createMarkdown()
+      const env = createEnv('index.md')
+      const result = md.render(
+        '@[code-tree](embed)\n\n@[code-tree](embed)\n',
+        env,
+      )
+
+      const sourceCalls = realpathSyncSpy.mock.calls.filter(
+        ([file]) => file === FIXTURES_DIR,
+      )
+
+      expect(sourceCalls).toHaveLength(1)
+      expect(result.match(/<VPCodeTree /gu)).toHaveLength(2)
+    } finally {
+      realpathSyncSpy.mockRestore()
+    }
+  })
+
   it('should embed a directory as code tree', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')
@@ -159,6 +182,29 @@ describe(embedCodeTree, () => {
     expect(result).toMatchSnapshot()
   })
 
+  it('should not add an extra trailing blank line to a file ending with a newline', () => {
+    const source = createTempSource({
+      'index.md': '',
+      'with-newline.ts': 'export const a = 1\n',
+      'without-newline.ts': 'export const b = 2',
+    })
+
+    try {
+      const md = createMarkdown(source)
+      const env = createEnv('index.md', source)
+      const result = md.render('@[code-tree](.)\n', env)
+
+      expect(result).toContain(
+        '<pre><code class="language-ts">export const a = 1\n</code></pre>',
+      )
+      expect(result).toContain(
+        '<pre><code class="language-ts">export const b = 2\n</code></pre>',
+      )
+    } finally {
+      removeTempSource(source)
+    }
+  })
+
   it('should mark the entry code block as active in the rendered HTML', () => {
     const md = createMarkdown()
     const env = createEnv('index.md')
@@ -167,10 +213,10 @@ describe(embedCodeTree, () => {
     // Only the entry code block is marked, so that it is displayed in the SSR
     // output
     expect(
-      result.match(/<div class="code-block-with-title active">/gu),
+      result.match(/<div class="vp-code-block-with-title active">/gu),
     ).toHaveLength(1)
     expect(result).toMatch(
-      /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="utils\.ts">/u,
+      /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="utils\.ts">/u,
     )
   })
 
@@ -182,10 +228,10 @@ describe(embedCodeTree, () => {
       const result = md.render(`@[code-tree${attrs}](embed)\n`, env)
 
       expect(
-        result.match(/<div class="code-block-with-title active">/gu),
+        result.match(/<div class="vp-code-block-with-title active">/gu),
       ).toHaveLength(1)
       expect(result).toMatch(
-        /<div class="code-block-with-title active">\s*<div class="code-block-title-bar" data-title="index\.ts">/u,
+        /<div class="vp-code-block-with-title active">\s*<div class="vp-code-block-title-bar" data-title="index\.ts">/u,
       )
     }
   })
@@ -227,7 +273,7 @@ describe(embedCodeTree, () => {
     // so its content is kept as a whole
     expect(result).toContain('```ts')
     expect(result).toContain('const a = 1')
-    expect(result.match(/code-block-with-title/gu)).toHaveLength(5)
+    expect(result.match(/vp-code-block-with-title/gu)).toHaveLength(5)
   })
 
   it('should support attributes', () => {
@@ -249,6 +295,15 @@ describe(embedCodeTree, () => {
     const result = md.render('@[code-tree](/embed)\n', env)
 
     expect(result).toContain('data-title="index.ts"')
+  })
+
+  it('should accept the source directory itself', () => {
+    const md = createMarkdown()
+    const env = createEnv('index.md')
+
+    // the source directory is the root, so the containment check must treat
+    // the same path as contained instead of as an outside directory
+    expect(md.render('@[code-tree](/)\n', env)).toContain('<VPCodeTree')
   })
 
   it('should collect the page dependencies', () => {

@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+
+### 🐛 Bug Fixes
+
+- add uk-UA to built-in locales ([#1758](https://github.com/vuepress/ecosystem/issues/1758)) ([d026962](https://github.com/vuepress/ecosystem/commit/d02696261759ace541bab597aa958583affae3f6))
+
+### Documentation
+
+- **search:** complete bilingual JSDoc for public APIs ([#1712](https://github.com/vuepress/ecosystem/issues/1712)) ([405fd1a](https://github.com/vuepress/ecosystem/commit/405fd1a1fd54db0558c6ee19c9c6b264d8e02632))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-meilisearch:** escape the search button template ([#1528](https://github.com/vuepress/ecosystem/issues/1528)) ([c0506b3](https://github.com/vuepress/ecosystem/commit/c0506b3b441761a9db62287228c8314bc3b6e7b1))
+- **plugin-meilisearch:** guard the docsearch lifecycle ([#1532](https://github.com/vuepress/ecosystem/issues/1532)) ([8ec55db](https://github.com/vuepress/ecosystem/commit/8ec55db798d1d56e65c8252547c51dbac9b91ed4))
+
+### Code Refactoring
+
+- **plugin-meilisearch:** reuse the helper escaping utilities ([#1557](https://github.com/vuepress/ecosystem/issues/1557)) ([668dffe](https://github.com/vuepress/ecosystem/commit/668dffe598c7813265c33f737576865607c70eae))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

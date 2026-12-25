@@ -2,6 +2,55 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- pass markdown env to inline renderers ([#1768](https://github.com/vuepress/ecosystem/issues/1768)) ([3472a85](https://github.com/vuepress/ecosystem/commit/3472a8530ca67724030719d1fb2be41cf88d9891))
+- **plugin-markdown-file-tree:** avoid extra trailing line and preserve nested code tree selection ([#1799](https://github.com/vuepress/ecosystem/issues/1799)) ([c541cd9](https://github.com/vuepress/ecosystem/commit/c541cd9d225678d6769cf4e919c4e50bdd7be67d))
+- **plugin-markdown-file-tree:** keep file tree state in sync ([#1770](https://github.com/vuepress/ecosystem/issues/1770)) ([7662031](https://github.com/vuepress/ecosystem/commit/7662031e962ec980915ca3126dc7cf588e42f86a))
+- **plugin-markdown-file-tree:** mark active code blocks reliably ([#1763](https://github.com/vuepress/ecosystem/issues/1763)) ([938aec9](https://github.com/vuepress/ecosystem/commit/938aec966c705f39a8dc9e86c5fb7461929ee069))
+- **plugin-markdown-file-tree:** mirror collapsed folder arrow in RTL and dedupe SCSS imports ([#1800](https://github.com/vuepress/ecosystem/issues/1800)) ([5b18c24](https://github.com/vuepress/ecosystem/commit/5b18c242fb73a751ad6ff16b66776e309894ab46))
+- **plugin-markdown-file-tree:** skip unrelated iconify scans ([#1781](https://github.com/vuepress/ecosystem/issues/1781)) ([cb5ae32](https://github.com/vuepress/ecosystem/commit/cb5ae32ba67b1a29306f6e8da51fb4f3c515c843))
+
+### Documentation
+
+- complete markdown plugin JSDoc and export public types ([#1797](https://github.com/vuepress/ecosystem/issues/1797)) ([ccdf4d1](https://github.com/vuepress/ecosystem/commit/ccdf4d124845530f2e67a3073397347553cec1c3))
+- **plugin-markdown-file-tree:** document tree node types and parsers ([#1685](https://github.com/vuepress/ecosystem/issues/1685)) ([dd75842](https://github.com/vuepress/ecosystem/commit/dd75842cbc22a7f34fec417c2f7f4c014b1f6f08))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Code Refactoring
+
+- **plugin-markdown-file-tree:** move @iconify/types to devDependencies and avoid eager icon map cloning ([#1795](https://github.com/vuepress/ecosystem/issues/1795)) ([a3bac13](https://github.com/vuepress/ecosystem/commit/a3bac13b424f79f992deda28a46b59bea0b86a57))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **helper:** add a path containment check that survives windows volumes ([#1551](https://github.com/vuepress/ecosystem/issues/1551)) ([e441448](https://github.com/vuepress/ecosystem/commit/e441448decda5baaeb5338502f639e46fd41d8c0))
+- **plugin-markdown-file-tree:** keep comments and container names intact ([#1446](https://github.com/vuepress/ecosystem/issues/1446)) ([5c5f034](https://github.com/vuepress/ecosystem/commit/5c5f034603a312d19f4c19103f5a8d412a2cbff5))
+- **plugin-markdown-file-tree:** make file tree nodes keyboard accessible ([#1450](https://github.com/vuepress/ecosystem/issues/1450)) ([64aa5bd](https://github.com/vuepress/ecosystem/commit/64aa5bde2c3af5e1d5a1a0c9e5f7db4ce4e17b92))
+
+### 🚀 Performance Improvements
+
+- **plugin-markdown-file-tree:** avoid repeated path resolution and regex compilation ([#1447](https://github.com/vuepress/ecosystem/issues/1447)) ([3580d29](https://github.com/vuepress/ecosystem/commit/3580d295030d6dd95a1e6a70bed3f63b747c1429))
+
+### Miscellaneous Chores
+
+- **deps:** refresh dependency and lockfile versions ([#1399](https://github.com/vuepress/ecosystem/issues/1399)) ([316ebf8](https://github.com/vuepress/ecosystem/commit/316ebf83f0c0c81065d508d5fc597707b61deff7))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### ✨ Features

@@ -39,7 +39,7 @@ export default {
 
 Atom 和 RSS Feed 内置了 XSL 模板，因此在浏览器中打开时会渲染为易于阅读的 HTML 页面。你可以查看本站的 [Atom](/zh/atom.xml) 和 [RSS](/zh/rss.xml) Feed 作为示例。
 
-如果你希望在开发服务器中预览 Feed，请设置 `devServer: true`；如果你的本地地址不是默认的 `http://localhost:{port}`，还需要配置 `devHostname`。
+如果你希望在开发服务器中预览 Feed，请设置 `devServer: true`；如果你的本地地址不是默认的 `http://localhost:{port}`，还需要配置 `devHostname`。Feed 会在每次请求时重新生成，因此刷新后即可看到页面变更。
 
 ### 频道信息 {#channel-metadata}
 
@@ -287,6 +287,8 @@ interface FeedCategory {
 
 获取 Feed 条目的媒体附件。
 
+MIME 类型由图片 URL 推断，推断时会忽略查询字符串和哈希，扩展名未知时回退为 `application/octet-stream`。构建时无法得知图片的字节数，因此未提供 `length` 时会省略该属性，尽管 RSS 2.0 要求它。返回真实的字节数即可保持 Feed 合法。
+
 ```ts
 interface FeedEnclosure {
   url: string
@@ -351,9 +353,13 @@ interface FeedContributor {
 
 页面的描述。
 
-@`date` type=Date
+@`date` type=`Date | string | number`
 
-页面的发布日期，会被默认的 Feed 条目排序器使用。
+页面的发布日期，会用作 Feed 条目的发布日期；[@vuepress/plugin-git](../development/git.md) 的创建时间不可用时，默认的 Feed 条目排序器也会使用它。数字会被视为毫秒时间戳，而未加引号的 `12:34:56` 这类一天中的时间不会被用作发布日期，但排序器仍会把它当作时间戳。没有可用的日期时回退到该创建时间。
+
+@`time` type=`Date | string | number`
+
+页面的发布日期，在未设置 `date` 时使用，不影响默认的排序器。取值解析方式与 `date` 相同，数字会被视为毫秒时间戳。
 
 @`author` type=`AuthorInfo | AuthorInfo[] | string | string[]`
 

@@ -1,9 +1,9 @@
+import { getCreateCommand } from '../utils/getCreateCommand.js'
 import type { PackageManager } from '../utils/index.js'
 import type { CreateLocaleOptions } from './typings.js'
 
 export const en: CreateLocaleOptions = {
   flow: {
-    getVersion: 'Getting latest version of deps...',
     createPackage: 'Generating package.json...',
     generateTemplate: 'Generating Template...',
     install: 'Installing Deps...',
@@ -12,7 +12,6 @@ export const en: CreateLocaleOptions = {
   },
 
   question: {
-    i18n: 'Does the project need multiple languages?',
     workflow: 'Do you need a GitHub workflow to deploy docs on GitHub pages?',
     bundler: 'Which bundler do you want to use?',
     preset: 'What type of project do you want to create?',
@@ -28,8 +27,6 @@ export const en: CreateLocaleOptions = {
     install:
       'This may take a few minutes, please be patient.\nWe can not correctly output progress bar from child process, so the process may look stuck.',
     finish: 'Successful Generated!',
-    corepack: (packageManager: PackageManager): string =>
-      `Corepack could not be used, so the ${packageManager} version is pinned in the "packageManager" field.`,
     pnpmSetup: (version: string): string =>
       `The generated deployment workflow requires pnpm 11 or newer, but this project is pinned to pnpm ${version}. Upgrade pnpm to 11 or newer and regenerate the project.`,
     devServer: (packageManager: PackageManager): string =>
@@ -44,7 +41,7 @@ export const en: CreateLocaleOptions = {
     unsupportedTheme: (themePackageName: string): string =>
       `Current theme is not supported by the scaffold, using ${themePackageName} instead.`,
     dirMissing: (packageManager: PackageManager): string =>
-      `You should specific a folder name for your project, e.g.: "my-blog", "my-docs"\nFor example: "${packageManager} init vuepress my-docs"`,
+      `You should specify a folder name for your project, e.g.: "my-blog", "my-docs"\nFor example: "${getCreateCommand(packageManager, 'my-docs')}"`,
     dirNotEmpty: (dir: string) =>
       `Target folder "${dir}" is not empty, please choose an empty folder or delete files in it.`,
   },

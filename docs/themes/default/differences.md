@@ -86,7 +86,7 @@ The theme borrows the layout and the styles of the VitePress default theme, but 
 - **Interface notes**:
   - The theme keeps neither the VitePress data shape nor the VitePress data composables (`useData`, `useRouter`, `useRoute`, ...). Site extensions use the native `vuepress/client` API; the theme's own layout state composable `useLayout()` returns the theme's `ThemeLayout` type for the ported components and for sites that extend the layout.
   - VitePress callback payloads such as `navbar[].link` and `editLink.pattern` no longer construct `VitePressData`; they receive the native VuePress page data (`page`), whose fields differ (e.g. `filePath` vs `filePathRelative`). Adapt on the site side if a VitePress-compatible payload is needed.
-  - i18n follows the VuePress model: the site declares languages in the VuePress `locales`, and the route locale is decided by the site `locales`; the theme neither overrides the `themeLocaleDataSymbol` of `@vuepress/plugin-theme-data` nor derives the language from the theme `locales` only. The theme `locales` only decides the theme config and texts of each language, and its keys are mapped to route locale paths at build time (`root` → `/`, others → `/<key>/` or the explicit `link`).
+  - i18n follows the VuePress model: the route locale comes from the site `locales`. The theme `locales` only map those route locale paths to the theme options and texts of each language, and the language menu links to the route locale path of the language. The theme does not override the `themeLocaleDataSymbol` of `@vuepress/plugin-theme-data`, so the theme `locales` cannot introduce a route locale that the site `locales` do not declare.
 
 ## Fonts
 

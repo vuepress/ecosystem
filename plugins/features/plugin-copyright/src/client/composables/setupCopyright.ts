@@ -1,6 +1,7 @@
 // oxlint-disable max-lines-per-function
 import type { ExactLocaleConfig } from '@vuepress/helper/client'
 import {
+  escapeHtmlText,
   isLinkHttp,
   isPlainObject,
   isString,
@@ -16,19 +17,36 @@ import type {
   CopyrightPluginLocaleData,
   CopyrightPluginPageData,
 } from '../../shared/index.js'
+import { resolveCopyrightFrontmatter } from '../../shared/index.js'
 import type { CopyrightPluginClientOptions } from '../typings.js'
 
 /**
- * Escape the characters that are meaningful in HTML text content
+ * Setup copyright functionality
  *
- * 转义 HTML 文本内容中有特殊含义的字符
+ * Adds the copyright info to the copied content and optionally disables copy or
+ * selection, according to the page frontmatter and the client options.
  *
- * @param text - Text to escape / 需要转义的文本
- * @returns The escaped text / 转义后的文本
+ * 设置版权功能
+ *
+ * 根据页面 frontmatter 与客户端选项，在复制的内容后追加版权信息，并可按需禁用复制或选择。
+ *
+ * @example
+ *   import { setupCopyright } from '@vuepress/plugin-copyright/client'
+ *
+ *   setupCopyright(
+ *     { global: true },
+ *     {
+ *       '/': {
+ *         author: 'Author: :author',
+ *         license: 'License: :license',
+ *         link: 'Link: :link',
+ *       },
+ *     },
+ *   )
+ *
+ * @param options - Copyright client options / 版权客户端选项
+ * @param locales - Copyright locale config / 版权多语言配置
  */
-const escapeHtml = (text: string): string =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-
 export const setupCopyright = (
   options: CopyrightPluginClientOptions,
   locales: ExactLocaleConfig<CopyrightPluginLocaleData>,
@@ -37,14 +55,20 @@ export const setupCopyright = (
   const frontmatter = useFrontmatter<CopyrightPluginFrontmatter>()
   const page = usePage<CopyrightPluginPageData>()
 
+  // `copyright` is the primary frontmatter key, and `copy` is its deprecated
+  // alias, so both are resolved in one place
+  const frontmatterConfig = computed(() =>
+    resolveCopyrightFrontmatter(frontmatter.value),
+  )
+
   const enabled = computed(
     () =>
-      Boolean(frontmatter.value.copy) ||
-      (frontmatter.value.copy !== false && options.global),
+      Boolean(frontmatterConfig.value) ||
+      (frontmatterConfig.value !== false && options.global),
   )
 
   const frontmatterOptions = computed(() =>
-    isPlainObject(frontmatter.value.copy) ? frontmatter.value.copy : null,
+    isPlainObject(frontmatterConfig.value) ? frontmatterConfig.value : null,
   )
 
   const disableCopy = computed(
@@ -82,19 +106,26 @@ export const setupCopyright = (
     licenseInfo?: string,
   ): string => {
     const { author, license, link } = locale.value
+    const authorText = authorInfo ?? ''
+    const licenseText = licenseInfo ?? ''
 
     return [
-      authorInfo ? author.replace(':author', authorInfo) : '',
-      licenseInfo ? license.replace(':license', licenseInfo) : '',
-      link.replace(':link', getLink(options.canonical)),
+      // Use a replacer function so that `$` patterns in the values are not
+      // treated as replacement patterns
+      authorText ? author.replace(':author', () => authorText) : '',
+      licenseText ? license.replace(':license', () => licenseText) : '',
+      link.replace(':link', () => getLink(options.canonical)),
     ]
       .filter(Boolean)
       .join('\n')
   }
 
   const getCopyright = (): string => {
-    if (isString(page.value.copyright))
-      return page.value.copyright.replace(':link', getLink(options.canonical))
+    if (isString(page.value.copyright)) {
+      return page.value.copyright.replace(':link', () =>
+        getLink(options.canonical),
+      )
+    }
 
     const { author, license } = page.value.copyright ?? {}
 
@@ -126,21 +157,20 @@ export const setupCopyright = (
 
           const copyright = getCopyright()
           const node = document.createElement('div')
+          const fragment = textRange.cloneContents()
 
-          node.append(selection.getRangeAt(0).cloneContents())
+          node.append(fragment)
 
           if (event.clipboardData) {
             event.clipboardData.setData(
               'text/html',
-              `${node.innerHTML}<hr><div class="copyright">${escapeHtml(
+              `${node.innerHTML}<hr><div class="copyright">${escapeHtmlText(
                 copyright,
               ).replaceAll('\n', '<br>')}</div>`,
             )
             event.clipboardData.setData(
               'text/plain',
-              `${
-                selection.getRangeAt(0).cloneContents().textContent || ''
-              }\n------\n${copyright}`,
+              `${node.textContent || ''}\n------\n${copyright}`,
             )
           }
         }
@@ -149,12 +179,16 @@ export const setupCopyright = (
   }
 
   onMounted(() => {
-    const appElement = document.querySelector<HTMLDivElement>('#app')!
+    const appElement = document.querySelector<HTMLDivElement>('#app')
+
+    if (!appElement) return
 
     useEventListener(appElement, 'copy', onCopy)
 
     watchEffect(() => {
-      appElement.style.userSelect = disableSelection.value ? 'none' : 'auto'
+      // Clear the inline style instead of enabling it, so that the selection
+      // styling of the site is not overridden
+      appElement.style.userSelect = disableSelection.value ? 'none' : ''
     })
   })
 }

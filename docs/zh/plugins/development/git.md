@@ -122,7 +122,7 @@ git 仓库的 url，例如 `https://github.com/vuepress/ecosystem`。
 
 @@`changelog.issueUrlPattern` type=string default=`':repo/issues/:issue'`
 
-Issue url 模式。提交信息中的 issue 引用（`#123`）会使用它添加链接，而已有链接的文字与地址保持不变。
+Issue url 模式。提交信息中的 issue 引用（`#123`）会使用它添加链接，而已有链接的文字与地址以及行内代码的内容保持不变。
 
 - `:repo` - git 仓库的 url
 - `:issue` - Issue 的 ID
@@ -137,6 +137,10 @@ Tag url 模式。
 @`filter` type=`(page: Page) => boolean`
 
 页面过滤器。如果返回 `true`，则该页面将收集 git 信息。
+
+@`transformContributors` type=`(contributors: GitContributorInfo[]) => GitContributorInfo[]` deprecated
+
+已弃用，将在 2.0 stable 中移除；2.0 rc 系列结束前暂时保留。请改用 `contributors.transform`。传入该选项时会输出警告。
 
 @`locales` type=`Record<string, GitLocaleData>`
 

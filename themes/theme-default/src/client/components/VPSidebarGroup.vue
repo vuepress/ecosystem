@@ -27,8 +27,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    v-for="item in items"
-    :key="item.text"
+    v-for="(item, index) in items"
+    :key="item.text ?? index"
     class="group"
     :class="{ 'no-transition': disableTransition }"
   >

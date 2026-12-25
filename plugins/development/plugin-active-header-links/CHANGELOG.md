@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-active-header-links:** skip redundant hash clear at page top ([#1650](https://github.com/vuepress/ecosystem/issues/1650)) ([2f648b2](https://github.com/vuepress/ecosystem/commit/2f648b20d394f08ef577a29714dde585040ec0c3))
+
+### Documentation
+
+- **plugin-active-header-links:** complete bilingual JSDoc ([#1675](https://github.com/vuepress/ecosystem/issues/1675)) ([c583c50](https://github.com/vuepress/ecosystem/commit/c583c50f32ddd5e86b5f3d53f4fd9cf359e38e45))
+
+### Miscellaneous Chores
+
+- **plugin-active-header-links:** move vue to dev dependencies ([#1656](https://github.com/vuepress/ecosystem/issues/1656)) ([5fa8909](https://github.com/vuepress/ecosystem/commit/5fa89094068099ab34073ffda7d3358e44d58338))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-active-header-links:** make the scroll tracking robust ([#1461](https://github.com/vuepress/ecosystem/issues/1461)) ([ce4e5c0](https://github.com/vuepress/ecosystem/commit/ce4e5c0415ee090ce2637f5f4f10d2019461f633))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 ### 🐛 Bug Fixes

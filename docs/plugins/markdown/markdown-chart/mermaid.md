@@ -12,29 +12,33 @@ Let the Markdown files in your VuePress site support [Mermaid][].
 
 ## Installation
 
-Install [Mermaid][] in your project:
+To include only the diagrams your site uses, install `@mermaid-js/mermaid-base` with the matching diagram packages. For example, to support flowcharts and sequence diagrams:
 
 ::: code-tabs#shell
 
 @tab pnpm
 
 ```bash
-pnpm add -D mermaid
+pnpm add -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 @tab yarn
 
 ```bash
-yarn add -D mermaid
+yarn add -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 @tab npm
 
 ```bash
-npm i -D mermaid
+npm i -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 :::
+
+The plugin detects the diagram packages installed in your project and only registers those. A diagram whose package is not installed logs a warning instead of rendering. See [Mermaid's migration guide](https://mermaid.js.org/config/migration.html) for the list of diagram packages.
+
+If you prefer a single package with all diagram types, you can install `mermaid` instead. It is supported for existing projects that already use the full bundle.
 
 Then enable it via:
 

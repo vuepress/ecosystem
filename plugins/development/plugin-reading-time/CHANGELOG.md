@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **plugin-reading-time:** rename the `wordPerMinute` option to `wordsPerMinute` ([#1694](https://github.com/vuepress/ecosystem/issues/1694)) ([fc0909c](https://github.com/vuepress/ecosystem/commit/fc0909cf0fe0db5d9f773c6516e5f7ff2ca87040))
+
+### 🐛 Bug Fixes
+
+- **plugin-reading-time:** add uk-UA locale and fix the Ukrainian wording ([#1677](https://github.com/vuepress/ecosystem/issues/1677)) ([1cdfcab](https://github.com/vuepress/ecosystem/commit/1cdfcab3699815f5c82055c460536ae37c3b6ab7))
+- **plugin-reading-time:** guard invalid reading speed ([#1683](https://github.com/vuepress/ecosystem/issues/1683)) ([844855c](https://github.com/vuepress/ecosystem/commit/844855cbb7d9d7eea1f44254f8b0cceed08d7c59))
+
+### Documentation
+
+- **plugin-reading-time:** complete bilingual JSDoc ([#1684](https://github.com/vuepress/ecosystem/issues/1684)) ([fade1ed](https://github.com/vuepress/ecosystem/commit/fade1ed5437ae31c617e3a3ed09257d655089c1c))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/plugin-reading-time
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

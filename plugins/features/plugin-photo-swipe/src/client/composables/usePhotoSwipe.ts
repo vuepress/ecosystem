@@ -9,8 +9,9 @@ import type { PhotoSwipePluginLocaleData } from '../../shared/index.js'
 import { usePhotoSwipeOptions } from '../helpers/index.js'
 import type { PhotoSwipeBehaviorOptions } from '../typings.js'
 import {
-  createErrorPlaceholder,
-  LOADING_ICON,
+  createSlideResolver,
+  destroyPhotoSwipe,
+  getImageSlideData,
   resolveImageInfoFromElement,
   setupPhotoSwipe,
 } from '../utils/index.js'
@@ -43,44 +44,27 @@ export interface UsePhotoSwipeOptions extends PhotoSwipeBehaviorOptions {
 }
 
 /**
- * Replace the loading placeholder of each image with the resolved image data
+ * Create a slide resolver for the images of the page
  *
- * 将每张图片的加载占位替换为解析后的图片数据
+ * 为页面中的图片创建幻灯片解析器
  *
  * @param photoSwipe - PhotoSwipe instance / PhotoSwipe 实例
- * @param images - Image elements to resolve / 待解析的图片元素
+ * @param images - Image elements / 图片元素
  * @param dataSource - Slide data to update / 待更新的幻灯片数据
  * @param isCurrent - Whether the instance is still the active one / 实例是否仍为当前实例
+ * @returns Resolve function for a slide index / 指定幻灯片索引的解析函数
  */
-const resolveSlideData = (
+const createImageSlideResolver = (
   photoSwipe: PhotoSwipe,
   images: HTMLImageElement[],
   dataSource: SlideData[],
   isCurrent: () => boolean,
-): void => {
-  void images.map((image, imageIndex) =>
-    (async (): Promise<void> => {
-      try {
-        const data = await resolveImageInfoFromElement(image)
+): ((index: number) => void) =>
+  createSlideResolver(photoSwipe, dataSource, isCurrent, (index) => {
+    const image = images[index]
 
-        if (!isCurrent()) return
-        dataSource.splice(imageIndex, 1, data)
-        photoSwipe.refreshSlideContent(imageIndex)
-      } catch (err) {
-        // oxlint-disable-next-line no-console
-        console.warn(`[photo-swipe]: ${String(err)}`)
-
-        if (!isCurrent()) return
-        dataSource.splice(
-          imageIndex,
-          1,
-          createErrorPlaceholder(photoSwipe.options.errorMsg),
-        )
-        photoSwipe.refreshSlideContent(imageIndex)
-      }
-    })(),
-  )
-}
+    return image ? resolveImageInfoFromElement(image) : null
+  })
 
 /**
  * Use PhotoSwipe composable
@@ -102,7 +86,12 @@ const resolveSlideData = (
  *     fullscreen: true,
  *   })
  *
- * @param options - PhotoSwipe options / PhotoSwipe 选项
+ * @param selector - Image selector / 图片选择器
+ * @param locales - Locale data / 多语言数据
+ * @param download - Whether to enable the download button / 是否启用下载按钮
+ * @param fullscreen - Whether to enable the fullscreen button / 是否启用全屏按钮
+ * @param scrollToClose - Whether to close the current image when scrolling /
+ *   是否在滚动时关闭当前图片
  */
 export const usePhotoSwipe = ({
   selector,
@@ -138,7 +127,7 @@ export const usePhotoSwipe = ({
   }))
 
   let photoSwipeLoader: Promise<typeof PhotoSwipe> | null = null
-  let photoSwipeId = 0
+  let photoSwipeRequestId = 0
   let photoSwipe: PhotoSwipe | null = null
 
   const initPhotoSwipe = async (event: MouseEvent): Promise<void> => {
@@ -154,22 +143,27 @@ export const usePhotoSwipe = ({
     )
       return
 
-    // there is an active instance
-    if (photoSwipeId !== 0) photoSwipe!.destroy()
+    // there is an active instance, replace it with the new one
+    if (photoSwipe) destroyPhotoSwipe(photoSwipe)
+    photoSwipe = null
 
-    const id = Date.now()
+    // claim the id before awaiting the loader, so that a second click during
+    // the import does not create another instance
+    photoSwipeRequestId += 1
+    const id = photoSwipeRequestId
     const PhotoSwipeConstructor = await photoSwipeLoader
+
+    // another click has taken over while the loader was resolving
+    if (photoSwipeRequestId !== id) return
 
     const images = [
       ...document.querySelectorAll<HTMLImageElement>(imageSelector.value),
     ]
-    const dataSource = images.map<SlideData>((image) => ({
-      html: LOADING_ICON,
-      element: image,
-      msrc: image.src,
-    }))
+    const dataSource = images.map<SlideData>((image) =>
+      getImageSlideData(image),
+    )
 
-    photoSwipe = new PhotoSwipeConstructor({
+    const instance = new PhotoSwipeConstructor({
       preloaderDelay: 0,
       showHideAnimationType: 'zoom',
       ...options.value,
@@ -179,24 +173,43 @@ export const usePhotoSwipe = ({
         ? { closeOnVerticalDrag: true, wheelToZoom: false }
         : {}),
     })
-    photoSwipeId = id
 
-    setupPhotoSwipe(photoSwipe, { download, fullscreen })
+    photoSwipe = instance
 
-    photoSwipe.init()
+    setupPhotoSwipe(instance, { download, fullscreen })
 
-    photoSwipe.on('destroy', () => {
-      photoSwipe = null
-      photoSwipeId = 0
+    const resolveSlide = createImageSlideResolver(
+      instance,
+      images,
+      dataSource,
+      () => photoSwipe === instance,
+    )
+
+    // PhotoSwipe requests the data when a slide is created
+    instance.on('gettingData', ({ index }) => {
+      resolveSlide(index)
     })
 
-    resolveSlideData(photoSwipe, images, dataSource, () => photoSwipeId === id)
+    instance.init()
+
+    instance.on('destroy', () => {
+      // a newer instance may already have replaced this one
+      if (photoSwipe !== instance) return
+
+      photoSwipe = null
+    })
+
+    // resolve the clicked image first, the others are resolved when PhotoSwipe
+    // asks for them
+    resolveSlide(images.indexOf(el))
+  }
+
+  const onWheel = (): void => {
+    if (options.value.scrollToClose) photoSwipe?.close()
   }
 
   useEventListener('click', initPhotoSwipe, { passive: true })
-  useEventListener('wheel', () => {
-    if (options.value.scrollToClose) photoSwipe?.close()
-  })
+  useEventListener('wheel', onWheel, { passive: true })
 
   onMounted(() => {
     if (__VUEPRESS_SSR__) return
@@ -212,6 +225,9 @@ export const usePhotoSwipe = ({
   })
 
   onUnmounted(() => {
-    photoSwipe?.destroy()
+    // invalidate a request that is still waiting for the loader
+    photoSwipeRequestId += 1
+
+    if (photoSwipe) destroyPhotoSwipe(photoSwipe)
   })
 }

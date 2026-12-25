@@ -21,8 +21,8 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 
 ## Requirements
 
-- **Node.js** `^22.23.4 || ^24.22.1 || ^26.13.1` (`devEngines.runtime` in `package.json`)
-- **pnpm** `12.25.1` (pinned by `devEngines.packageManager` in `package.json`)
+- **Node.js** `^22.24.0 || ^24.24.0 || ^26.15.1` (`devEngines.runtime` in `package.json`)
+- **pnpm** `12.30.1` (pinned by `devEngines.packageManager` in `package.json`)
 
 ## Essential Commands
 
@@ -30,6 +30,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 | --------------------- | ------------------------------------------------------------- |
 | `pnpm run bundle`     | Build every package with `tsdown` (required before e2e tests) |
 | `pnpm run test:unit`  | Run Vitest unit tests                                         |
+| `pnpm run test:cov`   | Run Vitest unit tests with coverage (enforces the thresholds) |
 | `pnpm run test:e2e`   | Run Playwright e2e tests                                      |
 | `pnpm run test`       | Run `test:unit` + `test:e2e`                                  |
 | `pnpm run lint`       | OxLint + Oxfmt + Stylelint (auto-fix)                         |
@@ -37,7 +38,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 | `pnpm run format`     | Format all files with Oxfmt                                   |
 | `pnpm run clean`      | Delete all `dist/` outputs                                    |
 
-> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases and do **not** require a build step.
+> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases, but tests that depend on built-only exports need those packages built first (see [Testing](#testing)).
 
 ## Directory Structure
 
@@ -85,7 +86,8 @@ src/
   client/      # Browser-only code (Vue components, composables, styles)
   node/        # Node.js-only code (plugin factory, markdown-it extensions)
   shared/      # Code that runs in both environments (types, constants, utils)
-  index.ts     # Re-exports node entry (consumed by VuePress core)
+  node/index.ts   # Node entry, exported as the package entry
+  client/index.ts # Optional client entry, exported as "./client"
 tests/         # Vitest unit tests (*.spec.ts)
 tsdown.config.ts   # Per-package tsdown build config (imports tsdownConfig from scripts/)
 package.json
@@ -161,7 +163,7 @@ Plugins that must inject client-side styles or register components **conditional
 
 ### Commit Messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `e2e` and `release`. Examples:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `docs`, `e2e`, `deps`, and `release`. Examples:
 
 ```plain
 feat(plugin-shiki): add line number toggle
@@ -193,7 +195,7 @@ All packages use a shared `tsdownConfig` factory defined in `scripts/tsdown.ts`:
 
 - **Unit tests**: located at `<package>/tests/**/*.spec.ts`, run with Vitest (`pnpm test:unit`).
 - **E2e tests**: located in `e2e/`, run with Playwright (`pnpm test:e2e`).
-- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source so you do not need to build before unit testing an individual package.
+- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source, so most tests do not need a build. Tests that import CSS subpath exports from `@vuepress/helper` (such as `colors.css`, `normalize.css`, `message.css`, or `transition/*.css`) require `pnpm --filter @vuepress/helper build` on a clean checkout. Tests that import `@vuepress/plugin-shiki` require `pnpm --filter @vuepress/plugin-shiki build` because its highlighter resolves `@vuepress/plugin-shiki/resolveLang` from `dist/` at module scope.
 - Time-sensitive tests should be run with `TZ=Etc/UTC` (already set by the `test:unit` script).
 
 ### Writing a unit test
@@ -217,8 +219,7 @@ Assert the observable behavior and the design intent, not the current implementa
 2. Add a `package.json` with `name`, `version`, `description`, `type: "module"`, and the standard `exports` / `files` fields (reference an existing package).
 3. Add a `tsdown.config.ts` that calls `tsdownConfig(...)` from `../../scripts/tsdown.ts` (adjust the relative path as needed).
 4. Write source in `src/{client,node,shared}/` following the API usage restrictions above.
-5. Export everything from `src/index.ts`.
-6. Add unit tests under `tests/`.
+5. Add unit tests under `tests/`.
 
 ## Documentation
 
@@ -360,19 +361,18 @@ An unquoted value ends at the first whitespace, so values containing spaces must
 
 The following table covers the PR / build / release workflows. The repo also has issue-triage automation (`issue-commented.yml`, `issue-daily.yml`, `issue-labeled.yml`) which are not relevant to code changes.
 
-| Workflow       | Trigger                                 | What it does                                                                     |
-| -------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `check.yml`    | PR / push to `main` / manual            | Lint (type-aware OxLint, Stylelint, Oxfmt), docs builds (3 bundlers), unit tests |
-| `e2e.yml`      | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                         |
-| `coverage.yml` | Push to `main` / manual                 | Code coverage report (Coveralls)                                                 |
-| `docs.yml`     | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`   |
-| `codeql.yml`   | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                            |
-| `release.yml`  | Manual                                  | Node 22/26 e2e, then publishes and deploys the docs                              |
+| Workflow      | Trigger                                 | What it does                                                                                                           |
+| ------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `check.yml`   | PR / push to `main` / manual            | Lint (type-aware OxLint, Stylelint, Oxfmt), docs builds (3 bundlers), unit tests with coverage (Coveralls unless a PR) |
+| `e2e.yml`     | PR / push to `main` / manual / reusable | Playwright e2e on 3 OS × 3 bundlers (Node 26 by default)                                                               |
+| `docs.yml`    | Push to `main`                          | Builds and validates the docs; deploys only if the commit is the tip of `main`                                         |
+| `codeql.yml`  | PR / push to `main` / weekly / manual   | CodeQL analysis for Actions and JS/TS                                                                                  |
+| `release.yml` | Manual                                  | Node 22/24/26 e2e, then publishes and deploys the docs                                                                 |
 
 Rules that keep the queue short:
 
 - `push` is limited to `main`. Feature branches are covered by `pull_request` only, so a same-repository PR is not tested twice (once for the branch push, once for the PR).
 - Every workflow sets `concurrency`. A pull request groups by its number and cancels the previous run, so a PR never queues its history. Everything else (pushes to `main`, scheduled and manual runs) gets a group of its own, so a burst of merges never cancels an earlier run — a cancelled run is listed as a failed check on the commit it belongs to, which makes sound code look broken. `docs.yml` builds and validates the docs on every push but only deploys when its commit is still the tip of `main`, because every deployment force-pushes the same `gh-pages` branch.
-- Pull requests run a single Node.js version (`^26.13.0`). `release.yml` calls the reusable `e2e.yml` on `^22.23.4` and `^26.13.0` before publishing.
+- Pull requests run a single Node.js version (`^26.15.1`). `release.yml` calls the reusable `e2e.yml` on every supported Node.js major (`^22.24.0`, `^24.24.0`, `^26.15.1`) before publishing.
 - To validate a branch that has no pull request, dispatch a workflow against it: `gh workflow run check.yml --ref <branch>`.
 - CodeQL runs from an advanced setup workflow (`codeql.yml`) instead of the dynamic default setup, so its triggers and schedule are explicit: pushes to `main`, pull requests that touch code or workflows, and a weekly cron. Do not re-enable the default setup, the two cannot coexist.

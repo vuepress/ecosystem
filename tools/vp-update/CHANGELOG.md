@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **vp-update:** correct the deprecated package warning message ([#1587](https://github.com/vuepress/ecosystem/issues/1587)) ([4b3d074](https://github.com/vuepress/ecosystem/commit/4b3d07476ee98404104d778910a2fdde61fd6180))
+- **vp-update:** update official tool packages ([#1570](https://github.com/vuepress/ecosystem/issues/1570)) ([6cffb0f](https://github.com/vuepress/ecosystem/commit/6cffb0f013f73b8e8982fb627eff94f9d5dcb692))
+
+### Documentation
+
+- **vp-update:** explain how official packages are upgraded ([#1599](https://github.com/vuepress/ecosystem/issues/1599)) ([d032798](https://github.com/vuepress/ecosystem/commit/d0327980895428bcfd0539fd04a3d80c012671d1))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **helper:** cache a negative package manager detection ([#1321](https://github.com/vuepress/ecosystem/issues/1321)) ([da64b28](https://github.com/vuepress/ecosystem/commit/da64b28bc6e18664ea01972b2104ef6e66f37543))
+- **helper:** detect the Bun text lock file as well ([#1323](https://github.com/vuepress/ecosystem/issues/1323)) ([225d58c](https://github.com/vuepress/ecosystem/commit/225d58c9faa00e095e88ea0009c154d015129dbc))
+- **helper:** prefer maintained package managers when detecting from lock files ([#1395](https://github.com/vuepress/ecosystem/issues/1395)) ([bb00349](https://github.com/vuepress/ecosystem/commit/bb00349fdf3479abd3b6f9048614109dc081ab76))
+- **vp-update:** fall back when the next registry tag is missing ([#1318](https://github.com/vuepress/ecosystem/issues/1318)) ([b23d26e](https://github.com/vuepress/ecosystem/commit/b23d26ee3eeec4d6fca7c15b7eef1131d7fd9374))
+- **vp-update:** request registry versions with a timeout ([#1339](https://github.com/vuepress/ecosystem/issues/1339)) ([0a6599c](https://github.com/vuepress/ecosystem/commit/0a6599c2def5d5f7026081052a02b1fae8735c16))
+
+### 🚀 Performance Improvements
+
+- **vp-update:** memoize the registry probe ([#1320](https://github.com/vuepress/ecosystem/issues/1320)) ([543036f](https://github.com/vuepress/ecosystem/commit/543036fd54c58c99bd84f6738c68ca3e561f51eb))
+
+### Code Refactoring
+
+- **helper:** deduplicate package manager utilities ([#1355](https://github.com/vuepress/ecosystem/issues/1355)) ([cfc38c0](https://github.com/vuepress/ecosystem/commit/cfc38c0533df6d212eb555077e1c2d73a9dd8a7a))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **helper:** fix loading icon variable and transition styles ([#1578](https://github.com/vuepress/ecosystem/issues/1578)) ([3adb84b](https://github.com/vuepress/ecosystem/commit/3adb84bfacd782082df063a8e024c3c364111317))
+- pass the app to hasGlobalComponent ([#1624](https://github.com/vuepress/ecosystem/issues/1624)) ([de0030d](https://github.com/vuepress/ecosystem/commit/de0030d3601d9d8daed9a3b97f8b8bb1132376ae))
+- **plugin-icon:** escape the names and links embedded into the generated client config ([#1735](https://github.com/vuepress/ecosystem/issues/1735)) ([373e040](https://github.com/vuepress/ecosystem/commit/373e0404bf001cb47da519b5058d6760665c0167))
+- **plugin-media:** keep the Video.js entry resolvable ([#1726](https://github.com/vuepress/ecosystem/issues/1726)) ([ed91f89](https://github.com/vuepress/ecosystem/commit/ed91f89204c114354c8e637506a4602546476bec))
+- **plugin-nprogress:** bundle the helper in SSR ([#1756](https://github.com/vuepress/ecosystem/issues/1756)) ([58414ae](https://github.com/vuepress/ecosystem/commit/58414ae1fd1e323acb4a7d14485cdeda7ce8069c))
+
+### Documentation
+
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Miscellaneous Chores
+
+- **plugin-media:** drop the unused locales entry and the zoom keyword ([#1743](https://github.com/vuepress/ecosystem/issues/1743)) ([03c5c32](https://github.com/vuepress/ecosystem/commit/03c5c326c5c4ef84a0f336b4c6af3b4271ecb8c1))
+
+### Code Refactoring
+
+- **plugin-media:** resolve the options inside the plugin function ([#1753](https://github.com/vuepress/ecosystem/issues/1753)) ([e877b7f](https://github.com/vuepress/ecosystem/commit/e877b7ffde0429dbf6cc00c69326a17a2e2bfac5))
+
+### Tests
+
+- **plugin-media:** cover the Video.js entry and the define ([#1727](https://github.com/vuepress/ecosystem/issues/1727)) ([f64e070](https://github.com/vuepress/ecosystem/commit/f64e0705ba43be672c04165af9e2fdd4248aa64f))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-media:** make useSize reactive with a static height ([#1495](https://github.com/vuepress/ecosystem/issues/1495)) ([290ede7](https://github.com/vuepress/ecosystem/commit/290ede761214a1354e497d970512f10f4fac7805))
+- **plugin-media:** mark resize listeners as passive ([#1492](https://github.com/vuepress/ecosystem/issues/1492)) ([d4016a5](https://github.com/vuepress/ecosystem/commit/d4016a51416e9156e1a7d4758f9c5bf91b143736))
+- **plugin-media:** parse numeric player sizes as pixels ([#1460](https://github.com/vuepress/ecosystem/issues/1460)) ([1bd6986](https://github.com/vuepress/ecosystem/commit/1bd698687e84c4b5546f97b8cee35219a69a96f3))
+- **plugin-media:** parse string ratios in useSize ([#1493](https://github.com/vuepress/ecosystem/issues/1493)) ([8e7911d](https://github.com/vuepress/ecosystem/commit/8e7911d943707fca9e97dbcb11002c23658342f9))
+- **plugin-media:** wrap BiliBiliEmbed in a container ([#1451](https://github.com/vuepress/ecosystem/issues/1451)) ([57894f8](https://github.com/vuepress/ecosystem/commit/57894f8b781d8b6fe35c156040e10a0d0fc3ef5b))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -30,7 +30,7 @@
   }
 }
 
-.modal-button {
+.vp-pwa-install-modal-button {
   position: fixed;
   inset-inline-end: 1rem;
   bottom: 1rem;
@@ -92,7 +92,7 @@
     cursor: pointer;
   }
 
-  .background {
+  .vp-pwa-install-background {
     position: fixed;
     inset: 0;
     z-index: 998;
@@ -102,7 +102,7 @@
     animation: 0.25s pwa-fade-in;
   }
 
-  .install-modal {
+  .vp-pwa-install-modal {
     position: absolute;
     z-index: 999;
 
@@ -133,7 +133,7 @@
     }
   }
 
-  .header {
+  .vp-pwa-install-header {
     margin: 40px 40px 32px;
 
     @media (max-width: 959px) {
@@ -144,7 +144,7 @@
       margin: 20px;
     }
 
-    .close-button {
+    .vp-pwa-install-close-button {
       float: right;
 
       border-width: 0;
@@ -166,7 +166,7 @@
       }
     }
 
-    .logo {
+    .vp-pwa-install-logo {
       display: flex;
     }
 
@@ -209,7 +209,7 @@
       }
     }
 
-    .desc {
+    .vp-pwa-install-desc {
       overflow: hidden;
 
       max-width: 40em;
@@ -226,7 +226,7 @@
     }
   }
 
-  .content {
+  .vp-pwa-install-content {
     flex: 1;
     margin: 0 40px;
     color: var(--pwa-c-text);
@@ -245,7 +245,7 @@
     }
   }
 
-  .highlight {
+  .vp-pwa-install-highlight {
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -270,7 +270,7 @@
     }
   }
 
-  .feature-wrapper {
+  .vp-pwa-install-feature-wrapper {
     overflow: hidden;
     padding-inline-end: 2em;
 
@@ -294,7 +294,7 @@
     }
   }
 
-  .screenshot-wrapper {
+  .vp-pwa-install-screenshot-wrapper {
     display: flex;
     max-width: 30em;
     max-height: 220px;
@@ -325,7 +325,7 @@
     }
   }
 
-  .screenshot {
+  .vp-pwa-install-screenshot {
     display: flex;
     flex-flow: column wrap;
 
@@ -369,11 +369,11 @@
     }
   }
 
-  .description {
+  .vp-pwa-install-description {
     margin-bottom: 3em;
   }
 
-  .button-wrapper {
+  .vp-pwa-install-button-wrapper {
     width: 100%;
     padding: 1rem 0;
     text-align: end;
@@ -383,8 +383,8 @@
     }
   }
 
-  .install-button,
-  .cancel-button {
+  .vp-pwa-install-button,
+  .vp-pwa-install-cancel-button {
     display: inline-block;
     flex: 0 0 auto;
 
@@ -401,7 +401,7 @@
     cursor: pointer;
   }
 
-  .install-button {
+  .vp-pwa-install-button {
     background: var(--pwa-c-accent-bg);
     color: var(--pwa-c-accent-text);
     transition: color 0.3s;
@@ -418,7 +418,7 @@
     }
   }
 
-  .cancel-button {
+  .vp-pwa-install-cancel-button {
     background: var(--pwa-c-control);
     color: var(--pwa-c-text);
 
@@ -428,7 +428,7 @@
     }
   }
 
-  .ios-text {
+  .vp-pwa-install-ios-text {
     position: fixed;
     bottom: 0;
 
@@ -468,7 +468,7 @@
       margin: 0 0 0.5em;
     }
 
-    .success {
+    .vp-pwa-install-success {
       margin-bottom: 0.5em;
       padding: 0.5em 1em;
       border: none;

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **analytics:** complete bilingual JSDoc for public APIs ([#1702](https://github.com/vuepress/ecosystem/issues/1702)) ([563d12c](https://github.com/vuepress/ecosystem/commit/563d12cf60e2fee80df3152ba7d24a4b757a406b))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### Code Refactoring
+
+- **plugin-google-analytics:** use Logger from @vuepress/helper ([#1462](https://github.com/vuepress/ecosystem/issues/1462)) ([9dba9ca](https://github.com/vuepress/ecosystem/commit/9dba9ca56451fe5788bc7b0fb08fabfb7a1b24ad))
+
 ## [2.0.0-rc.142](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.141...v2.0.0-rc.142) (2026-11-26)
 
 **Note:** Version bump only for package @vuepress/plugin-google-analytics

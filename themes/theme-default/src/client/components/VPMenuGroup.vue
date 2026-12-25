@@ -39,7 +39,7 @@ const hasSubGroups = computed(() =>
   >
     <p v-if="text" class="title">
       <VPThemeIcon v-if="icon" :icon="icon" class="title-icon" />
-      {{ text }}
+      <span dir="auto" v-html="text" />
     </p>
 
     <ul :class="{ 'sub-groups': hasSubGroups }">

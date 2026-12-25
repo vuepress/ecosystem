@@ -18,6 +18,11 @@ import { logger } from './logger.js'
  *
  * 客户端从 `@temp/theme-helper/sidebar.js` 中导入数据。
  *
+ * @example
+ *   import { prepareSidebarData } from '@vuepress/theme-helper'
+ *
+ *   await prepareSidebarData(app, { scopes: ['/'] })
+ *
  * @param app - VuePress app / VuePress 应用
  * @param options - Options of the function / 函数的选项
  * @returns The sidebar structure data / 侧边栏结构数据
@@ -48,6 +53,11 @@ export const prepareSidebarData = async <
  * 监听应用页面并在变化时重新生成侧边栏数据
  *
  * 监听器会被推入 `watchers`，并由 VuePress 关闭。
+ *
+ * @example
+ *   import { watchSidebarData } from '@vuepress/theme-helper'
+ *
+ *   watchSidebarData(app, watchers, { scopes: ['/'] })
  *
  * @param app - VuePress app / VuePress 应用
  * @param watchers - Watchers of the app / 应用的监听器

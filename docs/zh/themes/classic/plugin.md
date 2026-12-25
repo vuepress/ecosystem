@@ -43,6 +43,16 @@ export default {
 
 是否启用 [@vuepress/plugin-git](../../plugins/development/git.md)。
 
+该插件会禁用创建时间与变更历史记录，并根据主题配置决定是否收集更新时间与贡献者。支持对象格式以作为插件选项，例如收集主题不渲染的变更历史记录：
+
+```ts
+themePlugins: {
+  git: {
+    changelog: { repoUrl: 'https://github.com/vuepress/ecosystem' },
+  },
+}
+```
+
 @`hint` type=`MarkdownHintPluginOptions | boolean` default=`true`
 
 是否启用 [@vuepress/plugin-markdown-hint](../../plugins/markdown/markdown-hint.md)。

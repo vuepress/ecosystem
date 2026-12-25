@@ -72,6 +72,10 @@ describe('back to top button', () => {
 
     expect(button.exists()).toBe(true)
     expect(button.attributes('aria-label')).toBe('Back to top')
+
+    // every CSS class of the plugin must use the `vp-` prefix
+    expect(button.find('.vp-back-to-top-icon').exists()).toBe(true)
+    expect(button.find('.back-to-top-icon').exists()).toBe(false)
   })
 
   it('should render the button only after the threshold is exceeded', async () => {
@@ -117,6 +121,8 @@ describe('back to top button', () => {
     expect(progress.attributes('role')).toBe('progressbar')
     // the progressbar must not reference a label that does not exist
     expect(progress.attributes('aria-labelledby')).toBeUndefined()
+    // the ring only draws the progress, the value is exposed by the progressbar
+    expect(progress.find('svg').attributes('aria-hidden')).toBe('true')
 
     // an unmeasurable body must not leak `NaN` or a negative number into the
     // progress bar, so the value always stays inside a finite 0-100 range

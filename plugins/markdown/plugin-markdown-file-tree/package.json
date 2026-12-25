@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-file-tree",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - markdown file tree and code tree",
   "keywords": [
     "code-tree",
@@ -48,15 +48,15 @@
     "generate:icons": "unrun scripts/generateFileIcons.ts"
   },
   "dependencies": {
-    "@iconify/types": "^2.0.0",
-    "@iconify/utils": "^3.1.7",
+    "@iconify/utils": "^3.1.8",
     "@mdit/helper": "^1.2.1",
     "@mdit/plugin-container": "^2.2.0",
     "@vuepress/helper": "workspace:*",
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify-json/vscode-icons": "^1.2.103",
+    "@iconify-json/vscode-icons": "^1.2.109",
+    "@iconify/types": "^2.0.0",
     "@vuepress/highlighter-helper": "workspace:*",
     "@yutengjing/vscode-icons": "^0.2.0",
     "iconify-icon": "^3.0.5",

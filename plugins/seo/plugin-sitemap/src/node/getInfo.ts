@@ -12,8 +12,6 @@ import type {
 } from '../typings/index.js'
 import { logger } from './logger.js'
 
-const reportedLocales: string[] = []
-
 const stripLocalePrefix = ({ path, pathLocale }: Page): string =>
   path.replace(pathLocale, '/')
 
@@ -84,6 +82,7 @@ export interface SitemapInfo {
 export const getSitemapInfos = (
   app: App,
   options: SitemapPluginOptions,
+  reportedLocales: string[] = [],
 ): [path: string, info: SitemapInfo][] => {
   const {
     changefreq = 'daily',

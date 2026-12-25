@@ -12,7 +12,7 @@ import {
   useLocale,
 } from '@vuepress/helper/client'
 import type { VNode } from 'vue'
-import { computed, defineComponent, h, shallowRef } from 'vue'
+import { computed, defineComponent, h } from 'vue'
 import { RouteLink, useData } from 'vuepress/client'
 
 import type { CatalogPluginLocaleData } from '../../shared/index.js'
@@ -23,9 +23,51 @@ import '../styles/catalog.scss'
 
 declare const __CATALOG_LOCALES__: ExactLocaleConfig<CatalogPluginLocaleData>
 
+/**
+ * Catalog component props
+ *
+ * 目录组件属性
+ */
 export interface CatalogProps {
+  /**
+   * Catalog Base
+   *
+   * 目录的基础路径
+   *
+   * @default current route base
+   */
   base?: string
+
+  /**
+   * Max level of catalog
+   *
+   * Only 1,2,3 are supported
+   *
+   * Catalog 的最大层级
+   *
+   * 目前仅支持 1,2,3
+   *
+   * @default 3
+   */
   level?: 1 | 2 | 3
+
+  /**
+   * Whether to show index for catalog
+   *
+   * 目录是否显示索引
+   *
+   * @default false
+   */
+  index?: boolean
+
+  /**
+   * Whether to hide catalog title
+   *
+   * 是否隐藏目录标题
+   *
+   * @default false
+   */
+  hideHeading?: boolean
 }
 
 interface CatalogData extends CatalogInfo {
@@ -65,25 +107,30 @@ const getOrderGroup = (order: number | undefined): number => {
  * Id 基于页面路径生成，因为不同页面可能有相同的标题。
  *
  * @param path - Catalog item path / 目录项路径
- * @param usedIds - Generated anchor ids, used to resolve path collisions /
- *   已生成的锚点 id，用于处理路径冲突
+ * @param usedIds - Registered anchor ids, used to avoid collisions / 已注册的锚点
+ *   id，用于避免冲突
  * @returns Anchor id / 锚点 id
  */
-const getCatalogAnchorId = (
-  path: string,
-  usedIds: Map<string, number>,
-): string => {
+const getCatalogAnchorId = (path: string, usedIds: Set<string>): string => {
   const slug = path
     .replace(/\.html$/u, '')
     .replaceAll(/[^\p{Letter}\p{Number}]+/gu, '-')
     .replaceAll(/^-+|-+$/gu, '')
 
   const baseId = `catalog-${slug || 'index'}`
-  const count = usedIds.get(baseId) ?? 0
+  let id = baseId
+  let index = 1
 
-  usedIds.set(baseId, count + 1)
+  // The suffixed id itself may collide with the slug of another path, so keep
+  // probing until an unused id is found.
+  while (usedIds.has(id)) {
+    index += 1
+    id = `${baseId}-${index}`
+  }
 
-  return count === 0 ? baseId : `${baseId}-${count + 1}`
+  usedIds.add(id)
+
+  return id
 }
 
 export default defineComponent({
@@ -116,16 +163,18 @@ export default defineComponent({
     },
 
     /**
-     * Whether show index for catalog
+     * Whether to show index for catalog
      *
      * 目录是否显示索引
+     *
+     * @default false
      */
     index: Boolean,
 
     /**
-     * Whether hide `Category` title
+     * Whether to hide catalog title
      *
-     * 是否隐藏 `目录` 标题
+     * 是否隐藏目录标题
      *
      * @default false
      */
@@ -160,32 +209,34 @@ export default defineComponent({
             isPlainObject(item) && isString(item.title),
         )
 
-    const catalogInfo = shallowRef(getCatalogData())
+    // The routes are replaced as a whole when they change (e.g. by HMR), so the
+    // catalog info is derived from them instead of being read once.
+    const catalogInfo = computed(getCatalogData)
 
     const catalogData = computed(() => {
       const basePath = props.base
         ? ensureLeadingSlash(ensureEndingSlash(props.base))
         : page.value.path.replace(/\/[^/]+$/u, '/')
       const baseDepth = basePath.split('/').length - 2
-      const result: CatalogData[] = []
+      // The locale roots only take part in the filter of a site-wide catalog, so
+      // they are resolved once per evaluation instead of once per route.
+      const otherLocales =
+        basePath === '/'
+          ? keys(site.value.locales).filter((item) => item !== '/')
+          : []
 
-      catalogInfo.value
+      const catalogItems = catalogInfo.value
         .filter(({ level, path }) => {
           // filter those under current base
           if (!startsWith(path, basePath) || path === basePath) return false
 
-          if (basePath === '/') {
-            const otherLocales = keys(site.value.locales).filter(
-              (item) => item !== '/',
-            )
-
-            // exclude 404 page and other locales
-            if (
-              path === '/404.html' ||
-              otherLocales.some((localePath) => startsWith(path, localePath))
-            )
-              return false
-          }
+          // exclude 404 page and other locales
+          if (
+            basePath === '/' &&
+            (path === '/404.html' ||
+              otherLocales.some((localePath) => startsWith(path, localePath)))
+          )
+            return false
 
           return (
             // level is less than or equal to max level
@@ -215,44 +266,56 @@ export default defineComponent({
             return titleA.localeCompare(titleB)
           },
         )
-        .forEach((info) => {
-          const { base, level } = info
 
-          switch (level - baseDepth) {
-            case 1: {
-              result.push(info)
-              break
-            }
+      const result: CatalogData[] = []
+      // Index the inserted items by path, so a parent is found without scanning
+      // the tree that is being built on every insertion. The two maps keep the
+      // lookup of a parent and of a grand parent separate.
+      const topLevelByPath = new Map<string, CatalogData>()
+      const childByPath = new Map<string, CatalogData>()
 
-            case 2: {
-              const parent = result.find((item) => item.path === base)
+      for (const info of catalogItems) {
+        // Build the tree from a fresh copy, so the cached catalog info is
+        // never mutated and the children do not accumulate on every run.
+        const item: CatalogData = { ...info }
+        const { base, level } = item
 
-              if (parent) (parent.children ??= []).push(info)
-              break
-            }
-
-            default: {
-              const grandParent = result.find(
-                (item) => item.path === base.replace(/\/[^/]+\/?$/u, '/'),
-              )
-
-              if (grandParent) {
-                const parent = grandParent.children?.find(
-                  (item) => item.path === base,
-                )
-
-                if (parent) (parent.children ??= []).push(info)
-              }
-            }
+        switch (level - baseDepth) {
+          case 1: {
+            result.push(item)
+            topLevelByPath.set(item.path, item)
+            break
           }
-        })
+
+          case 2: {
+            const parent = topLevelByPath.get(base)
+
+            // the parent is only indexed once it is part of the tree, so a child
+            // whose parent was skipped is skipped as well
+            if (parent) {
+              ;(parent.children ??= []).push(item)
+              childByPath.set(item.path, item)
+            }
+
+            break
+          }
+
+          default: {
+            // a child is only indexed when its own parent was, and the base of a
+            // grand child is the path of the child it belongs to
+            const parent = childByPath.get(base)
+
+            if (parent) (parent.children ??= []).push(item)
+          }
+        }
+      }
 
       return result
     })
 
     return (): VNode => {
       const isDeep = catalogData.value.some((item) => item.children)
-      const usedAnchorIds = new Map<string, number>()
+      const usedAnchorIds = new Set<string>()
       const anchorIds = new Map<string, string>()
 
       const collectAnchorIds = (items: CatalogData[]): void => {
@@ -329,8 +392,9 @@ export default defineComponent({
                                         },
                                         [
                                           h('a', {
-                                            href: `#${anchorIds.get(childPath)}`,
-                                            class: 'vp-catalog-header-anchor',
+                                            'href': `#${anchorIds.get(childPath)}`,
+                                            'class': 'vp-catalog-header-anchor',
+                                            'aria-hidden': true,
                                           }),
                                           h(
                                             RouteLink,

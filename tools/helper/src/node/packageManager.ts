@@ -27,7 +27,13 @@ export type DetectedPackageManager = PackageManager | 'yarn1'
 const PACKAGE_MANAGERS = new Set<string>(['bun', 'npm', 'pnpm', 'yarn'])
 
 const globalCache = new Map<string, boolean>()
-const localCache = new Map<string, DetectedPackageManager>()
+const localCache = new Map<string, DetectedPackageManager | null>()
+
+const localCacheKey = (
+  scope: 'lock' | 'setting',
+  cwd: string,
+  deep: boolean,
+): string => `${scope}:${deep ? 'deep' : 'shallow'}:${cwd}`
 
 const PACKAGE_CONFIG = 'package.json'
 const NPM_LOCK = 'package-lock.json'
@@ -51,6 +57,9 @@ const isPackageManager = (value: string): value is PackageManager =>
  *
  * Yarn 经典版没有自己的二进制文件，它运行的是 `1.x` 版本的 `yarn` 二进制文件。
  *
+ * @example
+ *   getPackageManagerBinary('yarn1') // 'yarn'
+ *
  * @param packageManager - Package manager / 包管理器
  * @returns The executable name / 可执行文件名
  */
@@ -71,6 +80,9 @@ export const getPackageManagerBinary = (
  *
  * 在 Windows 上，包管理器是只能通过 shell 启动的 `.cmd` 垫片，而向 shell 传递参数数组会触发 Node.js 的
  * DEP0190 警告。因此在那里把整条命令作为单个字符串传递。参数始终是常量而不是用户输入，所以拼接是安全的。
+ *
+ * @example
+ *   getSpawnCommand('pnpm', ['install'])
  *
  * @param packageManager - Package manager / 包管理器
  * @param args - Arguments of the command / 命令参数
@@ -117,6 +129,9 @@ const isInstalled = (packageManager: DetectedPackageManager): boolean => {
  * 检查包管理器是否已全局安装
  *
  * 仅当已安装的 `yarn` 二进制文件是 `1.x` 版本时，才会认为 Yarn 经典版已安装。
+ *
+ * @example
+ *   isPackageManagerInstalled('pnpm')
  *
  * @param packageManager - Package manager / 包管理器
  * @returns Whether the package manager is installed / 包管理器是否已安装
@@ -178,12 +193,20 @@ const readPackageManagerSetting = (
  *
  * Yarn Classic is reported as `yarn1`.
  *
+ * The result, including a miss, is cached per directory and `deep` value for
+ * the lifetime of the process.
+ *
  * 获取 package.json 中的包管理器设置
  *
  * 优先检查 `cwd` 自己的 package.json。开启 `deep` 时会逐级向上搜索到根目录，第一个声明了 `packageManager` 的
  * package.json 生效。
  *
+ * 结果（包括未找到）会按目录与 `deep` 值在进程内缓存。
+ *
  * Yarn 经典版会以 `yarn1` 返回。
+ *
+ * @example
+ *   getPackageManagerSetting()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -193,11 +216,9 @@ export const getPackageManagerSetting = (
   cwd = process.cwd(),
   deep = true,
 ): DetectedPackageManager | null => {
-  const key = `package:${cwd}`
+  const key = localCacheKey('setting', cwd, deep)
 
-  const status = localCache.get(key)
-
-  if (status != null) return status
+  if (localCache.has(key)) return localCache.get(key) ?? null
 
   let type = readPackageManagerSetting(cwd)
 
@@ -209,8 +230,6 @@ export const getPackageManagerSetting = (
       type = readPackageManagerSetting(dir)
     }
   }
-
-  if (!type) return null
 
   localCache.set(key, type)
 
@@ -258,10 +277,18 @@ const getLockFileTypeInDir = (dir: string): DetectedPackageManager | null => {
  * `yarn.lock` is checked to tell Yarn Berry and Yarn Classic apart, and Yarn
  * Classic is only reported when no maintained package manager is detected.
  *
+ * The result, including a miss, is cached per directory and `deep` value for
+ * the lifetime of the process.
+ *
  * 获取锁文件的类型
  *
  * 在同一个目录中，按 pnpm、Yarn Berry、Bun、npm 的顺序检查仍在维护的包管理器的锁文件。会检查 `yarn.lock` 的内容，以区分
  * Yarn Berry 与 Yarn 经典版，并且只有在没有检测到仍在维护的包管理器时才会返回 Yarn 经典版。
+ *
+ * 结果（包括未找到）会按目录与 `deep` 值在进程内缓存。
+ *
+ * @example
+ *   getTypeofLockFile()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索
@@ -271,21 +298,13 @@ export const getTypeofLockFile = (
   cwd = process.cwd(),
   deep = true,
 ): DetectedPackageManager | null => {
-  const key = `local:${cwd}`
+  const key = localCacheKey('lock', cwd, deep)
 
-  const status = localCache.get(key)
-
-  if (status != null) return status
+  if (localCache.has(key)) return localCache.get(key) ?? null
 
   let type = getLockFileTypeInDir(cwd)
 
-  if (type) {
-    localCache.set(key, type)
-
-    return type
-  }
-
-  if (deep) {
+  if (!type && deep) {
     let dir = cwd
 
     while (dir !== path.dirname(dir)) {
@@ -293,15 +312,13 @@ export const getTypeofLockFile = (
 
       type = getLockFileTypeInDir(dir)
 
-      if (type) {
-        localCache.set(key, type)
-
-        return type
-      }
+      if (type) break
     }
   }
 
-  return null
+  localCache.set(key, type)
+
+  return type
 }
 
 /**
@@ -320,6 +337,9 @@ export const getTypeofLockFile = (
  *
  * `packageManager` 字段总是优先于锁文件。在锁文件之间，优先使用 pnpm、Yarn Berry、Bun 和 npm，而不是已经停止维护的
  * Yarn 经典版。
+ *
+ * @example
+ *   getPackageManager()
  *
  * @param cwd - Current working directory / 当前工作目录
  * @param deep - Whether to search in parent directories / 是否在父目录中搜索

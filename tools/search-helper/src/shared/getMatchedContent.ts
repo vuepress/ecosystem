@@ -1,4 +1,4 @@
-import { foldDiacritics } from './foldDiacritics.js'
+import { foldText } from './foldDiacritics.js'
 import type { MatchedContent } from './result.js'
 
 const MAX_LENGTH = 100
@@ -53,7 +53,7 @@ let wordSegmenter: Intl.Segmenter | null | undefined
  *
  * 语言环境不会影响我们关心的语言的分词，因此使用默认语言环境。
  *
- * @returns Segmenter, or `null` when unavailable 分词器，不可用时返回 `null`
+ * @returns Segmenter, or `null` when unavailable / 分词器，不可用时返回 `null`
  */
 const getWordSegmenter = (): Intl.Segmenter | null => {
   if (wordSegmenter === undefined) {
@@ -76,8 +76,9 @@ const getWordSegmenter = (): Intl.Segmenter | null => {
  *
  * 不以空格分词的语言文字所对应的字符被排除在外，因为向它们扩展会吞掉整句话。
  *
- * @param char - Character 字符
- * @returns Whether it can be expanded to 是否可以扩展
+ * @param char - Character / 字符
+ * @returns Whether the character can be part of an expandable word /
+ *   是否可以作为扩展目标单词的一部分
  */
 const isExpandableChar = (char: string): boolean =>
   WORD_CHAR_REGEXP.test(char) && !UNSEPARATED_CHAR_REGEXP.test(char)
@@ -92,9 +93,9 @@ const isExpandableChar = (char: string): boolean =>
  *
  * 它在无法进行分词时使用，此时只能找到以空格分词的语言的单词。
  *
- * @param content - Content 内容
- * @param match - Match to expand 需要扩展的匹配项
- * @returns Expanded match 扩展后的匹配项
+ * @param content - Content / 内容
+ * @param match - Match to expand / 需要扩展的匹配项
+ * @returns Expanded match / 扩展后的匹配项
  */
 const expandByWordChars = (
   content: string,
@@ -122,9 +123,9 @@ const expandByWordChars = (
  *
  * 查询是按前缀匹配的，因此匹配项常常只是单词的开头（`Quick` 中的 `quic`）。高亮整个单词比只高亮其中一部分更易读。
  *
- * @param content - Content 内容
- * @param matches - Matches to expand 需要扩展的匹配项
- * @returns Expanded matches 扩展后的匹配项
+ * @param content - Content / 内容
+ * @param matches - Matches to expand / 需要扩展的匹配项
+ * @returns Expanded matches / 扩展后的匹配项
  */
 const expandMatches = (
   content: string,
@@ -135,7 +136,29 @@ const expandMatches = (
   if (!segmenter)
     return matches.map((match) => expandByWordChars(content, match))
 
-  const wordRanges = [...segmenter.segment(content)].map(
+  const segments = segmenter.segment(content) as Intl.Segments & {
+    // `Segments.containing` is newer than `Intl.Segmenter`, so it is optional
+    containing?: (index: number) => Intl.SegmentData | undefined
+  }
+
+  if (typeof segments.containing === 'function') {
+    return matches.map(([start, end]) => {
+      const segment = segments.containing?.(start)
+
+      if (!segment) return [start, end]
+
+      const rangeStart = segment.index
+      const rangeEnd = rangeStart + segment.segment.length
+
+      // A match spanning several words is left as is
+      return rangeStart <= start && end <= rangeEnd
+        ? [rangeStart, rangeEnd]
+        : [start, end]
+    })
+  }
+
+  // Fallback for runtimes whose `Segments` iterator has no `containing`
+  const wordRanges = [...segments].map(
     ({ index, segment }): [number, number] => [index, index + segment.length],
   )
 
@@ -158,8 +181,8 @@ const expandMatches = (
  *
  * 查询中的两个词条可能匹配同一个单词（`cat` 与 `catalog` 都匹配 `catalog`），将它们扩展到整个单词后就会重叠。
  *
- * @param matches - Matches to merge 需要合并的匹配项
- * @returns Merged matches 合并后的匹配项
+ * @param matches - Matches to merge / 需要合并的匹配项
+ * @returns Merged matches / 合并后的匹配项
  */
 const mergeMatches = (matches: [number, number][]): [number, number][] => {
   const merged: [number, number][] = []
@@ -190,34 +213,42 @@ const mergeMatches = (matches: [number, number][]): [number, number][] => {
  *   getMatchedContent('The Quick Brown Fox', 'quic')
  *   // { text: 'The Quick Brown Fox', highlights: [4, 9] }
  *
- * @param content - Content to search in 需要搜索的内容
- * @param queryString - Query to search for 需要搜索的搜索词
- * @returns Matched content, or `null` when the query does not match
+ * @param content - Content to search in / 需要搜索的内容
+ * @param queryString - Query to search for / 需要搜索的搜索词
+ * @returns Matched content, or `null` when the query does not match /
  *   匹配的内容，搜索词未匹配时返回 `null`
  */
 export const getMatchedContent = (
   content: string,
   queryString: string,
 ): MatchedContent | null => {
-  // Tokens are lowercased and their diacritics are folded when they are
-  // indexed, so the content has to be normalized the same way. Folding keeps
-  // the length of the text, so the offsets remain valid on the original text.
-  const contentLowerCase = foldDiacritics(content.toLowerCase())
-  const queryStringLowerCase = foldDiacritics(queryString.toLowerCase())
+  // Tokens are folded before being lowercased when they are indexed, so the
+  // content has to be normalized the same way. The offset map translates the
+  // matches of the folded text back to the original text, including decomposed
+  // graphemes whose folded form is shorter.
+  const {
+    text: contentFolded,
+    starts: contentStarts,
+    ends: contentEnds,
+  } = foldText(content)
+  const { text: queryStringFolded } = foldText(queryString)
 
   // An empty query matches at every position, which would make the scan below
   // loop forever.
-  if (!queryStringLowerCase.trim()) return null
+  if (!queryStringFolded.trim()) return null
 
-  const matchLength = queryStringLowerCase.length
+  const matchLength = queryStringFolded.length
 
   const rawMatches: [start: number, end: number][] = []
-  let matchIndex = contentLowerCase.indexOf(queryStringLowerCase)
+  let matchIndex = contentFolded.indexOf(queryStringFolded)
 
   while (matchIndex >= 0) {
-    rawMatches.push([matchIndex, matchIndex + matchLength])
-    matchIndex = contentLowerCase.indexOf(
-      queryStringLowerCase,
+    rawMatches.push([
+      contentStarts[matchIndex],
+      contentEnds[matchIndex + matchLength - 1],
+    ])
+    matchIndex = contentFolded.indexOf(
+      queryStringFolded,
       matchIndex + matchLength,
     )
   }

@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/highlighter-helper",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress Highlighter helper",
   "keywords": [
     "helper",

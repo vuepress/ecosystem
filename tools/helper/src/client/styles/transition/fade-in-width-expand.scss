@@ -8,8 +8,7 @@
 
   &-leave-to,
   &-enter-from {
-    margin-right: 0 !important;
-    margin-left: 0 !important;
+    margin-inline: 0 !important;
     opacity: 0 !important;
   }
 
@@ -19,20 +18,21 @@
       max-width var(--transition-leave-duration) var(--transition-ease-in-out)
         var(--transition-delay),
       opacity var(--transition-leave-duration) var(--transition-ease-in-out),
-      margin-right var(--transition-leave-duration)
+      margin-inline-end var(--transition-leave-duration)
         var(--transition-ease-in-out) var(--transition-delay),
-      margin-left var(--transition-duration) var(--transition-ease-in-out)
-        var(--transition-delay) !important;
+      margin-inline-start var(--transition-leave-duration)
+        var(--transition-ease-in-out) var(--transition-delay) !important;
   }
 
   &-enter-active {
     overflow: hidden !important;
     transition:
       max-width var(--transition-enter-duration) var(--transition-ease-in-out),
-      opacity var(--transition-leave-duration) var(--transition-ease-in-out)
+      opacity var(--transition-enter-duration) var(--transition-ease-in-out)
         var(--transition-delay),
-      margin-right var(--transition-enter-duration)
+      margin-inline-end var(--transition-enter-duration)
         var(--transition-ease-in-out),
-      margin-left var(--transition-enter-duration) var(--transition-ease-in-out) !important;
+      margin-inline-start var(--transition-enter-duration)
+        var(--transition-ease-in-out) !important;
   }
 }

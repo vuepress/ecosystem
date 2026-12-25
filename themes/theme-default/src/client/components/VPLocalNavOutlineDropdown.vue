@@ -16,6 +16,7 @@ const open = ref(false)
 const vh = ref(0)
 const main = useTemplateRef('main')
 const items = useTemplateRef('items')
+const toggleButton = useTemplateRef('toggle')
 const itemsId = useId()
 // lock body scroll while the dropdown is open to prevent scroll chaining
 const isLocked = useBodyScrollLock()
@@ -36,7 +37,15 @@ watch(open, (value) => {
 })
 
 onKeyStroke('Escape', () => {
+  if (!open.value) return
+
+  // the focused link is removed with the dropdown, so move the focus back to
+  // the toggle button instead of letting it fall back to the document
+  const hasFocusInside = Boolean(items.value?.contains(document.activeElement))
+
   open.value = false
+
+  if (hasFocusInside) toggleButton.value?.focus()
 })
 
 onContentUpdated(() => {
@@ -75,6 +84,7 @@ const scrollToTop = () => {
   >
     <button
       v-if="headers.length > 0"
+      ref="toggle"
       type="button"
       :aria-expanded="open"
       :aria-controls="itemsId"
@@ -96,7 +106,7 @@ const scrollToTop = () => {
         @click="onItemClick"
       >
         <div class="header">
-          <a class="top-link" href="#" @click="scrollToTop">
+          <a class="top-link" href="#" @click.prevent="scrollToTop">
             {{ i18n.returnToTopLabel }}
           </a>
         </div>

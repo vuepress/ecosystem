@@ -60,6 +60,16 @@ export interface ReplacementRule {
   replacement: Replacement
 }
 
+/**
+ * Options of `@vuepress/plugin-replace-assets`
+ *
+ * 资源替换插件的选项
+ *
+ * The rules are applied in order: custom rules first, then the built-in image
+ * and media rules.
+ *
+ * 规则按顺序应用：先应用自定义规则，再应用内置的图片与媒体规则。
+ */
 export interface ReplaceAssetsOptions {
   /**
    * Custom Assets Replacement Rules

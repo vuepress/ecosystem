@@ -18,4 +18,9 @@ const resolveLang = async (lang: string): Promise<LanguageRegistration[]> =>
 
 runAsWorker(resolveLang)
 
+/**
+ * Resolve a Shiki language name into its registrations
+ *
+ * 将 Shiki 语言名称解析为其注册信息
+ */
 export type ShikiResolveLang = typeof resolveLang

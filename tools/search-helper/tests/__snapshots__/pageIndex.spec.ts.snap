@@ -334,6 +334,7 @@ exports[`generatePageIndex > should generate index 2`] = `
     "id": "1",
     "text": [
       "Here is article excerpt.",
+      "const a = 1",
     ],
   },
   {
@@ -541,6 +542,7 @@ exports[`generatePageIndex > should support customFields 2`] = `
     "id": "1",
     "text": [
       "Here is article excerpt.",
+      "const a = 1",
     ],
   },
   {

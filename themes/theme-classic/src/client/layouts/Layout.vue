@@ -87,12 +87,14 @@ const onBeforeLeave = scrollPromise.pending
 // VuePress core restores the scroll position right after the route changes,
 // before the new page has been rendered. Restore it after the transition and
 // after the new content is mounted ourselves, so hash targets exist when they
-// are scrolled into view. Only path changes are restored: hash-only updates are
-// handled by the client, and restoring the scroll position for them would move
-// the page away from the position the user has scrolled to.
+// are scrolled into view. The initial page load also needs a deferred restore
+// because this nested registration owns the scroll restoration entry. Only
+// path changes are restored: hash-only updates are handled by the client, and
+// restoring the scroll position for them would move the page away from the
+// position the user has scrolled to.
 const { scroll: restoreScroll } = useScrollRestoration({ manual: true })
 
-let pendingRestore = false
+let pendingRestore = true
 
 watch(
   () => router.currentRoute.value.path,
@@ -177,8 +179,7 @@ onContentUpdated((reason) => {
 
 .vp-sidebar-mask {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 9;
 
   display: none;

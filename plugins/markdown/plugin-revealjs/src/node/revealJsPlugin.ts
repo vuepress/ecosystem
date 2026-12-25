@@ -1,9 +1,11 @@
 import {
   addViteOptimizeDepsExclude,
   addViteSsrExternal,
+  getFullLocaleConfig,
 } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 
+import { revealJsLocaleInfo } from './locales.js'
 import type { RevealJsPluginOptions } from './options.js'
 import {
   prepareClientConfigFile,
@@ -33,33 +35,47 @@ import { PLUGIN_NAME } from './utils.js'
  * @default plugins: []
  * @default themes: ['auto']
  * @default layout: 'SlidePage'
+ * @default locales: {}
  * @param plugins - Built-in plugins to enable / 要启用的内置插件
  * @param themes - Themes to enable / 要启用的主题
  * @param layout - Layout component name / 布局组件名称
+ * @param locales - Locales of the navigation button labels / 导航按钮标签的多语言配置
  * @returns VuePress plugin / VuePress 插件
  */
-export const revealJsPlugin = ({
-  plugins = [],
-  themes = ['auto'],
-  layout = 'SlidePage',
-}: RevealJsPluginOptions = {}): Plugin => ({
-  name: PLUGIN_NAME,
+export const revealJsPlugin =
+  ({
+    plugins = [],
+    themes = ['auto'],
+    layout = 'SlidePage',
+    locales,
+  }: RevealJsPluginOptions = {}): Plugin =>
+  (app) => ({
+    name: PLUGIN_NAME,
 
-  extendsBundlerOptions: (bundlerOptions, app) => {
-    addViteOptimizeDepsExclude(bundlerOptions, app, [
-      'reveal.js',
-      'reveal.js/plugin/markdown',
-      ...plugins.map((plugin) => `reveal.js/plugin/${plugin}`),
-    ])
+    define: () => ({
+      __REVEALJS_LOCALES__: getFullLocaleConfig({
+        app,
+        name: PLUGIN_NAME,
+        default: revealJsLocaleInfo,
+        config: locales,
+      }),
+    }),
 
-    addViteSsrExternal(bundlerOptions, app, 'reveal.js')
-  },
+    extendsBundlerOptions: (bundlerOptions) => {
+      addViteOptimizeDepsExclude(bundlerOptions, app, [
+        'reveal.js',
+        'reveal.js/plugin/markdown',
+        ...plugins.map((plugin) => `reveal.js/plugin/${plugin}`),
+      ])
 
-  extendsMarkdown: (md) => {
-    md.use(revealJs)
-  },
+      addViteSsrExternal(bundlerOptions, app, 'reveal.js')
+    },
 
-  onPrepared: async (app) => prepareRevealJsEntry(app, plugins),
-  clientConfigFile: (app): Promise<string> =>
-    prepareClientConfigFile(app, themes, layout),
-})
+    extendsMarkdown: (md) => {
+      md.use(revealJs)
+    },
+
+    onPrepared: async () => prepareRevealJsEntry(app, plugins),
+    clientConfigFile: (): Promise<string> =>
+      prepareClientConfigFile(app, themes, layout),
+  })

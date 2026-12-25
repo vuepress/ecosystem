@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **test-utils:** remove generated files when restoring stubs ([#1569](https://github.com/vuepress/ecosystem/issues/1569)) ([fb35caf](https://github.com/vuepress/ecosystem/commit/fb35caf0ec84ebb5a7106473ed4c7aac4b588432))
+
+### Documentation
+
+- **test-utils:** unify Chinese translation of stub ([#1594](https://github.com/vuepress/ecosystem/issues/1594)) ([5559cf5](https://github.com/vuepress/ecosystem/commit/5559cf5661d6cfdfd4dad8ec6950c96e36c3edda))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Code Refactoring
+
+- **test-utils:** import shared page types from vuepress/shared ([#1583](https://github.com/vuepress/ecosystem/issues/1583)) ([eded734](https://github.com/vuepress/ecosystem/commit/eded7344a102dd55f302db4d39d706c9bc44a74e))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/test-utils
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

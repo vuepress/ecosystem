@@ -16,11 +16,12 @@ const toggleColorMode = (): void => {
   <button
     type="button"
     class="vp-toggle-color-mode-button"
+    :aria-label="themeLocale.toggleColorMode"
     :title="themeLocale.toggleColorMode"
     @click="toggleColorMode"
   >
-    <VPLightIcon v-show="!isDarkMode" />
-    <VPDarkIcon v-show="isDarkMode" />
+    <VPLightIcon v-show="!isDarkMode" aria-hidden="true" />
+    <VPDarkIcon v-show="isDarkMode" aria-hidden="true" />
   </button>
 </template>
 

@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-redirect:** load switch styles and locales only when needed ([#1637](https://github.com/vuepress/ecosystem/issues/1637)) ([d916030](https://github.com/vuepress/ecosystem/commit/d9160300cbfbc688cc92dae34564dddac4a0deba))
+- **plugin-redirect:** polish locales, RTL styles and public exports ([#1638](https://github.com/vuepress/ecosystem/issues/1638)) ([d20f7ca](https://github.com/vuepress/ecosystem/commit/d20f7caaed5e4be2a7dda5103b95b7eb213b794a))
+- **plugin-redirect:** preserve query and hash on redirects ([#1632](https://github.com/vuepress/ecosystem/issues/1632)) ([b4c213e](https://github.com/vuepress/ecosystem/commit/b4c213e4fa15c149cb88c23ced73ff363fe7dd05))
+- **plugin-redirect:** skip locale redirect files for existing root pages ([#1628](https://github.com/vuepress/ecosystem/issues/1628)) ([cda635f](https://github.com/vuepress/ecosystem/commit/cda635fb69155b59ef6384085f0775c1056ddf0f))
+
+### Documentation
+
+- **plugin-redirect:** complete bilingual JSDoc for public API ([#1691](https://github.com/vuepress/ecosystem/issues/1691)) ([015ec21](https://github.com/vuepress/ecosystem/commit/015ec21636bbd04fae0b8ad55c883a45e3883559))
+
+### Tests
+
+- **plugin-redirect:** put the vitest environment directive first ([#1640](https://github.com/vuepress/ecosystem/issues/1640)) ([fd15d7c](https://github.com/vuepress/ecosystem/commit/fd15d7cc7b4c726c6ce14d19abc41828c4a43b7a))
+
+### Build System
+
+- **plugin-redirect:** enable isolated declarations ([#1704](https://github.com/vuepress/ecosystem/issues/1704)) ([a34a7ab](https://github.com/vuepress/ecosystem/commit/a34a7abb6a86a1aa32f6a48eabfa0e6ac04c2018))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **helper:** add a path containment check that survives windows volumes ([#1551](https://github.com/vuepress/ecosystem/issues/1551)) ([e441448](https://github.com/vuepress/ecosystem/commit/e441448decda5baaeb5338502f639e46fd41d8c0))
+- **plugin-redirect:** clear the popup timers on unmount ([#1541](https://github.com/vuepress/ecosystem/issues/1541)) ([6785a1d](https://github.com/vuepress/ecosystem/commit/6785a1d77ab7dfafec452524a3cacb1ebbb83e88))
+- **plugin-redirect:** contain redirect file paths ([#1512](https://github.com/vuepress/ecosystem/issues/1512)) ([9c6f3fe](https://github.com/vuepress/ecosystem/commit/9c6f3fe1a323566ae884d4e0da04dcac508614e7))
+- **plugin-redirect:** correct dev server locale redirect ([#1513](https://github.com/vuepress/ecosystem/issues/1513)) ([8112ba4](https://github.com/vuepress/ecosystem/commit/8112ba40f243251be4d1a664383876892141ed8b))
+- **plugin-redirect:** escape redirect targets in generated HTML ([#1511](https://github.com/vuepress/ecosystem/issues/1511)) ([211dfdb](https://github.com/vuepress/ecosystem/commit/211dfdb5dd608856eb2ca984d3acfb21a25b099b))
+- **plugin-redirect:** keep query string in auto locale redirect ([#1506](https://github.com/vuepress/ecosystem/issues/1506)) ([ff2bee1](https://github.com/vuepress/ecosystem/commit/ff2bee199da4b791c54e42f632f039e45d2cbdf9))
+- **plugin-redirect:** serialize locale redirect values safely ([#1525](https://github.com/vuepress/ecosystem/issues/1525)) ([e5557ce](https://github.com/vuepress/ecosystem/commit/e5557ce748f3bcdf9ffdb4d1d8a1d3ad257ed519))
+- **plugin-redirect:** validate the target locale on every redirect path ([#1554](https://github.com/vuepress/ecosystem/issues/1554)) ([4e92eaf](https://github.com/vuepress/ecosystem/commit/4e92eaf585350f6c1914577c5d7eee98fbcf9da0))
+- prefix plugin CSS classes with vp- ([#1535](https://github.com/vuepress/ecosystem/issues/1535)) ([51e58d1](https://github.com/vuepress/ecosystem/commit/51e58d1785594ec13535ec3f94fc218a434c73f5))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

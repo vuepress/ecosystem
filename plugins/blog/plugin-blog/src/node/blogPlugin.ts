@@ -1,5 +1,5 @@
 import { addViteSsrNoExternal, getPageExcerpt } from '@vuepress/helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type { Page, PageOptions, PluginFunction } from 'vuepress/core'
 import { createPage, preparePageChunk, prepareRoutes } from 'vuepress/core'
 
 import type { CategoriesMap, TypesMap } from '../shared/index.js'
@@ -17,6 +17,27 @@ import type {
 } from './options.js'
 import { Store, prepareStore } from './store.js'
 import { getType, getTypeOptions, prepareTypesMap } from './type/index.js'
+
+/**
+ * Remove page options sharing the same path, keeping the first one
+ *
+ * 移除路径相同的页面选项，保留第一个
+ */
+const dedupePageOptions = (pageOptions: PageOptions[]): PageOptions[] => {
+  const seen = new Set<string | undefined>()
+
+  return pageOptions.filter(({ path }) => {
+    if (seen.has(path)) {
+      logger.warn('Skipping page option with a duplicate path:', path)
+
+      return false
+    }
+
+    seen.add(path)
+
+    return true
+  })
+}
 
 /**
  * Check if blog-relevant data changed between old and new page
@@ -59,12 +80,14 @@ const hasBlogDataChanged = (
 /**
  * Blog plugin for VuePress
  *
+ * Adds blog functionality including article collection, categorization, type
+ * filtering, and excerpt generation. The plugin creates the listing pages of
+ * every category and type, exposes their data through the client store, and
+ * injects the article info into the route meta.
+ *
  * VuePress 的博客插件
  *
- * Adds blog functionality including article collection, categorization, type
- * filtering, and excerpt generation
- *
- * 添加博客功能，包括文章收集、分类、类型过滤和摘要生成
+ * 添加博客功能，包括文章收集、分类、类型过滤和摘要生成。插件会创建分类与类型的列表页，通过客户端存储提供数据，并把文章信息注入路由元数据。
  *
  * @example
  *   import { blogPlugin } from '@vuepress/plugin-blog'
@@ -77,6 +100,9 @@ const hasBlogDataChanged = (
  *       }),
  *     ],
  *   }
+ *
+ * @param options - Plugin options / 插件选项
+ * @returns VuePress plugin function / VuePress 插件函数
  */
 export const blogPlugin =
   (options: BlogPluginOptions): PluginFunction =>
@@ -168,29 +194,32 @@ export const blogPlugin =
           app.env.isDebug,
         )
 
+        const newPageOptions = dedupePageOptions([
+          ...categoryResult.pageOptions,
+          ...typeResult.pageOptions,
+        ])
+
         await Promise.all(
-          [...categoryResult.pageOptions, ...typeResult.pageOptions].map(
-            async (pageOptions) => {
-              const index = app.pages.findIndex(
-                (page) => page.path === pageOptions.path,
-              )
+          newPageOptions.map(async (pageOptions) => {
+            // Resolve the page before checking `app.pages`, so concurrent
+            // creations cannot both miss an existing page and push duplicates.
+            const page = await createPage(app, pageOptions)
+            const index = app.pages.findIndex(
+              ({ path }) => path === pageOptions.path,
+            )
 
-              if (index === -1) {
-                app.pages.push(await createPage(app, pageOptions))
-              } else {
-                logger.warn('Overriding existing page:', pageOptions.path)
+            if (index === -1) {
+              app.pages.push(page)
+            } else {
+              logger.warn('Overriding existing page:', pageOptions.path)
 
-                app.pages.splice(index, 1, await createPage(app, pageOptions))
-              }
-            },
-          ),
+              app.pages.splice(index, 1, page)
+            }
+          }),
         )
 
         // store data for onPrepared and onPageUpdated
-        blogPagePaths = [
-          ...categoryResult.pageOptions,
-          ...typeResult.pageOptions,
-        ].map((page) => page.path!)
+        blogPagePaths = newPageOptions.map((page) => page.path!)
         ;({ categoriesMap } = categoryResult)
         ;({ typesMap } = typeResult)
       },
@@ -247,10 +276,10 @@ export const blogPlugin =
           slugify,
           app.env.isDebug,
         )
-        const newPageOptions = [
+        const newPageOptions = dedupePageOptions([
           ...categoryResult.pageOptions,
           ...typeResult.pageOptions,
-        ]
+        ])
 
         // Write updated temp files
         await Promise.all([

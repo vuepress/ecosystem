@@ -1,13 +1,21 @@
 import { useScrollLock, watchImmediate } from '@vueuse/core'
-import type { VNode } from 'vue'
+import type { DefineComponent, ExtractPropTypes, VNode } from 'vue'
 import { TransitionGroup, defineComponent, h, onMounted, ref } from 'vue'
 
 import { useRedirect, propsOptions } from '../composables/index.js'
 
 import '@vuepress/helper/transition/fade-in-scale-up.css'
+import '../styles/vars.css'
 import '../styles/redirect-modal.scss'
 
-export default defineComponent({
+type RedirectModalProps = ExtractPropTypes<typeof propsOptions>
+
+/**
+ * Redirect modal component
+ *
+ * 重定向弹窗组件
+ */
+const RedirectModal: DefineComponent<RedirectModalProps> = defineComponent({
   name: 'RedirectModal',
 
   props: propsOptions,
@@ -39,20 +47,20 @@ export default defineComponent({
         showComponent.value
           ? h(
               'div',
-              { key: 'mask', class: 'redirect-modal-mask' },
+              { key: 'mask', class: 'vp-redirect-modal-mask' },
               h(
                 'div',
                 {
                   key: 'popup',
-                  class: 'redirect-modal-wrapper',
+                  class: 'vp-redirect-modal-wrapper',
                 },
                 [
                   h(
                     'div',
-                    { class: 'redirect-modal-content' },
+                    { class: 'vp-redirect-modal-content' },
                     locale.value?.hint.map((text) => h('p', text)),
                   ),
-                  h('div', { class: 'redirect-modal-hint' }, [
+                  h('div', { class: 'vp-redirect-modal-hint' }, [
                     h('input', {
                       id: 'remember-redirect',
                       type: 'checkbox',
@@ -67,12 +75,12 @@ export default defineComponent({
                       locale.value?.remember,
                     ),
                   ]),
-                  h('div', { class: 'redirect-modal-actions' }, [
+                  h('div', { class: 'vp-redirect-modal-actions' }, [
                     h(
                       'button',
                       {
                         type: 'button',
-                        class: 'redirect-modal-action primary',
+                        class: 'vp-redirect-modal-action primary',
                         onClick: () => {
                           redirect()
                         },
@@ -83,7 +91,7 @@ export default defineComponent({
                       'button',
                       {
                         type: 'button',
-                        class: 'redirect-modal-action',
+                        class: 'vp-redirect-modal-action',
                         onClick: () => {
                           persistUserAction()
                         },
@@ -98,3 +106,5 @@ export default defineComponent({
       )
   },
 })
+
+export default RedirectModal

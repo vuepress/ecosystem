@@ -21,9 +21,10 @@ import type { SidebarSorter } from '@vuepress/theme-helper'
 import type { Theme } from 'vuepress/core'
 import { isPlainObject, isString } from 'vuepress/shared'
 import type { TemplateRenderer } from 'vuepress/utils'
-import { fs, getDirname, path, templateRenderer } from 'vuepress/utils'
+import { getDirname, path, templateRenderer } from 'vuepress/utils'
 
 import type { ClassicThemeLocaleOptions } from '../shared/index.js'
+import { createClientAliases } from './clientAliases.js'
 import type { ClassicThemePluginsOptions } from './typings.js'
 import {
   assignDefaultLocaleOptions,
@@ -33,12 +34,36 @@ import {
 
 const __dirname = import.meta.dirname || getDirname(import.meta.url)
 
-// oxlint-disable-next-line node/no-top-level-await
-const [componentFiles, composableFiles, utilFiles] = await Promise.all([
-  fs.readdir(path.resolve(__dirname, '../client/components')),
-  fs.readdir(path.resolve(__dirname, '../client/composables')),
-  fs.readdir(path.resolve(__dirname, '../client/utils')),
-])
+/**
+ * Whether the Git plugin should collect a page data option
+ *
+ * The data is collected only when the root option or any locale enables it,
+ * because a page collects its git data once for all locales. A locale falls
+ * back to the root value, matching the client which resolves the merged theme
+ * locale data with the root data as the fallback.
+ *
+ * 判断是否需要让 Git 插件收集某个页面数据选项
+ *
+ * 只有当根配置或任意语言配置启用该选项时才会收集，因为页面的 Git 数据是所有语言共用的。
+ * 语言配置会回退到根配置，这与客户端使用合并后的主题语言数据、其中根数据作为回退的行为一致。
+ *
+ * @param key - Page data option / 页面数据选项
+ * @param options - Theme locale options / 主题语言配置项
+ * @returns Whether to collect the option / 是否收集该选项
+ */
+const resolveGitDataOption = (
+  key: 'contributors' | 'lastUpdated',
+  options: ClassicThemeLocaleOptions,
+): boolean => {
+  const rootValue = options[key] ?? true
+
+  return (
+    rootValue ||
+    Object.values(options.locales ?? {}).some(
+      (locale) => locale[key] ?? rootValue,
+    )
+  )
+}
 
 /**
  * Create the build template renderer which injects the color mode options
@@ -70,8 +95,21 @@ const createTemplateBuildRenderer =
       context,
     )
 
+/**
+ * Options of the classic theme
+ *
+ * 经典主题的配置项
+ */
 export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
-  /** Deployed hostname */
+  /**
+   * Deployed hostname of the site
+   *
+   * It enables the SEO and sitemap plugins, which require an absolute URL.
+   *
+   * 站点的部署域名
+   *
+   * 它会启用 SEO 与站点地图插件，这两个插件需要绝对 URL。
+   */
   hostname?: string
 
   /**
@@ -87,10 +125,35 @@ export interface ClassicThemeOptions extends ClassicThemeLocaleOptions {
    */
   sidebarSorter?: SidebarSorter
 
-  /** To avoid confusion with the root `plugins` option, we use `themePlugins` */
+  /**
+   * Options of the plugins wired by the theme
+   *
+   * It is named `themePlugins` to avoid confusion with the root `plugins`
+   * option.
+   *
+   * 主题接入的插件配置项
+   *
+   * 命名为 `themePlugins` 以避免与根配置的 `plugins` 混淆。
+   */
   themePlugins?: ClassicThemePluginsOptions
 }
 
+/**
+ * Create the classic theme, the former default theme of VuePress
+ *
+ * 创建经典主题，它是 VuePress 之前的默认主题
+ *
+ * @example
+ *   import { classicTheme } from '@vuepress/theme-classic'
+ *   import { defineUserConfig } from 'vuepress'
+ *
+ *   export default defineUserConfig({
+ *     theme: classicTheme({}),
+ *   })
+ *
+ * @param options - Theme options / 主题配置项
+ * @returns The theme plugin / 主题插件
+ */
 export const classicTheme = ({
   hostname,
   themePlugins = {},
@@ -118,33 +181,8 @@ export const classicTheme = ({
     templateBuildRenderer: createTemplateBuildRenderer(localeOptions),
 
     alias: {
-      // use alias to make all components replaceable
-      ...Object.fromEntries(
-        componentFiles
-          .filter((file) => file.endsWith('.vue'))
-          .map((file) => [
-            `@theme/${file}`,
-            path.resolve(__dirname, '../client/components', file),
-          ]),
-      ),
-      // use alias to make all composables replaceable
-      ...Object.fromEntries(
-        composableFiles
-          .filter((file) => file.endsWith('.js'))
-          .map((file) => [
-            `@theme/${file.slice(0, -3)}`,
-            path.resolve(__dirname, '../client/composables', file),
-          ]),
-      ),
-      // use alias to make all utils replaceable
-      ...Object.fromEntries(
-        utilFiles
-          .filter((file) => file.endsWith('.js'))
-          .map((file) => [
-            `@theme/${file.slice(0, -3)}`,
-            path.resolve(__dirname, '../client/utils', file),
-          ]),
-      ),
+      // use aliases to make all components, composables and utils replaceable
+      ...createClientAliases(),
     },
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
@@ -199,8 +237,11 @@ export const classicTheme = ({
       (themePlugins.git ?? true)
         ? gitPlugin({
             createdTime: false,
-            updatedTime: localeOptions.lastUpdated ?? true,
-            changelog: { repoUrl: localeOptions.repo || '' },
+            updatedTime: resolveGitDataOption('lastUpdated', localeOptions),
+            contributors: resolveGitDataOption('contributors', localeOptions),
+            // the theme renders neither the changelog nor its data, so it is
+            // only collected when the user explicitly enables it
+            changelog: false,
             ...(isPlainObject(themePlugins.git) ? themePlugins.git : {}),
           })
         : [],

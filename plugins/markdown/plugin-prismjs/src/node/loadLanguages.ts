@@ -15,7 +15,9 @@ rawLoadLanguages.silent = true
  * @param languages - Languages to load / 要加载的语言
  */
 export const loadLanguages = (languages: string[]): void => {
-  const langsToLoad = languages.filter((item) => !(item in Prism.languages))
+  const langsToLoad = languages.filter(
+    (item) => !Object.hasOwn(Prism.languages, item),
+  )
 
   if (langsToLoad.length) rawLoadLanguages(langsToLoad)
 }

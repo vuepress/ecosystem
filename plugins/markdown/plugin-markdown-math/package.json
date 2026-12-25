@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-math",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - markdown math",
   "keywords": [
     "markdown",
@@ -38,6 +38,11 @@
       "types": "./dist/node/index.d.ts",
       "default": "./dist/node/index.js"
     },
+    "./client": {
+      "types": "./dist/client/composables/useKatexCopy.d.ts",
+      "default": "./dist/client/composables/useKatexCopy.js"
+    },
+    "./katex.css": "./dist/client/styles/katex.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {

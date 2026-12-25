@@ -13,9 +13,9 @@ import {
  *
  * 索引与查询必须以相同的方式分词，否则单词会以查询侧永远不会生成的形式被索引。
  *
- * @param text - Text to tokenize 要分词的文本
- * @param fieldName - Name of the field being tokenized 正在分词的字段名
- * @returns Tokens of the text 文本的词条
+ * @param text - Text to tokenize / 要分词的文本
+ * @param fieldName - Name of the field being tokenized / 正在分词的字段名
+ * @returns Tokens of the text / 文本的词条
  */
 export type IndexTokenizer = (text: string, fieldName?: string) => string[]
 
@@ -39,9 +39,9 @@ export type IndexTokenizer = (text: string, fieldName?: string) => string[]
  *   const tokenize = createIndexTokenizer('fr-FR')
  *   tokenize('Café') // ['cafe']
  *
- * @param language - Language of the locale, `en` when it is empty 语言环境的语言，为空时为
- *   `en`
- * @returns Tokenizer of the index 索引的分词器
+ * @param language - Language of the locale, `en` when it is empty /
+ *   语言环境的语言，为空时为 `en`
+ * @returns Tokenizer of the index / 索引的分词器
  */
 export const createIndexTokenizer = (
   language: string = FALLBACK_LANGUAGE,
@@ -62,8 +62,15 @@ export const createIndexTokenizer = (
  *
  * 路径的第一段就是语言环境的语言子标签（如 `/fr/` 的 `fr`），对于工作线程未知的语言环境，这是一个安全的回退值。
  *
- * @param localePath - Path of the locale 语言环境的路径
- * @returns Language of the locale, `en` for the root locale 语言环境的语言，根语言环境为 `en`
+ * @example
+ *   import { getLocaleLanguageFromPath } from '@vuepress/plugin-slimsearch'
+ *
+ *   getLocaleLanguageFromPath('/fr/') // 'fr'
+ *   getLocaleLanguageFromPath('/') // 'en'
+ *
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns Language of the locale, `en` for the root locale / 语言环境的语言，根语言环境为
+ *   `en`
  */
 export const getLocaleLanguageFromPath = (localePath: string): string =>
   localePath.split('/').find((segment) => segment !== '') ?? FALLBACK_LANGUAGE
@@ -81,9 +88,14 @@ export const getLocaleLanguageFromPath = (localePath: string): string =>
  * 工作线程无法访问 VuePress 应用，因此在构建期接收每个语言环境的语言。映射中缺失的语言环境会回退到其路径子标签，再回退到
  * `en`，因此未知语言环境永远不会抛错。
  *
- * @param languages - Language of each locale path 各语言环境路径的语言
- * @param localePath - Path of the locale 语言环境的路径
- * @returns Language of the locale 语言环境的语言
+ * @example
+ *   import { resolveLocaleLanguage } from '@vuepress/plugin-slimsearch'
+ *
+ *   resolveLocaleLanguage({ '/fr/': 'fr-FR' }, '/fr/') // 'fr-FR'
+ *
+ * @param languages - Language of each locale path / 各语言环境路径的语言
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns Language of the locale / 语言环境的语言
  */
 export const resolveLocaleLanguage = (
   languages: Record<string, string> | undefined,

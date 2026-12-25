@@ -93,6 +93,14 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 当 a 不是字符串时返回 `false`
 
+## HTML 相关 {#html-related}
+
+- `escapeHtmlText(x)`: 转义 HTML 文本内容中有特殊含义的字符。
+- `escapeHtmlAttribute(x)`: 转义用于双引号 HTML 属性中的 x。
+- `escapeJsonForScript(x)`: 转义要嵌入内联 `<script>` 的 JSON 字符串。
+- `serializeScriptString(x)`: 将 x 序列化为可安全嵌入内联 `<script>` 的 JavaScript 字符串字面量。
+- `stringifyVueProp(x)`: 将 x 序列化为可安全放入 Vue 组件单引号 HTML 属性中的 JSON 字符串。
+
 ## 对象相关 {#object-related}
 
 - `keys(x)`: 以数组形式返回对象 x 的键
@@ -141,7 +149,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 
 ## 日期相关 {#date-related}
 
-- `getDate(x)`: 将输入 x 转换为日期，可以支持 Date，时间戳，日期字符串。日期字符串的支持度以环境的 `Date.parse` 支持度为准。当不能转换为日期时返回 `null`
+- `getDate(x)`: 将输入 x 转换为日期，可以支持 Date，时间戳，日期字符串。日期字符串的支持度以环境的 `Date.parse` 支持度为准。当不能转换为日期时返回 `null`，包括超出 `Date` 可表示范围的时间戳。
 
   ::: details 示例
 
@@ -152,7 +160,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
   getDate('2021/01/01') // a Date object represents 2021-01-01 (might be null in some browsers)
   getDate('invalid date') // null
   getDate(undefined) // null
-  getDate(-32) // null
+  getDate(8.64e15 + 1) // null
   ```
 
   :::
@@ -169,7 +177,7 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
     '2023/01/01',
     'invalid date',
     undefined,
-    -32,
+    8.64e15 + 1,
   ]
 
   arr.sort(dateSorter)
@@ -179,8 +187,8 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
   //   1609459200000,
   //   '2020-01-01',
   //   'invalid date',
+  //   8.64e15 + 1,
   //   undefined,
-  //   -32,
   // ]
   ```
 
@@ -209,3 +217,18 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 ## 文件名相关 {#filename-related}
 
 - `getTitleFromFilename(filename)`: 从文件或目录名获取标题，例如 `'getting-started'` 会得到 `'Getting Started'`。
+
+## 路径相关 {#path-related}
+
+- `normalizePath(path, removeHash?)`: 将路径规范化为 URL 形式。扩展名会被规范化为 `.html`，末尾斜杠或 `README.md` 会转换为 `/index.html`。除非 `removeHash` 为 `true`，否则查询参数与 hash 会原样保留；绝对 URL 或协议相对 URL 的协议与域名部分也不会被修改。
+
+  ```ts
+  import { normalizePath } from '@vuepress/helper/shared'
+
+  normalizePath('/foo/bar.md') // '/foo/bar.html'
+  normalizePath('/foo/README.md') // '/foo/index.html'
+  normalizePath('/foo/bar/') // '/foo/bar/index.html'
+  normalizePath('/foo/bar.md?x=1#section') // '/foo/bar.html?x=1#section'
+  normalizePath('/foo/bar.md#section', true) // '/foo/bar.html'
+  normalizePath('https://example.com/a?x=1#h') // 'https://example.com/a.html?x=1#h'
+  ```

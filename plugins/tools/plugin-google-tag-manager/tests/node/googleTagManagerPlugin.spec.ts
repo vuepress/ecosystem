@@ -1,3 +1,5 @@
+import { Script } from 'node:vm'
+
 import { createTestApp, mockLogger } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
 import type { App, PluginObject } from 'vuepress/core'
@@ -35,11 +37,45 @@ describe('google tag manager plugin', () => {
 
       const content = String(scripts[0][2])
 
-      expect(content).toContain('GTM-TEST123')
+      expect(content).toContain('"GTM-TEST123"')
       expect(content).toContain('https://www.googletagmanager.com/gtm.js?id=')
       expect(content).toContain("'dataLayer'")
+      expect(() => new Script(content)).not.toThrow()
     } finally {
       app.cleanup()
+    }
+  })
+
+  it.each([
+    ['a double quote', 'GTM-12"34'],
+    ['a single quote', "GTM-12'34"],
+    ['a backslash', String.raw`GTM-12\34`],
+    ['a closing script tag', 'GTM-</script>'],
+    ['whitespace', 'GTM-123 456'],
+    ['a missing GTM prefix', 'G-ABC123'],
+    ['a lowercase prefix', 'gtm-ABC123'],
+    ['a lowercase suffix', 'GTM-abc123'],
+    ['an empty suffix', 'GTM-'],
+    ['an underscore', 'GTM_ABC123'],
+  ])('should warn and inject nothing when the id is %s', async (_, id) => {
+    const { warn, restore } = mockLogger()
+
+    try {
+      const app = await createTestApp({
+        plugins: [googleTagManagerPlugin({ id })],
+      })
+
+      try {
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('Google Tag Manager container ID'),
+        )
+        expect(app.siteData.head).toHaveLength(0)
+      } finally {
+        app.cleanup()
+      }
+    } finally {
+      restore()
     }
   })
 

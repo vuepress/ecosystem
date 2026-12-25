@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- honor reduced motion and restore printed details ([#1786](https://github.com/vuepress/ecosystem/issues/1786)) ([97f94c3](https://github.com/vuepress/ecosystem/commit/97f94c34efbb4cd2b787fbb73e44e0070d4c959b))
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- **plugin-markdown-ext:** align client config styles and skip empty configs ([#1798](https://github.com/vuepress/ecosystem/issues/1798)) ([64fe4a8](https://github.com/vuepress/ecosystem/commit/64fe4a88b78e2df22acfdf284f2d8d276dd3a4de))
+- **plugin-markdown-stylize:** handle unclosed quotes in window attributes ([#1791](https://github.com/vuepress/ecosystem/issues/1791)) ([5c492a0](https://github.com/vuepress/ecosystem/commit/5c492a0777633e0a016583579ff99e65909d2ba9))
+
+### Documentation
+
+- **plugins:** complete JSDoc for small markdown plugins ([#1701](https://github.com/vuepress/ecosystem/issues/1701)) ([1e2349f](https://github.com/vuepress/ecosystem/commit/1e2349f61e957b12d289aaa250ada792a5c6359c))
+
+### Miscellaneous Chores
+
+- align markdown plugin package metadata ([#1790](https://github.com/vuepress/ecosystem/issues/1790)) ([f571e61](https://github.com/vuepress/ecosystem/commit/f571e61cac024cfbaa7979a979a84da625b0ad63))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/plugin-markdown-stylize
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-stylize

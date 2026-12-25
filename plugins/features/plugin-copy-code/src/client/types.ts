@@ -2,6 +2,11 @@ import type { ExactLocaleConfig } from '@vuepress/helper/client'
 
 import type { CopyCodePluginLocaleData } from '../shared/index.js'
 
+/**
+ * Locale config of `@vuepress/plugin-copy-code`
+ *
+ * `@vuepress/plugin-copy-code` 的语言环境配置
+ */
 export type CopyCodePluginLocaleConfig =
   ExactLocaleConfig<CopyCodePluginLocaleData>
 
@@ -76,6 +81,7 @@ export interface CopyCodeClientOptions {
    *
    * 例如在复制前删除特定元素，或插入版权信息。
    *
+   * @default undefined
    * @param preElement - `<pre>` clone node / `<pre>` 克隆节点
    */
   transform?: (preElement: HTMLPreElement) => void

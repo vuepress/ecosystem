@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
-import { withBase } from 'vuepress/client'
 
 import type { NotFoundOptions, ThemeConfig } from '../../shared/index.js'
-import { useLangs, useThemeI18n } from '../composables/index.js'
+import VPLink from '../components/VPLink.vue'
+import { useThemeI18n, useThemeLocalePath } from '../composables/index.js'
 
 const i18n = useThemeI18n()
 const theme = useThemeLocaleData<ThemeConfig>()
-const { currentLang } = useLangs()
+// the fallback is the home page of the current route locale: the link of the
+// locale is only the target of the language menu and may point elsewhere
+const localePath = useThemeLocalePath()
 const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
 </script>
 
@@ -24,13 +26,13 @@ const notFound = computed<NotFoundOptions>(() => theme.value.notFound ?? {})
     </blockquote>
 
     <div class="action">
-      <a
-        class="link"
-        :href="withBase(notFound.link ?? currentLang.link)"
+      <VPLink
+        no-icon
+        :href="notFound.link ?? localePath"
         :aria-label="notFound.linkLabel || undefined"
       >
         <bdi>{{ i18n.notFoundLinkText }}</bdi>
-      </a>
+      </VPLink>
     </div>
   </div>
 </template>

@@ -8,7 +8,11 @@ const { package: pkg, distTag = 'next' } = defineProps<{
   distTag?: string
 }>()
 
-const badgeLink = computed(() => `https://www.npmjs.com/package/${pkg}/v/next`)
+const badgeLink = computed(() =>
+  distTag
+    ? `https://www.npmjs.com/package/${pkg}/v/${distTag}`
+    : `https://www.npmjs.com/package/${pkg}`,
+)
 
 const badgeLabel = computed(() => {
   if (distTag) return `${pkg}@${distTag}`
@@ -38,7 +42,7 @@ const badgeImg = computed(
 
 <style lang="scss" scoped>
 .npm-badge {
-  margin-right: 0.5rem;
+  margin-inline-end: 0.5rem;
 
   &::after {
     display: none !important;

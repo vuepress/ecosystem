@@ -44,6 +44,8 @@ export interface DocSearchClientOptions extends DocSearchClientLocaleOptions {
    * Locale options
    *
    * 多语言选项
+   *
+   * @default {}
    */
   locales?: Record<string, DocSearchClientLocaleOptions>
 }
@@ -107,6 +109,15 @@ export const defineDocSearchConfig = (
 }
 
 /**
+ * Get the DocSearch options of the current locale
+ *
+ * 获取当前语言环境的 DocSearch 选项
+ *
+ * @example
+ *   import { useDocSearchOptions } from '@vuepress/plugin-docsearch/client'
+ *
+ *   const options = useDocSearchOptions()
+ *
  * @returns DocSearch options with locale config / 包含多语言配置的 DocSearch 选项
  * @internal
  */
@@ -121,6 +132,15 @@ export const useDocSearchOptions = (): ComputedRef<DocSearchProps> => {
 }
 
 /**
+ * Provide the DocSearch options to the client app
+ *
+ * 向客户端应用提供 DocSearch 选项
+ *
+ * @example
+ *   import { injectDocSearchConfig } from '@vuepress/plugin-docsearch/client'
+ *
+ *   injectDocSearchConfig(app)
+ *
  * @param app - Vue app instance / Vue 应用实例
  * @internal
  */

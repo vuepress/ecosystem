@@ -44,6 +44,8 @@ The following syntax can be used to customize the appearance of the file tree:
 - Use `...` or `…` as the name to add placeholder files and directories.
 - Add any text after `:::file-tree` container to add a title to the file tree.
 
+The file tree is keyboard accessible: focus a file or folder and press `Enter` or `Space` to expand or collapse a folder, or to open a file in a code tree.
+
 ### Example
 
 :::: preview

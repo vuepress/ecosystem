@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bundler, Page } from 'vuepress/core'
+import type { BuildApp, Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -208,18 +208,38 @@ describe(getPageExcerpt, () => {
   })
 
   describe('rendered content handling', () => {
+    const createAppWithBase = async (
+      base: `/${string}/`,
+    ): Promise<BuildApp> => {
+      const buildApp = createBuildApp({
+        base,
+        bundler: {} as Bundler,
+        source: path.resolve(__dirname, '../__fixtures__/src'),
+        theme: emptyTheme,
+      })
+
+      await buildApp.init()
+
+      return buildApp
+    }
+
     const getRenderedExcerpt = (
       contentRendered: string,
       options: PageExcerptOptions = {},
+      {
+        app: targetApp = app,
+        pagePath = '/fake.html',
+      }: { app?: BuildApp; pagePath?: string | null } = {},
     ): string =>
       getPageExcerpt(
-        app,
+        targetApp,
         {
           content: 'A page without an excerpt separator.',
           contentRendered,
           filePath: path.resolve(__dirname, '../__fixtures__/src/fake.md'),
           filePathRelative: 'fake.md',
           frontmatter: {},
+          ...(pagePath == null ? {} : { path: pagePath }),
         } as Page,
         { length: Infinity, ...options },
       )
@@ -260,6 +280,212 @@ describe(getPageExcerpt, () => {
       })
     })
 
+    describe('table of contents', () => {
+      it('drops a table of contents with several classes', () => {
+        const excerpt = getRenderedExcerpt(
+          '<div class="vp-toc table-of-contents"><p>toc text</p></div><p>content</p>',
+        )
+
+        expect(excerpt).not.toContain('toc text')
+        expect(excerpt).toContain('<p>content</p>')
+      })
+    })
+
+    describe('vue router links', () => {
+      it('converts a static router link to an anchor', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="/foo">Foo</RouteLink>',
+        )
+
+        expect(excerpt).toBe('<a href="/foo" target="_blank">Foo</a>')
+      })
+
+      it('drops a router link without a static target', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink :to="path">Foo</RouteLink>',
+        )
+
+        expect(excerpt).toBe('')
+      })
+
+      it('resolves a relative link target against the current page route', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('resolves a parent relative link target against the current page route', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="../guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/deep/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('resolves a relative link target from the root page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/' },
+        )
+
+        expect(excerpt).toBe('<a href="/guide/" target="_blank">Guide</a>')
+      })
+
+      it('resolves a relative link target from a nested directory page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('normalizes a relative markdown link target against the page route', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="../guide/README.md">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe('<a href="/guide/" target="_blank">Guide</a>')
+      })
+
+      it('preserves hash and query when resolving a relative link target', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/?page=2#section">Guide</RouteLink>',
+          {},
+          { pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/nested/guide/?page=2#section" target="_blank">Guide</a>',
+        )
+      })
+
+      it('keeps a hash-only router link on the current page', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="#section">Section</RouteLink>',
+        )
+
+        expect(excerpt).toBe('<a href="#section" target="_blank">Section</a>')
+      })
+
+      it('drops a relative link target when the page path is missing', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: null },
+        )
+
+        expect(excerpt).toBe('')
+      })
+
+      it('drops a relative link target when the page path cannot be resolved', () => {
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { pagePath: '///[/page.html' },
+        )
+
+        expect(excerpt).toBe('')
+      })
+
+      it('joins a relative link target with a non-root base', async () => {
+        const appWithBase = await createAppWithBase('/docs/')
+
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="guide/">Guide</RouteLink>',
+          {},
+          { app: appWithBase, pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<a href="/docs/nested/guide/" target="_blank">Guide</a>',
+        )
+      })
+
+      it('joins an absolute link target with a non-root base', async () => {
+        const appWithBase = await createAppWithBase('/docs/')
+
+        const excerpt = getRenderedExcerpt(
+          '<RouteLink to="/guide/">Guide</RouteLink>',
+          {},
+          { app: appWithBase },
+        )
+
+        expect(excerpt).toBe('<a href="/docs/guide/" target="_blank">Guide</a>')
+      })
+
+      it('resolves a relative link target in a separated excerpt', () => {
+        const excerpt = getPageExcerpt(
+          app,
+          {
+            content:
+              'Read <RouteLink to="guide/">the guide</RouteLink>.\n\n<!-- more -->\n\nMore content.',
+            contentRendered: '',
+            filePath: path.resolve(__dirname, '../__fixtures__/src/fake.md'),
+            filePathRelative: 'nested/fake.md',
+            frontmatter: {},
+            path: '/nested/fake.html',
+          } as Page,
+          { length: 0 },
+        )
+
+        expect(excerpt).toContain(
+          '<a href="/nested/guide/" target="_blank">the guide</a>',
+        )
+      })
+    })
+
+    describe('custom element children', () => {
+      it('cleans nested content of a custom element', () => {
+        const excerpt = getRenderedExcerpt(
+          [
+            '<custom-element>',
+            '<VueComponent />',
+            '<RouteLink to="/foo">Foo</RouteLink>',
+            '<img src="relative.jpg">',
+            '<img src="/logo.png">',
+            '<p>Text</p>',
+            '</custom-element>',
+          ].join(''),
+          { isCustomElement: (tag) => tag === 'custom-element' },
+        )
+
+        expect(excerpt).toBe(
+          '<custom-element><a href="/foo" target="_blank">Foo</a><img src="/logo.png"><p>Text</p></custom-element>',
+        )
+      })
+
+      it('cleans a router link nested in a custom element under a non-root base', async () => {
+        const appWithBase = await createAppWithBase('/docs/')
+
+        const excerpt = getRenderedExcerpt(
+          '<custom-element><RouteLink to="guide/">Guide</RouteLink></custom-element>',
+          { isCustomElement: (tag) => tag === 'custom-element' },
+          { app: appWithBase, pagePath: '/nested/page.html' },
+        )
+
+        expect(excerpt).toBe(
+          '<custom-element><a href="/docs/nested/guide/" target="_blank">Guide</a></custom-element>',
+        )
+      })
+    })
+
     describe('code fence', () => {
       // The markup emitted by `@vuepress/plugin-shiki` with the default
       // `preWrapper: true`, `lineNumbers: true` and `collapsedLines`.
@@ -267,8 +493,8 @@ describe(getPageExcerpt, () => {
         '<div class="language-js line-numbers-mode has-collapsed-lines collapsed" data-highlighter="shiki" data-ext="js" style="--vp-collapsed-lines:15;color:red">',
         '<pre v-pre class="shiki vp-code"><code class="language-js"><span class="line"><span style="color:red">const a = 1</span></span>',
         '</code></pre>',
-        '<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div></div>',
-        '<div class="collapsed-lines"></div>',
+        '<div class="vp-line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div></div>',
+        '<div class="vp-collapsed-lines"></div>',
         '</div>',
       ].join('')
 
@@ -280,7 +506,7 @@ describe(getPageExcerpt, () => {
         )
         expect(excerpt).not.toContain('line-numbers')
         expect(excerpt).not.toContain('has-collapsed-lines')
-        expect(excerpt).not.toContain('class="collapsed-lines"')
+        expect(excerpt).not.toContain('class="vp-collapsed-lines"')
         expect(excerpt).toContain('<pre class="shiki vp-code">')
         expect(excerpt).toContain('<code class="language-js">')
       })
@@ -295,9 +521,18 @@ describe(getPageExcerpt, () => {
         expect(excerpt).toContain('<pre class="shiki vp-code">')
       })
 
+      it('removes the line numbers when `language-` is not the first class', () => {
+        const excerpt = getRenderedExcerpt(
+          '<div class="line-numbers-mode language-js"><pre><code class="language-js">const a = 1</code></pre><div class="vp-line-numbers"></div></div>',
+        )
+
+        expect(excerpt).toContain('<div class="language-js">')
+        expect(excerpt).not.toContain('line-numbers')
+      })
+
       it('removes the line numbers from classless `<pre>` of Prism.js code blocks', () => {
         const excerpt = getRenderedExcerpt(
-          '<div class="language-js line-numbers-mode" data-highlighter="prismjs" data-ext="js"><pre><code class="language-js">const a = 1</code></pre><div class="line-numbers" aria-hidden="true"><div class="line-number"></div></div></div>',
+          '<div class="language-js line-numbers-mode" data-highlighter="prismjs" data-ext="js"><pre><code class="language-js">const a = 1</code></pre><div class="vp-line-numbers" aria-hidden="true"><div class="line-number"></div></div></div>',
         )
 
         expect(excerpt).toContain(

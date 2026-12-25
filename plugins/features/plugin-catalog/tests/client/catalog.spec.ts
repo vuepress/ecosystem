@@ -151,6 +151,72 @@ describe('catalog component', () => {
     }
   })
 
+  it('should render a unique id and a valid anchor for every item', async () => {
+    const app = await createTestApp({
+      locales: { '/': { lang: 'en-US' } },
+      plugins: [catalogPlugin()],
+    })
+
+    try {
+      const restore = stubClientDefines(await collectClientDefines(app))
+
+      try {
+        const html = await renderCatalog(
+          {},
+          {
+            metas: {
+              '/guide/a-b/': { title: 'Same Title' },
+              '/guide/a-b/x/': { title: 'Same Title' },
+              // the slug of this page collides with the slug of `/guide/a-b/`
+              '/guide/a.b/': { title: 'Other Title' },
+              // the slug of this page collides with the suffixed id of
+              // `/guide/a-b/`
+              '/guide/a-b-2/': { title: 'Same Title' },
+              '/guide/b/': { title: 'Same Title' },
+              '/guide/b/x/': { title: 'Same Title' },
+            },
+            page: { path: '/guide/', title: 'Guide' },
+            routes: {
+              '/guide/a-b/': {},
+              '/guide/a-b/x/': {},
+              '/guide/a.b/': {},
+              '/guide/a-b-2/': {},
+              '/guide/b/': {},
+              '/guide/b/x/': {},
+            },
+            site,
+          },
+        )
+
+        const ids = [...html.matchAll(/\sid="(?<id>[^"]+)"/gu)].map(
+          (match) => match[1],
+        )
+
+        // ids come from the page path, not from the title
+        expect(ids).toContain('catalog-guide-a-b')
+        expect(new Set(ids).size).toBe(ids.length)
+
+        const anchorMatches = [
+          ...html.matchAll(/<a [^>]*href="#(?<target>[^"]+)"[^>]*>/gu),
+        ]
+
+        // both the top level and the child level are anchored
+        expect(anchorMatches).toHaveLength(6)
+
+        for (const [tag = '', target = ''] of anchorMatches) {
+          // every anchor points at an existing id
+          expect(ids).toContain(target)
+          // the decorative anchor is hidden from assistive technologies
+          expect(tag).toContain('aria-hidden="true"')
+        }
+      } finally {
+        restore()
+      }
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should exclude the items of the other locales and the 404 page', async () => {
     const app = await createTestApp({
       locales: { '/': { lang: 'en-US' }, '/zh/': { lang: 'zh-CN' } },
@@ -416,6 +482,208 @@ describe('catalog component', () => {
           '/guide/n10/',
           '/guide/n1/',
         ])
+      } finally {
+        restore()
+      }
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should build the tree and keep the order for many pages across locales', async () => {
+    const app = await createTestApp({
+      locales: {
+        '/': { lang: 'en-US' },
+        '/ja/': { lang: 'ja' },
+        '/zh/': { lang: 'zh-CN' },
+      },
+      plugins: [catalogPlugin()],
+    })
+
+    try {
+      const restore = stubClientDefines(await collectClientDefines(app))
+
+      try {
+        defineCatalogInfoGetter((meta) => ({
+          title: String(meta.title),
+          order: meta.order as number | undefined,
+        }))
+
+        const metas: Record<string, Record<string, unknown>> = {}
+        const routes: Record<string, Record<string, unknown>> = {}
+
+        // 50 parents with a distinct order, each of them with 2 children
+        for (let index = 1; index <= 50; index += 1) {
+          const parentPath = `/p${index}/`
+
+          routes[parentPath] = {}
+          // a reversed order, so the catalog has to sort them ascending
+          metas[parentPath] = { order: 51 - index, title: `Parent ${index}` }
+
+          for (let child = 1; child <= 2; child += 1) {
+            routes[`${parentPath}c${child}/`] = {}
+            metas[`${parentPath}c${child}/`] = {
+              title: `Child ${index}-${child}`,
+            }
+          }
+        }
+
+        // 30 pages of a simplified Chinese locale and 20 of a Japanese one, which
+        // must stay out of the catalog of the root locale
+        for (let index = 1; index <= 15; index += 1) {
+          routes[`/zh/p${index}/`] = {}
+          metas[`/zh/p${index}/`] = { title: `中文 ${index}` }
+          routes[`/zh/p${index}/c1/`] = {}
+          metas[`/zh/p${index}/c1/`] = { title: `中文子 ${index}` }
+        }
+
+        for (let index = 1; index <= 20; index += 1) {
+          routes[`/ja/p${index}/`] = {}
+          metas[`/ja/p${index}/`] = { title: `日本語 ${index}` }
+        }
+
+        const html = await renderCatalog(
+          {},
+          {
+            metas,
+            page: { path: '/', title: 'Home' },
+            routes,
+            site: {
+              locales: {
+                '/': { lang: 'en-US', title: 'My Site' },
+                '/ja/': { lang: 'ja', title: '私のサイト' },
+                '/zh/': { lang: 'zh-CN', title: '我的站点' },
+              },
+              title: 'My Site',
+            },
+          },
+        )
+
+        // 150 pages of the root locale are catalogued
+        expect(html.match(/class="vp-catalog-item"/gu)).toHaveLength(50)
+        expect(html.match(/class="vp-child-catalog"/gu)).toHaveLength(100)
+        expect(html).toContain('vp-catalog-list deep')
+        expect(html).not.toContain('vp-empty-catalog')
+
+        // none of the 50 pages of the other locales shows up
+        expect(html).not.toContain('href="/zh/')
+        expect(html).not.toContain('href="/ja/')
+
+        const orderedParents = Array.from(
+          { length: 50 },
+          (_, index) => 50 - index,
+        )
+        const parentPositions = orderedParents.map((index) =>
+          html.indexOf(`href="/p${index}/"`),
+        )
+
+        expect(parentPositions.every((position) => position >= 0)).toBe(true)
+        // ascending order, even though the routes are declared in reverse
+        expect([...parentPositions].sort((a, b) => a - b)).toStrictEqual(
+          parentPositions,
+        )
+
+        const parentEnds = [...parentPositions.slice(1), html.length]
+
+        // every child is rendered inside the item of its own parent
+        orderedParents.forEach((index, position) => {
+          const segment = html.slice(
+            parentPositions[position],
+            parentEnds[position],
+          )
+
+          expect(segment).toContain(`href="/p${index}/c1/"`)
+          expect(segment).toContain(`href="/p${index}/c2/"`)
+        })
+      } finally {
+        restore()
+      }
+    } finally {
+      app.cleanup()
+    }
+  })
+
+  it('should nest every grand child under its own child', async () => {
+    const app = await createTestApp({
+      locales: { '/': { lang: 'en-US' } },
+      plugins: [catalogPlugin()],
+    })
+
+    try {
+      const restore = stubClientDefines(await collectClientDefines(app))
+
+      try {
+        defineCatalogInfoGetter((meta) => ({ title: String(meta.title) }))
+
+        const metas: Record<string, Record<string, unknown>> = {}
+        const routes: Record<string, Record<string, unknown>> = {}
+
+        const parents = [1, 2, 3, 4, 5, 6]
+        const children = ['a', 'b', 'c']
+        const grandChildren = ['g1', 'g2']
+
+        parents.forEach((parent) => {
+          routes[`/q${parent}/`] = {}
+          metas[`/q${parent}/`] = { title: `Parent ${parent}` }
+
+          children.forEach((child) => {
+            routes[`/q${parent}/${child}/`] = {}
+            // the title decides the order of the children
+            metas[`/q${parent}/${child}/`] = { title: child.toUpperCase() }
+
+            grandChildren.forEach((grandChild) => {
+              routes[`/q${parent}/${child}/${grandChild}/`] = {}
+              metas[`/q${parent}/${child}/${grandChild}/`] = {
+                title: grandChild.toUpperCase(),
+              }
+            })
+          })
+        })
+
+        const html = await renderCatalog(
+          {},
+          { metas, page: { path: '/', title: 'Home' }, routes, site },
+        )
+
+        expect(html.match(/class="vp-catalog-item"/gu)).toHaveLength(6)
+        expect(html.match(/class="vp-child-catalog"/gu)).toHaveLength(18)
+        expect(html.match(/vp-sub-catalog-link/gu)).toHaveLength(36)
+
+        const parentPositions = parents.map((parent) =>
+          html.indexOf(`href="/q${parent}/"`),
+        )
+
+        expect(parentPositions.every((position) => position >= 0)).toBe(true)
+
+        const parentEnds = [...parentPositions.slice(1), html.length]
+
+        parents.forEach((parent, position) => {
+          const segment = html.slice(
+            parentPositions[position],
+            parentEnds[position],
+          )
+          const childPositions = children.map((child) =>
+            segment.indexOf(`href="/q${parent}/${child}/"`),
+          )
+
+          expect(
+            childPositions.every((childPosition) => childPosition >= 0),
+          ).toBe(true)
+
+          const childEnds = [...childPositions.slice(1), segment.length]
+
+          // every grand child is rendered inside the item of its own child
+          childPositions.forEach((childPosition, childIndex) => {
+            const childSegment = segment.slice(
+              childPosition,
+              childEnds[childIndex],
+            )
+            const child = children[childIndex]
+
+            expect(childSegment).toContain(`href="/q${parent}/${child}/g1/"`)
+            expect(childSegment).toContain(`href="/q${parent}/${child}/g2/"`)
+          })
+        })
       } finally {
         restore()
       }

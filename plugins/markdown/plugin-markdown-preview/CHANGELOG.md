@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- add uk-UA to built-in locales ([#1758](https://github.com/vuepress/ecosystem/issues/1758)) ([d026962](https://github.com/vuepress/ecosystem/commit/d02696261759ace541bab597aa958583affae3f6))
+- **plugin-markdown-chart:** scope Mermaid preview styles and variables ([#1776](https://github.com/vuepress/ecosystem/issues/1776)) ([a47fb57](https://github.com/vuepress/ecosystem/commit/a47fb5717081de34ab3e92cbf8068511e74476d2))
+- **plugin-markdown-preview:** fix preview code block styles ([#1807](https://github.com/vuepress/ecosystem/issues/1807)) ([5933f03](https://github.com/vuepress/ecosystem/commit/5933f03d86ac843816067006d2f95a18ab5a3cfe))
+- **plugin-markdown-preview:** restore shared collapse state ([#1775](https://github.com/vuepress/ecosystem/issues/1775)) ([ae6ca80](https://github.com/vuepress/ecosystem/commit/ae6ca80fa9289b1536855b2db196653db0b1c7b6))
+
+### Documentation
+
+- **plugins:** complete JSDoc for small markdown plugins ([#1701](https://github.com/vuepress/ecosystem/issues/1701)) ([1e2349f](https://github.com/vuepress/ecosystem/commit/1e2349f61e957b12d289aaa250ada792a5c6359c))
+
+### Miscellaneous Chores
+
+- add missing markdown package entries ([#1805](https://github.com/vuepress/ecosystem/issues/1805)) ([106e1b2](https://github.com/vuepress/ecosystem/commit/106e1b29756c3b1ebcd823e559eb8c4e438f085c))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/plugin-markdown-preview
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

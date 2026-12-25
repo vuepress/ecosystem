@@ -18,6 +18,7 @@ import { resolveLineNumbers } from './resolveLineNumbers.js'
  *   })
  *
  * @param md - MarkdownIt instance / MarkdownIt 实例
+ * @param options - Plugin options / 插件选项
  */
 export const lineNumbers = (
   md: Markdown,
@@ -38,16 +39,21 @@ export const lineNumbers = (
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const rawCode = rawFence(...args)
 
+    // resolve line-numbers mark from token info before touching the rendered code
+    const tokenLineNumbers =
+      customResolveLineNumbers?.(info) ?? resolveLineNumbers(info)
+
+    if (tokenLineNumbers === false) return rawCode
+    if (tokenLineNumbers == null && lineNumberOptions === false) return rawCode
+
     const lines = resolveRenderedCodeLines(
       rawCode,
       token.content,
       Boolean(removeLastLine),
     )
 
-    // resolve line-numbers mark from token info
     const lineNumbersInfo =
-      customResolveLineNumbers?.(info) ??
-      resolveLineNumbers(info) ??
+      tokenLineNumbers ??
       (typeof lineNumberOptions === 'number'
         ? lines.length >= lineNumberOptions
         : lineNumberOptions)
@@ -62,7 +68,7 @@ export const lineNumbers = (
       .fill('<div class="line-number"></div>')
       .join('')
 
-    const lineNumbersWrapperCode = `<div class="line-numbers" aria-hidden="true" ${lineNumbersStyle}>${lineNumbersCode}</div>`
+    const lineNumbersWrapperCode = `<div class="vp-line-numbers" aria-hidden="true" ${lineNumbersStyle}>${lineNumbersCode}</div>`
 
     const finalCode = rawCode
       .replace(/<\/div>$/u, `${lineNumbersWrapperCode}</div>`)

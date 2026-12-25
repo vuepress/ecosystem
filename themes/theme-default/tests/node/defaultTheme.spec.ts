@@ -1,49 +1,124 @@
 // oxlint-disable typescript/no-deprecated -- the classic theme syntax is asserted here
-import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { createTestApp, createTestPage } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
-import type { ThemeObject } from 'vuepress/core'
+import {
+  collectClientDefines,
+  createTestApp,
+  createTestPage,
+} from '@vuepress/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import type { PluginConfig, ThemeObject } from 'vuepress/core'
+import { isFunction } from 'vuepress/shared'
 
 import clientConfig from '../../src/client/config.js'
 import { getSidebar } from '../../src/client/utils/sidebar.js'
 import {
+  defaultTheme,
+  resolveHintLocales,
   resolveTemplateAppearance,
   resolveThemeData,
-  defaultTheme,
 } from '../../src/node/defaultTheme.js'
+import type { ThemeOptions } from '../../src/node/defaultTheme.js'
 
 const createTheme = (
   options?: Parameters<typeof defaultTheme>[0],
 ): ThemeObject => defaultTheme(options)
 
+/**
+ * Resolve the names of the plugins wired by the theme
+ *
+ * A plugin factory may return a `PluginFunction`, so the entries have to be
+ * resolved with an app before their names can be read, like VuePress core
+ * does.
+ *
+ * 解析主题接入的插件名称
+ *
+ * 插件工厂可能返回 `PluginFunction`，因此需要先像 VuePress 核心那样用 app 解析条目，才能读取名称。
+ *
+ * @param plugins - Plugin config of the theme / 主题的插件配置
+ * @returns Names of the resolved plugins / 解析后的插件名称
+ */
+const resolvePluginNames = async (plugins: PluginConfig): Promise<string[]> => {
+  // a plugin factory may read the app (the git plugin reads the source
+  // directory), so the entries are resolved with a real test app
+  const app = await createTestApp()
+
+  try {
+    return plugins
+      .flat()
+      .map((plugin) => (isFunction(plugin) ? plugin(app) : plugin).name)
+  } finally {
+    app.cleanup()
+  }
+}
+
+const hasGit = (): boolean => {
+  try {
+    execFileSync('git', ['--version'], { stdio: 'ignore' })
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+const runGit = (cwd: string, args: string[]): void => {
+  execFileSync('git', args, {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+    },
+    stdio: 'ignore',
+  })
+}
+
 describe(defaultTheme, () => {
-  it('should create the theme with expected metadata', () => {
+  it('should create the theme with expected metadata', async () => {
     const theme = createTheme()
 
     expect(theme.name).toBe('@vuepress/theme-default')
     expect(theme.templateBuild).toBeDefined()
     expect(existsSync(theme.templateBuild!)).toBe(true)
     expect(theme.userStyle).toBe('.vuepress/styles/index.css')
-    // some plugin factories do not set a name, so only the named ones are
-    // asserted here
+    // the names are asserted after resolving the plugin functions, so the
+    // order also covers the factories that return a function
     expect(theme.plugins).toHaveLength(14)
-    expect(
-      theme.plugins
-        ?.map((plugin) => (plugin as { name?: string } | undefined)?.name)
-        .filter(Boolean),
-    ).toStrictEqual([
+
+    const enabledNames = await resolvePluginNames(theme.plugins!)
+
+    expect(enabledNames).toStrictEqual([
       '@vuepress/plugin-theme-data',
+      '@vuepress/plugin-copy-code',
+      '@vuepress/plugin-git',
+      '@vuepress/plugin-shiki',
+      '@vuepress/plugin-markdown-ext',
+      '@vuepress/plugin-links-check',
       '@vuepress/plugin-markdown-raw',
+      '@vuepress/plugin-markdown-hint',
+      '@vuepress/plugin-markdown-tab',
       '@vuepress/plugin-active-header-links',
+      '@vuepress/plugin-back-to-top',
       '@vuepress/plugin-icon',
       '@vuepress/plugin-medium-zoom',
       '@vuepress/plugin-nprogress',
     ])
   })
 
-  it('should allow configuring or disabling the wired plugins', () => {
+  it('should allow configuring or disabling the wired plugins', async () => {
     const disabled = createTheme({
       themePlugins: {
         icon: false,
@@ -56,13 +131,20 @@ describe(defaultTheme, () => {
     })
 
     expect(disabled.plugins).toHaveLength(10)
-    expect(
-      disabled.plugins
-        ?.map((plugin) => (plugin as { name?: string } | undefined)?.name)
-        .filter(Boolean),
-    ).toStrictEqual([
+
+    const disabledNames = await resolvePluginNames(disabled.plugins!)
+
+    expect(disabledNames).toStrictEqual([
       '@vuepress/plugin-theme-data',
+      '@vuepress/plugin-copy-code',
+      '@vuepress/plugin-git',
+      '@vuepress/plugin-shiki',
+      '@vuepress/plugin-markdown-ext',
+      '@vuepress/plugin-links-check',
+      '@vuepress/plugin-markdown-hint',
+      '@vuepress/plugin-markdown-tab',
       '@vuepress/plugin-active-header-links',
+      '@vuepress/plugin-back-to-top',
     ])
 
     const configured = createTheme({
@@ -90,9 +172,9 @@ describe(defaultTheme, () => {
   it('should convert VitePress locale keys to route locale paths', () => {
     const themeData = resolveThemeData({
       locales: {
-        root: { label: 'English', lang: 'en-US' },
-        ja: { label: '日本語', lang: 'ja-JP' },
-        zh: { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        root: { label: 'English' },
+        ja: { label: '日本語' },
+        zh: { label: '简体中文' },
       },
       navbar: [{ text: 'Guide', link: '/guide/' }],
     })
@@ -100,9 +182,9 @@ describe(defaultTheme, () => {
     expect(themeData).toStrictEqual({
       navbar: [{ text: 'Guide', link: '/guide/' }],
       locales: {
-        '/': { label: 'English', lang: 'en-US' },
-        '/ja/': { label: '日本語', lang: 'ja-JP' },
-        '/zh/': { label: '简体中文', lang: 'zh-CN', link: '/zh/' },
+        '/': { label: 'English' },
+        '/ja/': { label: '日本語' },
+        '/zh/': { label: '简体中文' },
       },
     })
 
@@ -110,15 +192,336 @@ describe(defaultTheme, () => {
     expect(
       resolveThemeData({
         locales: {
-          '/': { label: 'English', lang: 'en-US' },
-          '/zh/': { label: '简体中文', lang: 'zh-CN' },
+          '/': { label: 'English' },
+          '/zh/': { label: '简体中文' },
         },
       }).locales,
     ).toStrictEqual({
-      '/': { label: 'English', lang: 'en-US' },
-      '/zh/': { label: '简体中文', lang: 'zh-CN' },
+      '/': { label: 'English' },
+      '/zh/': { label: '简体中文' },
     })
   })
+
+  it('should derive the route locale path from the locale key', () => {
+    const themeData = resolveThemeData({
+      locales: {
+        root: { label: 'English' },
+        ja: { label: '日本語' },
+        zh: { label: '简体中文' },
+      },
+    })
+
+    // the key of a locale decides which routes the locale owns
+    expect(themeData.locales).toStrictEqual({
+      '/': { label: 'English' },
+      '/ja/': { label: '日本語' },
+      '/zh/': { label: '简体中文' },
+    })
+  })
+
+  it('should normalize the locale keys into route locale paths', () => {
+    const resolveKeys = (locales: Record<string, unknown>): string[] =>
+      Object.keys(
+        resolveThemeData({ locales } as unknown as ThemeOptions)
+          .locales as Record<string, unknown>,
+      )
+
+    // the empty key and `root` both mean the default locale
+    expect(resolveKeys({ '': { label: 'Default' } })).toStrictEqual(['/'])
+    expect(resolveKeys({ root: { label: 'Default' } })).toStrictEqual(['/'])
+
+    // a bare key and a multi-segment key get the trailing slash
+    expect(
+      resolveKeys({ 'zh': { label: '中文' }, 'ja/guide': { label: '日本語' } }),
+    ).toStrictEqual(['/zh/', '/ja/guide/'])
+
+    // an explicit route locale path is kept as it is
+    expect(resolveKeys({ '/zh-CN/': { label: '中文' } })).toStrictEqual([
+      '/zh-CN/',
+    ])
+  })
+
+  it('should drop the deprecated link of a locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const themeData = resolveThemeData({
+      // the deprecated link is still accepted from a JavaScript config, but it
+      // must not be kept in the theme data
+      locales: {
+        zh: { label: '简体中文', link: '/zh-CN/' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    expect(themeData.locales).toStrictEqual({
+      '/zh/': { label: '简体中文' },
+    })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/zh/'].link"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
+    warn.mockRestore()
+  })
+
+  it('should drop the deprecated link of the default locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const themeData = resolveThemeData({
+      // the deprecated link is still accepted from a JavaScript config, but it
+      // must not be kept in the theme data, even for the default locale
+      locales: {
+        '/': { label: 'English', link: '/en/' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    expect(themeData.locales).toStrictEqual({
+      '/': { label: 'English' },
+    })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/'].link"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
+    warn.mockRestore()
+  })
+
+  it('should drop the deprecated lang of a locale', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const themeData = resolveThemeData({
+      // the deprecated lang is still accepted from a JavaScript config, but the
+      // language is read from the site locales, so it must not be kept
+      locales: {
+        zh: { label: '简体中文', lang: 'zh-CN' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    expect(themeData.locales).toStrictEqual({
+      '/zh/': { label: '简体中文' },
+    })
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("locales['/zh/'].lang"),
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated'))
+
+    warn.mockRestore()
+  })
+
+  it('should not warn about the synthesized options of a locale config', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+
+    resolveThemeData({
+      locales: {
+        '/ko/': { colorMode: 'dark', label: '한국어' },
+      } as unknown as ThemeOptions['locales'],
+    })
+
+    const warnings = vi
+      .mocked(warn)
+      .mock.calls.map(([message]) => String(message))
+
+    expect(
+      warnings.some((message) => message.includes("locales['/ko/'].colorMode")),
+    ).toBe(true)
+    // the deprecated `colorMode` is normalized once, the site-wide option
+    // warning must not be reported again for the synthesized `appearance`
+    expect(
+      warnings.some((message) =>
+        message.includes("locales['/ko/'].appearance"),
+      ),
+    ).toBe(false)
+
+    warn.mockRestore()
+  })
+
+  it('should key the hint locales by the route locale path', () => {
+    expect(
+      resolveHintLocales({
+        locales: {
+          zh: { tip: '提示' },
+        },
+      }),
+    ).toStrictEqual({
+      '/zh/': { tip: '提示' },
+    })
+  })
+
+  it('should expand the classic edit link pattern of a locale', () => {
+    // the classic edit link options are intentionally absent from the public
+    // theme options type, they are only accepted by the runtime normalization
+    const themeData = resolveThemeData({
+      locales: {
+        '/zh/': {
+          docsDir: 'docs/zh',
+          editLinkPattern: ':repo/edit/:branch/:path',
+        },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: { pattern: string } }>
+    }
+
+    expect(themeData.locales['/zh/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/zh/:path',
+    })
+  })
+
+  it('should not override a disabled edit link of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: false,
+      locales: {
+        '/ja/': { editLinkText: 'GitHub で編集する', label: '日本語' },
+        '/zh/': { label: '简体中文' },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    // undefined and false are both effective when the client shallow merges
+    // the locale config over the root config
+    expect(themeData.locales['/zh/']?.editLink).toBeUndefined()
+    expect(themeData.locales['/ja/']?.editLink).toBe(false)
+  })
+
+  it('should keep an edit link that a locale explicitly configures', () => {
+    const localeEditLink = {
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/ja/:path',
+    }
+    const themeData = resolveThemeData({
+      editLink: false,
+      locales: {
+        '/ja/': { editLink: localeEditLink, label: '日本語' },
+      },
+    }) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual(localeEditLink)
+  })
+
+  it('should inherit the edit link pattern of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      },
+      locales: {
+        '/ja/': { editLinkText: 'GitHub で編集する', label: '日本語' },
+      },
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      text: 'GitHub で編集する',
+    })
+  })
+
+  it('should prefer the edit link pattern that a locale builds from its own repository', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/:path',
+      },
+      locales: {
+        '/ja/': { docsRepo: 'vuepress/ecosystem-ja', editLinkText: '編集する' },
+      },
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/ja/']?.editLink).toStrictEqual({
+      pattern: 'https://github.com/vuepress/ecosystem-ja/edit/main/:path',
+      text: '編集する',
+    })
+  })
+
+  it('should not duplicate the edit link of the root config in locales', () => {
+    const themeData = resolveThemeData({
+      editLink: {
+        pattern: 'https://github.com/vuepress/ecosystem/edit/main/docs/:path',
+      },
+      locales: {
+        '/zh/': { label: '简体中文' },
+      },
+      repo: 'vuepress/ecosystem',
+    } as unknown as Parameters<typeof resolveThemeData>[0]) as unknown as {
+      locales: Record<string, { editLink?: unknown }>
+    }
+
+    expect(themeData.locales['/zh/']).not.toHaveProperty('editLink')
+  })
+
+  it('should not collect the contributors when the root config disables them', async () => {
+    const theme = createTheme({
+      contributors: false,
+      locales: { '/zh/': { label: '简体中文' } },
+    })
+    const app = await createTestApp({ theme })
+    const defines = await collectClientDefines(app)
+
+    expect(defines.__GIT_CONTRIBUTORS__).toBe(false)
+  })
+
+  it('should collect the contributors when a locale enables them', async () => {
+    const theme = createTheme({
+      contributors: false,
+      locales: { '/zh/': { contributors: true } },
+    })
+    const app = await createTestApp({ theme })
+    const defines = await collectClientDefines(app)
+
+    expect(defines.__GIT_CONTRIBUTORS__).toBe(true)
+  })
+
+  it.skipIf(!hasGit())(
+    'should collect the last updated time when a locale enables it',
+    async () => {
+      const source = realpathSync(
+        mkdtempSync(path.join(tmpdir(), 'vp-theme-default-git-')),
+      )
+
+      try {
+        mkdirSync(path.join(source, 'zh'), { recursive: true })
+        writeFileSync(path.join(source, 'README.md'), '# Home')
+        writeFileSync(path.join(source, 'zh', 'README.md'), '# 首页')
+
+        /* The theme applies the Git plugin when the app is created, so the
+         * commits must exist before creating the app. */
+        runGit(source, ['init', '-q'])
+        runGit(source, ['add', '.'])
+        runGit(source, ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'init'])
+
+        const theme = createTheme({
+          contributors: true,
+          lastUpdated: false,
+          locales: { '/zh/': { lastUpdated: true } },
+        })
+        const app = await createTestApp({
+          init: false,
+          locales: { '/': { lang: 'en-US' }, '/zh/': { lang: 'zh-CN' } },
+          source,
+          theme,
+        })
+
+        await app.init()
+
+        const zhPage = app.pages.find(
+          ({ path: pagePath }) => pagePath === '/zh/',
+        )
+
+        // The Git plugin collects the timestamp globally, while the locale data
+        // decides whether it is displayed.
+        expect(
+          (zhPage?.data.git as { updatedTime?: number } | undefined)
+            ?.updatedTime,
+        ).toBeTypeOf('number')
+        expect(
+          (zhPage?.data.git as { contributors?: { name?: string }[] })
+            ?.contributors,
+        ).toStrictEqual([expect.objectContaining({ name: 'Test' })])
+      } finally {
+        rmSync(source, { force: true, recursive: true })
+      }
+    },
+  )
 
   it('should keep the function values of the theme config', () => {
     const link = (page: { path: string }): string => page.path
@@ -256,8 +659,8 @@ describe(defaultTheme, () => {
         tip: 'Custom Tip',
         warning: 'Be careful',
         locales: {
-          root: { label: 'English', lang: 'en-US' },
-          zh: { label: '简体中文', lang: 'zh-CN', tip: '提示' },
+          root: { label: 'English' },
+          zh: { label: '简体中文', tip: '提示' },
         },
       }),
     })
@@ -340,6 +743,155 @@ describe(defaultTheme, () => {
       { link: '/zh/guide/usage.md' },
       { link: '/absolute.md' },
     ])
+  })
+
+  it('should warn about and ignore a `structure` frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/string.md'),
+      frontmatter: { sidebar: 'structure' },
+    })
+
+    await createTheme({ sidebar: ['/guide/'] }).extendsPage?.(page, app)
+
+    // the unsupported value is ignored, so the page falls back to the theme
+    // sidebar instead of rendering an empty one
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('frontmatter sidebar of this page is ignored'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore structure groups in a frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/group.md'),
+      frontmatter: {
+        sidebar: [{ text: 'API', items: 'structure' }],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore classic `children: structure` syntax', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/classic.md'),
+      frontmatter: {
+        sidebar: [{ text: 'API', children: 'structure' }],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a structure entry of a multi sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/multi.md'),
+      frontmatter: {
+        sidebar: { '/guide/': 'structure' },
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a structure group of a multi sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/multi-group.md'),
+      frontmatter: {
+        sidebar: { '/guide/': { items: 'structure', base: '/guide/' } },
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should warn about and ignore a nested structure group', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/nested.md'),
+      frontmatter: {
+        sidebar: [
+          {
+            text: 'Guide',
+            items: [{ text: 'API', children: 'structure' }],
+          },
+        ],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('only supported in the theme config'),
+    )
+
+    warn.mockRestore()
+  })
+
+  it('should not warn about a manual frontmatter sidebar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+    const app = await createTestApp()
+    const page = await createTestPage(app, {
+      filePath: path.join(app.dir.source(), 'structure/manual.md'),
+      frontmatter: {
+        sidebar: ['', '/absolute.md'],
+      },
+    })
+
+    await createTheme().extendsPage?.(page, app)
+
+    expect(page.data.frontmatter.sidebar).toStrictEqual([
+      { link: '/structure/' },
+      { link: '/absolute.md' },
+    ])
+    expect(warn).not.toHaveBeenCalled()
+
+    warn.mockRestore()
   })
 
   it('should only save a string icon into the route meta', async () => {

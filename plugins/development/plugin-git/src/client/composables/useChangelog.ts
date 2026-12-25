@@ -18,6 +18,11 @@ declare const __GIT_CHANGELOG__: boolean
  * Git 变更日志项目
  */
 export interface GitChangelogItem extends GitChangelogInfo {
+  /**
+   * The formatted date text of the commit
+   *
+   * 提交的日期文本
+   */
   date: string
 }
 
@@ -26,10 +31,17 @@ export interface GitChangelogItem extends GitChangelogInfo {
  *
  * 变更日志组合式函数
  *
+ * @example
+ *   import { useChangelog } from '@vuepress/plugin-git/client'
+ *
+ *   const changelog = useChangelog()
+ *
  * @param enabled - Whether to enable changelog / 是否启用变更日志
  * @returns Changelog items / 变更日志项目
  */
-export const useChangelog =
+export const useChangelog: (
+  enabled?: MaybeRefOrGetter<boolean>,
+) => ComputedRef<GitChangelogItem[]> =
   typeof __GIT_CHANGELOG__ === 'boolean' && __GIT_CHANGELOG__
     ? (
         enabled: MaybeRefOrGetter<boolean> = true,

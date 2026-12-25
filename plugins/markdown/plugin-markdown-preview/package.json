@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-preview",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - preview",
   "keywords": [
     "markdown",
@@ -37,6 +37,10 @@
     ".": {
       "types": "./dist/node/index.d.ts",
       "default": "./dist/node/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
     },
     "./package.json": "./package.json"
   },

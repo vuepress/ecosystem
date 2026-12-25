@@ -16,6 +16,27 @@ vi.mock(import('@vuepress/plugin-markdown-hint'), () => ({
 const createTheme = (): ThemeObject => classicTheme()
 
 describe(classicTheme, () => {
+  it('should alias the client components and modules', () => {
+    const { alias } = createTheme()
+
+    expect(alias).toMatchObject({
+      '@theme/VPHome.vue': path.join(
+        import.meta.dirname,
+        '../../src/client/components/VPHome.vue',
+      ),
+      '@theme/useData': path.join(
+        import.meta.dirname,
+        '../../src/client/composables/useData.ts',
+      ),
+      '@theme/resolveAutoLink': path.join(
+        import.meta.dirname,
+        '../../src/client/utils/resolveAutoLink.ts',
+      ),
+    })
+    // the folder barrel is not aliased, and nothing imports it
+    expect(alias).not.toHaveProperty('@theme/index')
+  })
+
   it('should extend the page with client data', async () => {
     const app = await createTestApp()
     const page = await createTestPage(app, {

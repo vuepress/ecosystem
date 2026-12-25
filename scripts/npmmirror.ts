@@ -40,17 +40,23 @@ const listDirectories = async (dir: string): Promise<string[]> => {
     .map((entry) => entry.name)
 }
 
-const readPackageName = async (dir: string): Promise<string> => {
+const readPackageName = async (dir: string): Promise<string | null> => {
   const manifest = path.join(dir, 'package.json')
-  let parsed: { name?: unknown }
+  let parsed: { name?: unknown; private?: unknown }
 
   try {
-    parsed = JSON.parse(await readFile(manifest, 'utf8')) as { name?: unknown }
+    parsed = JSON.parse(await readFile(manifest, 'utf8')) as {
+      name?: unknown
+      private?: unknown
+    }
   } catch (err) {
     throw new Error(`Cannot read a package name from ${manifest}.`, {
       cause: err,
     })
   }
+
+  // Private packages are never published, so npmmirror has nothing to sync.
+  if (parsed.private === true) return null
 
   if (typeof parsed.name !== 'string' || parsed.name === '')
     throw new Error(`${manifest} does not declare a package name.`)
@@ -65,15 +71,16 @@ const getErrorMessage = (error: unknown): string =>
  * Discover the packages to sync from the workspace layout
  *
  * Plugins are nested in category directories (`plugins/<category>/<package>`),
- * while themes and tools are flat (`themes/<package>`, `tools/<package>`), and
- * hidden directories are ignored.
+ * while themes and tools are flat (`themes/<package>`, `tools/<package>`).
+ * Hidden directories are ignored, and private packages are skipped because they
+ * are never published.
  *
  * 从工作区布局中发现要同步的包
  *
- * 插件位于分类目录中（`plugins/<category>/<package>`），主题和工具为扁平结构（`themes/<package>`、`tools/<package>`），隐藏目录会被忽略。
+ * 插件位于分类目录中（`plugins/<category>/<package>`），主题和工具为扁平结构（`themes/<package>`、`tools/<package>`）。隐藏目录会被忽略，私有包不会被发布，因此也会被跳过。
  *
  * @param root - The workspace root / 工作区根目录
- * @returns The package names / 包名
+ * @returns The public package names / 可发布的包名
  */
 export const discoverPackages = async (
   root: string = ROOT,
@@ -98,7 +105,9 @@ export const discoverPackages = async (
     ...tools.map((name) => path.join(root, 'tools', name)),
   ]
 
-  return Promise.all(dirs.map((dir) => readPackageName(dir)))
+  return (await Promise.all(dirs.map((dir) => readPackageName(dir)))).filter(
+    (name): name is string => typeof name === 'string',
+  )
 }
 
 /**

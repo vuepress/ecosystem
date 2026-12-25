@@ -9,6 +9,7 @@ import {
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
+import type { SearchCustomFieldFormatter } from '@vuepress/search-helper'
 import type { Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndexStore } from '../shared/index.js'
@@ -24,6 +25,23 @@ import {
 } from './prepare.js'
 import { CLIENT_FOLDER, PLUGIN_NAME, logger } from './utils.js'
 
+/**
+ * Create an Orama search plugin
+ *
+ * 创建 Orama 搜索插件
+ *
+ * The index is built from the pages of the site, serialized into the client
+ * bundle and searched by a shared worker in the browser.
+ *
+ * 索引由站点页面构建，序列化到客户端包中，并在浏览器中由共享的 Worker 进行搜索。
+ *
+ * @example
+ *   import { oramaPlugin } from '@vuepress/plugin-orama'
+ *
+ *   export default {
+ *     plugins: [oramaPlugin({ suggestion: true })],
+ *   }
+ */
 export const oramaPlugin =
   (options: OramaPluginOptions = {}): PluginFunction =>
   (app) => {
@@ -42,7 +60,10 @@ export const oramaPlugin =
             ?.map(({ formatter }, index) =>
               formatter ? [index.toString(), formatter] : null,
             )
-            .filter((item): item is [string, string] => item != null) ?? [],
+            .filter(
+              (item): item is [string, SearchCustomFieldFormatter] =>
+                item != null,
+            ) ?? [],
         ),
         __ORAMA_LOCALES__: getFullLocaleConfig({
           app,

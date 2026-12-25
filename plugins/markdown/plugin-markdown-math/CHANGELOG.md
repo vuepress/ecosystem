@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-math:** resolve client imports ([#1789](https://github.com/vuepress/ecosystem/issues/1789)) ([e5ecba8](https://github.com/vuepress/ecosystem/commit/e5ecba88ec7ddab1432ef6d2938377080461ac61))
+- **plugin-markdown-math:** use scoped logger ([#1803](https://github.com/vuepress/ecosystem/issues/1803)) ([1530688](https://github.com/vuepress/ecosystem/commit/1530688c4c0276d068f2daedbeb1fad339f3a0e9))
+
+### Documentation
+
+- **plugin-markdown-math:** document renderer type option ([#1669](https://github.com/vuepress/ecosystem/issues/1669)) ([f4447e3](https://github.com/vuepress/ecosystem/commit/f4447e383036cc7dadb43709350297191f05f110))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+**Note:** Version bump only for package @vuepress/plugin-markdown-math
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Miscellaneous Chores

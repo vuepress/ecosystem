@@ -4,7 +4,7 @@ import { resolveWhitespacePosition } from '@vuepress/highlighter-helper'
 import type { CodeParser, OpenTag } from './getCodeParser.js'
 
 const SPLIT_REGEXP = /(?<tag><[^>]+>)/u
-const SPACE_REGEXP = /[\s\t]/gu
+const SPACE_REGEXP = /[ \t]/gu
 
 const classMap: Record<string, string> = {
   ' ': 'space',
@@ -108,7 +108,7 @@ export const renderWhitespaceInLine = (
  * @example
  *   import { metaWhitespace } from '@vuepress/plugin-prismjs'
  *
- *   MetaWhitespace(parser, ':whitespace=all', true)
+ *   metaWhitespace(parser, ':whitespace=all', true)
  *
  * @param parser - Code parser instance / 代码解析器实例
  * @param meta - Meta string / 元字符串

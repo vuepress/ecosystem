@@ -110,6 +110,11 @@ export interface SidebarStructureDataOptions<
  *
  * 将路由范围规范化为以斜线开头和结尾
  *
+ * @example
+ *   import { normalizeScope } from '@vuepress/theme-helper'
+ *
+ *   normalizeScope('guide') // '/guide/'
+ *
  * @param scope - Route scope / 路由范围
  * @returns The normalized route scope / 规范化后的路由范围
  */
@@ -125,6 +130,11 @@ export const normalizeScope = (scope: string): string =>
  * 根据文件结构获取路由范围的侧边栏结构数据
  *
  * 数据以规范化后的路由范围为键，例如 `/` 和 `/guide/`。条目的形状由主题通过 getter 定义。
+ *
+ * @example
+ *   import { getSidebarStructureData } from '@vuepress/theme-helper'
+ *
+ *   const data = getSidebarStructureData(app, { scopes: ['/'] })
  *
  * @param app - VuePress app / VuePress 应用
  * @param options - Options of the function / 函数的选项

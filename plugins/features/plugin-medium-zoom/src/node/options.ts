@@ -20,6 +20,7 @@ export interface MediumZoomPluginOptions {
    *
    * Medium-zoom 的配置项
    *
+   * @default {}
    * @see https://github.com/francoischalifour/medium-zoom#options
    */
   zoomOptions?: ZoomOptions

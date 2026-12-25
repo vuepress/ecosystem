@@ -17,15 +17,27 @@ interface PromiseItem {
   reject: (err: Error) => void
 }
 
+/**
+ * Search worker
+ *
+ * Every request resolves with the response of the underlying worker. A pending
+ * request is rejected when a newer request of the same type is sent, when the
+ * worker fails to load or crashes, or when the worker is terminated.
+ *
+ * 搜索工作线程
+ *
+ * 每个请求都会以底层工作线程的响应来 resolve。当同类型的新请求被发送、工作线程加载失败或崩溃、或工作线程被终止时，待处理的请求会被 reject。
+ */
 export interface SearchWorker {
   /**
    * Get both suggestions and results
    *
    * 同时获取建议和结果
    *
-   * @param query - Search query 搜索词
-   * @param localePath - Locale path 语言路径
-   * @param options - Search options 搜索选项
+   * @param query - Search query / 搜索词
+   * @param localePath - Locale path / 语言路径
+   * @param options - Search options / 搜索选项
+   * @returns Suggested queries and matched results / 建议的搜索词与匹配到的结果
    */
   all: (
     query: string,
@@ -38,9 +50,10 @@ export interface SearchWorker {
    *
    * 获取建议
    *
-   * @param query - Search query 搜索词
-   * @param localePath - Locale path 语言路径
-   * @param searchOptions - Search options 搜索选项
+   * @param query - Search query / 搜索词
+   * @param localePath - Locale path / 语言路径
+   * @param options - Search options / 搜索选项
+   * @returns Suggested queries / 建议的搜索词
    */
   suggest: (
     query: string,
@@ -53,9 +66,10 @@ export interface SearchWorker {
    *
    * 获取搜索结果
    *
-   * @param query - Search query 搜索词
-   * @param localePath - Locale path 语言路径
-   * @param searchOptions - Search options 搜索选项
+   * @param query - Search query / 搜索词
+   * @param localePath - Locale path / 语言路径
+   * @param options - Search options / 搜索选项
+   * @returns Matched results / 匹配到的结果
    */
   search: (
     query: string,
@@ -96,6 +110,18 @@ const WORKER_TERMINATED_MESSAGE = 'Worker has been terminated.'
  *
  * 搜索弹窗关闭且空闲超时后共享工作线程会被销毁，因此其调用方需要忽略被它拒绝的待处理请求。
  *
+ * @example
+ *   import {
+ *     getSearchWorker,
+ *     isWorkerTerminatedError,
+ *   } from '@vuepress/search-helper/client'
+ *
+ *   try {
+ *     await getSearchWorker().search('vue')
+ *   } catch (error) {
+ *     if (!isWorkerTerminatedError(error)) throw error
+ *   }
+ *
  * @param error - Error to check / 待判断的错误
  * @returns Whether the error comes from the terminated worker / 错误是否来自被终止的工作线程
  */
@@ -106,6 +132,14 @@ export const isWorkerTerminatedError = (error: unknown): boolean =>
  * Create a search worker
  *
  * 创建搜索工作线程
+ *
+ * @example
+ *   import { createSearchWorker } from '@vuepress/search-helper/client'
+ *
+ *   const worker = createSearchWorker((error) => {
+ *     console.error('Search worker failed:', error)
+ *   })
+ *   const results = await worker.search('vuepress')
  *
  * @param onFailure - Called when the worker fails to load or crashes, such a
  *   worker never answers again and must not be reused /

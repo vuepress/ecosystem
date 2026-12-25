@@ -21,7 +21,10 @@ import {
 } from 'vue'
 import { useRoutePath, useRouter } from 'vuepress/client'
 
-import type { NoticePluginLocaleData } from '../../shared/index.js'
+import type {
+  NoticeAttrOptions,
+  NoticePluginLocaleData,
+} from '../../shared/index.js'
 import { useNoticeOptions } from '../composables/index.js'
 import { CloseIcon } from './CloseIcon.js'
 
@@ -41,6 +44,47 @@ const isElementVisible = (
   element: HTMLElement & { checkVisibility?: () => boolean },
 ): boolean => element.checkVisibility?.() ?? true
 
+// The storage itself may throw when it is accessed, e.g. when the browser
+// blocks the site data or when the site runs in a private mode.
+const getNoticeStorage = (showOnce = false): Storage | null => {
+  try {
+    return showOnce ? localStorage : sessionStorage
+  } catch {
+    return null
+  }
+}
+
+// A notice is hidden when its state cannot be read, so that a notice which
+// may have been closed before is never shown again.
+const isNoticeClosed = (key: string, showOnce?: boolean): boolean => {
+  try {
+    const storage = getNoticeStorage(showOnce)
+
+    return storage ? storage.getItem(key) != null : true
+  } catch {
+    return true
+  }
+}
+
+const rememberNoticeClosed = (key: string, showOnce?: boolean): void => {
+  try {
+    getNoticeStorage(showOnce)?.setItem(key, 'true')
+  } catch {
+    // The notice is still closed for the current page, it just cannot be
+    // remembered for the next visit.
+  }
+}
+
+/**
+ * Notice component
+ *
+ * 通知组件
+ *
+ * Render the notices matching the current route, with optional confirmation and
+ * fullscreen layouts, and remember the notices that should only be shown once.
+ *
+ * 渲染与当前路由匹配的通知，可选确认与全屏布局，并记录只应显示一次的通知。
+ */
 export const Notice = defineComponent({
   name: 'Notice',
 
@@ -56,11 +100,33 @@ export const Notice = defineComponent({
     const wrapperEl = ref<HTMLElement | null>(null)
     let lastFocused: HTMLElement | null = null
 
+    // The options are stable between route changes, so each regexp is
+    // compiled once per option instead of once per route.
+    const regexpCache = new WeakMap<NoticeAttrOptions, RegExp>()
+
+    const isNoticeMatched = (
+      item: NoticeAttrOptions,
+      pathname: string,
+    ): boolean => {
+      if (!('match' in item)) return startsWith(pathname, item.path)
+
+      let regexp = regexpCache.get(item)
+
+      if (!regexp) {
+        regexp = new RegExp(item.match, item.matchFlags)
+        regexpCache.set(item, regexp)
+      }
+
+      // `test` advances the index of a global or sticky regexp, while a
+      // freshly created one always starts from the beginning.
+      regexp.lastIndex = 0
+
+      return regexp.test(pathname)
+    }
+
     const matchedConfig = computed(() => {
       const option = noticeOptions.value.find((item) =>
-        'match' in item
-          ? new RegExp(item.match, item.matchFlags).test(routePath.value)
-          : startsWith(routePath.value, item.path),
+        isNoticeMatched(item, routePath.value),
       )
 
       if (!option) return null
@@ -93,9 +159,9 @@ export const Notice = defineComponent({
       isVisible.value = false
 
       if (matchedConfig.value) {
-        ;(matchedConfig.value.showOnce ? localStorage : sessionStorage).setItem(
+        rememberNoticeClosed(
           matchedConfig.value.key,
-          'true',
+          matchedConfig.value.showOnce,
         )
       }
     }
@@ -194,13 +260,12 @@ export const Notice = defineComponent({
       document.addEventListener('keydown', onKeydown)
 
       watchImmediate(matchedConfig, () => {
-        if (matchedConfig.value) {
-          const hasBeenClosed = (
-            matchedConfig.value.showOnce ? localStorage : sessionStorage
-          ).getItem(matchedConfig.value.key)
-
-          isVisible.value = !hasBeenClosed
-        }
+        isVisible.value = matchedConfig.value
+          ? !isNoticeClosed(
+              matchedConfig.value.key,
+              matchedConfig.value.showOnce,
+            )
+          : false
       })
     })
 

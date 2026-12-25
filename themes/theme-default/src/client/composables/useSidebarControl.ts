@@ -72,6 +72,17 @@ export const useSidebarControl = () => {
   }
 }
 
+/**
+ * Whether a link of the item or of one of its children contains a hash.
+ *
+ * The hash of the route can only change the active state of an item when such a
+ * link exists in its subtree, a link without hash is active for the whole
+ * page.
+ */
+const hasHashLink = (item: SidebarItem): boolean =>
+  Boolean(item.link?.includes('#')) ||
+  (item.items ?? []).some((child) => hasHashLink(child))
+
 export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
   const route = useRoute()
   const collapsed = ref(false)
@@ -120,12 +131,28 @@ export const useSidebarItemControl = (item: ComputedRef<SidebarItem>) => {
       collapsed.value = false
     }
   }
+  // whether the active state of the item can be affected by the hash of the
+  // route, only the subtree of the item is checked, and the result is cached
+  // until the item changes
+  const containsHashLink = computed(() => hasHashLink(item.value))
+
   // runs during setup so active classes render in SSR output too; the hash
   // isn't known on the server (and may differ at hydration), so it's skipped
   // until mounted
   updateActiveLink(true)
 
-  watch([item, route], () => updateActiveLink())
+  // the active state of a link without hash only depends on the path, watching
+  // the whole route object would deep-watch it and re-walk the subtree of every
+  // item on every hash change, which the active header links cause on scroll
+  watch([item, () => route.path], () => updateActiveLink())
+  // a hash-only change (e.g. scrolling) only matters for items whose subtree
+  // contains a link with hash
+  watch(
+    () => route.hash,
+    () => {
+      if (containsHashLink.value) updateActiveLink()
+    },
+  )
   onMounted(() => updateActiveLink())
   // exact match only, unlike isActiveLink which skips the hash check before
   // mount — links that differ only in hash must not claim aria-current in

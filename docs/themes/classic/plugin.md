@@ -43,6 +43,16 @@ Object value is supported as plugin options.
 
 Enable [@vuepress/plugin-git](../../plugins/development/git.md) or not.
 
+The theme disables the created time and the changelog, and enables the updated time and the contributors according to the theme options. Object value is supported as plugin options, e.g. to collect the changelog that the theme does not render:
+
+```ts
+themePlugins: {
+  git: {
+    changelog: { repoUrl: 'https://github.com/vuepress/ecosystem' },
+  },
+}
+```
+
 @`hint` type=`MarkdownHintPluginOptions | boolean` default=`true`
 
 Enable [@vuepress/plugin-markdown-hint](../../plugins/markdown/markdown-hint.md) or not.

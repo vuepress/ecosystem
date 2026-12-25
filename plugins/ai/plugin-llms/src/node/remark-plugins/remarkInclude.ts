@@ -1,11 +1,16 @@
 import type { MarkdownIncludePluginOptions } from '@vuepress/plugin-markdown-include'
-import type { Root } from 'mdast'
+import type { Html, PhrasingContent, Root, RootContent, Text } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { visit } from 'unist-util-visit'
+import { SKIP, visit } from 'unist-util-visit'
 import { fs, path } from 'vuepress/utils'
 
 import { dedent } from '../utils/dedent.js'
 import { logger } from '../utils/logger.js'
+import type { BlockReplacement } from './expandBlockContent.js'
+import {
+  applyBlockReplacements,
+  expandParagraph,
+} from './expandBlockContent.js'
 
 interface ImportFileLineInfo {
   filePath: string
@@ -100,6 +105,21 @@ const findRegion = (
   return null
 }
 
+/**
+ * Resolve and read the content of an included file
+ *
+ * 解析并读取被包含文件的内容
+ *
+ * @example
+ *   const content = await handleInclude(
+ *     { filePath: '../snippets/demo.md', lineStart: 1, lineEnd: 10 },
+ *     { cwd: process.cwd() },
+ *   )
+ *
+ * @param info - Parsed include directive information / 解析后的包含指令信息
+ * @param context - Include context with the base directory / 包含上下文，提供基准目录
+ * @returns Included file content, or an error placeholder / 被包含文件的内容，或错误占位文本
+ */
 export const handleInclude = async (
   info: ImportFileInfo,
   { cwd, resolvedPath }: IncludeInfo,
@@ -206,8 +226,8 @@ const replaceInclude = async (
   content: string,
   options: RemarkIncludeOptions,
   { cwd }: IncludeInfo,
+  regex: RegExp = options.useComment ? INCLUDE_COMMENT_RE : INCLUDE_RE,
 ): Promise<string> => {
-  const regex = options.useComment ? INCLUDE_COMMENT_RE : INCLUDE_RE
   const matches = [...content.matchAll(regex)]
 
   const replacements = await Promise.all(
@@ -231,8 +251,25 @@ const replaceInclude = async (
   return result
 }
 
-const convertLink = (filepath: string, base: string): string =>
-  filepath.startsWith('.') ? path.relative(base, filepath) : filepath
+const convertLink = (
+  filepath: string,
+  cwd: string,
+  currentDir: string,
+): string => {
+  if (!filepath.startsWith('.')) return filepath
+
+  const relativePath = path
+    .relative(cwd, path.resolve(currentDir, filepath))
+    .split(path.sep)
+    .join('/')
+
+  if (!relativePath) return filepath
+
+  // Keep the `./` prefix so links in the same directory stay explicit.
+  return filepath.startsWith('./') && !relativePath.startsWith('.')
+    ? `./${relativePath}`
+    : relativePath
+}
 
 const resolveLink = (
   tree: Root,
@@ -263,27 +300,28 @@ const resolveLink = (
 
     if (!currentDir) return
 
-    const base = path.relative(cwd, currentDir)
     if (resolveLinkPath) {
       // markdown syntax: [link](path)
-      if (node.type === 'link') node.url = convertLink(node.url, base)
+      if (node.type === 'link')
+        node.url = convertLink(node.url, cwd, currentDir)
 
       // html tag: <a href="path">
       if (node.type === 'html' && node.value.startsWith('<a ')) {
         node.value = node.value.replace(HTML_LINK_RE, (matched, link: string) =>
-          matched.replace(link, convertLink(link, base)),
+          matched.replace(link, () => convertLink(link, cwd, currentDir)),
         )
       }
     }
 
     if (resolveImagePath) {
       // markdown syntax: ![alt](path)
-      if (node.type === 'image') node.url = convertLink(node.url, base)
+      if (node.type === 'image')
+        node.url = convertLink(node.url, cwd, currentDir)
 
       // html tag: <img src="path">
       if (node.type === 'html' && node.value.startsWith('<img ')) {
         node.value = node.value.replace(HTML_LINK_RE, (matched, link: string) =>
-          matched.replace(link, convertLink(link, base)),
+          matched.replace(link, () => convertLink(link, cwd, currentDir)),
         )
       }
     }
@@ -291,65 +329,124 @@ const resolveLink = (
 }
 
 /**
- * Remark plugin for include, which is based on markdown-it-include
+ * Check whether a node contains an include directive
  *
- * Remark 插件，用于包含其他文件内容，基于 markdown-it-include 实现
+ * @param node - Node to check
+ * @param useComment - Whether the comment syntax is enabled
+ * @returns Whether the node contains an include directive
+ */
+const isIncludeNode = (
+  node: RootContent | PhrasingContent,
+  useComment: boolean,
+): node is Html | Text => {
+  if (node.type === 'html')
+    return useComment && INCLUDE_COMMENT_RE_SINGLE.test(node.value)
+
+  if (node.type === 'text') return INCLUDE_RE_SINGLE.test(node.value)
+
+  return false
+}
+
+/**
+ * Expand a node containing include directives into block nodes
  *
- * E.g.:
+ * @param node - Node to expand
+ * @param cwd - Directory of the page
+ * @param options - Include plugin options
+ * @returns Block nodes replacing the node, or `null` when it is not an include
+ */
+const expandIncludeNode = async (
+  node: RootContent | PhrasingContent,
+  cwd: string,
+  options: RemarkIncludeOptions,
+): Promise<RootContent[] | null> => {
+  if (!isIncludeNode(node, options.useComment)) return null
+
+  // HTML comments use the comment syntax while plain text directives use the
+  // non-comment syntax, independently of `useComment`.
+  const regex = node.type === 'html' ? INCLUDE_COMMENT_RE : INCLUDE_RE
+  const content = await replaceInclude(node.value, options, { cwd }, regex)
+  const subTree = fromMarkdown(content)
+
+  if (options.resolveLinkPath || options.resolveImagePath)
+    resolveLink(subTree, cwd, options.resolveLinkPath, options.resolveImagePath)
+
+  return subTree.children
+}
+
+/**
+ * Remark plugin to include the content of other files, based on
+ * markdown-it-include
  *
- * ```md
- * <!-- @include: path/to/file.md -->
- * ```
+ * Both the directive syntax `@include: path/to/file.md` and the comment syntax
+ * `<!-- @include: path/to/file.md -->` are supported. The included content can
+ * be limited by a `#region` name or a `{lineStart-lineEnd}` range. Relative
+ * paths are resolved from `cwd`, and the `resolvePath`, `deep`, `useComment`,
+ * `resolveLinkPath` and `resolveImagePath` options follow
+ * `@vuepress/plugin-markdown-include`.
  *
- * @param cwd - The current working directory, used to resolve relative paths
- * @param options - The options for the plugin
- * @returns A remark plugin
+ * 用于包含其他文件内容的 remark 插件，基于 markdown-it-include 实现
+ *
+ * 同时支持 `@include: path/to/file.md` 指令语法和 HTML 注释语法，并可通过 `#region` 名称或
+ * `{lineStart-lineEnd}` 行范围限制包含的内容。相对路径从 `cwd`
+ * 解析，`resolvePath`、`deep`、`useComment`、`resolveLinkPath` 和 `resolveImagePath`
+ * 选项的行为与 `@vuepress/plugin-markdown-include` 一致。
+ *
+ * @example
+ *   const plugin = remarkInclude(process.cwd(), options)
+ *   // In the markdown source, include a file or a region of it:
+ *   // <!-- @include: path/to/file.md -->
+ *   // <!-- @include: path/to/file.md#regionName -->
+ *
+ * @param cwd - Current working directory used to resolve relative paths /
+ *   用于解析相对路径的当前工作目录
+ * @param options - Options of the plugin / 插件配置项
+ * @returns A remark plugin / remark 插件
  */
 export const remarkInclude =
   (cwd: string, options: RemarkIncludeOptions) =>
   () =>
   async (tree: Root): Promise<void> => {
-    const tasks: {
-      parent: { children: unknown[] }
-      index: number
-      matched: string[]
-    }[] = []
+    const replacements: BlockReplacement[] = []
 
+    // Collect every replacement in a single pre-order traversal, so the array
+    // is in document order and the reverse splicing stays index-safe.
     visit(tree, (node, index, parent) => {
-      if (!parent || typeof index !== 'number') return
+      if (!parent || typeof index !== 'number') return null
 
-      let matched: string[] | null = null
+      if (
+        node.type === 'paragraph' &&
+        node.children.some((child) => isIncludeNode(child, options.useComment))
+      ) {
+        replacements.push({ parent, index, nodes: [] })
+        return SKIP
+      }
 
-      if (node.type === 'html' && options.useComment)
-        matched = node.value.match(INCLUDE_COMMENT_RE_SINGLE)
-      else if (node.type === 'text')
-        matched = node.value.match(INCLUDE_RE_SINGLE)
+      // Block level HTML comments, e.g. an include comment on its own line.
+      if (
+        node.type === 'html' &&
+        parent.type !== 'paragraph' &&
+        isIncludeNode(node, options.useComment)
+      )
+        replacements.push({ parent, index, nodes: [] })
 
-      if (matched) tasks.push({ parent, index, matched })
+      return null
     })
 
-    // Resolve all includes in parallel
-    const resolved = await Promise.all(
-      tasks.reverse().map(async ({ parent, index, matched }) => ({
-        parent,
-        index,
-        content: await resolveInclude(cwd, matched.slice(1), options),
-      })),
+    await Promise.all(
+      replacements.map(async (replacement) => {
+        const node = replacement.parent.children[replacement.index]
+
+        if (node?.type === 'paragraph') {
+          replacement.nodes = await expandParagraph(node, (child) =>
+            expandIncludeNode(child, cwd, options),
+          )
+        } else if (node) {
+          replacement.nodes =
+            (await expandIncludeNode(node, cwd, options)) ?? []
+        }
+      }),
     )
 
-    // Apply replacements in reverse order
-    for (const { parent, index, content } of resolved) {
-      if (content !== (parent.children[index] as { value: string }).value) {
-        const subTree = fromMarkdown(content)
-        if (options.resolveLinkPath || options.resolveImagePath) {
-          resolveLink(
-            subTree,
-            cwd,
-            options.resolveLinkPath,
-            options.resolveImagePath,
-          )
-        }
-        parent.children.splice(index, 1, ...subTree.children)
-      }
-    }
+    applyBlockReplacements(replacements)
   }

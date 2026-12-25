@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-google-analytics",
-  "version": "2.0.0-rc.142",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - google-analytics",
   "keywords": [
     "analytics",
@@ -42,6 +42,9 @@
   "scripts": {
     "build": "tsdown",
     "clean": "rimraf ./dist"
+  },
+  "dependencies": {
+    "@vuepress/helper": "workspace:*"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

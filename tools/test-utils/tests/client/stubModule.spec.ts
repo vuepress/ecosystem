@@ -2,16 +2,16 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { stubModule, stubTempModule } from '../../src/node/stubModule.js'
-import type { getFixtureValues } from '../__fixtures__/stubModuleConsumer.js'
+import type { getDomFixtureValues } from '../__fixtures__/stubModuleDomConsumer.js'
 
-const INTERNAL_ID = '@internal/test-utils-fixture'
+const INTERNAL_ID = '@internal/test-utils-dom-fixture'
 
 const loadConsumer = async (): Promise<{
-  getFixtureValues: typeof getFixtureValues
+  getDomFixtureValues: typeof getDomFixtureValues
 }> => {
   vi.resetModules()
 
-  return import('../__fixtures__/stubModuleConsumer.js')
+  return import('../__fixtures__/stubModuleDomConsumer.js')
 }
 
 describe('stubModule in a DOM environment', () => {
@@ -19,15 +19,15 @@ describe('stubModule in a DOM environment', () => {
     const restoreInternal = stubModule(INTERNAL_ID, {
       fixtureValue: 'dom-internal',
     })
-    const restoreTemp = stubTempModule('test-utils-fixture', {
+    const restoreTemp = stubTempModule('test-utils-dom', {
       default: 'dom-default',
       fixtureNamed: () => 'dom-named',
     })
 
     try {
-      const { getFixtureValues } = await loadConsumer()
+      const { getDomFixtureValues } = await loadConsumer()
 
-      expect(getFixtureValues()).toStrictEqual([
+      expect(getDomFixtureValues()).toStrictEqual([
         'dom-internal',
         'dom-default',
         'dom-named',

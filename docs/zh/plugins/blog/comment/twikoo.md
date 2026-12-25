@@ -35,7 +35,7 @@ export default {
 
 ::: tip
 
-插件会自动设置 `lang`（为 `zh-CN` 或 `en`）、`path`（页面的评论标识符）和 `el`。
+插件会自动设置 `lang`（为 `en`，中文则为 `zh-CN`、`zh-HK` 或 `zh-TW`）、`path`（页面的评论标识符）和 `el`。
 
 :::
 

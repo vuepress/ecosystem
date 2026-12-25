@@ -7,7 +7,6 @@ import {
   h,
   nextTick,
   onMounted,
-  onUnmounted,
   ref,
   toRefs,
   useId,
@@ -15,6 +14,7 @@ import {
 } from 'vue'
 import { onContentUpdated } from 'vuepress/client'
 
+import { useAsyncRender } from '../composables/useAsyncRender.js'
 import { flowchartPresets } from '../utils/index.js'
 
 import '../styles/flowchart.scss'
@@ -48,7 +48,6 @@ export default defineComponent({
     const id = useId()
     const { code, preset } = toRefs(props)
 
-    const loaded = ref(false)
     const scale = ref(1)
 
     let flowchart: Chart | null = null
@@ -71,35 +70,49 @@ export default defineComponent({
       }, 100),
     )
 
-    const destroyFlowChart = (): void => {
-      flowchart?.clean()
-      flowchart = null
-    }
+    const {
+      loaded,
+      render: renderFlowChart,
+      reload: reloadFlowChart,
+    } = useAsyncRender(
+      async ({ isCurrent, markLoaded }) => {
+        const { parse } = await import(
+          /* webpackChunkName: "flowchart" */ 'flowchart.ts'
+        )
 
-    const renderFlowChart = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+        // The component may have been unmounted, or a newer render may have
+        // been requested, while the module was loading.
+        if (!isCurrent()) return
 
-      const { parse } = await import(
-        /* webpackChunkName: "flowchart" */ 'flowchart.ts'
-      )
+        const chart = parse(decodeData(code.value))
 
-      flowchart = parse(decodeData(code.value))
+        flowchart = chart
 
-      // Update scale
-      scale.value = getScale(window.innerWidth)
+        // Update scale
+        scale.value = getScale(window.innerWidth)
 
-      loaded.value = true
+        // The svg size is calculated from the bounding boxes of the text, so
+        // the container must be visible before drawing.
+        markLoaded()
 
-      // The svg size is calculated from the bounding boxes of the text,
-      // so the container must be visible before drawing.
-      await nextTick()
+        // The container must be visible before drawing.
+        await nextTick()
 
-      // Draw svg to #id
-      flowchart.draw(id, {
-        ...flowchartPresets[props.preset],
-        scale: scale.value,
-      })
-    }
+        // The component may have been unmounted, or a newer render may have
+        // been requested, while waiting for the container.
+        if (!isCurrent()) return
+
+        // Draw svg to #id
+        chart.draw(id, {
+          ...flowchartPresets[props.preset],
+          scale: scale.value,
+        })
+      },
+      () => {
+        flowchart?.clean()
+        flowchart = null
+      },
+    )
 
     onContentUpdated(async (reason) => {
       if (reason === 'mounted') await renderFlowChart()
@@ -108,18 +121,8 @@ export default defineComponent({
     onMounted(() => {
       if (!__VUEPRESS_DEV__) return
 
-      watch(
-        [code, preset],
-        async () => {
-          destroyFlowChart()
-          await nextTick()
-          await renderFlowChart()
-        },
-        { flush: 'post' },
-      )
+      watch([code, preset], reloadFlowChart, { flush: 'post' })
     })
-
-    onUnmounted(destroyFlowChart)
 
     return (): (VNode | null)[] => [
       loaded.value

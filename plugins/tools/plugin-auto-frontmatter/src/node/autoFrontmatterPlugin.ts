@@ -1,12 +1,14 @@
 import { watch } from 'chokidar'
 import type { Plugin } from 'vuepress/core'
-import { path, picomatch, tinyglobby } from 'vuepress/utils'
+import { tinyglobby } from 'vuepress/utils'
 
+import { createIgnored } from './createIgnored.js'
 import {
   findRule,
   generateFileFrontmatter,
   generateFileListFrontmatter,
 } from './generateFrontmatter.js'
+import { getRelativePath } from './getRelativePath.js'
 import { resolveRules } from './resolveRules.js'
 import type { AutoFrontmatterPluginOptions } from './types.js'
 import { PLUGIN_NAME } from './utils.js'
@@ -14,7 +16,17 @@ import { PLUGIN_NAME } from './utils.js'
 /**
  * Auto frontmatter plugin
  *
+ * During development, all matched files are handled when the dev server starts,
+ * and only newly added Markdown files are handled afterwards. All matched files
+ * are handled when the site is built.
+ *
+ * 自动 frontmatter 插件
+ *
+ * 开发服务器启动时会处理所有匹配的文件，之后只处理新增的 Markdown 文件；构建站点时会处理所有匹配的文件。
+ *
  * @example
+ *   import { autoFrontmatterPlugin } from '@vuepress/plugin-auto-frontmatter'
+ *
  *   export default {
  *     plugins: [
  *       autoFrontmatterPlugin({
@@ -49,38 +61,14 @@ export const autoFrontmatterPlugin =
       },
 
       onWatched(_, watchers) {
-        const tempDir = app.dir.temp()
-        const cacheDir = app.dir.cache()
-
-        const ignorePatterns: string[] = []
-        const pagePathPatterns: string[] = []
-
-        for (const pattern of pagePatterns) {
-          if (pattern.startsWith('!')) ignorePatterns.push(pattern.slice(1))
-          else pagePathPatterns.push(pattern)
-        }
-
-        const ignoreMatcher = picomatch(ignorePatterns)
-        const pageMatcher = picomatch(pagePathPatterns)
-
         const watcher = watch('.', {
           cwd: sourceDir,
-          ignored: (filepath, stats) => {
-            // This is important so that folders like node_modules will be ignored immediately without traversing their children
-            if (ignoreMatcher(filepath)) return true
-
-            if (stats?.isDirectory())
-              return filepath === tempDir || filepath === cacheDir
-
-            const isFile = Boolean(stats?.isFile())
-            if (
-              filepath.includes('.vuepress') ||
-              (isFile && !filepath.endsWith('.md'))
-            )
-              return true
-
-            return isFile && !pageMatcher(path.relative(sourceDir, filepath))
-          },
+          ignored: createIgnored({
+            sourceDir,
+            tempDir: app.dir.temp(),
+            cacheDir: app.dir.cache(),
+            pagePatterns,
+          }),
           ignoreInitial: true,
         })
         /**
@@ -89,9 +77,9 @@ export const autoFrontmatterPlugin =
          * 只需要关注新增的文件
          */
         watcher.on('add', (filepath) => {
-          if (!filepath.endsWith('.md')) return
+          const relativePath = getRelativePath(sourceDir, filepath)
+          if (!relativePath.endsWith('.md')) return
 
-          const relativePath = path.join(filepath) // normalize path
           const rule = findRule(rules, relativePath)
           if (rule)
             void generateFileFrontmatter(relativePath, sourceDir, rule.handle)

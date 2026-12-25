@@ -37,6 +37,8 @@ Selector of zoomable images.
 
 By default this plugin will make all images zoomable except those inside `<a>` tags.
 
+Set it to an empty string to disable the plugin.
+
 @`zoomOptions` type=`ZoomOptions`
 
 Options for medium-zoom, see [medium-zoom > Options](https://github.com/francoischalifour/medium-zoom#options).

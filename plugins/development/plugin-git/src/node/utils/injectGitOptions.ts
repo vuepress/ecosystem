@@ -43,6 +43,15 @@ const getPattern = (
   }
 }
 
+/**
+ * Inject the git options into the client
+ *
+ * 将 Git 配置注入到客户端
+ *
+ * @param provider - The inferred git provider / 推断出的 Git 提供商
+ * @param changelog - The changelog option / 变更日志配置项
+ * @returns The options injected into the client / 注入到客户端的配置项
+ */
 export const injectGitOptions = (
   provider: KnownGitProvider | null,
   changelog: ChangelogOptions | boolean,

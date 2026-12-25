@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-notice:** resolve the content files from the source directory ([#1736](https://github.com/vuepress/ecosystem/issues/1736)) ([9ef60d2](https://github.com/vuepress/ecosystem/commit/9ef60d26101f6d46041f3e02e790005d42adc197))
+- **plugin-nprogress:** bundle the helper in SSR ([#1756](https://github.com/vuepress/ecosystem/issues/1756)) ([58414ae](https://github.com/vuepress/ecosystem/commit/58414ae1fd1e323acb4a7d14485cdeda7ce8069c))
+
+### Documentation
+
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-notice:** cache only the rendered content file ([#1469](https://github.com/vuepress/ecosystem/issues/1469)) ([1b57ea8](https://github.com/vuepress/ecosystem/commit/1b57ea80d5f12b2aa7e76341600e4a84fb9b1436))
+- **plugin-notice:** guard the client storage access ([#1485](https://github.com/vuepress/ecosystem/issues/1485)) ([f092563](https://github.com/vuepress/ecosystem/commit/f0925636e59dc61afb08b072351d14e163fcbfa1))
+
+### Miscellaneous Chores
+
+- **plugin-notice:** correct the package description ([#1401](https://github.com/vuepress/ecosystem/issues/1401)) ([0ab1a15](https://github.com/vuepress/ecosystem/commit/0ab1a15e69cf1f5173f60f40b0dd121083441709))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+- pass markdown env to inline renderers ([#1768](https://github.com/vuepress/ecosystem/issues/1768)) ([3472a85](https://github.com/vuepress/ecosystem/commit/3472a8530ca67724030719d1fb2be41cf88d9891))
+- **plugin-markdown-tab:** keep tab_open tokens intact in code tabs ([#1792](https://github.com/vuepress/ecosystem/issues/1792)) ([e899fcd](https://github.com/vuepress/ecosystem/commit/e899fcd659b2da10d460553eeebb5fe4065a65b5))
+- **plugin-markdown-tab:** keep tabs reactive to prop changes ([#1784](https://github.com/vuepress/ecosystem/issues/1784)) ([3fad742](https://github.com/vuepress/ecosystem/commit/3fad7424ee237efd22359dccb821078fd9ea489e))
+- **plugin-markdown-tab:** scale code tab corner gradients and add color fallback ([#1801](https://github.com/vuepress/ecosystem/issues/1801)) ([1acb8c8](https://github.com/vuepress/ecosystem/commit/1acb8c88263a469a2da2c535856f076ef903bf0a))
+
+### Documentation
+
+- complete markdown plugin JSDoc and export public types ([#1797](https://github.com/vuepress/ecosystem/issues/1797)) ([ccdf4d1](https://github.com/vuepress/ecosystem/commit/ccdf4d124845530f2e67a3073397347553cec1c3))
+- **plugin-markdown-tab:** add missing JSDoc for public exports ([#1667](https://github.com/vuepress/ecosystem/issues/1667)) ([69dda7b](https://github.com/vuepress/ecosystem/commit/69dda7bf6dc85278cd1584c79f7d2b6d0b3b784e))
+
+### Miscellaneous Chores
+
+- align markdown plugin package metadata ([#1790](https://github.com/vuepress/ecosystem/issues/1790)) ([f571e61](https://github.com/vuepress/ecosystem/commit/f571e61cac024cfbaa7979a979a84da625b0ad63))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-tab:** escape tab group ids in the tab-id attribute ([#1439](https://github.com/vuepress/ecosystem/issues/1439)) ([4581748](https://github.com/vuepress/ecosystem/commit/458174899a4ef73cc32e1883e2bc5b3cdc3d3379))
+- **plugin-markdown-tab:** only persist handled keys and focus the active tab ([#1488](https://github.com/vuepress/ecosystem/issues/1488)) ([049daba](https://github.com/vuepress/ecosystem/commit/049daba313dced7d12438415bc7dbb198292c903))
+
+### Code Refactoring
+
+- **helper:** share HTML escaping utilities ([#1521](https://github.com/vuepress/ecosystem/issues/1521)) ([02bfdb9](https://github.com/vuepress/ecosystem/commit/02bfdb945e99e4e195ccd8bd544eff72d7ed7e1f))
+- **plugin-markdown-tab:** share the tabs component implementation ([#1489](https://github.com/vuepress/ecosystem/issues/1489)) ([8bd24df](https://github.com/vuepress/ecosystem/commit/8bd24df8ea5c8bce6a89dbc06aab84e4413d49bd))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

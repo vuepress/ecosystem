@@ -4,17 +4,16 @@
  * 根据 sidebar 配置，生成 llmstxt 的 TOC 。
  */
 
+// The sidebar config of the docs site is written in the classic syntax, which
+// the default theme normalizes at build time. The raw config is read here, so
+// only the classic `children` / `prefix` fields are handled.
+// oxlint-disable typescript/no-deprecated
 import type { LLMPage, LLMState } from '@vuepress/plugin-llms'
 import { generateTOCLink as rawGenerateTOCLink } from '@vuepress/plugin-llms'
-import type {
-  AutoLinkOptions,
-  SidebarItemOptions,
-} from '@vuepress/theme-classic'
+import type { SidebarItemOptions } from '@vuepress/theme-default'
 import { ensureEndingSlash, isLinkHttp } from 'vuepress/shared'
 
 import { sidebarEn as sidebarConfig } from './sidebar/en.js'
-
-const externalLinks: { link: string; text: string }[] = []
 
 const normalizePath = (prefix: string, path = ''): string => {
   if (path.startsWith('/')) return path
@@ -23,8 +22,9 @@ const normalizePath = (prefix: string, path = ''): string => {
 }
 
 const flattenSidebar = (
-  items: SidebarItemOptions[],
+  items: (SidebarItemOptions | string)[],
   prefix: string,
+  externalLinks: Map<string, string>,
 ): string[] => {
   const result: string[] = []
   items.forEach((item) => {
@@ -33,15 +33,23 @@ const flattenSidebar = (
     } else {
       if (item.link) {
         if (isLinkHttp(item.link)) {
-          externalLinks.push({ link: item.link, text: item.text ?? item.link })
+          externalLinks.set(item.link, item.text ?? item.link)
           result.push(item.link)
         } else {
           result.push(normalizePath(prefix, item.link))
         }
       }
-      if ('children' in item && item.children.length > 0) {
+      if (
+        item.children &&
+        item.children !== 'structure' &&
+        item.children.length > 0
+      ) {
         result.push(
-          ...flattenSidebar(item.children, normalizePath(prefix, item.prefix)),
+          ...flattenSidebar(
+            item.children,
+            normalizePath(prefix, item.prefix),
+            externalLinks,
+          ),
         )
       }
     }
@@ -51,17 +59,20 @@ const flattenSidebar = (
 
 export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   let tableOfContent = ''
-  const usagePages: LLMPage[] = []
+  const usagePages = new Set<LLMPage>()
+  const externalLinks = new Map<string, string>()
 
   const generateTOCLink = (path: string): string => {
     if (isLinkHttp(path)) {
-      const item = externalLinks.find((external) => external.link === path)!
-      return `- [${item.text}](${item.link})\n`
+      const text = externalLinks.get(path) ?? path
+      return `- [${text}](${path})\n`
     }
-    const link = path.endsWith('/') ? `${path}index.html` : `${path}.html`
+    // `README.md` pages are routed with a trailing slash, other pages with
+    // `.html`.
+    const link = path.endsWith('/') ? path : `${path}.html`
     const page = llmPages.find((item) => item.path === link)
-    if (page) {
-      usagePages.push(page)
+    if (page && !usagePages.has(page)) {
+      usagePages.add(page)
       return rawGenerateTOCLink(page, llmState)
     }
     return ''
@@ -70,8 +81,12 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   const appendTOC = (title: string, key: string): void => {
     tableOfContent += `### ${title}\n\n`
     tableOfContent += flattenSidebar(
-      (sidebarConfig as Record<string, unknown[]>)[key] as SidebarItemOptions[],
+      (sidebarConfig as Record<string, unknown[]>)[key] as (
+        | SidebarItemOptions
+        | string
+      )[],
       key,
+      externalLinks,
     )
       .map((path) => generateTOCLink(path))
       .filter(Boolean)
@@ -85,14 +100,15 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   ;(
     (sidebarConfig as Record<string, unknown[]>)[
       '/plugins/'
-    ] as AutoLinkOptions[]
+    ] as SidebarItemOptions[]
   ).forEach(({ text, link }) => {
+    if (typeof text !== 'string' || typeof link !== 'string') return
     appendTOC(`${text} Plugins`, `/plugins/${link}`)
   })
   // Tools
   appendTOC('Tools', '/tools/')
   // Others
-  const unUsagePages = llmPages.filter((page) => !usagePages.includes(page))
+  const unUsagePages = llmPages.filter((page) => !usagePages.has(page))
   if (unUsagePages.length > 0) {
     tableOfContent += '### Others\n\n'
     tableOfContent += unUsagePages

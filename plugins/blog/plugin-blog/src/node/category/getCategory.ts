@@ -95,51 +95,71 @@ export const getCategory = (
         }
 
         const { map } = categoryMap[localePath]
-        const pageMapStore: Record<string, Page[]> = {}
+        const pageMapStore: Record<string, Set<Page>> = {}
+        // Track the category that first used an item page path, so that
+        // categories slugifying to the same path share a single page.
+        const itemPathCategoryMap = new Map<string, string>()
+        const categoryAliases = new Map<string, string>()
 
         for (const page of pages) {
           const categories = getter(page)
 
           for (const category of categories) {
-            if (!(category in map)) {
+            let categoryName = categoryAliases.get(category) ?? category
+
+            if (!(categoryName in map)) {
               const itemPath = getItemPath(category)
 
               // oxlint-disable-next-line max-depth
               if (itemPath) {
                 const itemPagePath = `${localePath}${removeLeadingSlash(itemPath)}`
+                const existingCategory = itemPathCategoryMap.get(itemPagePath)
 
-                pageOptions.push({
-                  path: itemPagePath,
-                  frontmatter: {
-                    ...itemFrontmatter(category, localePath),
-                    blog: {
-                      type: 'category',
-                      name: category,
-                      key,
+                // oxlint-disable-next-line max-depth
+                if (existingCategory) {
+                  logger.warn(
+                    `Category ${colors.cyan(category)} resolves to the same path ${colors.cyan(itemPagePath)} as ${colors.cyan(existingCategory)}, merging their articles.`,
+                  )
+                  categoryAliases.set(category, existingCategory)
+                  categoryName = existingCategory
+                } else {
+                  itemPathCategoryMap.set(itemPagePath, categoryName)
+
+                  pageOptions.push({
+                    path: itemPagePath,
+                    frontmatter: {
+                      ...itemFrontmatter(category, localePath),
+                      blog: {
+                        type: 'category',
+                        name: category,
+                        key,
+                      },
+                      layout: itemLayout,
                     },
-                    layout: itemLayout,
-                  },
-                })
+                  })
 
-                map[category] = {
-                  path: getPagePath(itemPagePath),
-                  indexes: [],
+                  map[categoryName] = {
+                    path: getPagePath(itemPagePath),
+                    indexes: [],
+                  }
+                  pageMapStore[categoryName] = new Set()
                 }
               } else {
-                map[category] = {
+                map[categoryName] = {
                   path: '',
                   indexes: [],
                 }
+                pageMapStore[categoryName] = new Set()
               }
-
-              pageMapStore[category] = []
             }
 
-            pageMapStore[category].push(page)
+            pageMapStore[categoryName].add(page)
           }
         }
 
-        for (const [category, categoryPages] of entries(pageMapStore)) {
+        for (const [category, categoryPageSet] of entries(pageMapStore)) {
+          const categoryPages = [...categoryPageSet]
+
           // keep the original order when no sorter is given
           if (sorter) categoryPages.sort(sorter)
 

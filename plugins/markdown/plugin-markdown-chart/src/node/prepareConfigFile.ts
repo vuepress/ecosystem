@@ -1,29 +1,88 @@
 import { getModulePath } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
 
-import { CLIENT_FOLDER } from './utils.js'
+import type {
+  MermaidDiagramId,
+  MermaidInstallStatus,
+} from '../shared/mermaid.js'
+import { MERMAID_DIAGRAM_PACKAGES } from '../shared/mermaid.js'
+import { PLUGIN_NAME } from './utils.js'
+
+// These diagram modules do not use their package id as their export name.
+const MERMAID_DIAGRAM_EXPORTS: Partial<Record<MermaidDiagramId, string>> = {
+  class: 'classDiagram',
+  quadrantChart: 'quadrant',
+}
+
+const prepareMermaidFile = (status: MermaidInstallStatus): string => {
+  if (status.full) {
+    return `\
+import mermaid from "mermaid";
+
+let promise;
+
+export const loadMermaid = () => {
+  promise ??= Promise.resolve({ mermaid });
+
+  return promise;
+};
+`
+  }
+
+  const loaders = status.diagrams.map(
+    (id) => `    {
+      id: ${JSON.stringify(id)},
+      loader: () =>
+        import(${JSON.stringify(MERMAID_DIAGRAM_PACKAGES[id])}).then(
+          (module) => module.${MERMAID_DIAGRAM_EXPORTS[id] ?? id},
+        ),
+    },`,
+  )
+
+  return `\
+import mermaid, { registerPlugins } from "@mermaid-js/mermaid-base";
+
+let promise;
+
+export const loadMermaid = () => {
+  promise ??= registerPlugins([
+${loaders.join('\n')}
+  ]).then(() => ({
+    mermaid,
+    diagrams: ${JSON.stringify(status.diagrams)},
+  }));
+
+  return promise;
+};
+`
+}
 
 export const prepareConfigFile = async (
   app: App,
   status: Record<string, boolean>,
   markmapMathInstalled = false,
+  mermaidStatus?: MermaidInstallStatus,
 ): Promise<string> => {
   const imports = new Set<string>()
   const enhances = new Set<string>()
 
   if (status.chartjs) {
-    imports.add(`import ChartJS from "${CLIENT_FOLDER}components/ChartJS.js";`)
+    imports.add(
+      `import ChartJS from "${getModulePath(`${PLUGIN_NAME}/client/components/ChartJS.js`, import.meta)}";`,
+    )
     enhances.add(`app.component("ChartJS", ChartJS)`)
   }
 
   if (status.echarts) {
-    imports.add(`import ECharts from "${CLIENT_FOLDER}components/ECharts.js";`)
+    imports.add(
+      `import ECharts from "${getModulePath(`${PLUGIN_NAME}/client/components/ECharts.js`, import.meta)}";`,
+    )
     enhances.add(`app.component("ECharts", ECharts);`)
   }
 
   if (status.flowchart) {
     imports.add(
-      `import FlowChart from "${CLIENT_FOLDER}components/FlowChart.js";`,
+      `import FlowChart from "${getModulePath(`${PLUGIN_NAME}/client/components/FlowChart.js`, import.meta)}";`,
     )
 
     enhances.add(`app.component("FlowChart", FlowChart);`)
@@ -36,7 +95,7 @@ export const prepareConfigFile = async (
       //
       // 数学公式包是可选的，因此只有在它们已安装时才会导入并注入插件。
       imports.add(
-        `import MarkMap, { markmapMathKey } from "${CLIENT_FOLDER}components/MarkMap.js";`,
+        `import MarkMap, { markmapMathKey } from "${getModulePath(`${PLUGIN_NAME}/client/components/MarkMap.js`, import.meta)}";`,
       )
       imports.add(
         `import { mathContent, remarkMath } from ${JSON.stringify(getModulePath('@markmap/plugin-math', import.meta))};`,
@@ -52,7 +111,7 @@ export const prepareConfigFile = async (
       )
     } else {
       imports.add(
-        `import MarkMap from "${CLIENT_FOLDER}components/MarkMap.js";`,
+        `import MarkMap from "${getModulePath(`${PLUGIN_NAME}/client/components/MarkMap.js`, import.meta)}";`,
       )
     }
 
@@ -60,7 +119,20 @@ export const prepareConfigFile = async (
   }
 
   if (status.mermaid) {
-    imports.add(`import Mermaid from "${CLIENT_FOLDER}components/Mermaid.js";`)
+    if (!mermaidStatus) throw new Error('Missing Mermaid install status')
+
+    await app.writeTemp(
+      'markdown-chart/mermaid.js',
+      prepareMermaidFile(mermaidStatus),
+    )
+
+    imports.add(
+      `import Mermaid, { mermaidLoaderKey } from "${getModulePath(`${PLUGIN_NAME}/client/components/Mermaid.js`, import.meta)}";`,
+    )
+    enhances.add(`app.provide(mermaidLoaderKey, async () => {
+  const { loadMermaid } = await import("@temp/markdown-chart/mermaid.js");
+  return loadMermaid();
+});`)
     enhances.add(`app.component("Mermaid", Mermaid);`)
   }
 

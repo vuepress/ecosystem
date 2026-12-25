@@ -1,10 +1,20 @@
-import { LoadingIcon, wait } from '@vuepress/helper/client'
+import { LoadingIcon, useAsyncInit } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { VNode } from 'vue'
-import { computed, defineComponent, h, nextTick, onMounted, ref } from 'vue'
+import { computed, defineComponent, h, nextTick, onMounted } from 'vue'
 import { useLang } from 'vuepress/client'
 
-import { useTwikooOptions } from '../helpers/index.js'
+import { resolveCommentLanguage, useTwikooOptions } from '../helpers/index.js'
+
+const TWIKOO_LANGUAGES = ['zh-CN', 'zh-HK', 'zh-TW', 'en'] as const
+
+const resolveTwikooLang = (lang: string): string =>
+  resolveCommentLanguage(lang, {
+    fallbackLanguage: 'en',
+    simplifiedChineseLanguage: 'zh-CN',
+    supportedLanguages: TWIKOO_LANGUAGES,
+    traditionalChineseLanguage: 'zh-TW',
+  })
 
 export default defineComponent({
   name: 'TwikooComment',
@@ -25,41 +35,48 @@ export default defineComponent({
     const twikooOptions = useTwikooOptions()
     const lang = useLang()
 
-    const loaded = ref(false)
-
     const enableTwikoo = computed(() => Boolean(twikooOptions.value.envId))
 
-    const initTwikoo = async (): Promise<void> => {
-      if (__VUEPRESS_SSR__) return
+    const { loaded, run: initTwikoo } = useAsyncInit({
+      delay: () => twikooOptions.value.delay ?? 800,
+      load: async () => import(/* webpackChunkName: "twikoo" */ 'twikoo'),
+      setup: async ({ init }, { isCurrent, markLoaded }) => {
+        markLoaded()
 
-      const [{ init }] = await Promise.all([
-        import(/* webpackChunkName: "twikoo" */ 'twikoo'),
-        wait(twikooOptions.value.delay ?? 800),
-      ])
+        await nextTick()
 
-      loaded.value = true
+        // The component may be unmounted or superseded after the tick
+        if (!isCurrent()) return
 
-      await nextTick()
-
-      await init({
-        lang: lang.value === 'zh-CN' ? 'zh-CN' : 'en',
-        path: props.identifier,
-        ...twikooOptions.value,
-        el: '#twikoo-comment',
-      })
-    }
+        await init({
+          lang: resolveTwikooLang(lang.value),
+          path: props.identifier,
+          ...twikooOptions.value,
+          el: '#twikoo-comment',
+        })
+      },
+      onError: (err) => {
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-comment] Failed to initialize Twikoo',
+          err,
+        )
+      },
+    })
 
     onMounted(() => {
       watchImmediate(
         () => [props.identifier, twikooOptions.value],
-        () => initTwikoo(),
+        () => {
+          void initTwikoo()
+        },
         { flush: 'post' },
       )
     })
 
     return (): VNode | null =>
       enableTwikoo.value
-        ? h('div', { id: 'comment', class: 'twikoo-wrapper' }, [
+        ? h('div', { id: 'vp-comment-twikoo', class: 'twikoo-wrapper' }, [
             loaded.value ? null : h(LoadingIcon),
             h('div', { id: 'twikoo-comment' }),
           ])

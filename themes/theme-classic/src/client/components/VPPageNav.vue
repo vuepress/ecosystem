@@ -73,7 +73,7 @@ useEventListener('keydown', (event): void => {
   padding: 1rem 2rem 0;
   border-top: 1px solid var(--vp-c-divider);
 
-  transition: border-top var(--vp-t-color);
+  transition: border-top-color var(--vp-t-color);
 
   @media (max-width: $MQNarrow) {
     padding-inline: 1rem;

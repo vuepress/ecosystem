@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-rtl:** export getElement from the client entry ([#1674](https://github.com/vuepress/ecosystem/issues/1674)) ([0ce5de4](https://github.com/vuepress/ecosystem/commit/0ce5de43deed0287556209354bbbeac67f37f4a4))
+- **plugin-rtl:** support space-separated classes and parse originals once ([#1665](https://github.com/vuepress/ecosystem/issues/1665)) ([889fd57](https://github.com/vuepress/ecosystem/commit/889fd574b74c6c16d8a2751ede485142919f4ee8))
+
+### Documentation
+
+- complete bilingual JSDoc for plugin-rtl, plugin-sass-palette and plugin-toc ([#1700](https://github.com/vuepress/ecosystem/issues/1700)) ([217a2ee](https://github.com/vuepress/ecosystem/commit/217a2ee0870010317122b226882066c91f94872a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-rtl:** keep the original dir and apply RTL before paint ([#1480](https://github.com/vuepress/ecosystem/issues/1480)) ([0b13fc0](https://github.com/vuepress/ecosystem/commit/0b13fc0d1e15bdc0eb7b61a893f4aa760d0d9928))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-rtl

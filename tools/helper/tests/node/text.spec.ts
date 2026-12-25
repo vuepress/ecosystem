@@ -99,14 +99,58 @@ describe(getText, () => {
   const createParagraphs = (count: number, size = 100): string =>
     `<p>${'a'.repeat(size)}</p>`.repeat(count)
 
+  it('should remove custom tags', () => {
+    expect(
+      getText('<p>first</p><section>section</section><p>second</p>', {
+        removedTags: ['section'],
+      }),
+    ).toBe('first\nsecond')
+  })
+
+  it('should replace the default removed tags with the custom list', () => {
+    expect(
+      getText('<p>first</p><pre><code>code</code></pre><p>second</p>', {
+        removedTags: ['table'],
+      }),
+    ).toBe('first\ncode\nsecond')
+
+    expect(
+      getText('<p>first</p><pre><code>code</code></pre><p>second</p>'),
+    ).toBe('first\nsecond')
+  })
+
   it('stops when the accumulated text reaches the length', () => {
     // each paragraph is shorter than the length, the loop must stop
     // once the accumulated text reaches it
-    expect(getText(createParagraphs(10), { length: 300 })).toBe('a'.repeat(300))
+    expect(getText(createParagraphs(10), { length: 300 })).toBe(
+      Array.from({ length: 3 }, () => 'a'.repeat(100)).join('\n'),
+    )
   })
 
   it('keeps the whole text shorter than the length', () => {
-    expect(getText(createParagraphs(2), { length: 300 })).toBe('a'.repeat(200))
+    expect(getText(createParagraphs(2), { length: 300 })).toBe(
+      Array.from({ length: 2 }, () => 'a'.repeat(100)).join('\n'),
+    )
+  })
+
+  it('separates adjacent block elements without whitespace between them', () => {
+    const html = '<h1>Title</h1><p>Content</p>'
+
+    expect(getText(html, { length: Number.POSITIVE_INFINITY })).toBe(
+      'Title\nContent',
+    )
+    expect(
+      getText(html, { length: Number.POSITIVE_INFINITY, singleLine: true }),
+    ).toBe('Title Content')
+  })
+
+  it('drops a table of contents with several classes', () => {
+    expect(
+      getText(
+        '<div class="vp-toc table-of-contents"><p>toc text</p></div><p>content</p>',
+        { length: Number.POSITIVE_INFINITY },
+      ),
+    ).toBe('content')
   })
 
   it('keeps a single element longer than the length', () => {

@@ -1,5 +1,5 @@
 import type { ExactLocaleConfig } from '@vuepress/helper/client'
-import { LoadingIcon, useLocale, wait } from '@vuepress/helper/client'
+import { LoadingIcon, useAsyncInit, useLocale } from '@vuepress/helper/client'
 import { watchImmediate } from '@vueuse/core'
 import type { WalineProps } from '@waline/client'
 import { pageviewCount } from '@waline/client/pageview'
@@ -51,7 +51,6 @@ export default defineComponent({
     const walineOptions = useWalineOptions()
     const walineLocale = useLocale(walineLocales)
 
-    let abort: (() => void) | null = null
     const enableWaline = computed(() => Boolean(walineOptions.value.serverURL))
 
     const enablePageViews = computed(
@@ -68,6 +67,32 @@ export default defineComponent({
       path: props.identifier,
     }))
 
+    const { run: initPageView, dispose: disposePageView } = useAsyncInit({
+      delay: () => walineOptions.value.delay ?? 800,
+      setup: async (_value, { isCurrent, onCleanup }) => {
+        await nextTick()
+
+        // The component may be unmounted or superseded after the tick
+        if (!isCurrent()) return
+
+        const abort = pageviewCount({
+          serverURL: walineOptions.value.serverURL,
+          path: props.identifier,
+        })
+
+        onCleanup(() => {
+          abort()
+        })
+      },
+      onError: (err) => {
+        // oxlint-disable-next-line no-console
+        console.error(
+          '[@vuepress/plugin-comment] Failed to count Waline pageviews',
+          err,
+        )
+      },
+    })
+
     onMounted(() => {
       watchImmediate(
         () => [
@@ -76,44 +101,35 @@ export default defineComponent({
           walineOptions.value.delay,
           enablePageViews.value,
         ],
-        async () => {
-          abort?.()
-          abort = null
-
-          if (enablePageViews.value) {
-            await nextTick()
-            await wait(walineOptions.value.delay ?? 800)
-
-            abort = pageviewCount({
-              serverURL: walineOptions.value.serverURL,
-              path: props.identifier,
-            })
-          }
+        () => {
+          if (enablePageViews.value) void initPageView()
+          else disposePageView()
         },
         { flush: 'post' },
       )
+    })
+
+    // The async component definition must be created once, otherwise every
+    // re-render produces a new component identity and remounts the waline
+    // instance, dropping whatever the user has typed.
+    const AsyncWaline = defineAsyncComponent({
+      loader: async () => {
+        const { Waline } = await import(
+          /* webpackChunkName: "waline" */ '@waline/client/component'
+        )
+
+        return (): VNode =>
+          h(ClientOnly, () => h(Waline, walineProps.value as WalineProps))
+      },
+      loadingComponent: LoadingIcon,
     })
 
     return (): VNode | null =>
       enableWaline.value
         ? h(
             'div',
-            { id: 'comment', class: 'waline-wrapper' },
-            h(
-              defineAsyncComponent({
-                loader: async () => {
-                  const { Waline } = await import(
-                    /* webpackChunkName: "waline" */ '@waline/client/component'
-                  )
-
-                  return (): VNode =>
-                    h(ClientOnly, () =>
-                      h(Waline, walineProps.value as WalineProps),
-                    )
-                },
-                loadingComponent: LoadingIcon,
-              }),
-            ),
+            { id: 'vp-comment-waline', class: 'waline-wrapper' },
+            h(AsyncWaline),
           )
         : null
   },

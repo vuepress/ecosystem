@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **plugin-toc:** the default class names of the TOC are renamed:
+  `vuepress-toc` -> `vp-toc`, `vuepress-toc-list` -> `vp-toc-list`,
+  `vuepress-toc-item` -> `vp-toc-item`, `vuepress-toc-link` -> `vp-toc-link`.
+  Styles that target the old default class names must be updated, or the
+  names must be passed explicitly through `renderOptions`.
+
+### 🐛 Bug Fixes
+
+- **plugin-toc:** skip header query when headers are passed ([#1646](https://github.com/vuepress/ecosystem/issues/1646)) ([42c4fbf](https://github.com/vuepress/ecosystem/commit/42c4fbf3a80df2e9a07a06e0a127703f9354cd50))
+- **plugin-toc:** use vp- prefix for default class names ([#1651](https://github.com/vuepress/ecosystem/issues/1651)) ([61f27ce](https://github.com/vuepress/ecosystem/commit/61f27ce794084b51c7fd566afa1a9c8e8081f958))
+- **plugin-toc:** warn when deprecated options are used ([#1662](https://github.com/vuepress/ecosystem/issues/1662)) ([4876a23](https://github.com/vuepress/ecosystem/commit/4876a2350c6d5ca5e8ab331406fc5f826b76d088))
+
+### Documentation
+
+- complete bilingual JSDoc for plugin-rtl, plugin-sass-palette and plugin-toc ([#1700](https://github.com/vuepress/ecosystem/issues/1700)) ([217a2ee](https://github.com/vuepress/ecosystem/commit/217a2ee0870010317122b226882066c91f94872a))
+
+### Build System
+
+- **plugin-toc:** enable isolated declarations ([#1653](https://github.com/vuepress/ecosystem/issues/1653)) ([62407df](https://github.com/vuepress/ecosystem/commit/62407df00485d1f8518bc9c765fc9ddcbd5ec1b0))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-toc:** declare props of the registered TOC component ([#1472](https://github.com/vuepress/ecosystem/issues/1472)) ([e838eef](https://github.com/vuepress/ecosystem/commit/e838eef3167ab96bafd74d4b6cb6b48f3d73962f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

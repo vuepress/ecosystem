@@ -2,7 +2,7 @@
   position: fixed !important;
   inset-inline-end: 1rem;
   bottom: 4rem;
-  z-index: 100;
+  z-index: var(--back-to-top-z-index);
 
   width: 48px;
   height: 48px;
@@ -19,6 +19,12 @@
   @media (max-width: 959px) {
     transform: scale(0.8);
     transform-origin: 100% 100%;
+
+    // The button is pinned to the inline end, so scaling must keep that corner
+    // fixed. The physical corner flips with the document direction.
+    [dir='rtl'] & {
+      transform-origin: 0 100%;
+    }
   }
 
   @media print {
@@ -29,7 +35,7 @@
     color: var(--back-to-top-c-accent-hover);
   }
 
-  .back-to-top-icon {
+  .vp-back-to-top-icon {
     overflow: hidden;
 
     width: 24px;
@@ -46,9 +52,7 @@
 
 .vp-scroll-progress {
   position: absolute;
-  inset-inline-end: -2px;
-  bottom: -2px;
-
+  inset: -2px;
   width: 52px;
   height: 52px;
 

@@ -61,7 +61,7 @@ export default {
 | :-------------: | :--------------------------------------------------------------------: |
 |   `@context`    |                         `"https://schema.org"`                         |
 |     `@type`     | 文章为 `"Article"` 并含有 `headline`，其余为 `"WebPage"` 并含有 `name` |
-|     `image`     |                页面中的所有图片，回退到 `fallBackImage`                |
+|     `image`     |     页面中的所有图片，回退到 `fallBackImage`；没有图片时省略该字段     |
 | `datePublished` |              `page.frontmatter.date`，回退到 Git 创建时间              |
 | `dateModified`  |                      来自 `@vuepress/plugin-git`                       |
 |    `author`     |        `page.frontmatter.author` \|\| `author`，标记为 `Person`        |
@@ -92,6 +92,10 @@ seoPlugin({
 如果相同内容可以在不同 URL 下访问，你可能需要 [canonical](#canonical) 选项来声明首选地址。它接受一个会被添加到页面链接之前的字符串，或一个返回链接的函数。
 
 例如你的站点部署在 `example.com` 的 `docs` 目录下，并可通过 `http://example.com/docs/xxx`、`https://example.com/docs/xxx`、`http://www.example.com/docs/xxx` 与首选的 `https://www.example.com/docs/xxx` 访问，将 `canonical` 设置为 `https://www.example.com/docs/`，搜索引擎便知道应当收录哪个地址。
+
+### robots.txt
+
+插件会在输出目录中写入 `robots.txt` 文件。public 目录中已有的 `robots.txt` 会被保留，包括 [@vuepress/plugin-sitemap](./sitemap.md) 添加的 `Sitemap:` 声明；只有当文件中还没有声明任何 `user-agent` 规则时，才会补充默认的 `User-agent: *` 与 `Disallow:` 规则。
 
 ### head 标签 {#head-tags}
 

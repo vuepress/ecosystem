@@ -63,7 +63,7 @@ import '@vuepress/highlighter-helper/styles/code-block-title.css'
 
 ### Line numbers
 
-The decorator adds a `.line-numbers` element next to the code and switches the code block to the `line-numbers-mode` layout, which is styled by `styles/line-numbers.css`.
+The decorator adds a `.vp-line-numbers` element next to the code and switches the code block to the `line-numbers-mode` layout, which is styled by `styles/line-numbers.css`.
 
 `lineNumbers: true` enables the numbers for every code block, and `lineNumbers: <number>` enables them only for the code blocks whose line count is not less than the number. A single code block can override the global option with its info string:
 
@@ -84,7 +84,7 @@ Returning `undefined` falls back to the built-in resolution.
 
 ### Collapsed lines
 
-The decorator adds a `.collapsed-lines` element to the code block and switches it to the `has-collapsed-lines collapsed` layout, with the number of visible lines stored in the `--vp-collapsed-lines` CSS variable. The styles are in `styles/collapsed-lines.css`, and the block is expanded by `setupCollapsedLines()` on the client.
+The decorator adds a `.vp-collapsed-lines` element to the code block and switches it to the `has-collapsed-lines collapsed` layout, with the number of visible lines stored in the `--vp-collapsed-lines` CSS variable. The styles are in `styles/collapsed-lines.css`, and the block is expanded by `setupCollapsedLines()` on the client.
 
 The element is an accessible button: it has `role="button"`, `tabindex="0"` and `aria-expanded`, and Enter or Space expands and collapses the block, so the code is reachable from the keyboard.
 
@@ -104,7 +104,7 @@ export const foo = 'bar'
 ```
 ````
 
-The default render escapes the title and wraps the block into `.code-block-with-title` and `.code-block-title-bar` elements, styled by `styles/code-block-title.css`. Passing a function replaces the default render. The function receives the raw, unescaped title, so escape it before inserting it into markup:
+The default render escapes the title and wraps the block into `.vp-code-block-with-title` and `.vp-code-block-title-bar` elements, styled by `styles/code-block-title.css`. Passing a function replaces the default render. The function receives the raw, unescaped title, so escape it before inserting it into markup:
 
 ```ts title="src/node/myHighlighterPlugin.ts"
 export const myHighlighterPlugin = (): Plugin => ({
@@ -205,7 +205,7 @@ The regular expressions that match the `:whitespace` and `:no-whitespace` marker
 ### setupCollapsedLines
 
 ::: fields
-@`selector` type=string default=`'div[class*="language-"].has-collapsed-lines > .collapsed-lines'`
+@`selector` type=string default=`'div[class*="language-"].has-collapsed-lines > .vp-collapsed-lines'`
 
 The selector of the element that expands a collapsed code block.
 :::

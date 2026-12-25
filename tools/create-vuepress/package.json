@@ -1,6 +1,6 @@
 {
   "name": "create-vuepress",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress template helper",
   "keywords": [
     "create",
@@ -45,10 +45,11 @@
     "generate:dev-deps": "node scripts/generateDevDependencies.ts"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.8.1",
+    "@inquirer/prompts": "^10.0.1",
     "commander": "^15.1.0"
   },
   "devDependencies": {
+    "@vuepress/helper": "workspace:*",
     "@vuepress/plugin-blog": "workspace:*",
     "@vuepress/theme-classic": "workspace:*",
     "@vuepress/theme-default": "workspace:*",

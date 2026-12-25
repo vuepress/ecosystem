@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **plugin-llms:** complete bilingual JSDoc for public APIs ([#1708](https://github.com/vuepress/ecosystem/issues/1708)) ([eb98983](https://github.com/vuepress/ecosystem/commit/eb989830b7de14e2fae2afb6a5dde446f56a14ac))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-llms:** expand every block directive in a paragraph ([#1429](https://github.com/vuepress/ecosystem/issues/1429)) ([75d254a](https://github.com/vuepress/ecosystem/commit/75d254a2a2bf5af41477334b13e3b46f24d06388))
+- **plugin-llms:** keep llm-only content from being stripped ([#1424](https://github.com/vuepress/ecosystem/issues/1424)) ([af537e4](https://github.com/vuepress/ecosystem/commit/af537e49e5fae93a1ba72d1cd3758bcdcecb6191))
+- **plugin-llms:** remove LLM-only tags from human-facing pages ([#1431](https://github.com/vuepress/ecosystem/issues/1431)) ([e1c59dc](https://github.com/vuepress/ecosystem/commit/e1c59dc8e6663c22ae33f8d8d982678c86774e26))
+- **plugin-llms:** resolve relative links from the page directory ([#1419](https://github.com/vuepress/ecosystem/issues/1419)) ([aad837a](https://github.com/vuepress/ecosystem/commit/aad837a981c7355494149e188a3758913c78409a))
+
+### 🚀 Performance Improvements
+
+- **plugin-llms:** resolve pages once for all locales ([#1426](https://github.com/vuepress/ecosystem/issues/1426)) ([d5d2838](https://github.com/vuepress/ecosystem/commit/d5d2838891b038ca37558c76417bef57c12183b7))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

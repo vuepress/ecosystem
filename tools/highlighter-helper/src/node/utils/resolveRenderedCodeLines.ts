@@ -23,8 +23,10 @@ export const resolveRenderedCodeLines = (
   removeLastLine: boolean,
 ): string[] => {
   const codeTagStart = rawCode.indexOf('<code')
-  const codeTagEnd = rawCode.indexOf('>', codeTagStart)
-  const codeTagClose = rawCode.indexOf('</code>', codeTagEnd)
+  const codeTagEnd =
+    codeTagStart === -1 ? -1 : rawCode.indexOf('>', codeTagStart)
+  const codeTagClose =
+    codeTagEnd === -1 ? -1 : rawCode.indexOf('</code>', codeTagEnd)
   const renderedContent =
     codeTagStart === -1 || codeTagEnd === -1 || codeTagClose === -1
       ? rawContent

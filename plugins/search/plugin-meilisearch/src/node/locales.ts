@@ -3,6 +3,11 @@ import type { DefaultLocaleInfo } from '@vuepress/helper'
 
 import type { MeiliSearchLocaleData } from '../shared/index.js'
 
+/**
+ * Default locale data of MeiliSearch
+ *
+ * MeiliSearch 的默认语言环境数据
+ */
 export const localeInfo: DefaultLocaleInfo<MeiliSearchLocaleData> = [
   // @ts-expect-error: en locale is built-in supported
   [['en', 'en-US'], {}],
@@ -132,7 +137,7 @@ export const localeInfo: DefaultLocaleInfo<MeiliSearchLocaleData> = [
     },
   ],
   [
-    ['uk'],
+    ['uk', 'uk-UA'],
     {
       button: {
         buttonText: 'Пошук',

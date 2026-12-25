@@ -2,7 +2,7 @@ import markdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
 import { tabs } from '../../src/node/tabs.js'
-import { extractTabsData } from './helpers.js'
+import { extractTabId, extractTabsData } from './helpers.js'
 
 const md = markdownIt({ linkify: true }).use(tabs)
 
@@ -14,6 +14,24 @@ const renderTabs = (titles: string[]): string =>
   )
 
 describe(tabs, () => {
+  it('should resolve reference links in tab titles', () => {
+    const html = md.render(
+      `::: tabs
+
+@tab [Docs][docs]
+
+content
+
+[docs]: https://example.com
+
+:::
+`,
+      { filePathRelative: 'guide/index.md' },
+    )
+
+    expect(html).toContain('<a href="https://example.com">Docs</a>')
+  })
+
   it('should render single block', () => {
     expect(
       md.render(`
@@ -250,5 +268,11 @@ const a = 1;
     expect(raw.replaceAll('&#38;', '').replaceAll('&#39;', '')).not.toContain(
       '&',
     )
+  })
+
+  it('should escape special characters in the container id', () => {
+    const output = md.render('::: tabs#a"b&c<d\n\n@tab js\n\ncontent\n\n:::')
+
+    expect(extractTabId(output)).toBe('a"b&c<d')
   })
 })

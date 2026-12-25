@@ -133,9 +133,9 @@ export default defineUserConfig({
     autoFrontmatterPlugin([
       {
         filter: ['auto-frontmatter/**/*.md', '!*/no-generate.md'],
-        handle: (data, context): AutoFrontmatterData => {
+        handle: async (data, context): Promise<AutoFrontmatterData> => {
           addTitleByFilename(data, context)
-          addCreateDate(data, context)
+          await addCreateDate(data, context)
           return data
         },
       },

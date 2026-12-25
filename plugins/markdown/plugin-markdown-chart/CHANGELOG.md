@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **helper:** add a composable for guarded async initialization ([#1561](https://github.com/vuepress/ecosystem/issues/1561)) ([645c09b](https://github.com/vuepress/ecosystem/commit/645c09be87653d2fa86dbfb8a2637c1f8f51c1e3))
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-chart:** encode Chart.js config and theme options ([#1773](https://github.com/vuepress/ecosystem/issues/1773)) ([53fd30e](https://github.com/vuepress/ecosystem/commit/53fd30ef383e325ab0c793c06d34dc192dc87ac8))
+- **plugin-markdown-chart:** harden Mermaid rendering ([#1774](https://github.com/vuepress/ecosystem/issues/1774)) ([48ba8b0](https://github.com/vuepress/ecosystem/commit/48ba8b0bb1bcc7118193977a398d72d9519da090))
+- **plugin-markdown-chart:** render ECharts with the active color mode ([#1772](https://github.com/vuepress/ecosystem/issues/1772)) ([3db3915](https://github.com/vuepress/ecosystem/commit/3db3915b230bbf79d77f9d79e36cbacab88f3859))
+- **plugin-markdown-chart:** scope Mermaid preview styles and variables ([#1776](https://github.com/vuepress/ecosystem/issues/1776)) ([a47fb57](https://github.com/vuepress/ecosystem/commit/a47fb5717081de34ab3e92cbf8068511e74476d2))
+- **plugin-markdown-chart:** use scoped logger ([#1804](https://github.com/vuepress/ecosystem/issues/1804)) ([c6dc604](https://github.com/vuepress/ecosystem/commit/c6dc6042cbe268673395c4654f228c2baa7dd1c5))
+- **plugin-markdown-math:** resolve client imports ([#1789](https://github.com/vuepress/ecosystem/issues/1789)) ([e5ecba8](https://github.com/vuepress/ecosystem/commit/e5ecba88ec7ddab1432ef6d2938377080461ac61))
+
+### Documentation
+
+- **plugin-markdown-chart:** document client helpers and Mermaid types ([#1688](https://github.com/vuepress/ecosystem/issues/1688)) ([f10967a](https://github.com/vuepress/ecosystem/commit/f10967ac742dc337ba3b04170d75753a1050a6c8))
+
+### Miscellaneous Chores
+
+- add missing markdown package entries ([#1805](https://github.com/vuepress/ecosystem/issues/1805)) ([106e1b2](https://github.com/vuepress/ecosystem/commit/106e1b29756c3b1ebcd823e559eb8c4e438f085c))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-chart:** guard flowchart and mermaid renders ([#1435](https://github.com/vuepress/ecosystem/issues/1435)) ([d2e0b23](https://github.com/vuepress/ecosystem/commit/d2e0b238b0d7789d645ac90b5f45221b5c2d93f1))
+- **plugin-markdown-chart:** hide chart container body tokens ([#1491](https://github.com/vuepress/ecosystem/issues/1491)) ([5ecd594](https://github.com/vuepress/ecosystem/commit/5ecd5948396a844ba1abe4269fff609f160380ec))
+- **plugin-markdown-chart:** keep colons in the echarts fence title ([#1494](https://github.com/vuepress/ecosystem/issues/1494)) ([5cf4959](https://github.com/vuepress/ecosystem/commit/5cf4959f0c3e9852b1a101f5a9049fe905a8036c))
+- **plugin-markdown-chart:** quote mermaid titles in the diagram frontmatter ([#1438](https://github.com/vuepress/ecosystem/issues/1438)) ([b7cab71](https://github.com/vuepress/ecosystem/commit/b7cab71c2aa8d18cc802cd9ebdc7f9b95c6d431b))
+- **plugin-markdown-chart:** run the echarts setup once per config ([#1441](https://github.com/vuepress/ecosystem/issues/1441)) ([5077c01](https://github.com/vuepress/ecosystem/commit/5077c01092b4982beb09a77e788fc474f9ef41ee))
+
+### Code Refactoring
+
+- **plugin-markdown-chart:** extract the async render lifecycle ([#1464](https://github.com/vuepress/ecosystem/issues/1464)) ([0add67b](https://github.com/vuepress/ecosystem/commit/0add67b25ee0c4e23913b8c9670fc5a0fd7447fa))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

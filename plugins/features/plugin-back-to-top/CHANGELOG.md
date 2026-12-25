@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-back-to-top:** fix the overlay z-index and the RTL alignment ([#1733](https://github.com/vuepress/ecosystem/issues/1733)) ([50ac357](https://github.com/vuepress/ecosystem/commit/50ac357920090189faf911b9ec35392709b7f347))
+- **plugin-back-to-top:** initialize the listeners only when needed ([#1731](https://github.com/vuepress/ecosystem/issues/1731)) ([70fc033](https://github.com/vuepress/ecosystem/commit/70fc033b0831676c675b5a8b2c2f796e7da5855c))
+- **plugin-back-to-top:** support uk-UA in the built-in locale codes ([#1717](https://github.com/vuepress/ecosystem/issues/1717)) ([88c694f](https://github.com/vuepress/ecosystem/commit/88c694f0c00d1c7064689948d349df9f3f4b3e63))
+- **plugin-nprogress:** bundle the helper in SSR ([#1756](https://github.com/vuepress/ecosystem/issues/1756)) ([58414ae](https://github.com/vuepress/ecosystem/commit/58414ae1fd1e323acb4a7d14485cdeda7ce8069c))
+
+### Documentation
+
+- complete the bilingual JSDoc of the affected exports ([#1716](https://github.com/vuepress/ecosystem/issues/1716)) ([ec1c8fa](https://github.com/vuepress/ecosystem/commit/ec1c8fa88dcc8d9c9a39b5f7d8fa8d1a65e59b9c))
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Tests
+
+- **plugin-back-to-top:** verify the locale tables ([#1718](https://github.com/vuepress/ecosystem/issues/1718)) ([af2acaf](https://github.com/vuepress/ecosystem/commit/af2acaf3fb988dca8e9eb7ba96c4e5fde5e9a45c))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-back-to-top:** clamp the scroll progress to 0-100 ([#1415](https://github.com/vuepress/ecosystem/issues/1415)) ([8d4ed55](https://github.com/vuepress/ecosystem/commit/8d4ed55b7a2b1e1f10d23cac8bff63320cd65f94))
+- **plugin-back-to-top:** log through the plugin logger ([#1486](https://github.com/vuepress/ecosystem/issues/1486)) ([1c9b366](https://github.com/vuepress/ecosystem/commit/1c9b366cde1039109116a65655eeff68aad296a5))
+- **plugin-back-to-top:** prefix the icon class and hide the decorative ring ([#1458](https://github.com/vuepress/ecosystem/issues/1458)) ([8c1abb5](https://github.com/vuepress/ecosystem/commit/8c1abb5b5622c51a46f914060f072a195106185c))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### Build System

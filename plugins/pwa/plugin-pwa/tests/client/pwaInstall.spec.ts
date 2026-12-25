@@ -18,6 +18,7 @@ const locale: PwaPluginLocaleData = {
   desc: 'Description',
   explain: 'Explanation',
   feature: 'Features',
+  gotIt: 'Got it!',
   hint: 'New content found',
   install: 'Install',
   iOSInstall: 'Install on iOS',
@@ -142,16 +143,24 @@ const mountPwaInstall = async (): Promise<VueWrapper> => {
 const getInstallButton = (
   wrapper: VueWrapper,
 ): ReturnType<VueWrapper['find']> =>
-  wrapper.find('#pwa-install button.modal-button')
+  wrapper.find('#pwa-install button.vp-pwa-install-modal-button')
+
+// the classes of the plugin are global, so every one of them must be namespaced
+const collectClasses = (element: Element): string[] =>
+  [element, ...element.querySelectorAll('[class]')].flatMap((node) =>
+    (node.getAttribute('class') ?? '').split(/\s+/u).filter(Boolean),
+  )
 
 describe('the PWA install entry', () => {
   beforeEach(() => {
     localStorage.clear()
 
-    // keep the modal from fetching the manifest
-    localStorage.setItem(
-      'manifest',
-      JSON.stringify({ name: 'Test App', short_name: 'Test' }),
+    // keep the modal from requesting the network for its manifest
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof globalThis.fetch>().mockResolvedValue({
+        json: () => Promise.resolve({ name: 'Test App', short_name: 'Test' }),
+      } as Response),
     )
 
     overrideNavigator('userAgent', DESKTOP_CHROME_UA)
@@ -188,13 +197,43 @@ describe('the PWA install entry', () => {
       (wrapper.find('#install-modal-wrapper').element as HTMLElement).style
         .display,
     ).toBe('block')
-    expect(wrapper.find('.install-button').exists()).toBe(true)
-    expect(wrapper.find('.ios-text').exists()).toBe(false)
+    expect(wrapper.find('.vp-pwa-install-button').exists()).toBe(true)
+    expect(wrapper.find('.vp-pwa-install-ios-text').exists()).toBe(false)
 
-    await wrapper.find('.install-button').trigger('click')
+    await wrapper.find('.vp-pwa-install-button').trigger('click')
     await flushPromises()
 
     expect(prompt).toHaveBeenCalledTimes(1)
+  })
+
+  it('namespaces every class of the install entry and the modal with vp-', async () => {
+    stubStandalone(false)
+    localStorage.setItem(
+      'manifest',
+      JSON.stringify({
+        name: 'Test App',
+        short_name: 'Test',
+        description: 'A test app',
+        features: ['Works offline'],
+        icons: [{ src: '/logo.png' }],
+        screenshots: [{ src: '/screenshot.png' }],
+      }),
+    )
+
+    const wrapper = await mountPwaInstall()
+
+    await dispatchInstallPrompt()
+    await flushPromises()
+    await getInstallButton(wrapper).trigger('click')
+    await flushPromises()
+
+    const classes = collectClasses(wrapper.element as Element)
+
+    expect(classes.length).toBeGreaterThan(0)
+    expect(classes.filter((name) => !name.startsWith('vp-'))).toStrictEqual([])
+
+    // the modal of an installable browser exposes the install action
+    expect(wrapper.find('.vp-pwa-install-button').exists()).toBe(true)
   })
 
   it('fetches the manifest only when the modal is opened', async () => {
@@ -219,12 +258,13 @@ describe('the PWA install entry', () => {
     await flushPromises()
 
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(localStorage.getItem('manifest')).toBe(
-      JSON.stringify({ name: 'Fetched App' }),
-    )
+    expect(JSON.parse(localStorage.getItem('manifest')!)).toMatchObject({
+      manifest: { name: 'Fetched App' },
+      timestamp: expect.any(Number),
+    })
 
     // the manifest is cached in the storage, a second open reuses it
-    await wrapper.find('.background').trigger('click')
+    await wrapper.find('.vp-pwa-install-background').trigger('click')
     await nextTick()
     await getInstallButton(wrapper).trigger('click')
     await flushPromises()
@@ -295,10 +335,11 @@ describe('the PWA install entry', () => {
       (wrapper.find('#install-modal-wrapper').element as HTMLElement).style
         .display,
     ).toBe('block')
-    expect(wrapper.find('.ios-text').exists()).toBe(true)
-    expect(wrapper.find('.button-wrapper').exists()).toBe(false)
+    expect(wrapper.find('.vp-pwa-install-ios-text').exists()).toBe(true)
+    expect(wrapper.find('.vp-pwa-install-success').exists()).toBe(true)
+    expect(wrapper.find('.vp-pwa-install-button-wrapper').exists()).toBe(false)
 
-    await wrapper.find('.ios-text').trigger('click')
+    await wrapper.find('.vp-pwa-install-ios-text').trigger('click')
     await flushPromises()
 
     expect(localStorage.getItem('iOS-pwa-hint')).toBe('hinted')

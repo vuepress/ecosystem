@@ -4,7 +4,39 @@
 
 import type { Markdown } from 'vuepress/markdown'
 
-const HIGHLIGHT_LINES_REGEXP = /\{(?<lines>[\d,-]+?)\}/u
+import { maskQuotedAttributeValues } from '../utils.js'
+
+const HIGHLIGHT_LINES_REGEXP = /\{(?<lines>[\d,-]+?)\}/gu
+
+interface HighlightLinesMatch {
+  end: number
+  lines: string
+  start: number
+}
+
+const findHighlightLines = (info: string): HighlightLinesMatch | undefined => {
+  // Quoted attribute values may contain braces, such as `title="{1,2}"`.
+  const maskedInfo = maskQuotedAttributeValues(info)
+
+  for (const match of maskedInfo.matchAll(HIGHLIGHT_LINES_REGEXP)) {
+    const start = match.index
+    const previousChar = start > 0 ? maskedInfo[start - 1] : ''
+    const isStandalone =
+      !previousChar ||
+      /\s/u.test(previousChar) ||
+      !/\s/u.test(maskedInfo.slice(0, start))
+
+    if (isStandalone) {
+      return {
+        end: start + match[0].length,
+        lines: match.groups?.lines ?? '',
+        start,
+      }
+    }
+  }
+
+  return undefined
+}
 
 export const highlightLinePlugin = (md: Markdown): void => {
   const { fence } = md.renderer.rules
@@ -12,35 +44,30 @@ export const highlightLinePlugin = (md: Markdown): void => {
   md.renderer.rules.fence = (...args): string => {
     const [tokens, idx] = args
     const token = tokens[idx]
+    const rawInfo = token.info
 
-    // due to use of markdown-it-attrs, the {0} syntax would have been
-    // converted to attrs on the token
-    const attr = token.attrs?.[0]
+    // When markdown-it-attrs is enabled, `{1,3}` is moved into `token.attrs`
+    const lineAttr = token.attrs?.find(
+      ([name, value]) => !value && /^[\d,-]+$/u.test(name),
+    )
 
-    let lines: string | null = null
+    if (lineAttr) {
+      token.info = `${rawInfo} ${lineAttr[0]}`.trim()
 
-    if (!attr) {
-      // markdown-it-attrs maybe disabled
-      const rawInfo = token.info
-
-      if (!rawInfo || !HIGHLIGHT_LINES_REGEXP.test(rawInfo))
-        return fence(...args)
-
-      const langName = rawInfo.replace(HIGHLIGHT_LINES_REGEXP, '').trim()
-
-      // ensure the next plugin get the correct lang
-      token.info = langName
-
-      ;({ lines } = HIGHLIGHT_LINES_REGEXP.exec(rawInfo)!.groups!)
+      return fence(...args)
     }
 
-    if (!lines) {
-      ;[lines] = attr!
+    const linesMatch = findHighlightLines(rawInfo)
 
-      if (!lines || !/[\d,-]+/u.test(lines)) return fence(...args)
+    if (linesMatch) {
+      const { end, lines, start } = linesMatch
+
+      // Ensure the next plugin gets the language name and line numbers
+      const info = `${rawInfo.slice(0, start)}${rawInfo.slice(end)}`.trim()
+
+      token.info = `${info} ${lines}`.trim()
     }
 
-    token.info += ` ${lines}`
     return fence(...args)
   }
 }

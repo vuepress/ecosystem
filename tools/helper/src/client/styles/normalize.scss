@@ -113,18 +113,14 @@ a {
       content: '¶';
 
       position: absolute;
+      inset-inline-start: -0.75em;
       top: 0.4167em;
-      left: -0.75em;
 
       display: none;
 
       color: var(--vp-c-accent, #299764);
 
       font-size: 0.75em;
-
-      [dir='rtl'] & {
-        right: -0.75em;
-      }
     }
 
     &:hover::before {
@@ -243,7 +239,6 @@ pre {
   white-space: pre;
   word-spacing: normal;
   word-break: normal;
-  overflow-wrap: normal;
   overflow-wrap: unset;
   tab-size: 4;
   hyphens: none;

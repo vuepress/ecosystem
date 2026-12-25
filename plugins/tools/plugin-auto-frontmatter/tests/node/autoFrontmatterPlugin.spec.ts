@@ -40,6 +40,28 @@ describe(autoFrontmatterPlugin, () => {
     }
   })
 
+  it('should keep the CRLF line endings when adding frontmatter to a file without frontmatter', async () => {
+    const app = await createTestApp({
+      files: { 'crlf.md': '# CRLF\r\n\r\nContent\r\n' },
+      plugins: [
+        autoFrontmatterPlugin((data, context): AutoFrontmatterData => {
+          addTitleByFilename(data, context)
+          data.order = 1
+          return data
+        }),
+      ],
+      prepare: true,
+    })
+
+    try {
+      await expect(readSourceFile(app.dir.source(), 'crlf.md')).resolves.toBe(
+        '---\r\ntitle: crlf\r\norder: 1\r\n---\r\n# CRLF\r\n\r\nContent\r\n',
+      )
+    } finally {
+      app.cleanup()
+    }
+  })
+
   it('should preserve existing frontmatter and not rewrite an unchanged file', async () => {
     const content = '---\ntitle: Beta Title\norder: 1\n---\n# Beta\n\nBeta body'
 
@@ -239,10 +261,15 @@ describe(autoFrontmatterPlugin, () => {
         'lambda.md': '---\ncreateTime: 2020-01-01 00:00:00\n---\n# Lambda',
       },
       plugins: [
-        autoFrontmatterPlugin((data, context): AutoFrontmatterData => {
-          addCreateDate(data, context, { key: 'createTime', format: 'full' })
-          return data
-        }),
+        autoFrontmatterPlugin(
+          async (data, context): Promise<AutoFrontmatterData> => {
+            await addCreateDate(data, context, {
+              key: 'createTime',
+              format: 'full',
+            })
+            return data
+          },
+        ),
       ],
       prepare: true,
     })

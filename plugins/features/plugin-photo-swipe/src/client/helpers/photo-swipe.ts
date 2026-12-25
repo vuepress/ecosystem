@@ -69,11 +69,28 @@ export const definePhotoSwipeConfig = (
  *
  * 获取 PhotoSwipe 选项
  *
+ * @example
+ *   import { usePhotoSwipeOptions } from '@vuepress/plugin-photo-swipe/client'
+ *
+ *   const options = usePhotoSwipeOptions()
+ *
  * @returns PhotoSwipe options / PhotoSwipe 选项
  */
 export const usePhotoSwipeOptions = (): PhotoSwipeOptionsRef =>
   inject(photoswipeSymbol)!
 
+/**
+ * Provide the PhotoSwipe options to the client app
+ *
+ * 向客户端应用提供 PhotoSwipe 选项
+ *
+ * @example
+ *   import { injectPhotoSwipeConfig } from '@vuepress/plugin-photo-swipe/client'
+ *
+ *   injectPhotoSwipeConfig(app)
+ *
+ * @param app - Vue app instance / Vue 应用实例
+ */
 export const injectPhotoSwipeConfig = (app: App): void => {
   app.provide(photoswipeSymbol, photoswipeOptions)
 }

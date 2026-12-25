@@ -381,7 +381,7 @@ dir:
 
 ::: tip
 
-`'structure'` 只支持在主题配置中使用，不支持在页面的 frontmatter 中使用。
+`'structure'` 只支持在主题配置中使用，不支持在页面的 frontmatter 中使用。页面使用它时会收到警告，本页的 frontmatter 侧边栏会被忽略，从而使用主题侧边栏。
 
 :::
 
@@ -402,7 +402,7 @@ dir:
 
 大纲的标题。
 
-把 `outline` 设为 `false` 可完全移除大纲和侧边栏。它可以在 frontmatter 中按页面覆盖。
+把 `outline` 设为 `false` 可隐藏大纲。侧边栏本身由 `aside` 控制：把 `aside` 设为 `false` 即可隐藏它。
 
 @`aside` type=`boolean | 'left'`
 
@@ -560,7 +560,7 @@ appearance 是站点级配置：它只从根主题配置中读取，语言配置
 :::: fields
 @`locales` type=`LocaleConfig<ThemeLocaleConfig>`
 
-每种语言的主题配置。键是语言路径，值包含任意主题配置项，以及语言信息 `label`、`lang`、`dir` 和 `link`。
+每种语言的主题配置。键是路由语言路径，值包含任意主题配置项，以及语言信息 `label`、`dir`。语言及其路由由站点 `locales` 声明。
 
 站点级配置（`appearance`、`sidebarSorter`、`themePlugins`、`markdownPlugins`）不能按语言设置，它们只从根主题配置中读取。
 

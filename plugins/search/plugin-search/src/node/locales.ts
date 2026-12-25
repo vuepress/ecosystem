@@ -10,7 +10,7 @@ export const searchLocaleInfo: DefaultLocaleInfo<SearchPluginLocaleData> = [
   [['de', 'de-DE'], { placeholder: 'Suche' }],
   [['de-AT'], { placeholder: 'Suche' }],
   [['vi', 'vi-VN'], { placeholder: 'Tìm kiếm' }],
-  [['uk'], { placeholder: 'Пошук' }],
+  [['uk', 'uk-UA'], { placeholder: 'Пошук' }],
   [['ru', 'ru-RU'], { placeholder: 'Поиск' }],
   [['pt', 'pt-PT'], { placeholder: 'Pesquisar' }],
   [['pt-BR'], { placeholder: 'Pesquisar' }],

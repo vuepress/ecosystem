@@ -3,6 +3,8 @@ import { container } from '@mdit/plugin-container'
 import { encodeData } from '@vuepress/helper'
 import { colors } from 'vuepress/utils'
 
+import { logger } from '../utils.js'
+
 export interface ChartJSPluginOptions {
   /**
    * Allow executing custom scripts inside Chart.js blocks.
@@ -46,6 +48,10 @@ export const chartjs: PluginWithOptions<ChartJSPluginOptions> = (
 ) => {
   const { allowScripts, allowAll, allowList = new Set() } = options ?? {}
 
+  const isScriptAllowed = (filePathRelative: string): boolean =>
+    Boolean(allowScripts) &&
+    (allowAll === true || allowList.has(filePathRelative))
+
   container(md, {
     name: 'chartjs',
     openRenderer: (tokens, index, _options, env) => {
@@ -61,45 +67,51 @@ export const chartjs: PluginWithOptions<ChartJSPluginOptions> = (
 
       const filePathRelative: string = env?.filePathRelative ?? ''
 
-      for (let i = index; i < tokens.length; i++) {
+      let nestedDepth = 0
+
+      for (let i = index + 1; i < tokens.length; i++) {
         const { type, content, info } = tokens[i]
 
-        if (type === 'container_chartjs_close') {
-          if (isJavaScript && !isInAllowList) {
-            // oxlint-disable-next-line no-console
-            console.warn(
-              `\
+        if (type === 'container_chartjs_open') {
+          // A same-name container nested in this container belongs to the
+          // ignored body of the outer chart.
+          nestedDepth += 1
+        } else if (type === 'container_chartjs_close') {
+          if (nestedDepth > 0) {
+            nestedDepth -= 1
+          } else {
+            if (isJavaScript && !isInAllowList) {
+              logger.warn(
+                `\
 ${colors.magenta('chartjs')}: JavaScript in Chart.js block is found in ${colors.cyan(filePathRelative)}, ${colors.red('it is ignored for security reasons')}.
 To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/chartjs.html#syntax for details.
 `,
-            )
-            tokens[i].hidden = true
+              )
+              tokens[i].hidden = true
+            }
+            break
           }
-          break
-        }
-
-        if (!content) continue
-        if (type === 'fence') {
+        } else if (type === 'fence' && nestedDepth === 0) {
           if (info === 'json') {
-            config = encodeData(content)
+            config = content
           } else if (info === 'js' || info === 'javascript') {
-            config = encodeData(content)
+            config = content
             isJavaScript = true
 
-            if (allowScripts && (allowAll || allowList.has(filePathRelative)))
-              isInAllowList = true
+            isInAllowList = isScriptAllowed(filePathRelative)
           }
         }
 
-        // Set to an unknown token type
+        // Hide every token of the container body. Tokens such as the
+        // paragraph markers around plain text have no content, but they must
+        // be hidden as well, otherwise they render as empty <p> tags.
         tokens[i].type = 'chartjs_empty'
-        // Hide token
         tokens[i].hidden = true
       }
 
       if (isJavaScript && !isInAllowList) return ''
 
-      return `<ChartJS config="${config}"${
+      return `<ChartJS config="${encodeData(config)}"${
         title ? ` title="${encodeURIComponent(title)}"` : ''
       }${isJavaScript ? ' type="js"' : ''}>`
     },

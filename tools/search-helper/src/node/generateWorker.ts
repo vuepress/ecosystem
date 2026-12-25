@@ -39,8 +39,8 @@ export interface GenerateWorkerOptions<TIndex> {
    *
    * 将索引编码为工作线程可以解码的字符串
    *
-   * @param index - Live index 实时的索引
-   * @returns Encoded index 编码后的索引
+   * @param index - Live index / 实时的索引
+   * @returns Encoded index / 编码后的索引
    */
   encode: (index: TIndex) => string
 
@@ -95,8 +95,8 @@ export interface GenerateWorkerOptions<TIndex> {
  *       searchIndexStore: searchIndexStore!,
  *     })
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Generate options 生成选项
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Generate options / 生成选项
  */
 export const generateSearchWorker = async <TIndex>(
   app: App,

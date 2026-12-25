@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-raw",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - markdown raw container",
   "keywords": [
     "markdown",
@@ -28,6 +28,7 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/node/index.d.ts",
@@ -46,7 +47,7 @@
     "@mdit/helper": "^1.2.1",
     "@mdit/plugin-container": "^2.2.0",
     "@vuepress/helper": "workspace:*",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-selector-parser": "^7.2.1"
   },
   "devDependencies": {

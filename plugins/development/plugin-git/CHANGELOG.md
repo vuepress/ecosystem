@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ✨ Features
+
+- **helper:** add createLimiter concurrency utility ([#1660](https://github.com/vuepress/ecosystem/issues/1660)) ([0b6bb66](https://github.com/vuepress/ecosystem/commit/0b6bb66c37af8ed64ac1decc1c816a96ef402112))
+
+### 🐛 Bug Fixes
+
+- **plugin-git:** complete locales, exports and vars ([#1631](https://github.com/vuepress/ecosystem/issues/1631)) ([c19046f](https://github.com/vuepress/ecosystem/commit/c19046f9e5fd315159d4d2327ff5bc59b8e59f70))
+- **plugin-git:** harden changelog parsing and rendering ([#1629](https://github.com/vuepress/ecosystem/issues/1629)) ([943b0f0](https://github.com/vuepress/ecosystem/commit/943b0f074929b8dcfaf742ec38de4fd6fdfc393f))
+- **plugin-git:** respect frontmatter feature flags ([#1627](https://github.com/vuepress/ecosystem/issues/1627)) ([0cf5aea](https://github.com/vuepress/ecosystem/commit/0cf5aea93273c9457f0f3d12b978273359efe7c9))
+- **plugin-git:** warn when transformContributors is used ([#1655](https://github.com/vuepress/ecosystem/issues/1655)) ([752c040](https://github.com/vuepress/ecosystem/commit/752c040aad8bc4bdb972324d849627a77b5f8d5a))
+
+### 🚀 Performance Improvements
+
+- **plugin-git:** avoid full git history for update time only ([#1630](https://github.com/vuepress/ecosystem/issues/1630)) ([9172829](https://github.com/vuepress/ecosystem/commit/9172829750f93f0a6c1481afc13eed070c900791))
+
+### Documentation
+
+- **plugin-git:** complete bilingual JSDoc ([#1681](https://github.com/vuepress/ecosystem/issues/1681)) ([02e6d20](https://github.com/vuepress/ecosystem/commit/02e6d2023cd68d3ea9d43b3c1708fc1a7eec7c34))
+
+### Styles
+
+- **plugin-git:** fix formatting ([#1782](https://github.com/vuepress/ecosystem/issues/1782)) ([10c7fb5](https://github.com/vuepress/ecosystem/commit/10c7fb51346912ab6aa8e46f8e2cd9d0343d54da))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Code Refactoring
+
+- **plugin-git:** remove unused digestSHA256 helper ([#1657](https://github.com/vuepress/ecosystem/issues/1657)) ([e23cdce](https://github.com/vuepress/ecosystem/commit/e23cdcee6bba2655b51f3395caaef5ce57e4b8a7))
+- **plugin-git:** rename useGitLocale composable file ([#1633](https://github.com/vuepress/ecosystem/issues/1633)) ([3167b64](https://github.com/vuepress/ecosystem/commit/3167b64345a0d49964a85e569e90bc3bd96e8bff))
+- **plugin-git:** reuse createLimiter from helper ([#1663](https://github.com/vuepress/ecosystem/issues/1663)) ([6453a10](https://github.com/vuepress/ecosystem/commit/6453a10ef425618ca1176874cb8862e2cea10832))
+
+### Build System
+
+- **plugin-git:** enable isolated declarations ([#1635](https://github.com/vuepress/ecosystem/issues/1635)) ([9b9a304](https://github.com/vuepress/ecosystem/commit/9b9a3042035c02f0a93d33fe37f0365ec1f2a6b2))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-git:** align changelog item icons with the text direction ([#1470](https://github.com/vuepress/ecosystem/issues/1470)) ([8eff8ca](https://github.com/vuepress/ecosystem/commit/8eff8ca3be6d11567dac4e4f85eb11793e352c35))
+- **plugin-git:** avoid mutating the contributors options ([#1475](https://github.com/vuepress/ecosystem/issues/1475)) ([a8d8caf](https://github.com/vuepress/ecosystem/commit/a8d8cafeabf2ad7ced4595c5ffe589251c1513fd))
+- **plugin-git:** correct contributor resolution and noreply merging ([#1476](https://github.com/vuepress/ecosystem/issues/1476)) ([38c4c6e](https://github.com/vuepress/ecosystem/commit/38c4c6ed7a54499a88f921ac59c1674a5962a578))
+- **plugin-git:** keep code spans out of issue links ([#1471](https://github.com/vuepress/ecosystem/issues/1471)) ([a4eb253](https://github.com/vuepress/ecosystem/commit/a4eb253139521083bb62319fad770d87fc293547))
+- **plugin-git:** use the md5 gravatar hash of the email ([#1490](https://github.com/vuepress/ecosystem/issues/1490)) ([3e26858](https://github.com/vuepress/ecosystem/commit/3e268587b76d5ed8a50e09cf9d132e91835125b7))
+
+### 🚀 Performance Improvements
+
+- **plugin-git:** reduce git process overhead during build ([#1474](https://github.com/vuepress/ecosystem/issues/1474)) ([190993e](https://github.com/vuepress/ecosystem/commit/190993e01c9a86c3428a81366ef7912b5757736f))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

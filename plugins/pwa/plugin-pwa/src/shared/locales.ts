@@ -1,3 +1,8 @@
+/**
+ * Locale data of `@vuepress/plugin-pwa`
+ *
+ * `@vuepress/plugin-pwa` 的国际化配置数据
+ */
 export interface PwaPluginLocaleData {
   /**
    * Install button text
@@ -75,4 +80,11 @@ export interface PwaPluginLocaleData {
    * 更新可用文字
    */
   update: string
+
+  /**
+   * Acknowledgement button text
+   *
+   * 确认按钮文字
+   */
+  gotIt: string
 }

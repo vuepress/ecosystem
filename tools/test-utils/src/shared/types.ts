@@ -1,10 +1,6 @@
 import type { Component } from 'vue'
-import type {
-  ClientConfig,
-  PageData,
-  PageFrontmatter,
-  SiteData,
-} from 'vuepress/client'
+import type { ClientConfig } from 'vuepress/client'
+import type { PageData, PageFrontmatter, SiteData } from 'vuepress/shared'
 
 /**
  * Options to define a route in the test client

@@ -44,6 +44,10 @@ import {
 } from './normalizeThemeOptions.js'
 import { warnDeprecatedThemeOption } from './warnDeprecatedThemeOption.js'
 import { warnPageLink } from './warnPageLink.js'
+import {
+  hasStructureSidebar,
+  warnUnsupportedFrontmatterSidebar,
+} from './warnUnsupportedFrontmatterSidebar.js'
 
 /**
  * The sidebar item of the theme generated from the file structure
@@ -63,21 +67,23 @@ const __dirname = import.meta.dirname
 /**
  * Resolve the route-locale path of a VitePress locale key
  *
+ * The route path of a locale is always derived from its key: the `link` of the
+ * locale is only the target of the language menu, it must not change the route
+ * scope of the locale.
+ *
  * 解析 VitePress 多语言配置键对应的路由多语言路径
  *
+ * 语言的路由路径始终由它的键推导：语言的 `link` 只是语言菜单的跳转目标，不能改变语言的路由范围。
+ *
  * @param key - VitePress locale key / VitePress 语言配置键
- * @param link - Locale link / 语言链接
  * @returns VuePress route locale path / VuePress 路由多语言路径
  */
-const resolveLocalePath = (key: string, link?: string): string => {
+const resolveLocalePath = (key: string): string => {
   const normalizedKey = key.replaceAll(/^\/+|\/+$/gu, '')
-  const localePath =
-    link ??
-    (normalizedKey === '' || normalizedKey === 'root'
-      ? '/'
-      : `/${normalizedKey}/`)
 
-  return localePath.endsWith('/') ? localePath : `${localePath}/`
+  return normalizedKey === '' || normalizedKey === 'root'
+    ? '/'
+    : `/${normalizedKey}/`
 }
 
 /**
@@ -119,17 +125,15 @@ export const resolveThemeData = (
   if (!locales)
     return normalizeThemeConfig(rest) as unknown as Record<string, unknown>
 
+  // only the locale keys are resolved here, the locale values are normalized
+  // together with the root config, so every locale config is normalized once
   return normalizeThemeConfig({
     ...rest,
     locales: Object.fromEntries(
-      Object.entries(locales).map(([key, value]) => {
-        const localePath = resolveLocalePath(
-          key,
-          (value as { link?: string } | undefined)?.link,
-        )
-
-        return [localePath, normalizeThemeConfig(value, localePath)]
-      }),
+      Object.entries(locales).map(([key, value]) => [
+        resolveLocalePath(key),
+        value,
+      ]),
     ),
   }) as unknown as Record<string, unknown>
 }
@@ -204,8 +208,7 @@ export const resolveHintLocales = (
   for (const [key, value] of Object.entries(options.locales ?? {})) {
     const labels = resolveHintLabels({ ...options, ...value })
 
-    if (Object.keys(labels).length > 0)
-      locales[resolveLocalePath(key, value.link)] = labels
+    if (Object.keys(labels).length > 0) locales[resolveLocalePath(key)] = labels
   }
 
   return Object.keys(locales).length > 0 ? locales : undefined
@@ -222,7 +225,21 @@ export const resolveHintLocales = (
 const resolveContributors = (themeData: ThemeConfig): boolean =>
   themeData.contributors !== false ||
   Object.values(themeData.locales ?? {}).some(
-    (locale) => locale.contributors !== false,
+    (locale) => (locale.contributors ?? themeData.contributors) !== false,
+  )
+
+/**
+ * Whether the Git plugin should collect the last updated time
+ *
+ * 判断是否需要让 Git 插件收集最后更新时间
+ *
+ * @param themeData - The theme data / 主题数据
+ * @returns Whether to collect the last updated time / 是否收集最后更新时间
+ */
+const shouldCollectLastUpdated = (themeData: ThemeConfig): boolean =>
+  (themeData.lastUpdated ?? true) !== false ||
+  Object.values(themeData.locales ?? {}).some(
+    (locale) => (locale.lastUpdated ?? themeData.lastUpdated ?? true) !== false,
   )
 
 /**
@@ -470,10 +487,7 @@ const resolveThemePlugins = (
     : [
         gitPlugin({
           createdTime: false,
-          updatedTime:
-            typeof themeData.lastUpdated === 'object'
-              ? true
-              : (themeData.lastUpdated ?? true),
+          updatedTime: shouldCollectLastUpdated(themeData),
           contributors: resolveContributors(themeData),
           changelog: false,
           ...(typeof plugins.git === 'object' ? plugins.git : {}),
@@ -597,22 +611,26 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
       // normalize the frontmatter sidebar written in the classic theme syntax,
       // so that the client only deals with the normalized items
       if (page.frontmatter.sidebar) {
-        // a string sidebar is the classic theme syntax, only `'structure'` has
-        // a meaning in this theme
-        if (
-          isString(page.frontmatter.sidebar) &&
-          page.frontmatter.sidebar !== 'structure'
-        ) {
-          warnDeprecatedThemeOption(
-            'frontmatter.sidebar (string)',
-            'Use the sidebar items, or `@vuepress/plugin-toc` for the headers of the page.',
+        // `'structure'` is generated from the theme config, a page frontmatter
+        // cannot declare the data it needs: warn and ignore the value, so that
+        // the page falls back to the theme sidebar instead of an empty one
+        if (hasStructureSidebar(page.frontmatter.sidebar)) {
+          warnUnsupportedFrontmatterSidebar(page)
+          page.data.frontmatter.sidebar = undefined
+        } else {
+          // a string sidebar is the classic theme syntax
+          if (isString(page.frontmatter.sidebar)) {
+            warnDeprecatedThemeOption(
+              'frontmatter.sidebar (string)',
+              'Use the sidebar items, or `@vuepress/plugin-toc` for the headers of the page.',
+            )
+          }
+
+          page.data.frontmatter.sidebar = normalizeSidebar(
+            page.frontmatter.sidebar as SidebarOptions,
+            resolvePageDirectory(page.path),
           )
         }
-
-        page.data.frontmatter.sidebar = normalizeSidebar(
-          page.frontmatter.sidebar as SidebarOptions,
-          resolvePageDirectory(page.path),
-        )
       }
       // save the icon into the route meta, so that the navbar and the sidebar
       // fill the icon of the items that only define a link

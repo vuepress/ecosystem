@@ -1,8 +1,15 @@
+/**
+ * Options of `@vuepress/plugin-copyright` shared by the Node and client side
+ *
+ * `@vuepress/plugin-copyright` 在 Node 与客户端之间共享的选项
+ */
 export interface CopyrightPluginSharedOptions {
   /**
    * Default author information
    *
    * 默认作者信息
+   *
+   * @default ''
    */
   author?: string
 
@@ -10,6 +17,8 @@ export interface CopyrightPluginSharedOptions {
    * Default license information
    *
    * 默认协议信息
+   *
+   * @default ''
    */
   license?: string
 

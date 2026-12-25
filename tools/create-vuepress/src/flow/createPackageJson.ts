@@ -8,7 +8,7 @@ import { input } from '@inquirer/prompts'
 import type { OfficialTheme } from '../config/index.js'
 import type { CreateLocaleOptions } from '../i18n/index.js'
 import type { PackageManager } from '../utils/index.js'
-import { devDependencies } from '../utils/index.js'
+import { checkYarnClassic, devDependencies } from '../utils/index.js'
 
 const PACKAGE_NAME_REG =
   /^(?:@[a-z0-9-*~][a-z0-9-*._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/u
@@ -77,18 +77,31 @@ export const createPackageJson = async ({
     default: 'MIT',
   })
 
+  // npm is bundled with Node.js, so do not replace it
+  const localVersion =
+    packageManager === 'npm' ? '' : getLocalVersion(packageManager, targetDir)
+
+  const useNpx =
+    packageManager === 'npm' ||
+    (packageManager === 'yarn' &&
+      (localVersion.startsWith('1.') ||
+        (!localVersion && checkYarnClassic(targetDir))))
+
   const packageContent = {
     name,
     description,
     version,
     license,
     type: 'module',
+    ...(localVersion
+      ? { packageManager: `${packageManager}@${localVersion}` }
+      : {}),
     scripts: {
       'docs:build': `vuepress build docs`,
       'docs:clean-dev': `vuepress dev docs --clean-cache`,
       'docs:dev': `vuepress dev docs`,
       'docs:update-package': `${
-        packageManager === 'npm' ? 'npx' : `${packageManager} dlx`
+        useNpx ? 'npx' : `${packageManager} dlx`
       } vp-update`,
     },
     devDependencies: {
@@ -108,35 +121,14 @@ export const createPackageJson = async ({
     },
   }
 
+  // The `packageManager` field is written directly, because asking a package
+  // manager to pin itself also installs the dependencies before the registry
+  // and the workspace config are ready.
   writeFileSync(
     packageJsonPath,
     `${JSON.stringify(packageContent, null, 2)}\n`,
     'utf-8',
   )
-
-  // npm is bundled with Node.js, so do not replace it
-  if (packageManager !== 'npm') {
-    const localVersion = getLocalVersion(packageManager, targetDir)
-
-    if (localVersion) {
-      try {
-        execSync(`corepack use ${packageManager}@${localVersion}`, {
-          cwd: targetDir,
-          stdio: 'ignore',
-        })
-      } catch {
-        // Corepack is no longer bundled with Node.js 25+,
-        // so pin the version through the `packageManager` field ourselves
-        writeFileSync(
-          packageJsonPath,
-          `${JSON.stringify({ ...packageContent, packageManager: `${packageManager}@${localVersion}` }, null, 2)}\n`,
-          'utf-8',
-        )
-
-        console.warn(locale.hint.corepack(packageManager))
-      }
-    }
-  }
 
   if (packageManager === 'pnpm' && bundler === 'webpack') {
     writeFileSync(

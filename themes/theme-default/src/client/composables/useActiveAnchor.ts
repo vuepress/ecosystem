@@ -5,9 +5,6 @@ import { useRoute } from 'vuepress/client'
 
 import type { ThemeConfig, OutlineItem } from '../../shared/index.js'
 
-// cached list of anchor elements from resolveHeaders
-const resolvedHeaders: { element: HTMLHeadElement; link: string }[] = []
-
 export const getHeaders = (range: ThemeConfig['outline']): OutlineItem[] => {
   const headers = [
     ...document.querySelectorAll(
@@ -18,7 +15,7 @@ export const getHeaders = (range: ThemeConfig['outline']): OutlineItem[] => {
     .map((el) => {
       const level = Number(el.tagName[1])
       return {
-        element: el as HTMLHeadElement,
+        element: el as HTMLHeadingElement,
         title: serializeHeader(el),
         link: '#' + el.id,
         level,
@@ -127,7 +124,15 @@ export const useActiveAnchor = (
     activateLink(hash || null)
   }
 
-  watch(() => route.hash, syncActiveLink, { flush: 'post' })
+  // the aside is hidden below `80rem`, where the sync bails out; widening the
+  // viewport has to catch up on the link of the current hash
+  watch(
+    [() => route.hash, isAsideVisible],
+    ([hash]) => {
+      syncActiveLink(hash)
+    },
+    { flush: 'post' },
+  )
 
   onMounted(() => {
     requestAnimationFrame(() => syncActiveLink(route.hash || ''))
@@ -143,7 +148,6 @@ const buildTree = (
   min: number,
   max: number,
 ): OutlineItem[] => {
-  resolvedHeaders.length = 0
   const result: OutlineItem[] = []
   const stack: (OutlineItem | { level: number; shouldIgnore: true })[] = []
 
@@ -165,7 +169,6 @@ const buildTree = (
     }
 
     if (node.level > max || node.level < min) return
-    resolvedHeaders.push({ element: node.element, link: node.link })
 
     if (parent) parent.children!.push(node)
     else result.push(node)

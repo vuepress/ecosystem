@@ -11,8 +11,8 @@ This repository employs a [monorepo](https://en.wikipedia.org/wiki/Monorepo) set
 
 Prerequisites:
 
-- [Node.js](http://nodejs.org) **`^22.23.4 || ^24.22.1 || ^26.13.1`**, as declared in `devEngines.runtime`
-- [pnpm](https://pnpm.io/) **`12.25.1`**, as declared in `devEngines.packageManager`
+- [Node.js](http://nodejs.org) **`^22.24.0 || ^24.24.0 || ^26.15.1`**, as declared in `devEngines.runtime`
+- [pnpm](https://pnpm.io/) **`12.30.1`**, as declared in `devEngines.packageManager`
 
 Clone the repo, and install dependencies:
 

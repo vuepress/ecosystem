@@ -44,27 +44,25 @@ const toggleCollapsed = (toggle: HTMLElement): void => {
  *   CSS 选择器
  */
 export const setupCollapsedLines = ({
-  selector = 'div[class*="language-"].has-collapsed-lines > .collapsed-lines',
+  selector = 'div[class*="language-"].has-collapsed-lines > .vp-collapsed-lines',
 }: { selector?: string } = {}): void => {
   useEventListener(
     'click',
     (event) => {
-      const target = event.target as HTMLElement
+      if (!(event.target instanceof HTMLElement)) return
 
-      if (target.matches(selector)) toggleCollapsed(target)
+      if (event.target.matches(selector)) toggleCollapsed(event.target)
     },
     { passive: true },
   )
 
   useEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
-
-    const target = event.target as HTMLElement
-
-    if (!target.matches(selector)) return
+    if (!(event.target instanceof HTMLElement)) return
+    if (!event.target.matches(selector)) return
 
     // prevent the page from scrolling when the Space key is pressed
     event.preventDefault()
-    toggleCollapsed(target)
+    toggleCollapsed(event.target)
   })
 }

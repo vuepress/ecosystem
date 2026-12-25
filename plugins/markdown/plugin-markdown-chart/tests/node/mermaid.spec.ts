@@ -59,6 +59,60 @@ describe(getMermaidContent, () => {
       }),
     ).toMatchSnapshot('sequence')
   })
+
+  it('should quote a title that contains YAML syntax characters', () => {
+    const specialTitle = 'Top 10: cat #1 "quoted"'
+
+    const result = getMermaidContent({
+      title: specialTitle,
+      content: flowchartDemo,
+    })
+    const titleLine = result
+      .split('\n')
+      .find((line) => line.startsWith('title:'))
+
+    expect(titleLine).toBeDefined()
+    // A JSON string is a valid YAML double-quoted scalar, so parsing the
+    // serialized title as JSON checks the quoted YAML representation.
+    expect(JSON.parse(titleLine!.slice('title:'.length).trim())).toBe(
+      specialTitle,
+    )
+  })
+
+  it('should keep the title from frontmatter ending with a single newline', () => {
+    const result = getMermaidContent({
+      title: 'Ignored',
+      content: '---\ntitle: Keep Me\n---\nflowchart TB\n  A --> B',
+    })
+
+    expect(result).toBe('---\ntitle: Keep Me\n---\n\nflowchart TB\n  A --> B')
+    expect(result).not.toContain('Ignored')
+  })
+
+  it('should parse frontmatter and body written with CRLF line endings', () => {
+    const result = getMermaidContent({
+      title: 'Ignored',
+      content: '---\r\ntitle: Keep Me\r\n---\r\n\r\nflowchart TB\r\n  A --> B',
+    })
+
+    expect(result).toBe('---\ntitle: Keep Me\n---\n\nflowchart TB\r\n  A --> B')
+    expect(result).not.toContain('Ignored')
+  })
+
+  it('should keep the title from the existing frontmatter', () => {
+    const content = `\
+---
+title: Keep Me
+---
+
+flowchart TB
+  A --> B`
+
+    const result = getMermaidContent({ title: 'Ignored', content })
+
+    expect(result).toContain('title: Keep Me')
+    expect(result).not.toContain('Ignored')
+  })
 })
 
 describe('mermaid plugin', () => {
@@ -125,6 +179,25 @@ Alice->John: Yes... John, how are you?
 
     expect(renderResult1).toMatchSnapshot('without title')
     expect(renderResult2).toMatchSnapshot('with title')
+  })
+
+  it('should render a title that contains YAML syntax characters', () => {
+    const specialTitle = 'Top 10: cat #1'
+
+    const renderResult = md.render(`
+\`\`\`sequence ${specialTitle}
+${sequenceDemo}
+\`\`\`
+`)
+    const code = decodeData(
+      /<Mermaid code="(?<code>.*?)"/u.exec(renderResult)!.groups!.code,
+    )
+    const titleLine = code.split('\n').find((line) => line.startsWith('title:'))
+
+    expect(titleLine).toBeDefined()
+    expect(JSON.parse(titleLine!.slice('title:'.length).trim())).toBe(
+      specialTitle,
+    )
   })
 
   it('should render ```class', () => {

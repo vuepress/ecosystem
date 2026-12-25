@@ -64,6 +64,8 @@ redirect({
 })
 ```
 
+A redirect source must resolve to a path inside the generated output directory. Entries that would write outside of it are skipped with a warning.
+
 ### Auto Locales
 
 The plugin can automatically redirect non-multilingual links to the multilingual pages the user needs based on the user's language preference.
@@ -107,7 +109,7 @@ export default {
 }
 ```
 
-So when a user accesses `/` or `/page.html`, they are automatically redirected to `/en/` `/en/page.html` and `/en/` `/en/page.html` based on current browser language.
+So when a user accesses `/` or `/page.html`, they are automatically redirected to `/en/` `/en/page.html` and `/zh/` `/zh/page.html` based on current browser language. When a page is redirected to its counterpart in another locale, the query string and the hash of the current URL are kept.
 
 ::: tip Customizing fallback behavior
 
@@ -154,6 +156,8 @@ redirect({
   },
 })
 ```
+
+Every key must be a locale path defined in the site's `locales` option. When a language maps to an undefined path, the redirect is skipped with a warning logged instead.
 
 ### Redirecting Sites
 

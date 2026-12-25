@@ -119,7 +119,7 @@ describe('search client config', () => {
       await input.setValue('g')
       await flushPromises()
 
-      expect(wrapper.findAll('.suggestion')).toHaveLength(2)
+      expect(wrapper.findAll('.vp-search-bar-suggestion')).toHaveLength(2)
     } finally {
       restore()
       app.cleanup()

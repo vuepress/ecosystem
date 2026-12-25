@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- add uk-UA to built-in locales ([#1758](https://github.com/vuepress/ecosystem/issues/1758)) ([d026962](https://github.com/vuepress/ecosystem/commit/d02696261759ace541bab597aa958583affae3f6))
+- escape markdown field and hint locale text ([#1794](https://github.com/vuepress/ecosystem/issues/1794)) ([13bf17c](https://github.com/vuepress/ecosystem/commit/13bf17c277eac75bc4e06a5c845b99e80bf30b16))
+- make markdown plugin options optional and merge markdown config ([#1802](https://github.com/vuepress/ecosystem/issues/1802)) ([6db80eb](https://github.com/vuepress/ecosystem/commit/6db80eb6149b6ec3fd47e501807cd4df193a888f))
+
+### Documentation
+
+- **plugins:** complete JSDoc for small markdown plugins ([#1701](https://github.com/vuepress/ecosystem/issues/1701)) ([1e2349f](https://github.com/vuepress/ecosystem/commit/1e2349f61e957b12d289aaa250ada792a5c6359c))
+
+### Miscellaneous Chores
+
+- align markdown plugin package metadata ([#1790](https://github.com/vuepress/ecosystem/issues/1790)) ([f571e61](https://github.com/vuepress/ecosystem/commit/f571e61cac024cfbaa7979a979a84da625b0ad63))
+
+## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+- **plugin-markdown-field:** render default values as inline markdown ([#1444](https://github.com/vuepress/ecosystem/issues/1444)) ([6e4e5ec](https://github.com/vuepress/ecosystem/commit/6e4e5ec2053df51b8605171e642a8f9a44a0143b))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 **Note:** Version bump only for package @vuepress/plugin-markdown-field

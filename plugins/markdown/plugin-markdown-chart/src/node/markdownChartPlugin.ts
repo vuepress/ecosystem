@@ -8,6 +8,11 @@ import {
 } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 
+import type {
+  MermaidDiagramId,
+  MermaidInstallStatus,
+} from '../shared/mermaid.js'
+import { MERMAID_DIAGRAM_PACKAGES } from '../shared/mermaid.js'
 import {
   chartjs,
   echarts,
@@ -18,7 +23,7 @@ import {
 } from './markdown-it-plugins/index.js'
 import type { MarkdownChartPluginOptions } from './options.js'
 import { prepareConfigFile } from './prepareConfigFile.js'
-import { PLUGIN_NAME, isInstalled, logger } from './utils.js'
+import { PLUGIN_NAME, createIsInstalled, isInstalled, logger } from './utils.js'
 
 declare module 'vuepress/markdown' {
   interface MarkdownOptions {
@@ -67,6 +72,31 @@ export const markdownChartPlugin =
       return enabled && pkgInstalled
     }
 
+    const isAppInstalled = createIsInstalled(app.dir.source())
+    const mermaidEnabled = Boolean(mergedOptions.mermaid)
+    let mermaidStatus: MermaidInstallStatus | undefined
+
+    if (mermaidEnabled) {
+      if (isAppInstalled('mermaid')) {
+        mermaidStatus = { full: true }
+      } else if (isAppInstalled('@mermaid-js/mermaid-base')) {
+        const diagrams = (
+          Object.entries(MERMAID_DIAGRAM_PACKAGES) as [
+            MermaidDiagramId,
+            string,
+          ][]
+        )
+          .filter(([, pkg]) => isAppInstalled(pkg))
+          .map(([id]) => id)
+
+        mermaidStatus = { full: false, diagrams }
+      } else {
+        logger.error(
+          'Package mermaid or @mermaid-js/mermaid-base is not installed, please install it manually!',
+        )
+      }
+    }
+
     const status = {
       chartjs: getStatus('chartjs', ['chart.js']),
       echarts: getStatus('echarts', ['echarts']),
@@ -76,7 +106,7 @@ export const markdownChartPlugin =
         '@markmap/toolbar',
         '@markmap/view',
       ]),
-      mermaid: getStatus('mermaid', ['mermaid']),
+      mermaid: mermaidEnabled && Boolean(mermaidStatus),
     }
 
     // Math support in markmap labels needs two extra packages. They stay
@@ -175,17 +205,26 @@ export const markdownChartPlugin =
           }
         }
 
-        if (status.mermaid) {
-          addViteOptimizeDepsExclude(
-            bundlerOptions,
-            app,
-            'mermaid/dist/mermaid.esm.min.mjs',
-          )
-          addViteSsrExternal(bundlerOptions, app, 'mermaid')
+        if (status.mermaid && mermaidStatus) {
+          const mermaidPackages = mermaidStatus.full
+            ? [
+                'mermaid',
+                '@mermaid-js/mermaid-base',
+                ...Object.values(MERMAID_DIAGRAM_PACKAGES),
+              ]
+            : [
+                '@mermaid-js/mermaid-base',
+                ...mermaidStatus.diagrams.map(
+                  (id) => MERMAID_DIAGRAM_PACKAGES[id],
+                ),
+              ]
+
+          addViteOptimizeDepsExclude(bundlerOptions, app, mermaidPackages)
+          addViteSsrExternal(bundlerOptions, app, mermaidPackages)
         }
       },
 
       clientConfigFile: () =>
-        prepareConfigFile(app, status, markmapMathInstalled),
+        prepareConfigFile(app, status, markmapMathInstalled, mermaidStatus),
     }
   }

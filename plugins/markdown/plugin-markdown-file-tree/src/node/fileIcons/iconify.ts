@@ -44,17 +44,32 @@ const PREFIX = `${FILE_ICON_SET}:`
 /**
  * Selector of the rendered nodes that carry an icon
  *
- * The tag names are lowercased when the content is parsed as HTML, so the
- * kebab-case form of the component is matched as well.
+ * The component is emitted as `VPFileTreeNode`, so HTML parsing lowercases its
+ * tag name to `vpfiletreenode`.
  *
  * 渲染结果中带有图标的节点的选择器
  *
- * 内容按 HTML 解析时标签名会转为小写，因此也会匹配组件的短横线形式。
+ * 组件以 `VPFileTreeNode` 输出，因此按 HTML 解析时标签名会转为小写 `vpfiletreenode`。
  */
-const ICON_NODE_SELECTOR = [
-  'vpfiletreenode[icon]',
-  'vp-file-tree-node[icon]',
-].join(', ')
+const ICON_NODE_SELECTOR = 'vpfiletreenode[icon]'
+
+/**
+ * Pattern of canonical file tree node tags used by the pre-parse check
+ *
+ * The plugin emits the canonical `VPFileTreeNode` tag, which HTML parsing
+ * lowercases to `vpfiletreenode`; only these two spellings are recognized.
+ * Vue's component-name fallbacks can resolve some other mixed-case hyphenated
+ * spellings, but the plugin does not emit them and they are deliberately
+ * ignored here. The common `vp-file-tree-node` spelling does not resolve to
+ * this component.
+ *
+ * 用于在解析前跳过页面的规范文件树节点标签模式
+ *
+ * 插件输出规范的 `VPFileTreeNode` 标签，HTML 解析会将其转为小写 `vpfiletreenode`；仅识别这两种写法。Vue
+ * 的组件名回退可以解析某些其他混合大小写的短横线写法，但插件不会输出它们，这里也会有意忽略。常见的 `vp-file-tree-node`
+ * 写法无法解析为该组件。
+ */
+const ICON_NODE_RE = /<(?:VPFileTreeNode|vpfiletreenode)\b/u
 
 /**
  * Whether the file icons can be rendered
@@ -90,7 +105,7 @@ export const getUsedFileIcons = (app: App): string[] => {
   const icons = new Set<string>()
 
   for (const { contentRendered } of app.pages) {
-    if (!contentRendered) continue
+    if (!contentRendered || !ICON_NODE_RE.test(contentRendered)) continue
 
     const $nodes = cheerio(cheerio.parseHTML(contentRendered))
       // oxlint-disable-next-line unicorn/no-array-callback-reference -- cheerio takes a selector, not a callback

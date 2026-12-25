@@ -119,6 +119,43 @@ describe(useNavbarConfig, () => {
     expect(html).not.toContain('Home')
   })
 
+  it('should resolve relative links against the route locale', async () => {
+    const html = await renderVuePress({
+      clientConfigs,
+      rootComponent: NavbarTree,
+      page: { path: '/zh/guide/', title: '指南' },
+      site: {
+        locales: {
+          '/': { lang: 'en-US', title: 'My Site' },
+          '/zh/': { lang: 'zh-CN', title: '我的站点' },
+        },
+        title: 'My Site',
+      },
+      themeData: {
+        locales: {
+          '/zh/': {
+            navbar: [
+              'guide/foo.md',
+              { text: 'Group', link: 'guide/', children: ['bar.md'] },
+              { text: 'Absolute', link: '/zh/absolute/' },
+            ],
+          },
+        },
+      },
+    })
+
+    // the relative links of a locale are prepended with the route locale,
+    // including the link of a group, while an absolute link is kept as it is
+    expect(html).toContain(
+      [
+        '/zh/guide/foo.html | /zh/guide/foo.html',
+        'Group | /zh/guide/',
+        '  /zh/bar.html | /zh/bar.html',
+        'Absolute | /zh/absolute/',
+      ].join('\n'),
+    )
+  })
+
   it('should resolve an empty config when the navbar is disabled', async () => {
     const html = await renderVuePress({
       clientConfigs,

@@ -1,19 +1,14 @@
 /**
- * Prepare the writable fixtures of the e2e docs site.
+ * Copy the writable fixtures into the e2e docs source directory.
  *
- * The auto-frontmatter plugin writes the frontmatter it generates back into the
- * Markdown source, so the generated file must not be tracked by git: an
- * interrupted run (Ctrl-C, a timeout, a cancelled CI job) cannot restore it.
- * The file is instead copied from a read-only template before every build, and
- * git ignores the generated copy.
+ * The auto-frontmatter plugin writes generated frontmatter back into Markdown
+ * sources, so the generated files must be ignored by git and recreated before
+ * every build or dev server run. This keeps an interrupted run from leaving a
+ * tracked source file with modified frontmatter.
  */
 import { copyFile } from 'node:fs/promises'
 
-const source = new URL(
-  '../fixtures/auto-frontmatter/README.md',
-  import.meta.url,
+await copyFile(
+  new URL('../fixtures/auto-frontmatter/README.md', import.meta.url),
+  new URL('../docs/auto-frontmatter/README.md', import.meta.url),
 )
-const target = new URL('../docs/auto-frontmatter/README.md', import.meta.url)
-
-await copyFile(source, target)
-console.log('Copied fixtures/auto-frontmatter/README.md to docs/')

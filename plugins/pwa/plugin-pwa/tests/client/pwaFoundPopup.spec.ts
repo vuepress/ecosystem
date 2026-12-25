@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises } from '@vue/test-utils'
-import { mountVuePress } from '@vuepress/test-utils/client'
+import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import mitt from 'mitt'
 import type { Mock } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
@@ -18,6 +18,7 @@ const locale: PwaPluginLocaleData = {
   desc: 'Description',
   explain: 'Explanation',
   feature: 'Features',
+  gotIt: 'Got it!',
   hint: 'New content found',
   install: 'Install',
   iOSInstall: 'Install on iOS',
@@ -55,6 +56,11 @@ const stubServiceWorker = (
   return controllerChangeListeners
 }
 
+const countListeners = (
+  event: PwaEvent,
+  type: 'updatefound' | 'updated',
+): number => event.all.get(type)?.length ?? 0
+
 const createPopupProbe = (
   event: PwaEvent,
 ): ReturnType<typeof defineComponent> =>
@@ -80,7 +86,7 @@ describe('the found update hint', () => {
       rootComponent: createPopupProbe(event),
     })
 
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(false)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(false)
 
     event.emit(
       'updatefound',
@@ -89,7 +95,7 @@ describe('the found update hint', () => {
     await flushPromises()
     await nextTick()
 
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(true)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(true)
     expect(wrapper.text()).toContain(locale.hint)
   })
 
@@ -115,7 +121,7 @@ describe('the found update hint', () => {
     )
     await flushPromises()
 
-    const button = wrapper.find('button.sw-hint-popup')
+    const button = wrapper.find('button.vp-pwa-hint-popup')
 
     expect(button.exists()).toBe(true)
 
@@ -132,6 +138,88 @@ describe('the found update hint', () => {
     for (const listener of controllerChangeListeners) listener()
 
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('button.sw-hint-popup').exists()).toBe(false)
+    expect(wrapper.find('button.vp-pwa-hint-popup').exists()).toBe(false)
+  })
+
+  it('stops listening for updates when unmounted', async () => {
+    vi.restoreAllMocks()
+
+    const event: PwaEvent = mitt()
+
+    const wrapper = await mountVuePress({
+      rootComponent: createPopupProbe(event),
+    })
+
+    expect(countListeners(event, 'updatefound')).toBe(1)
+    expect(countListeners(event, 'updated')).toBe(1)
+
+    wrapper.unmount()
+
+    expect(countListeners(event, 'updatefound')).toBe(0)
+    expect(countListeners(event, 'updated')).toBe(0)
+  })
+
+  it('does not accumulate listeners across mounts', async () => {
+    vi.restoreAllMocks()
+
+    const event: PwaEvent = mitt()
+
+    // each cycle has to finish before the next one mounts, so that the
+    // listeners of every instance are observed on their own
+    /* oxlint-disable no-await-in-loop */
+    for (let index = 0; index < 3; index++) {
+      const wrapper = await mountVuePress({
+        rootComponent: createPopupProbe(event),
+      })
+
+      expect(countListeners(event, 'updatefound')).toBe(1)
+      expect(countListeners(event, 'updated')).toBe(1)
+
+      wrapper.unmount()
+
+      expect(countListeners(event, 'updatefound')).toBe(0)
+      expect(countListeners(event, 'updated')).toBe(0)
+    }
+    /* oxlint-enable no-await-in-loop */
+  })
+
+  it('does not check the registration after being unmounted', async () => {
+    vi.restoreAllMocks()
+
+    const event: PwaEvent = mitt()
+    const registration = { active: {}, installing: null, waiting: null }
+
+    stubServiceWorker(registration)
+
+    const getRegistration = navigator.serviceWorker.getRegistration as Mock<
+      () => Promise<ServiceWorkerRegistration | undefined>
+    >
+
+    const wrapper = await mountVuePress({
+      rootComponent: createPopupProbe(event),
+    })
+
+    wrapper.unmount()
+    getRegistration.mockClear()
+
+    event.emit(
+      'updatefound',
+      registration as unknown as ServiceWorkerRegistration,
+    )
+    await flushPromises()
+
+    expect(getRegistration).not.toHaveBeenCalled()
+  })
+
+  it('renders on the server without the PWA event provider', async () => {
+    // `setupPwa` only provides the emitter in the browser, so the component has
+    // to stay renderable while the page is rendered on the server
+    const html = await renderVuePress({
+      rootComponent: defineComponent({
+        setup: () => (): VNode => h(PwaFoundPopup, { locales }),
+      }),
+    })
+
+    expect(html).toBeTypeOf('string')
   })
 })

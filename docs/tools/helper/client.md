@@ -37,52 +37,211 @@ hasGlobalComponent('MyComponent2') // false
 
 ### useLocaleConfig
 
-Get current locale config from locales settings.
+Get the locale config for the current route locale. It falls back to the root locale (`'/'`), then to the first entry in the config.
 
 ```ts
-export const useLocaleConfig: <T extends LocaleData>(
-  localesConfig: RequiredLocaleConfig<T>,
-) => ComputedRef<T>
+export const useLocaleConfig: <Locale extends LocaleData>(
+  localesConfig: MaybeRef<ExactLocaleConfig<Locale>>,
+) => ComputedRef<Locale>
 ```
+
+`useLocale` is a short alias of `useLocaleConfig`.
 
 ::: details Example
 
 ```ts
 const localesConfig = {
-  '/': 'Title',
-  '/zh/': '标题',
+  '/': { title: 'Home' },
+  '/zh/': { title: '首页' },
 }
 
 const locale = useLocaleConfig(localesConfig)
 
 // under `/page`
-locale.value // 'Title'
+locale.value.title // 'Home'
 
 // under `/zh/page`
-locale.value // '标题'
+locale.value.title // '首页'
+```
+
+:::
+
+### useAsyncInit
+
+Guard an asynchronous initialization against superseded runs and unmounts.
+
+```ts
+export const useAsyncInit: <Value = void>(
+  options: AsyncInitOptions<Value>,
+) => AsyncInitInstance
+```
+
+**Options:**
+
+- `delay`: delay in milliseconds before the setup runs. The load runs in parallel with the delay. Defaults to `0`.
+- `load`: loads the value passed to the setup, such as a dynamically imported module. It receives an `AbortSignal` aborted when the run is superseded or the component is unmounted. Omit it when the setup loads nothing.
+- `setup`: runs the side effects with the loaded value. It receives a context with `signal`, `isCurrent()`, `markLoaded()` and `onCleanup()`, and may return a cleanup. Cleanups run when the run is superseded, the component is unmounted, or the setup throws.
+- `onError`: handles an error from the load or setup of the latest run, and any cleanup failure. A load or setup error from a superseded run or an unmounted component is discarded.
+
+**Returns:**
+
+- `loaded`: whether the latest run has finished or has been marked as loaded. It is cleared when the latest run fails.
+- `run()`: starts a run, aborting and cleaning up the previous one. The returned promise never rejects; failures are reported through `onError`.
+- `dispose()`: aborts the in-flight run and cleans up the current result.
+
+::: details Example
+
+```ts
+const { loaded, run } = useAsyncInit({
+  delay: 800,
+  load: () => import('some-sdk'),
+  setup: async (sdk, { isCurrent, onCleanup }) => {
+    const instance = sdk.create()
+
+    onCleanup(() => instance.destroy())
+
+    await instance.load()
+
+    // the run may be superseded while loading
+    if (!isCurrent()) return
+
+    instance.mount()
+  },
+  onError: (error) => console.error(error),
+})
+
+onMounted(() => {
+  void run()
+})
+
+watch(source, () => {
+  void run()
+})
+```
+
+:::
+
+### useDarkMode
+
+Get the current dark mode state as a readonly reactive reference. When called inside a component or another effect scope, it updates when the `data-theme` attribute of `<html>` changes. Outside an effect scope, it does not subscribe to changes.
+
+```ts
+export const useDarkMode: () => Readonly<Ref<boolean>>
+```
+
+::: details Example
+
+```ts
+import { useDarkMode } from '@vuepress/helper/client'
+
+const isDark = useDarkMode()
+
+console.log(isDark.value) // true in dark mode
+```
+
+:::
+
+### useHeaders
+
+Get the headers of the current page as a reactive reference. The headers are updated when the page content changes and cleared before unmount.
+
+```ts
+export const useHeaders: (
+  options?: MaybeRef<GetHeadersOptions | undefined>,
+) => HeadersRef
+```
+
+::: details Example
+
+```ts
+import { useHeaders } from '@vuepress/helper/client'
+
+const headers = useHeaders({ levels: 'deep' })
+
+console.log(headers.value) // HeaderItem[]
+```
+
+:::
+
+### useKeys
+
+Listen for keyboard shortcuts. A hotkey can be a string or a `KeyOptions` object. When a hotkey matches, the default behavior is prevented and the action runs, unless the user is focusing a text control.
+
+```ts
+export const useKeys: (
+  hotKeys: MaybeRef<(KeyOptions | string)[] | undefined>,
+  action: () => Promise<void> | void,
+) => void
+```
+
+::: details Example
+
+```ts
+import { useKeys } from '@vuepress/helper/client'
+
+useKeys(['/'], () => focusSearch())
+useKeys([{ key: 'k', ctrl: true }], () => openSearch())
+```
+
+:::
+
+### useRoutePaths
+
+Get all route paths as a computed reference.
+
+```ts
+export const useRoutePaths: () => ComputedRef<string[]>
+```
+
+::: details Example
+
+```ts
+import { useRoutePaths } from '@vuepress/helper/client'
+
+const routePaths = useRoutePaths()
+
+console.log(routePaths.value) // ['/', '/guide/', ...]
 ```
 
 :::
 
 ## Utils
 
-### env
+### encodeSVG
 
-Accept user agent and check if the current environment satisfies the given condition:
+Encode an SVG string into a `data:image/svg+xml` URL. If the SVG has no `xmlns` attribute, the SVG namespace is added automatically.
 
 ```ts
-export const isMobile: (ua: string) => boolean
-export const isSafari: (ua: string) => boolean
-export const isiPhone: (ua: string) => boolean
-export const isiPad: (ua: string) => boolean
-export const isWindows: (ua: string) => boolean
-export const isIOS: (ua: string) => boolean
-export const isMacOS: (ua: string) => boolean
+export const encodeSVG: (svg: string) => string
 ```
 
-**Params:**
+::: details Example
 
-- `ua`: User agent string to check against
+```ts
+import { encodeSVG } from '@vuepress/helper/client'
+
+const url = encodeSVG(
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></svg>',
+)
+
+element.style.maskImage = `url("${url}")`
+```
+
+:::
+
+### env
+
+Check if the current runtime environment satisfies a condition. These functions read `navigator` directly and take no arguments.
+
+```ts
+export const isMobile: () => boolean
+export const isSafari: () => boolean
+export const isiPhone: () => boolean
+export const isiPad: () => boolean
+export const isWindows: () => boolean
+export const isIOS: () => boolean
+export const isMacOS: () => boolean
+```
 
 **Returns:**
 
@@ -93,20 +252,37 @@ export const isMacOS: (ua: string) => boolean
 ```ts
 import { isIOS, isMobile, isSafari } from '@vuepress/helper/client'
 
-// Get user agent string
-const userAgent = navigator.userAgent
-
 // Check environment
-if (isMobile(userAgent)) {
+if (isMobile()) {
   console.log('User is on a mobile device')
 }
 
-if (isSafari(userAgent)) {
+if (isSafari()) {
   console.log('User is using Safari browser')
 }
 
-if (isIOS(userAgent)) {
+if (isIOS()) {
   console.log('User is on an iOS device')
+}
+```
+
+:::
+
+### getDarkMode
+
+Check whether dark mode is currently enabled by reading the `data-theme` attribute of `<html>`.
+
+```ts
+export const getDarkMode: () => boolean
+```
+
+::: details Example
+
+```ts
+import { getDarkMode } from '@vuepress/helper/client'
+
+if (getDarkMode()) {
+  console.log('Dark mode is enabled')
 }
 ```
 
@@ -117,7 +293,7 @@ if (isIOS(userAgent)) {
 Get headers from current page.
 
 ```ts
-export const getHeaders: (options: GetHeadersOptions) => HeaderItem[]
+export const getHeaders: (options?: GetHeadersOptions) => HeaderItem[]
 ```
 
 **Params:**
@@ -130,7 +306,7 @@ export interface GetHeadersOptions {
    * It will be passed as an argument to `document.querySelectorAll(selector)`,
    * so you should pass a `CSS Selector` string.
    *
-   * @default '[vp-content] h1, [vp-content] h2, [vp-content] h3, [vp-content] h4, [vp-content] h5, [vp-content] h6'
+   * @default '[vp-content] h1,[vp-content] h2,[vp-content] h3,[vp-content] h4,[vp-content] h5,[vp-content] h6'
    */
   selector?: string
   /**
@@ -190,7 +366,7 @@ export type HeaderLevels = number | 'deep' | false | [number, number]
 
 export type HeaderItem = Omit<PageHeader, 'children'> & {
   element: HTMLHeadingElement
-  children?: HeaderItem[]
+  children: HeaderItem[]
 }
 ```
 
@@ -204,6 +380,54 @@ onMounted(() => {
     ignore: ['.badge'], // ignore the <Badge /> within the header
   })
   console.log(headers)
+})
+```
+
+:::
+
+### getHeadersFromDom
+
+Get the header items from the DOM as a flat list.
+
+```ts
+export const getHeadersFromDom: (
+  selector?: string,
+  ignore?: string[],
+) => HeaderItem[]
+```
+
+`selector` defaults to `[vp-content] h1,[vp-content] h2,[vp-content] h3,[vp-content] h4,[vp-content] h5,[vp-content] h6`, and `ignore` defaults to `[]`. Only elements with an `id` and child nodes are included. The selectors in `ignore` are removed from a cloned header before its title is extracted.
+
+### resolveHeaders
+
+Resolve a flat list of headers into a tree according to their levels.
+
+```ts
+export const resolveHeaders: (
+  headers: HeaderItem[],
+  levels?: HeaderLevels,
+) => HeaderItem[]
+```
+
+`levels` defaults to `2`. A number keeps only headers of that level, a tuple keeps headers from the first to the second level, `'deep'` is equivalent to `[2, 6]`, and `false` returns an empty array.
+
+### isFocusingTextControl
+
+Check whether the event target is inside the currently focused text control, including `input`, `textarea`, `select`, and contenteditable elements.
+
+```ts
+export const isFocusingTextControl: (target: EventTarget) => boolean
+```
+
+::: details Example
+
+```ts
+import { isFocusingTextControl } from '@vuepress/helper/client'
+
+document.addEventListener('keydown', (event) => {
+  if (event.target && isFocusingTextControl(event.target)) return
+
+  // Handle the hotkey
 })
 ```
 
@@ -224,6 +448,8 @@ export const isKeyMatched: (
 
 - `event`: The keyboard event to check
 - `hotKeys`: An array of hotkey definitions, which can be either a string (just the key) or a `KeyOptions` object
+
+  A string hotkey matches only when no `ctrl`, `meta` or `alt` modifier is pressed. `shift` is ignored so characters that require it, such as `?`, still match.
 
 **KeyOptions Interface:**
 
@@ -418,3 +644,93 @@ const expand = ref(false)
   </FadeInExpandTransition>
 </template>
 ```
+
+### LoadingIcon
+
+A loading icon component with a customizable size and stroke width.
+
+```ts
+export interface LoadingIconProps {
+  /** The size of the icon in pixels. Defaults to `48`. */
+  size?: number
+  /** The stroke width of the icon. Defaults to `4`. */
+  stroke?: number
+  /** Whether to wrap the icon with a centered container. Defaults to `true`. */
+  wrapper?: boolean
+  /** The height of the wrapper. Defaults to `2 * size`. */
+  height?: number | string
+}
+```
+
+::: details Example
+
+```vue
+<script setup lang="ts">
+import { LoadingIcon } from '@vuepress/helper/client'
+</script>
+
+<template>
+  <LoadingIcon :size="64" :stroke="6" />
+  <LoadingIcon :wrapper="false" />
+</template>
+```
+
+:::
+
+### Message
+
+Display toast messages. Import `@vuepress/helper/message.css` to apply the default styles.
+
+```ts
+export class Message {
+  constructor()
+  static get containerElement(): HTMLElement
+  getElement(messageId: number): HTMLDivElement
+  pop(html: string, duration?: number, clickToClose?: boolean): number
+  close(messageId?: number): void
+  destroy(): void
+}
+```
+
+- `pop`: Adds a message with the given HTML content and returns its message ID. `duration` is the display time in milliseconds and defaults to `2000`; a non-positive duration keeps the message open. `clickToClose` defaults to `true`.
+- `close`: Closes a message by ID, or closes all messages when no ID is given.
+- `destroy`: Clears timers, removes the shared message container, and resets the instance.
+
+::: details Example
+
+```ts
+import { Message } from '@vuepress/helper/client'
+
+import '@vuepress/helper/message.css'
+
+const message = new Message()
+
+const messageId = message.pop('Content copied')
+message.close(messageId)
+```
+
+:::
+
+### RenderDefault
+
+A functional component that renders its default slot.
+
+```ts
+export const RenderDefault: FunctionalComponent
+```
+
+::: details Example
+
+```vue
+<script setup lang="ts">
+import { RenderDefault } from '@vuepress/helper/client'
+</script>
+
+<template>
+  <RenderDefault>
+    <p>Content</p>
+  </RenderDefault>
+</template>
+```
+
+:::

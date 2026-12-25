@@ -6,8 +6,14 @@ import type { App } from 'vuepress/core'
  *
  * 为搜索插件创建日志记录器。
  *
- * @param name - Name of the plugin 插件名称
- * @returns Logger 日志记录器
+ * @example
+ *   import { createSearchLogger } from '@vuepress/search-helper'
+ *
+ *   const logger = createSearchLogger('@vuepress/plugin-slimsearch')
+ *   logger.info('Search index is ready')
+ *
+ * @param name - Name of the plugin / 插件名称
+ * @returns Logger / 日志记录器
  */
 export const createSearchLogger = (name: string): Logger => new Logger(name)
 
@@ -16,9 +22,14 @@ export const createSearchLogger = (name: string): Logger => new Logger(name)
  *
  * 获取语言环境的语言，用于分词该语言环境的搜索索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param localePath - Path of the locale 语言环境的路径
- * @returns Language of the locale 语言环境的语言
+ * @example
+ *   import { getLocaleLanguage } from '@vuepress/search-helper'
+ *
+ *   getLocaleLanguage(app, '/zh/') // 'zh-CN'
+ *
+ * @param app - VuePress app / VuePress 应用实例
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns Language of the locale / 语言环境的语言
  */
 export const getLocaleLanguage = (app: App, localePath: string): string =>
   app.options.locales[localePath]?.lang ?? app.options.lang
@@ -28,8 +39,14 @@ export const getLocaleLanguage = (app: App, localePath: string): string =>
  *
  * 获取语言环境临时文件分块的名称。
  *
- * @param locale - Path of the locale 语言环境的路径
- * @returns Name of the chunk 分块的名称
+ * @example
+ *   import { getLocaleChunkName } from '@vuepress/search-helper'
+ *
+ *   getLocaleChunkName('/') // 'root'
+ *   getLocaleChunkName('/zh/') // 'zh'
+ *
+ * @param locale - Path of the locale / 语言环境的路径
+ * @returns Name of the chunk / 分块的名称
  */
 export const getLocaleChunkName = (locale: string): string =>
   locale.replaceAll('/', '') || 'root'
@@ -46,6 +63,13 @@ export const getLocaleChunkName = (locale: string): string =>
  *
  * 该值通过 `define` 注入客户端，而 `define` 会对每个值做 JSON 序列化，因此 `Infinity`
  * 会被编码为客户端用于「永不终止」的有限数字，负数与非有限值则归一化为 `0`，即搜索弹窗关闭后立即销毁工作线程。
+ *
+ * @example
+ *   import { resolveWorkerIdleTimeout } from '@vuepress/search-helper'
+ *
+ *   resolveWorkerIdleTimeout() // 60000
+ *   resolveWorkerIdleTimeout(Infinity) // Number.MAX_SAFE_INTEGER
+ *   resolveWorkerIdleTimeout(-1) // 0
  *
  * @param timeout - Idle timeout in milliseconds, `undefined` uses the default /
  *   空闲超时（毫秒），`undefined` 时使用默认值

@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-active-header-links",
-  "version": "2.0.0-rc.142",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - active header links",
   "keywords": [
     "active",
@@ -44,7 +44,10 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@vueuse/core": "catalog:",
+    "@vuepress/helper": "workspace:*",
+    "@vueuse/core": "catalog:"
+  },
+  "devDependencies": {
     "vue": "catalog:"
   },
   "peerDependencies": {

@@ -70,9 +70,9 @@ The title of each locale, where `<localePath>` is a locale path like `/` or `/zh
 By default, all attributes are allowed and displayed as-is. Common attributes include `type`, `required`, `optional`, `default` and `deprecated`.
 
 - `type` is displayed as inline code in the field header.
-- `default` is displayed below the field header with a label. It is rendered as inline code when wrapped in backticks, and as plain text otherwise.
+- `default` is displayed below the field header with a label. It is rendered as inline code when wrapped in backticks, and as inline markdown otherwise.
 - `required`, `optional` and `deprecated` are displayed as badges, and a deprecated field's name is colored red and struck through.
-- Other attributes are displayed as `Name: value` badges.
+- Other attributes are displayed as `Name: value` badges. A boolean attribute without a value is displayed as a `Name` badge.
 
 Attribute values can be unquoted or wrapped in `"`, `'` or backticks:
 
@@ -80,7 +80,7 @@ Attribute values can be unquoted or wrapped in `"`, `'` or backticks:
 - Values wrapped in `"` or `'` support escaping with `\`.
 - Values wrapped in backticks are kept literal, with no escaping applied.
 
-Since `default` is rendered as plain text unless it is wrapped in backticks, use backticks for literal values and quotes for descriptions:
+Since `default` is rendered as inline markdown unless it is wrapped in backticks, use backticks for literal values and quotes for descriptions:
 
 ```md
 ::: fields
@@ -90,7 +90,7 @@ Rendered as inline code.
 
 @`timeout` type=number default="Determined by the theme, set it explicitly to override"
 
-Rendered as plain text.
+Rendered as inline markdown.
 
 :::
 ```
@@ -153,7 +153,7 @@ Whether it's enabled
 
 @`timeout` type=number default="Determined by the theme, set it explicitly to override"
 
-Descriptive default, rendered as plain text.
+Descriptive default, rendered as inline markdown.
 
 @`other` type=string deprecated
 

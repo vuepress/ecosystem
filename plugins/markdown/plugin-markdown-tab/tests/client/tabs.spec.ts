@@ -3,12 +3,23 @@
 import { flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { VNode } from 'vue'
 import { defineComponent, h, ref } from 'vue'
 
 import { VPCodeTabs } from '../../src/client/components/VPCodeTabs.js'
 import { VPTabs } from '../../src/client/components/VPTabs.js'
+
+/**
+ * Read the tabs stored by `useStorage`, tolerating an empty storage
+ *
+ * 读取 `useStorage` 存储的标签页，容忍空存储
+ *
+ * @param key - Storage key / 存储键
+ * @returns The stored tabs / 存储的标签页
+ */
+const readStoredTabs = (key: string): Record<string, string> =>
+  JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, string>
 
 const tabData = [{ id: 'js' }, { id: 'ts' }]
 
@@ -53,6 +64,27 @@ describe('regular tabs', () => {
     expect(navs[0].attributes('role')).toBe('tab')
     expect(navs[0].attributes('aria-selected')).toBe('true')
     expect(navs[1].attributes('aria-selected')).toBe('false')
+  })
+
+  it('should use the tab class layout', async () => {
+    const wrapper = await mountVuePress({ rootComponent: TabsHost })
+
+    expect(wrapper.find('.vp-tabs').exists()).toBe(true)
+    expect(wrapper.find('.vp-tabs-nav').exists()).toBe(true)
+    expect(wrapper.findAll('.vp-tab-title')).toHaveLength(2)
+    expect(wrapper.findAll('.vp-tab')).toHaveLength(2)
+  })
+
+  it('should activate the tab with Space and Enter', async () => {
+    const wrapper = await mountVuePress({ rootComponent: TabsHost })
+
+    await wrapper.findAll('.vp-tab-nav')[1].trigger('keydown', { key: 'Enter' })
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+
+    await wrapper.findAll('.vp-tab-nav')[0].trigger('keydown', { key: ' ' })
+
+    expect(wrapper.findAll('.vp-tab-nav')[0].classes()).toContain('active')
   })
 
   it('should only activate the panel of the active tab', async () => {
@@ -102,6 +134,31 @@ describe('regular tabs', () => {
     expect(wrapper.findAll('.vp-tab-nav')[0].classes()).toContain('active')
   })
 
+  it('should wrap the keyboard navigation when the tab list shrinks', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }, { id: 'md' }])
+    const Host = defineComponent({
+      name: 'ShrinkingTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: data.value }, grownTabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-tab-nav')[1].trigger('click')
+    data.value = [{ id: 'js' }, { id: 'ts' }]
+    await flushPromises()
+
+    const navs = wrapper.findAll('.vp-tab-nav')
+    const focusSpy = vi.spyOn(navs[0].element as HTMLButtonElement, 'focus')
+
+    await navs[1].trigger('keydown', { key: 'ArrowRight' })
+
+    // the second tab is the last one now, so the focus wraps to the first
+    expect(navs[0].classes()).toContain('active')
+    expect(focusSpy).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('.vp-tab')[0].classes()).toContain('active')
+  })
+
   it('should keep the panel ids in sync when the tabs are added', async () => {
     const data = ref([{ id: 'js' }, { id: 'ts' }])
     const Host = defineComponent({
@@ -133,6 +190,42 @@ describe('regular tabs', () => {
 
     expect(html).not.toContain('vp-tabs')
   })
+
+  it('should follow the active prop when it changes', async () => {
+    const active = ref(0)
+    const Host = defineComponent({
+      name: 'ActiveTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { active: active.value, data: tabData }, tabsSlots),
+    })
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    active.value = 1
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+    expect(wrapper.findAll('.vp-tab')[1].classes()).toContain('active')
+  })
+
+  it('should keep an active tab when the tab list shrinks', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }, { id: 'md' }])
+    const Host = defineComponent({
+      name: 'ShrinkingTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: data.value }, grownTabsSlots),
+    })
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-tab-nav')[2].trigger('click')
+    data.value = [{ id: 'js' }, { id: 'ts' }]
+    await flushPromises()
+
+    expect(wrapper.findAll('.vp-tab-nav')[1].classes()).toContain('active')
+    expect(wrapper.findAll('.vp-tab')[1].classes()).toContain('active')
+    expect(
+      wrapper.findAll('.vp-tab').filter((el) => el.classes('active')),
+    ).toHaveLength(1)
+  })
 })
 
 const SyncTabsHost = defineComponent({
@@ -159,6 +252,42 @@ describe('regular tabs group', () => {
     expect(groups[1].findAll('.vp-tab-nav')[1].classes()).toContain('active')
     expect(groups[1].findAll('.vp-tab-nav')[0].classes()).not.toContain(
       'active',
+    )
+  })
+
+  it('should not store the tab when an unhandled key is pressed', async () => {
+    const Host = defineComponent({
+      name: 'UnhandledKeyTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: tabData, tabId: 'tabs-unhandled-key' }, tabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-tab-nav')[0].trigger('keydown', { key: 'Tab' })
+    await flushPromises()
+
+    expect(
+      readStoredTabs('VUEPRESS_TAB_STORE')['tabs-unhandled-key'],
+    ).toBeUndefined()
+  })
+
+  it('should store the tab after a handled key is pressed', async () => {
+    const Host = defineComponent({
+      name: 'HandledKeyTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPTabs, { data: tabData, tabId: 'tabs-handled-key' }, tabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-tab-nav')[0].trigger('keydown', {
+      key: 'ArrowRight',
+    })
+    await flushPromises()
+
+    expect(readStoredTabs('VUEPRESS_TAB_STORE')['tabs-handled-key']).toBe(
+      tabData[1].id,
     )
   })
 })
@@ -210,6 +339,14 @@ const CodeTabsHost = defineComponent({
 })
 
 describe('code tabs', () => {
+  it('should use the code tab class layout', async () => {
+    const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
+
+    expect(wrapper.find('.vp-code-tabs-nav').exists()).toBe(true)
+    expect(wrapper.findAll('.vp-code-tab-title')).toHaveLength(2)
+    expect(wrapper.findAll('.vp-code-tab')).toHaveLength(2)
+  })
+
   it('should dispatch the activate event once the new panel is rendered', async () => {
     const wrapper = await mountVuePress({ rootComponent: SingleCodeTabsHost })
     const activatedPanels = await activatedPanelsAfter(wrapper, async () => {
@@ -220,6 +357,33 @@ describe('code tabs', () => {
     expect(activatedPanels).toStrictEqual([
       wrapper.findAll('.vp-code-tab')[1].element,
     ])
+  })
+
+  it('should dispatch the activate event when restoring a stored tab on mount', async () => {
+    const tabId = 'code-tabs-mount'
+    const Host = defineComponent({
+      name: 'MountedCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPCodeTabs, { data: tabData, tabId }, tabsSlots),
+    })
+
+    const first = await mountVuePress({ rootComponent: Host })
+
+    await first.findAll('.vp-code-tab-nav')[1].trigger('click')
+    await flushPromises()
+    first.unmount()
+
+    const events: Event[] = []
+    const onActivate = (event: Event): void => {
+      events.push(event)
+    }
+    window.addEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+    const second = await mountVuePress({ rootComponent: Host })
+    await flushPromises()
+    window.removeEventListener(CODE_TAB_ACTIVATE_EVENT, onActivate)
+
+    expect(second.findAll('.vp-code-tab-nav')[1].classes()).toContain('active')
+    expect(events).toHaveLength(1)
   })
 
   it('should dispatch the activate event when a tab is switched with the keyboard', async () => {
@@ -335,5 +499,76 @@ describe('code tabs', () => {
     const second = await mountVuePress({ rootComponent: Host })
 
     expect(second.findAll('.vp-code-tab-nav')[1].classes()).toContain('active')
+  })
+
+  it('should wrap the keyboard navigation when the tab list shrinks', async () => {
+    const data = ref([{ id: 'js' }, { id: 'ts' }, { id: 'md' }])
+    const Host = defineComponent({
+      name: 'ShrinkingCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(VPCodeTabs, { data: data.value }, grownTabsSlots),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-code-tab-nav')[1].trigger('click')
+    data.value = [{ id: 'js' }, { id: 'ts' }]
+    await flushPromises()
+
+    const navs = wrapper.findAll('.vp-code-tab-nav')
+    const focusSpy = vi.spyOn(navs[0].element as HTMLButtonElement, 'focus')
+
+    await navs[1].trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+
+    expect(navs[0].classes()).toContain('active')
+    expect(focusSpy).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('.vp-code-tab')[0].classes()).toContain('active')
+  })
+
+  it('should not store the tab when an unhandled key is pressed', async () => {
+    const Host = defineComponent({
+      name: 'UnhandledKeyCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(
+          VPCodeTabs,
+          { data: tabData, tabId: 'code-tabs-unhandled-key' },
+          tabsSlots,
+        ),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-code-tab-nav')[0].trigger('keydown', {
+      key: 'Tab',
+    })
+    await flushPromises()
+
+    expect(
+      readStoredTabs('VUEPRESS_CODE_TAB_STORE')['code-tabs-unhandled-key'],
+    ).toBeUndefined()
+  })
+
+  it('should store the tab after a handled key is pressed', async () => {
+    const Host = defineComponent({
+      name: 'HandledKeyCodeTabsHost',
+      setup: (): (() => VNode) => () =>
+        h(
+          VPCodeTabs,
+          { data: tabData, tabId: 'code-tabs-handled-key' },
+          tabsSlots,
+        ),
+    })
+
+    const wrapper = await mountVuePress({ rootComponent: Host })
+
+    await wrapper.findAll('.vp-code-tab-nav')[0].trigger('keydown', {
+      key: 'ArrowRight',
+    })
+    await flushPromises()
+
+    expect(
+      readStoredTabs('VUEPRESS_CODE_TAB_STORE')['code-tabs-handled-key'],
+    ).toBe(tabData[1].id)
   })
 })

@@ -52,6 +52,8 @@ const getPackageManager: (
 
 获取最近的 `package.json` 中的 `packageManager` 字段。
 
+结果（包括未找到）会按目录与 `deep` 值在进程内缓存。同一进程内之后创建的 package.json 或锁文件不会被重新发现。
+
 ```ts
 const getPackageManagerSetting: (
   cwd?: string,
@@ -66,6 +68,8 @@ const getPackageManagerSetting: (
 获取最近的锁文件的类型。
 
 在同一个目录中，锁文件按相同的优先级顺序检查：pnpm、yarn (Berry)、bun、npm，最后才是 yarn1。
+
+结果（包括未找到）会按目录与 `deep` 值在进程内缓存。同一进程内之后创建的 package.json 或锁文件不会被重新发现。
 
 ```ts
 const getTypeofLockFile: (

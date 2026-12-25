@@ -24,99 +24,149 @@ const runPostprocess = (
     ) => string
   ).call({ meta }, html)
 
+interface PreprocessContext {
+  options: { lang: string; meta: Record<string, unknown> }
+  meta: Record<string, unknown>
+}
+
 const runPreprocess = (
   transformer: Awaited<ReturnType<typeof createTwoslashTransformer>>,
   transformers: ShikiTransformer[],
   rawMeta: string,
-): string | void =>
-  (
+  lang = 'ts',
+): { result: string | void; meta: Record<string, unknown> } => {
+  const meta: Record<string, unknown> = { __raw: rawMeta }
+  const context: PreprocessContext = { options: { lang, meta }, meta }
+
+  const result = (
     transformer.preprocess as unknown as (
-      this: { options: { lang: string; meta: Record<string, unknown> } },
+      this: PreprocessContext,
       code: string,
       preprocessOptions: {
         transformers: ShikiTransformer[]
         meta: Record<string, unknown>
       },
     ) => string | void
-  ).call(
-    // Use a language that is not supported by twoslash, so that the twoslash
-    // preprocess step is skipped and only the transformer list is touched.
-    { options: { lang: 'python', meta: { __raw: rawMeta } } },
-    'print("hello")',
-    { transformers, meta: { __raw: rawMeta } },
-  )
+  ).call(context, 'const a = 1', { transformers, meta })
+
+  return { result, meta }
+}
+
+const createStubTwoslasher =
+  (): NonNullable<ShikiTwoslashOptions['twoslasher']> => (code: string) => ({
+    code,
+    nodes: [],
+  })
+
+const createTransformer = (
+  options: ShikiTwoslashOptions = {},
+): ReturnType<typeof createTwoslashTransformer> =>
+  createTwoslashTransformer({ twoslasher: createStubTwoslasher(), ...options })
+
+const createCleanupTransformer = (): ShikiTransformer => ({
+  name: 'vuepress:cleanup',
+  pre(node): void {
+    delete node.properties.tabindex
+  },
+})
+
+const createVPreTransformer = (): ShikiTransformer => ({
+  name: 'vuepress:v-pre',
+  pre(): void {},
+})
 
 describe(createTwoslashTransformer, () => {
   it('returns a transformer named vuepress:twoslash', async () => {
-    const transformer = await createTwoslashTransformer()
+    const transformer = await createTransformer()
 
     expect(transformer.name).toBe('vuepress:twoslash')
   })
 
-  it('enables the explicit trigger by default', async () => {
+  it('does not mutate the caller options', async () => {
     const options: ShikiTwoslashOptions = {}
 
     await createTwoslashTransformer(options)
 
-    expect(options.explicitTrigger).toBe(true)
+    expect(options).toStrictEqual({})
   })
 
-  it('keeps an explicit false trigger', async () => {
+  it('does not mutate an explicit false trigger', async () => {
     const options: ShikiTwoslashOptions = { explicitTrigger: false }
 
     await createTwoslashTransformer(options)
 
-    expect(options.explicitTrigger).toBe(false)
+    expect(options).toStrictEqual({ explicitTrigger: false })
   })
 
   it('escapes braces when the block was processed by twoslash', async () => {
-    const transformer = await createTwoslashTransformer()
+    const transformer = await createTransformer()
 
     expect(
       runPostprocess(transformer, { twoslash: true }, '<pre>{ a: 1 }</pre>'),
     ).toBe('<pre>&#123; a: 1 }</pre>')
   })
 
-  it('drops the cleanup transformer only for triggered blocks', async () => {
-    const transformer = await createTwoslashTransformer()
-    const cleanupTransformer: ShikiTransformer = {
-      name: 'vuepress:cleanup',
-      pre(node) {
-        delete node.properties.tabindex
-      },
-    }
+  it('removes cleanup and v-pre for blocks processed by twoslash', async () => {
+    const transformer = await createTransformer()
+    const cleanupTransformer = createCleanupTransformer()
+    const vPreTransformer = createVPreTransformer()
+    const transformers = [cleanupTransformer, vPreTransformer]
 
-    const triggered = [cleanupTransformer]
-    runPreprocess(transformer, triggered, 'twoslash')
+    const { meta } = runPreprocess(transformer, transformers, 'twoslash')
 
-    expect(triggered).not.toContain(cleanupTransformer)
-
-    const untriggered = [cleanupTransformer]
-    runPreprocess(transformer, untriggered, '')
-
-    expect(untriggered).toContain(cleanupTransformer)
+    expect(meta.twoslash).toBeTruthy()
+    expect(transformers).not.toContain(cleanupTransformer)
+    expect(transformers).not.toContain(vPreTransformer)
   })
 
-  it('drops the v-pre transformer only for triggered blocks', async () => {
-    const transformer = await createTwoslashTransformer()
-    const vPreTransformer: ShikiTransformer = {
-      name: 'vuepress:v-pre',
-      pre() {},
-    }
+  it('keeps cleanup and v-pre for blocks without the trigger', async () => {
+    const transformer = await createTransformer()
+    const cleanupTransformer = createCleanupTransformer()
+    const vPreTransformer = createVPreTransformer()
+    const transformers = [cleanupTransformer, vPreTransformer]
 
-    const triggered = [vPreTransformer]
-    runPreprocess(transformer, triggered, 'twoslash')
+    const { meta } = runPreprocess(transformer, transformers, '')
 
-    expect(triggered).not.toContain(vPreTransformer)
+    expect(meta.twoslash).toBeUndefined()
+    expect(transformers).toStrictEqual([cleanupTransformer, vPreTransformer])
+  })
 
-    const untriggered = [vPreTransformer]
-    runPreprocess(transformer, untriggered, '')
+  it('keeps cleanup and v-pre for unsupported languages', async () => {
+    const transformer = await createTransformer()
+    const cleanupTransformer = createCleanupTransformer()
+    const vPreTransformer = createVPreTransformer()
+    const transformers = [cleanupTransformer, vPreTransformer]
 
-    expect(untriggered).toContain(vPreTransformer)
+    const { meta } = runPreprocess(
+      transformer,
+      transformers,
+      'twoslash',
+      'html',
+    )
+
+    expect(meta.twoslash).toBeUndefined()
+    expect(transformers).toStrictEqual([cleanupTransformer, vPreTransformer])
+  })
+
+  it('keeps cleanup and v-pre when the trigger is disabled', async () => {
+    const transformer = await createTransformer({ explicitTrigger: false })
+    const cleanupTransformer = createCleanupTransformer()
+    const vPreTransformer = createVPreTransformer()
+    const transformers = [cleanupTransformer, vPreTransformer]
+
+    const { meta } = runPreprocess(
+      transformer,
+      transformers,
+      'twoslash',
+      'python',
+    )
+
+    expect(meta.twoslash).toBeUndefined()
+    expect(transformers).toStrictEqual([cleanupTransformer, vPreTransformer])
   })
 
   it('leaves braces untouched when the block was not processed by twoslash', async () => {
-    const transformer = await createTwoslashTransformer()
+    const transformer = await createTransformer()
 
     expect(runPostprocess(transformer, {}, '<pre>{ a: 1 }</pre>')).toBe(
       '<pre>{ a: 1 }</pre>',

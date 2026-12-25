@@ -16,7 +16,12 @@ defineProps<{
         <li v-else-if="'component' in item" class="item">
           <component :is="item.component" v-bind="item.props" menu />
         </li>
-        <VPMenuGroup v-else :text="item.text" :items="item.items ?? []" />
+        <VPMenuGroup
+          v-else
+          :text="item.text"
+          :icon="item.icon"
+          :items="item.items ?? []"
+        />
       </template>
     </ul>
 

@@ -87,6 +87,8 @@ The plugin organizes articles into two kinds of collections: **categories**, whi
 
 Configure them with the [category](#category) and [type](#type) options. The route paths are generated from the keys and the item names with the [slugify](#slugify) function.
 
+When two item names of the same category resolve to the same path in a locale, the plugin merges their articles into a single item page and logs a warning.
+
 #### Category Configuration
 
 To group articles by the `tag` frontmatter, generate a map page at `/tag/` with the `TagMap` layout, and list the articles of each tag at `/tag/:tagName/` with the `TagList` layout:

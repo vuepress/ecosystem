@@ -5,21 +5,21 @@
 // - `// [\!code error]`
 // - `// [\!code info]`
 :root {
-  --code-highlight-error-bg-color: rgb(244 63 94 / 16%);
-  --code-highlight-warning-bg-color: rgb(255 193 7 / 16%);
-  --code-highlight-info-bg-color: rgb(33 150 243 / 16%);
+  --code-c-highlight-error-bg: rgb(244 63 94 / 16%);
+  --code-c-highlight-warning-bg: rgb(255 193 7 / 16%);
+  --code-c-highlight-info-bg: rgb(33 150 243 / 16%);
 }
 
 div[class*='language-'] .line.highlighted {
   &.error {
-    background-color: var(--code-highlight-error-bg-color);
+    background-color: var(--code-c-highlight-error-bg);
   }
 
   &.warning {
-    background-color: var(--code-highlight-warning-bg-color);
+    background-color: var(--code-c-highlight-warning-bg);
   }
 
   &.info {
-    background-color: var(--code-highlight-info-bg-color);
+    background-color: var(--code-c-highlight-info-bg);
   }
 }

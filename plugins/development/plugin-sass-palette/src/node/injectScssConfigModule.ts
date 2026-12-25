@@ -12,7 +12,7 @@ import {
 } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
 
-import { getIdPrefix } from './utils.js'
+import { escapeRegExp, getIdPrefix } from './utils.js'
 
 type SassLoaderContext =
   Exclude<SassLoaderOptions['additionalData'], string | undefined> extends (
@@ -30,53 +30,62 @@ type RspackSassLoaderContext =
     ? T
     : never
 
-interface ScssModules {
-  configImport: string
-  configModuleName: string
-  configRegExp: RegExp
-  paletteImport: string
-  paletteModuleName: string
-  paletteRegExp: RegExp
+interface ScssModule {
+  importStatement: string
+  /**
+   * Matches an existing `@use` of the module, with or without `as` / `with`
+   * clauses, so that it is not injected twice.
+   */
+  importRegExp: RegExp
+  /** Matches a variable reference of the module, e.g. `hope-config.$color`. */
+  referenceRegExp: RegExp
 }
 
-const createAdditionalData = <Context>(
-  modules: ScssModules,
-  additionalData:
-    | string
-    | ((content: string, loaderContext: Context) => string)
-    | undefined,
-): ((content: string, loaderContext: Context) => string) => {
-  const {
-    configImport,
-    configModuleName,
-    configRegExp,
-    paletteImport,
-    paletteModuleName,
-    paletteRegExp,
-  } = modules
+const createScssModule = (id: string, name: string): ScssModule => {
+  const moduleName = `${getIdPrefix(id)}${name}`
+  const escapedModuleName = escapeRegExp(moduleName)
 
-  return (content, loaderContext) => {
-    let originalContent = isString(additionalData)
-      ? `${additionalData}${content}`
-      : isFunction(additionalData)
-        ? additionalData(content, loaderContext)
-        : content
-
-    if (
-      originalContent.includes(configModuleName) &&
-      !configRegExp.test(originalContent)
-    )
-      originalContent = `${configImport}\n${originalContent}`
-
-    if (
-      originalContent.includes(paletteModuleName) &&
-      !paletteRegExp.test(originalContent)
-    )
-      originalContent = `${paletteImport}\n${originalContent}`
-
-    return originalContent
+  return {
+    importStatement: `@use "@sass-palette/${moduleName}";`,
+    importRegExp: new RegExp(
+      `@use\\s+(["'])@sass-palette\\/${escapedModuleName}\\1`,
+      'u',
+    ),
+    referenceRegExp: new RegExp(`\\b${escapedModuleName}\\.\\$`, 'u'),
   }
 }
+
+const createScssModules = (id: string): ScssModule[] => [
+  createScssModule(id, 'config'),
+  createScssModule(id, 'palette'),
+]
+
+const injectScssModules = (content: string, modules: ScssModule[]): string =>
+  modules.reduce(
+    (result, { importRegExp, importStatement, referenceRegExp }) =>
+      referenceRegExp.test(result) && !importRegExp.test(result)
+        ? `${importStatement}\n${result}`
+        : result,
+    content,
+  )
+
+const createAdditionalData =
+  <Context>(
+    modules: ScssModule[],
+    additionalData:
+      | string
+      | ((content: string, loaderContext: Context) => string)
+      | undefined,
+  ): ((content: string, loaderContext: Context) => string) =>
+  (content, loaderContext) =>
+    injectScssModules(
+      isString(additionalData)
+        ? `${additionalData}${content}`
+        : isFunction(additionalData)
+          ? additionalData(content, loaderContext)
+          : content,
+      modules,
+    )
 
 /**
  * Use "additionalData" to make config and palette modules available in SCSS
@@ -98,27 +107,7 @@ export const injectScssConfigModule = (
   id: string,
 ): void => {
   const bundlerName = getBundlerName(app)
-
-  const configModuleName = `${getIdPrefix(id)}config`
-  const configImport = `@use "@sass-palette/${getIdPrefix(id)}config";`
-  const configRegExp = new RegExp(
-    `@use\\s+(["'])@sass-palette\\/${getIdPrefix(id)}config\\1;`,
-    'u',
-  )
-  const paletteModuleName = `${getIdPrefix(id)}palette`
-  const paletteImport = `@use "@sass-palette/${getIdPrefix(id)}palette";`
-  const paletteRegExp = new RegExp(
-    `@use\\s+(["'])@sass-palette\\/${getIdPrefix(id)}palette\\1;`,
-    'u',
-  )
-  const modules: ScssModules = {
-    configImport,
-    configModuleName,
-    configRegExp,
-    paletteImport,
-    paletteModuleName,
-    paletteRegExp,
-  }
+  const modules = createScssModules(id)
 
   // For vite
   if (bundlerName === 'vite') {
@@ -149,18 +138,7 @@ export const injectScssConfigModule = (
                   originalResult = `${originalAdditionalData}${source}`
                 }
 
-                if (
-                  originalResult.includes(configModuleName) &&
-                  !configRegExp.test(originalResult)
-                )
-                  originalResult = `${configImport}\n${originalResult}`
-                if (
-                  originalResult.includes(paletteModuleName) &&
-                  !paletteRegExp.test(originalResult)
-                )
-                  originalResult = `${paletteImport}\n${originalResult}`
-
-                return originalResult
+                return injectScssModules(originalResult, modules)
               },
             },
           },

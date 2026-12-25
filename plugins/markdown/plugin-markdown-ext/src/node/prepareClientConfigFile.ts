@@ -1,15 +1,21 @@
+import { getModulePath } from '@vuepress/helper'
 import type { App } from 'vuepress'
 
-import { CLIENT_FOLDER } from './utils.js'
+import type { MarkdownExtPluginOptions } from './options.js'
+import { PLUGIN_NAME } from './utils.js'
 
 export const prepareClientConfigFile = (
   app: App,
-  { gfm, footnote, tasklist }: Record<string, unknown>,
+  {
+    gfm,
+    footnote,
+    tasklist,
+  }: Pick<MarkdownExtPluginOptions, 'footnote' | 'gfm' | 'tasklist'>,
 ): Promise<string> =>
   app.writeTemp(
     `markdown-ext/config.js`,
     `\
-    ${(footnote ?? gfm) ? `import "${CLIENT_FOLDER}styles/footnote.css"\n` : ''}\
-    ${(tasklist ?? gfm) ? `import "${CLIENT_FOLDER}styles/tasklist.css"\n` : ''}\
+    ${(footnote ?? gfm) ? `import "${getModulePath(`${PLUGIN_NAME}/footnote.css`, import.meta)}"\n` : ''}\
+    ${(tasklist ?? gfm) ? `import "${getModulePath(`${PLUGIN_NAME}/tasklist.css`, import.meta)}"\n` : ''}\
 `,
   )

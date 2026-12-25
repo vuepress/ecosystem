@@ -1,77 +1,78 @@
+import { createTestApp } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
-import type { Bundler } from 'vuepress/core'
-import { createBuildApp } from 'vuepress/core'
-import { fs, path } from 'vuepress/utils'
+import { fs } from 'vuepress/utils'
 
 import type { PalettePluginOptions } from '../../src/node/index.js'
 import { preparePaletteFile, presetOptions } from '../../src/node/index.js'
 
-const app = createBuildApp({
-  source: path.resolve(__dirname, 'fake-source'),
-  theme: { name: 'test' },
-  bundler: {} as Bundler,
-  temp: path.resolve(__dirname, '../__fixtures__/.temp'),
-})
+const presets: {
+  content: string
+  ext: string
+  name: Required<PalettePluginOptions>['preset']
+}[] = [
+  {
+    name: 'css',
+    ext: 'css',
+    content: ':root { --vp-c-brand: #3451b2; }\n',
+  },
+  {
+    name: 'sass',
+    ext: 'scss',
+    content: '$vp-c-brand: #3451b2;\n',
+  },
+  {
+    name: 'less',
+    ext: 'less',
+    content: '@vp-c-brand: #3451b2;\n',
+  },
+  {
+    name: 'stylus',
+    ext: 'styl',
+    content: 'vp-c-brand = #3451b2\n',
+  },
+]
 
 describe('plugin-palette > node > preparePaletteFile', () => {
   describe('should generate palette temp files correctly', () => {
-    const testCases: {
-      name: Required<PalettePluginOptions>['preset']
-      ext: string
-    }[] = [
-      {
-        name: 'css',
-        ext: 'css',
-      },
-      {
-        name: 'sass',
-        ext: 'scss',
-      },
-      {
-        name: 'less',
-        ext: 'less',
-      },
-      {
-        name: 'stylus',
-        ext: 'styl',
-      },
-    ]
-
     // oxlint-disable-next-line vitest/require-hook
-    testCases.forEach(({ name, ext }) => {
+    presets.forEach(({ content, ext, name }) => {
       it(name, async () => {
-        const userPaletteFile = path.resolve(
-          __dirname,
-          '../__fixtures__',
-          name,
-          `palette.${ext}`,
-        )
-        const { tempPaletteFile, importCode } = presetOptions[name]
-        const tempFile = await preparePaletteFile(app, {
-          userPaletteFile,
-          tempPaletteFile,
-          importCode,
+        const userPaletteFile = `.vuepress/styles/palette.${ext}`
+        const app = await createTestApp({
+          files: { [userPaletteFile]: content },
         })
-        const result = (await fs.readFile(tempFile)).toString()
 
-        expect(result).toStrictEqual(importCode(userPaletteFile))
+        try {
+          const { tempPaletteFile, importCode } = presetOptions[name]
+          const tempFile = await preparePaletteFile(app, {
+            userPaletteFile,
+            tempPaletteFile,
+            importCode,
+          })
+
+          await expect(fs.readFile(tempFile, 'utf-8')).resolves.toBe(
+            importCode(app.dir.source(userPaletteFile)),
+          )
+        } finally {
+          app.cleanup()
+        }
       })
     })
   })
 
   it('should generate empty palette temp file', async () => {
-    const userPaletteFile = path.resolve(
-      __dirname,
-      '../__fixtures__',
-      'non-existent.css',
-    )
-    const tempFile = await preparePaletteFile(app, {
-      userPaletteFile,
-      tempPaletteFile: 'styles/non-existent-palette.css',
-      importCode: presetOptions.css.importCode,
-    })
-    const result = (await fs.readFile(tempFile)).toString()
+    const app = await createTestApp()
 
-    expect(result).toBe('')
+    try {
+      const tempFile = await preparePaletteFile(app, {
+        userPaletteFile: '.vuepress/styles/palette.css',
+        tempPaletteFile: 'styles/non-existent-palette.css',
+        importCode: presetOptions.css.importCode,
+      })
+
+      await expect(fs.readFile(tempFile, 'utf-8')).resolves.toBe('')
+    } finally {
+      app.cleanup()
+    }
   })
 })

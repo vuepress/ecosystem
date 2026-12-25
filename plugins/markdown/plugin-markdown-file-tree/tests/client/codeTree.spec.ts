@@ -5,14 +5,14 @@ import type { VueWrapper } from '@vue/test-utils'
 import { mountVuePress, renderVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it } from 'vitest'
 import type { VNode } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
 import { VPCodeTree } from '../../src/client/components/VPCodeTree.js'
 import { VPFileTreeNode } from '../../src/client/components/VPFileTreeNode.js'
 
 const codeBlock = (title: string): VNode =>
-  h('div', { class: 'code-block-with-title' }, [
-    h('div', { 'class': 'code-block-title-bar', 'data-title': title }),
+  h('div', { class: 'vp-code-block-with-title' }, [
+    h('div', { 'class': 'vp-code-block-title-bar', 'data-title': title }),
     h('div', { class: 'code-block-body' }, `${title} code`),
   ])
 
@@ -100,9 +100,36 @@ describe('code tree', () => {
     )
   })
 
+  it('should restore the focus to the toggle when a file is selected', async () => {
+    const wrapper = await mountVuePress({
+      attachTo: document.body,
+      rootComponent: defineComponent({
+        name: 'FocusRestoreMount',
+        setup: (): (() => VNode) => () =>
+          h(CodeTreeHost, { withFileTree: true }),
+      }),
+    })
+    const toggle = wrapper.find('.vp-code-tree-toggle')
+
+    await toggle.trigger('click')
+
+    // The first file is already active, select the second one
+    const [, fileButton] = wrapper.findAll('.vp-file-tree-button')
+
+    ;(fileButton.element as HTMLElement).focus()
+
+    await fileButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.vp-code-tree').classes()).not.toContain(
+      'file-tree-expanded',
+    )
+    expect(document.activeElement).toBe(toggle.element)
+  })
+
   it('should mark the code block of the entry file as active', async () => {
     const wrapper = await mountCodeTree({ entry: 'src/b.ts' })
-    const blocks = wrapper.findAll('.code-block-with-title')
+    const blocks = wrapper.findAll('.vp-code-block-with-title')
 
     expect(blocks[1].classes()).toContain('active')
     expect(blocks[0].classes()).not.toContain('active')
@@ -113,10 +140,98 @@ describe('code tree', () => {
 
     await flushPromises()
 
-    const blocks = wrapper.findAll('.code-block-with-title')
+    const blocks = wrapper.findAll('.vp-code-block-with-title')
 
     expect(blocks[0].classes()).toContain('active')
     expect(blocks[1].classes()).not.toContain('active')
+  })
+
+  it('should update the active code block when the entry prop changes', async () => {
+    const entry = ref('src/a.ts')
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'ReactiveEntryMount',
+        setup: () => (): VNode => h(CodeTreeHost, { entry: entry.value }),
+      }),
+    })
+    const blocks = (): ReturnType<VueWrapper['findAll']> =>
+      wrapper.findAll('.vp-code-block-with-title')
+
+    expect(blocks()[0].classes()).toContain('active')
+
+    entry.value = 'src/b.ts'
+    await flushPromises()
+
+    expect(blocks()[0].classes()).not.toContain('active')
+    expect(blocks()[1].classes()).toContain('active')
+  })
+
+  it('should resolve a new entry against code blocks changed in the same update', async () => {
+    const entry = ref('src/a.ts')
+    const blocks = ref<VNode[]>([codeBlock('src/a.ts'), codeBlock('src/b.ts')])
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'ReactiveEntryAndBlocksMount',
+        setup: (): (() => VNode) => () =>
+          h(
+            VPCodeTree,
+            { entry: entry.value },
+            { default: (): VNode[] => blocks.value },
+          ),
+      }),
+    })
+    const renderedBlocks = (): ReturnType<VueWrapper['findAll']> =>
+      wrapper.findAll('.vp-code-block-with-title')
+
+    entry.value = 'src/c.ts'
+    blocks.value = [codeBlock('src/b.ts'), codeBlock('src/c.ts')]
+    await flushPromises()
+
+    expect(renderedBlocks()[0].classes()).not.toContain('active')
+    expect(renderedBlocks()[1].classes()).toContain('active')
+  })
+
+  it('should not clear the active block of a nested code tree', async () => {
+    const wrapper = await mountVuePress({
+      rootComponent: defineComponent({
+        name: 'NestedCodeTreeMount',
+        setup: (): (() => VNode) => () =>
+          h(
+            VPCodeTree,
+            { entry: 'src/a.ts' },
+            {
+              'default': () => [
+                ...codeBlocks(),
+                h(
+                  VPCodeTree,
+                  { entry: 'inner/b.ts' },
+                  {
+                    default: () => [
+                      codeBlock('inner/a.ts'),
+                      codeBlock('inner/b.ts'),
+                    ],
+                  },
+                ),
+              ],
+              'file-tree': fileNodes,
+            },
+          ),
+      }),
+    })
+
+    await flushPromises()
+
+    const activeTitles = (): (string | undefined)[] =>
+      wrapper
+        .findAll('.vp-code-block-with-title.active .vp-code-block-title-bar')
+        .map((block) => block.attributes('data-title'))
+
+    expect(activeTitles()).toStrictEqual(['src/a.ts', 'inner/b.ts'])
+
+    await wrapper.findAll('.vp-file-tree-info')[1].trigger('click')
+    await flushPromises()
+
+    expect(activeTitles()).toStrictEqual(['src/b.ts', 'inner/b.ts'])
   })
 
   it('should mark the file tree node that matches the entry file', async () => {
@@ -150,7 +265,7 @@ describe('code tree component', () => {
     expect(wrapper.find('.vp-code-tree').classes()).not.toContain(
       'file-tree-expanded',
     )
-    expect(wrapper.findAll('.code-block-with-title')[1].classes()).toContain(
+    expect(wrapper.findAll('.vp-code-block-with-title')[1].classes()).toContain(
       'active',
     )
   })

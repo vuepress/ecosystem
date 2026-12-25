@@ -472,6 +472,12 @@ with line break
 
 :::
 
+### Vue 编译 {#vue-compilation}
+
+代码块默认会被包裹在 `v-pre` 中，因此 Vue 不会编译它们。在代码围栏信息中添加 `:no-v-pre` 标记即可让 Vue 编译该代码块，从而支持其中的 `{{ ... }}` 插值。
+
+被编译代码块中的 mustache 会被完整保留并在交给 Vue 求值前转义。默认的 `v-pre` 代码块中，mustache 会作为普通代码被高亮。
+
 ### Twoslash 支持 {#twoslash-support}
 
 启用 `twoslash` 即可使用 [twoslash](https://github.com/twoslashes/twoslash) 为代码块提供类型信息。它会为代码添加类型提示、错误信息和补全，并在悬停时以弹窗形式展示。

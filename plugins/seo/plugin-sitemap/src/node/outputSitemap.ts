@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import type { App } from 'vuepress/core'
 import { colors, fs } from 'vuepress/utils'
 
@@ -10,24 +12,38 @@ export const outputSitemap = async (
   app: App,
   options: SitemapPluginOptions,
   hostname: string,
+  reportedLocales: string[] = [],
 ): Promise<void> => {
   const {
     dir,
     options: { base },
   } = app
 
-  const [sitemapPath, sitemapContent] = await getSiteMap(app, options, hostname)
+  const [sitemapPath, sitemapContent] = await getSiteMap(
+    app,
+    options,
+    hostname,
+    reportedLocales,
+  )
   const [templatePath, templateContent] = getSiteMapTemplate(options)
 
+  const sitemapDest = app.dir.dest(sitemapPath)
+  const templateDest = app.dir.dest(templatePath)
+
   await Promise.all([
-    fs.writeFile(app.dir.dest(sitemapPath), sitemapContent),
-    fs.writeFile(app.dir.dest(templatePath), templateContent),
+    fs.ensureDir(path.dirname(sitemapDest)),
+    fs.ensureDir(path.dirname(templateDest)),
+  ])
+
+  await Promise.all([
+    fs.writeFile(sitemapDest, sitemapContent),
+    fs.writeFile(templateDest, templateContent),
   ])
 
   logger.succeed(`Generating sitemap to ${colors.cyan(sitemapPath)}`)
 
   const robotTxtPath = dir.dest('robots.txt')
-  const sitemapDeclaration = `Sitemap: ${hostname}${base}${sitemapPath}\n`
+  const sitemapDeclaration = `Sitemap: ${hostname}${base}${sitemapPath}`
 
   const { succeed } = logger.load(
     `Appending sitemap path to ${colors.cyan('robots.txt')}`,
@@ -43,13 +59,13 @@ export const outputSitemap = async (
         { encoding: 'utf-8', flag: 'w' },
       )
     } else {
-      await fs.writeFile(robotTxtPath, `\n${sitemapDeclaration}`, {
+      await fs.writeFile(robotTxtPath, `\n${sitemapDeclaration}\n`, {
         encoding: 'utf-8',
         flag: 'a',
       })
     }
   } else {
-    await fs.writeFile(robotTxtPath, sitemapDeclaration, {
+    await fs.writeFile(robotTxtPath, `${sitemapDeclaration}\n`, {
       encoding: 'utf-8',
       flag: 'w',
     })

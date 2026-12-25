@@ -35,11 +35,32 @@ export interface TocPluginOptions {
    */
   renderOptions?: TocRenderOptions
 
-  // TODO: Remove in stable
-  /** @deprecated use `headersOptions` instead */
+  // TODO: Remove in 2.0.0 stable
+  /**
+   * Default headers options
+   *
+   * 默认的标题选项
+   *
+   * @deprecated Use `headersOptions` instead. It logs a warning and will be
+   *   removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
+   */
   headerOptions?: GetHeadersOptions
-  /** @deprecated use `renderOptions` instead */
+  /**
+   * Default render options
+   *
+   * 默认的渲染选项
+   *
+   * @deprecated Use `renderOptions` instead. It logs a warning and will be
+   *   removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
+   */
   defaultPropsOptions?: TocRenderOptions
-  /** @deprecated use `renderOptions` instead */
+  /**
+   * Default render options
+   *
+   * 默认的渲染选项
+   *
+   * @deprecated Use `renderOptions` instead. It logs a warning and will be
+   *   removed in 2.0.0 stable; it stays compatible during the 2.0 rc series.
+   */
   propsOptions?: TocRenderOptions
 }

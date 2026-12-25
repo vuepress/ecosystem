@@ -15,6 +15,11 @@ import type {
   ClassicThemePageData,
 } from '../../shared/index.js'
 
+/**
+ * Data of the classic theme
+ *
+ * 经典主题的数据
+ */
 export interface Data<
   PageFrontmatter extends Record<string, unknown> =
     ClassicThemeNormalPageFrontmatter,
@@ -36,10 +41,25 @@ export interface Data<
   | 'site'
   | 'siteLocale'
 > {
+  /** Theme data / 主题数据 */
   theme: ThemeDataRef<ClassicThemeData>
+
+  /** Theme locale data / 主题多语言配置 */
   themeLocale: ThemeLocaleDataRef<ClassicThemeData>
 }
 
+/**
+ * Inject the data of the classic theme
+ *
+ * 注入经典主题的数据
+ *
+ * @example
+ *   import { useData } from '@vuepress/theme-classic/client'
+ *
+ *   const { page, themeLocale } = useData()
+ *
+ * @returns The theme data / 主题数据
+ */
 export const useData = <
   PageFrontmatter extends Record<string, unknown> =
     ClassicThemeNormalPageFrontmatter,

@@ -1,4 +1,5 @@
 export * from './useDarkMode.js'
+export * from './useAsyncInit.js'
 export * from './useHeaders.js'
 export * from './useLocaleConfig.js'
 export * from './useKeys.js'

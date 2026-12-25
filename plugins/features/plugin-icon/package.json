@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-icon",
-  "version": "2.0.0-rc.143",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - icon",
   "keywords": [
     "icon",
@@ -50,14 +50,14 @@
   },
   "dependencies": {
     "@iconify/types": "^2.0.0",
-    "@iconify/utils": "^3.1.7",
+    "@iconify/utils": "^3.1.8",
     "@mdit/plugin-icon": "^1.1.5",
     "@vuepress/helper": "workspace:*",
     "@vueuse/core": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.163",
+    "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/mdi": "^1.2.3",
     "iconify-icon": "^3.0.5"
   },

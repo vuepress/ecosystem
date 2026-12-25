@@ -36,7 +36,7 @@ export interface Outline {
 /** An outline item / 大纲条目 */
 export type OutlineItem = Omit<Header, 'slug' | 'children'> & {
   /** The element of the header / 标题元素 */
-  element: HTMLHeadElement
+  element: HTMLHeadingElement
 
   /** The children of the item / 子条目 */
   children?: OutlineItem[]

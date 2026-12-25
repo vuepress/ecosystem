@@ -2,7 +2,8 @@ import { removeEndingSlash } from 'vuepress/shared'
 
 import type { FileTreeNode, FileTreeNodeProps } from './types.js'
 
-const FOCUS_RE = /^\*\*(?<filename>.*)\*\*(?:$|\s+)/u
+// The file name may be followed by the end of the line, a comment, or whitespace.
+const FOCUS_RE = /^\*\*(?<filename>.*)\*\*(?=$|#|\s)/u
 // An unordered list item, with any of the three Markdown markers. The marker
 // must be followed by whitespace or the end of the line, so that bold text such
 // as `**README.md**` is not mistaken for a list item. The lookahead keeps the
@@ -17,8 +18,13 @@ const TAB_WIDTH = 4
  *
  * 解析单个节点的信息字符串以提取属性，如文件名、注释和类型。
  *
- * @param rawInfo Node description string. 节点描述字符串
- * @returns File tree node attributes. 文件树节点属性
+ * @example
+ *   parseFileTreeNodeInfo('src/index.ts # entry file')
+ *   parseFileTreeNodeInfo('**README.md**')
+ *   parseFileTreeNodeInfo('++ src/')
+ *
+ * @param rawInfo - Node description string / 节点描述字符串
+ * @returns File tree node attributes / 文件树节点属性
  */
 export const parseFileTreeNodeInfo = (rawInfo: string): FileTreeNodeProps => {
   let filename = ''
@@ -65,8 +71,8 @@ export const parseFileTreeNodeInfo = (rawInfo: string): FileTreeNodeProps => {
  *
  * 获取一行的缩进宽度，制表符按到下一个制表位计算。
  *
- * @param indent The leading whitespace of a line. 一行的前导空白
- * @returns The indentation width in columns. 缩进宽度（列）
+ * @param indent - The leading whitespace of a line / 一行的前导空白
+ * @returns The indentation width in columns / 缩进宽度（列）
  */
 const getIndentWidth = (indent: string): number => {
   let width = 0
@@ -82,8 +88,15 @@ const getIndentWidth = (indent: string): number => {
  *
  * 解析原始文件树内容，将其转换为节点树结构。
  *
- * @param content The original text content of the file tree. 文件树的原始文本内容
- * @returns An array of file tree nodes. 文件树节点数组
+ * @example
+ *   parseFileTreeContent(`
+ *   - src/
+ *     - index.ts
+ *   - **README.md** # docs
+ *   `)
+ *
+ * @param content - The original text content of the file tree / 文件树的原始文本内容
+ * @returns An array of file tree nodes / 文件树节点数组
  */
 export const parseFileTreeContent = (content: string): FileTreeNode[] => {
   const root: FileTreeNode = {

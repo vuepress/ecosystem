@@ -161,9 +161,9 @@ Hero 的按钮。每个操作包含以下字段。
 
 卡片的标题。允许使用 HTML。
 
-@`features[*].details` type=string required
+@`features[*].details` type=`string | string[]` required
 
-卡片的描述。允许使用 HTML。
+卡片的描述。允许使用 HTML。传入数组时每一项渲染为一个列表项。
 
 @`features[*].link` type=string
 
@@ -260,9 +260,9 @@ const members = [
 以下字段可以针对单个页面覆盖主题配置项：
 
 ::: fields
-@`outline` type=`Outline | Outline['level'] | false`
+@`outline` type=`Outline['level'] | false`
 
-大纲的标题级别。见 [outline](./config.md#page)。
+大纲的标题级别。见 [outline](./config.md#page)。大纲的 `label` 是主题配置项，不能在页面中单独设置。
 
 @`aside` type=`boolean | 'left'`
 
@@ -301,13 +301,15 @@ lastUpdated: 1700000000000
 @`sidebar` type=`SidebarOptions | false`
 
 本页的侧边栏配置。classic 的写法，包括字符串项目、`children` 与 `prefix`，会在构建时归一化。见 [sidebar](./config.md#sidebar)。
+
+这里不支持 `'structure'`：根据文件结构生成的侧边栏只能在主题配置中使用。页面使用它时会收到警告，本页的 frontmatter 侧边栏会被忽略，从而使用主题侧边栏。
 :::
 
 默认情况下，上一篇/下一篇链接是页面在侧边栏中的相邻项。链接文本会先回退到侧边栏项目的 `docFooterText`，再回退到项目文本。
 
 ## 侧边栏结构 {#sidebar-structure}
 
-当侧边栏根据文件结构生成时，即 [sidebar](./config.md#generate-from-the-file-structure) 为 `'structure'`、`'/path/': 'structure'` 或 `{ items: 'structure' }` 时，本节中的字段会生效。它们对手动配置的侧边栏没有影响。
+当主题配置中的侧边栏根据文件结构生成时，即 [sidebar](./config.md#generate-from-the-file-structure) 为 `'structure'`、`'/path/': 'structure'` 或 `{ items: 'structure' }` 时，本节中的字段会生效。它们对手动配置的侧边栏没有影响，对页面的 frontmatter 侧边栏也没有影响。
 
 :::: fields
 @`index` type=boolean
@@ -365,34 +367,34 @@ lastUpdated: 1700000000000
 
 ## Frontmatter 参考 {#frontmatter-reference}
 
-| 字段             | 类型                                             | 页面类型 | 参考                                  |
-| ---------------- | ------------------------------------------------ | -------- | ------------------------------------- |
-| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`         | 全部     | [页面类型](#page-type)                |
-| `layout`         | `string`                                         | 全部     | [继承](./extending.md#custom-layouts) |
-| `navbar`         | `boolean`                                        | 全部     | [所有页面](#all-pages)                |
-| `pageClass`      | `string`                                         | 全部     | [所有页面](#all-pages)                |
-| `markdownStyles` | `boolean`                                        | 首页     | [所有页面](#all-pages)                |
-| `hero`           | `ThemeHero`                                      | 首页     | [Hero](#hero)                         |
-| `home`           | `boolean`                                        | 首页     | [首页](#home-page)                    |
-| `heroText`       | `string \| null`                                 | 首页     | [首页](#home-page)                    |
-| `tagline`        | `string \| null`                                 | 首页     | [首页](#home-page)                    |
-| `heroImage`      | `string`                                         | 首页     | [首页](#home-page)                    |
-| `heroImageDark`  | `string`                                         | 首页     | [首页](#home-page)                    |
-| `heroAlt`        | `string`                                         | 首页     | [首页](#home-page)                    |
-| `actions`        | `ThemeHeroAction[]`                              | 首页     | [首页](#home-page)                    |
-| `features`       | `ThemeFeature[]`                                 | 首页     | [特性](#features)                     |
-| `footer`         | `boolean \| string`                              | 全部     | [首页页脚](#home-footer)              |
-| `footerHtml`     | `boolean`                                        | 全部     | [首页页脚](#home-footer)              |
-| `outline`        | `Outline \| number \| [number, number] \| false` | 文档     | [文档页面](#document-page)            |
-| `aside`          | `boolean \| 'left'`                              | 文档     | [文档页面](#document-page)            |
-| `editLink`       | `boolean`                                        | 文档     | [文档页面](#document-page)            |
-| `lastUpdated`    | `boolean \| number`                              | 文档     | [文档页面](#document-page)            |
-| `contributors`   | `boolean`                                        | 文档     | [文档页面](#document-page)            |
-| `prev`           | `string \| ThemePageLink \| false`               | 文档     | [文档页面](#document-page)            |
-| `next`           | `string \| ThemePageLink \| false`               | 文档     | [文档页面](#document-page)            |
-| `sidebar`        | `SidebarOptions \| false`                        | 文档     | [文档页面](#document-page)            |
-| `index`          | `boolean`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `order`          | `number`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `shortTitle`     | `string`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `icon`           | `string`                                         | 文档     | [侧边栏结构](#sidebar-structure)      |
-| `dir`            | `SidebarDirOptions`                              | 文档     | [侧边栏结构](#sidebar-structure)      |
+| 字段             | 类型                                            | 页面类型 | 参考                                  |
+| ---------------- | ----------------------------------------------- | -------- | ------------------------------------- |
+| `type`           | `'home' \| 'doc' \| 'page' \| 'content'`        | 全部     | [页面类型](#page-type)                |
+| `layout`         | `string`                                        | 全部     | [继承](./extending.md#custom-layouts) |
+| `navbar`         | `boolean`                                       | 全部     | [所有页面](#all-pages)                |
+| `pageClass`      | `string`                                        | 全部     | [所有页面](#all-pages)                |
+| `markdownStyles` | `boolean`                                       | 首页     | [所有页面](#all-pages)                |
+| `hero`           | `ThemeHero`                                     | 首页     | [Hero](#hero)                         |
+| `home`           | `boolean`                                       | 首页     | [首页](#home-page)                    |
+| `heroText`       | `string \| null`                                | 首页     | [首页](#home-page)                    |
+| `tagline`        | `string \| null`                                | 首页     | [首页](#home-page)                    |
+| `heroImage`      | `string`                                        | 首页     | [首页](#home-page)                    |
+| `heroImageDark`  | `string`                                        | 首页     | [首页](#home-page)                    |
+| `heroAlt`        | `string`                                        | 首页     | [首页](#home-page)                    |
+| `actions`        | `ThemeHeroAction[]`                             | 首页     | [首页](#home-page)                    |
+| `features`       | `ThemeFeature[]`                                | 首页     | [特性](#features)                     |
+| `footer`         | `boolean \| string`                             | 全部     | [首页页脚](#home-footer)              |
+| `footerHtml`     | `boolean`                                       | 全部     | [首页页脚](#home-footer)              |
+| `outline`        | `number \| [number, number] \| 'deep' \| false` | 文档     | [文档页面](#document-page)            |
+| `aside`          | `boolean \| 'left'`                             | 文档     | [文档页面](#document-page)            |
+| `editLink`       | `boolean`                                       | 文档     | [文档页面](#document-page)            |
+| `lastUpdated`    | `boolean \| number`                             | 文档     | [文档页面](#document-page)            |
+| `contributors`   | `boolean`                                       | 文档     | [文档页面](#document-page)            |
+| `prev`           | `string \| ThemePageLink \| false`              | 文档     | [文档页面](#document-page)            |
+| `next`           | `string \| ThemePageLink \| false`              | 文档     | [文档页面](#document-page)            |
+| `sidebar`        | `SidebarOptions \| false`                       | 文档     | [文档页面](#document-page)            |
+| `index`          | `boolean`                                       | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `order`          | `number`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `shortTitle`     | `string`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `icon`           | `string`                                        | 文档     | [侧边栏结构](#sidebar-structure)      |
+| `dir`            | `SidebarDirOptions`                             | 文档     | [侧边栏结构](#sidebar-structure)      |

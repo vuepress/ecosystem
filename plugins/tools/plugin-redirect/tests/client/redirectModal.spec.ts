@@ -83,12 +83,18 @@ const resetModalState = async (languages: string[]): Promise<void> => {
   sessionStorage.clear()
 }
 
-const createModal = async (): Promise<ModalFixture> => {
+const createModal = async (
+  route = '/zh/',
+  clientRoutes: Record<
+    string,
+    { pageData: { path: string; title: string } }
+  > = routes,
+): Promise<ModalFixture> => {
   const client = await createTestClient({
     page: { path: '/zh/' },
     rootComponent: ModalHost,
-    route: '/zh/',
-    routes,
+    route,
+    routes: clientRoutes,
     site,
   })
   const wrapper = await client.mount()
@@ -103,41 +109,57 @@ describe('redirect modal', () => {
     await resetModalState(['en-US', 'en'])
     const { wrapper } = await createModal()
 
-    expect(wrapper.find('.redirect-modal-mask').exists()).toBe(true)
+    expect(wrapper.find('.vp-redirect-modal-mask').exists()).toBe(true)
     expect(
-      wrapper.findAll('.redirect-modal-content p').map((p) => p.text()),
+      wrapper.findAll('.vp-redirect-modal-content p').map((p) => p.text()),
     ).toStrictEqual([
       'Your primary language is en-US, do you want to switch to it?',
       '你的首选语言是 en-US，是否切换到该语言？',
     ])
-    expect(wrapper.find('.redirect-modal-action.primary').text()).toBe(
+    expect(wrapper.find('.vp-redirect-modal-action.primary').text()).toBe(
       'Switch to English',
     )
-    expect(wrapper.findAll('.redirect-modal-action')[1].text()).toBe('取消')
+    expect(wrapper.findAll('.vp-redirect-modal-action')[1].text()).toBe('取消')
   })
 
   it('navigates to the target locale when the switch action is confirmed', async () => {
     await resetModalState(['en-US', 'en'])
     const { client, wrapper } = await createModal()
 
-    await wrapper.find('.redirect-modal-action.primary').trigger('click')
+    await wrapper.find('.vp-redirect-modal-action.primary').trigger('click')
     await flushPromises()
     await nextTick()
 
     expect(client.router.currentRoute.value.path).toBe('/')
-    expect(wrapper.find('.redirect-modal-mask').exists()).toBe(false)
+    expect(wrapper.find('.vp-redirect-modal-mask').exists()).toBe(false)
     expect(statusSessionStorage.value['/zh/']).toBe(true)
+  })
+
+  it('preserves the query and hash of the current page when switching', async () => {
+    await resetModalState(['en-US', 'en'])
+    const { client, wrapper } = await createModal('/zh/guide/?foo=1#bar', {
+      '/': { pageData: { path: '/', title: 'Home' } },
+      '/guide/': { pageData: { path: '/guide/', title: 'Guide' } },
+      '/zh/': { pageData: { path: '/zh/', title: '首页' } },
+      '/zh/guide/': { pageData: { path: '/zh/guide/', title: '指南' } },
+    })
+
+    await wrapper.find('.vp-redirect-modal-action.primary').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(client.router.currentRoute.value.fullPath).toBe('/guide/?foo=1#bar')
   })
 
   it('closes the modal without navigating when it is dismissed', async () => {
     await resetModalState(['en-US', 'en'])
     const { client, wrapper } = await createModal()
 
-    await wrapper.findAll('.redirect-modal-action')[1].trigger('click')
+    await wrapper.findAll('.vp-redirect-modal-action')[1].trigger('click')
     await nextTick()
 
     expect(client.router.currentRoute.value.path).toBe('/zh/')
-    expect(wrapper.find('.redirect-modal-mask').exists()).toBe(false)
+    expect(wrapper.find('.vp-redirect-modal-mask').exists()).toBe(false)
     expect(statusSessionStorage.value['/zh/']).toBe(true)
     expect(statusLocalStorage.value['/zh/']).toBeUndefined()
   })
@@ -147,7 +169,7 @@ describe('redirect modal', () => {
     const { wrapper } = await createModal()
 
     await wrapper.find('input#remember-redirect').setValue(true)
-    await wrapper.findAll('.redirect-modal-action')[1].trigger('click')
+    await wrapper.findAll('.vp-redirect-modal-action')[1].trigger('click')
     await nextTick()
 
     expect(statusLocalStorage.value['/zh/']).toBe(true)

@@ -7,6 +7,7 @@ import type { App } from 'vuepress/core'
 import { createPage } from 'vuepress/core'
 import type { PageFrontmatter } from 'vuepress/shared'
 
+import { getCatalogPaths } from './getCatalogPaths.js'
 import { getTitleFromFilename } from './getTitleFromFilename.js'
 import { logger } from './logger.js'
 import type { CatalogPluginOptions } from './options.js'
@@ -55,25 +56,21 @@ export const generateCatalogPage = async (
 `
 
   pages.forEach(({ path: pagePath, pathLocale }) => {
-    let catalogPath = pagePath
-
     // not 404 page
-    if (pagePath !== '/404.html') {
-      while (catalogPath !== pathLocale) {
-        catalogPath = catalogPath.replace(/\/(?:[^/]+\/?)$/u, '/')
+    if (pagePath === '/404.html') return
 
-        if (
-          // not discovered yet
-          !pathToBeGenerated.has(catalogPath) &&
-          // not being excluded
-          !isExcluded(catalogPath) &&
-          // path not found
-          !existingPaths.has(catalogPath)
-        ) {
-          if (isDebug) logger.info(`Generating catalog ${catalogPath}`)
+    for (const catalogPath of getCatalogPaths(pagePath, pathLocale)) {
+      if (
+        // not discovered yet
+        !pathToBeGenerated.has(catalogPath) &&
+        // not being excluded
+        !isExcluded(catalogPath) &&
+        // path not found
+        !existingPaths.has(catalogPath)
+      ) {
+        if (isDebug) logger.info(`Generating catalog ${catalogPath}`)
 
-          pathToBeGenerated.add(catalogPath)
-        }
+        pathToBeGenerated.add(catalogPath)
       }
     }
   })

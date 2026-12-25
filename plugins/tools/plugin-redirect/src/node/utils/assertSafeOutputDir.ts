@@ -1,4 +1,5 @@
-import { fs, isChildPath, path } from 'vuepress/utils'
+import { isPathInside } from '@vuepress/helper'
+import { fs, path } from 'vuepress/utils'
 
 /**
  * Options of `assertSafeOutputDir`
@@ -107,7 +108,7 @@ export const assertSafeOutputDir = async (
   const isDefaultOutputDir = outputDir === defaultOutputDir
 
   // never clear the source directory or one of its ancestors
-  if (isChildPath(resolvedSourceDir, outputDir)) {
+  if (isPathInside(resolvedSourceDir, outputDir)) {
     throw new Error(
       `Refusing to clear "${outputDir}": it is the source directory or an ancestor of it. ` +
         'Choose an output directory inside the source directory, such as the default ".vuepress/redirect".',
@@ -115,7 +116,7 @@ export const assertSafeOutputDir = async (
   }
 
   // never clear the working directory or one of its ancestors
-  if (isChildPath(resolvedCwd, outputDir)) {
+  if (isPathInside(resolvedCwd, outputDir)) {
     throw new Error(
       `Refusing to clear "${outputDir}": it is the working directory or an ancestor of it. ` +
         'Choose a dedicated output directory, such as the default ".vuepress/redirect" inside the source directory.',
@@ -126,7 +127,7 @@ export const assertSafeOutputDir = async (
   if (configDir) {
     const resolvedConfigDir = await canonicalizePath(configDir)
 
-    if (isChildPath(resolvedConfigDir, outputDir)) {
+    if (isPathInside(resolvedConfigDir, outputDir)) {
       throw new Error(
         `Refusing to clear "${outputDir}": it is the directory of the user config file or an ancestor of it. ` +
           'The user config file must never be deleted.',
