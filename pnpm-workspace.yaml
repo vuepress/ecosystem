@@ -65,3 +65,5 @@ permissions:
 skills:
   dirs:
     - .agents/skills
+patchedDependencies:
+  vite@8.3.8: patches/vite@8.3.8.patch
