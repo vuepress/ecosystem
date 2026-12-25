@@ -118,10 +118,12 @@ const createSegmenterTokenizer = (
       // Match the behavior of the default Orama tokenizer for non-strings
       if (typeof raw !== 'string') return [raw]
 
+      const normalized = raw.normalize('NFC')
+
       return [
         ...new Set(
           foldTokens(
-            segmentWords(raw, segmenter)
+            segmentWords(normalized, segmenter)
               .map((token) => token.toLowerCase().trim())
               .filter((token) => token && WORD_CHAR_REGEXP.test(token))
               // Stop-words and diacritics are handled by Orama itself
@@ -195,7 +197,9 @@ export const createTokenizer = (
       normalizationCache: tokenizer.normalizationCache,
       stopWords: tokenizer.stopWords,
       tokenize: (raw: string) =>
-        typeof raw === 'string' ? foldTokens(tokenizer.tokenize(raw)) : [raw],
+        typeof raw === 'string'
+          ? foldTokens(tokenizer.tokenize(raw.normalize('NFC')))
+          : [raw],
     }
   }
 

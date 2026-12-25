@@ -154,6 +154,28 @@ describe(createTokenizer, () => {
         }
       }
     })
+
+    it('should tokenize canonically equivalent input identically', () => {
+      const japanese = createTokenizer('ja-JP')
+      const composed = 'です'
+      const decomposed = composed.normalize('NFD')
+
+      expect(decomposed).not.toBe(composed)
+      expect(japanese.tokenize(decomposed)).toStrictEqual(
+        japanese.tokenize(composed),
+      )
+      expect(japanese.tokenize(decomposed)).toStrictEqual(['です'])
+
+      const french = createTokenizer('fr-FR')
+      const cafe = 'Café'
+      const cafeDecomposed = cafe.normalize('NFD')
+
+      expect(cafeDecomposed).not.toBe(cafe)
+      expect(french.tokenize(cafeDecomposed)).toStrictEqual(
+        french.tokenize(cafe),
+      )
+      expect(french.tokenize(cafeDecomposed)).toStrictEqual(['cafe'])
+    })
   })
 
   describe('languages missing from Orama', () => {
@@ -258,6 +280,15 @@ describe('search with the out-of-the-box tokenizer', () => {
 
     expect(countResults(index, '日本語')).toBe(1)
     expect(countResults(index, 'テスト')).toBe(1)
+  })
+
+  it('should match canonically equivalent Japanese queries', async () => {
+    const index = await createSearchableIndex('ja-JP', [
+      { id: '0', heading: 'がく' },
+    ])
+
+    expect(countResults(index, 'がく')).toBe(1)
+    expect(countResults(index, 'がく'.normalize('NFD'))).toBe(1)
   })
 
   it('should not match Japanese words that only differ in voiced marks', async () => {
