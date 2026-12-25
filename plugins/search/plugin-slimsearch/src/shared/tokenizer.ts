@@ -13,9 +13,9 @@ import {
  *
  * 索引与查询必须以相同的方式分词，否则单词会以查询侧永远不会生成的形式被索引。
  *
- * @param text - Text to tokenize 要分词的文本
- * @param fieldName - Name of the field being tokenized 正在分词的字段名
- * @returns Tokens of the text 文本的词条
+ * @param text - Text to tokenize / 要分词的文本
+ * @param fieldName - Name of the field being tokenized / 正在分词的字段名
+ * @returns Tokens of the text / 文本的词条
  */
 export type IndexTokenizer = (text: string, fieldName?: string) => string[]
 
@@ -39,9 +39,9 @@ export type IndexTokenizer = (text: string, fieldName?: string) => string[]
  *   const tokenize = createIndexTokenizer('fr-FR')
  *   tokenize('Café') // ['cafe']
  *
- * @param language - Language of the locale, `en` when it is empty 语言环境的语言，为空时为
- *   `en`
- * @returns Tokenizer of the index 索引的分词器
+ * @param language - Language of the locale, `en` when it is empty /
+ *   语言环境的语言，为空时为 `en`
+ * @returns Tokenizer of the index / 索引的分词器
  */
 export const createIndexTokenizer = (
   language: string = FALLBACK_LANGUAGE,
@@ -68,8 +68,9 @@ export const createIndexTokenizer = (
  *   getLocaleLanguageFromPath('/fr/') // 'fr'
  *   getLocaleLanguageFromPath('/') // 'en'
  *
- * @param localePath - Path of the locale 语言环境的路径
- * @returns Language of the locale, `en` for the root locale 语言环境的语言，根语言环境为 `en`
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns Language of the locale, `en` for the root locale / 语言环境的语言，根语言环境为
+ *   `en`
  */
 export const getLocaleLanguageFromPath = (localePath: string): string =>
   localePath.split('/').find((segment) => segment !== '') ?? FALLBACK_LANGUAGE
@@ -92,9 +93,9 @@ export const getLocaleLanguageFromPath = (localePath: string): string =>
  *
  *   resolveLocaleLanguage({ '/fr/': 'fr-FR' }, '/fr/') // 'fr-FR'
  *
- * @param languages - Language of each locale path 各语言环境路径的语言
- * @param localePath - Path of the locale 语言环境的路径
- * @returns Language of the locale 语言环境的语言
+ * @param languages - Language of each locale path / 各语言环境路径的语言
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns Language of the locale / 语言环境的语言
  */
 export const resolveLocaleLanguage = (
   languages: Record<string, string> | undefined,

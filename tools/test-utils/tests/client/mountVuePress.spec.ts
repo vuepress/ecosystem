@@ -4,8 +4,11 @@ import type { VNode } from 'vue'
 import { defineComponent, h, inject, onMounted, ref } from 'vue'
 import { usePageData, useSiteLocaleData } from 'vuepress/client'
 
-import { createTestClient } from '../../src/client/createTestClient.js'
+import { createTestClient, setSsr } from '../../src/client/createTestClient.js'
 import { mountVuePress } from '../../src/client/mountVuePress.js'
+
+const getSsrFlag = (): unknown =>
+  (globalThis as Record<string, unknown>).__VUEPRESS_SSR__
 
 const Counter = defineComponent({
   name: 'Counter',
@@ -38,6 +41,12 @@ const Probe = defineComponent({
         h('span', { class: 'site' }, siteLocale.value.title),
       ])
   },
+})
+
+const SsrProbe = defineComponent({
+  name: 'SsrProbe',
+  setup: (): (() => VNode) => () =>
+    h('span', { class: 'ssr' }, String(getSsrFlag())),
 })
 
 describe(mountVuePress, () => {
@@ -179,6 +188,119 @@ describe(mountVuePress, () => {
     expect(container.childElementCount).toBe(0)
 
     container.remove()
+  })
+
+  it('should restore the SSR flag after mounting', async () => {
+    setSsr(false)
+
+    const wrapper = await mountVuePress({ content: SsrProbe, ssr: true })
+
+    expect(wrapper.find('.ssr').text()).toBe('true')
+    expect(getSsrFlag()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('should restore the previous SSR flag value after mounting', async () => {
+    setSsr(true)
+
+    try {
+      const wrapper = await mountVuePress({ content: SsrProbe })
+
+      expect(wrapper.find('.ssr').text()).toBe('false')
+      expect(getSsrFlag()).toBe(true)
+
+      wrapper.unmount()
+    } finally {
+      setSsr(false)
+    }
+  })
+
+  it('should delete the SSR flag after mounting when it is not set before', async () => {
+    delete (globalThis as Record<string, unknown>).__VUEPRESS_SSR__
+
+    try {
+      const wrapper = await mountVuePress({ content: SsrProbe, ssr: true })
+
+      expect(wrapper.find('.ssr').text()).toBe('true')
+      expect('__VUEPRESS_SSR__' in globalThis).toBe(false)
+
+      wrapper.unmount()
+    } finally {
+      setSsr(false)
+    }
+  })
+
+  it('should restore the SSR flag when mounting fails', async () => {
+    setSsr(false)
+
+    const client = await createTestClient({
+      clientConfigs: [
+        {
+          enhance: (): Promise<void> =>
+            Promise.reject(new Error('enhance failed')),
+        },
+      ],
+      content: SsrProbe,
+      ssr: true,
+    })
+
+    await expect(client.mount()).rejects.toThrow('enhance failed')
+
+    expect(getSsrFlag()).toBe(false)
+  })
+
+  it('should keep the SSR flag until a concurrent render finishes', async () => {
+    setSsr(false)
+
+    let releaseRender!: () => void
+    const renderGate = new Promise<void>((resolve) => {
+      releaseRender = resolve
+    })
+    let markRenderStarted!: () => void
+    const renderStarted = new Promise<void>((resolve) => {
+      markRenderStarted = resolve
+    })
+
+    const renderTestClient = await createTestClient({
+      clientConfigs: [
+        {
+          enhance: async (): Promise<void> => {
+            markRenderStarted()
+            await renderGate
+          },
+        },
+      ],
+      content: SsrProbe,
+    })
+    const mountTestClient = await createTestClient({
+      content: SsrProbe,
+      ssr: false,
+    })
+
+    const rendering = renderTestClient.renderToString()
+
+    await renderStarted
+
+    const wrapper = await mountTestClient.mount()
+
+    try {
+      // The render is still waiting for its enhance hook, so its SSR flag must
+      // not be dropped when the mount finishes.
+      expect(getSsrFlag()).toBe(true)
+
+      releaseRender()
+
+      await expect(rendering).resolves.toContain(
+        '<span class="ssr">true</span>',
+      )
+      expect(getSsrFlag()).toBe(false)
+    } finally {
+      releaseRender()
+      await Promise.allSettled([rendering])
+      wrapper.unmount()
+      setSsr(false)
+    }
   })
 
   it('should not await the enhance hooks of a failed render', async () => {

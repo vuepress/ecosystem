@@ -1,21 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 const isRTL = ref(false)
 
+const syncRTL = (): void => {
+  isRTL.value = document.documentElement.getAttribute('dir') === 'rtl'
+}
+
 const toggleRTL = (): void => {
   const { documentElement } = document
+  const nextRTL = documentElement.getAttribute('dir') !== 'rtl'
 
-  if (isRTL.value) {
-    documentElement.removeAttribute('dir')
-    documentElement.style.removeProperty('direction')
-  } else {
+  if (nextRTL) {
     documentElement.setAttribute('dir', 'rtl')
     documentElement.style.setProperty('direction', 'rtl')
+  } else {
+    documentElement.removeAttribute('dir')
+    documentElement.style.removeProperty('direction')
   }
 
-  isRTL.value = !isRTL.value
+  isRTL.value = nextRTL
 }
+
+onMounted(syncRTL)
 </script>
 
 <template>

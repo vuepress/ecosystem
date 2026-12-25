@@ -146,9 +146,9 @@ restoreNotice()
 restoreReveal()
 ```
 
-`stubTempModule(name, ...)` is a shortcut for `stubModule('@temp/<name>/index.js', ...)`. Any module id can be stubbed, including a sub-path alias that only exists at build time, such as `@vuepress/plugin-comment/service` of `@vuepress/plugin-comment`.
+`stubTempModule(name, ...)` is a shortcut for `stubModule('@temp/<name>/index.js', ...)`. Any module id can be stubbed, including a sub-path alias that only exists at build time, such as `@vuepress/plugin-comment/service` of `@vuepress/plugin-comment`. Module ids that are relative or absolute paths (including Windows drive paths), or contain `\0` (Vite's internal virtual modules), are left to the other resolvers.
 
-The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them. The returned restore function rewrites the generated file with the previous exports, or removes it when the module had no previous stub, so a restored module is no longer resolvable.
+The module id is mapped to a generated file in a temporary directory: the id is appended to that directory, and a `.js` extension is added when the id does not end with `.js`. Characters that are unsafe in file names (such as `:` and `\`) and trailing dots or spaces are percent-encoded deterministically, and reserved Windows device names are prefixed with `%`. The id, the export names and the module that imports them must match the real generated module. Only identifiers and `default` are supported as export names, because the generated module re-exports them. The returned restore function rewrites the generated file with the previous exports, or removes it when the module had no previous stub, so a restored module is no longer resolvable.
 
 ::: warning
 
@@ -172,7 +172,9 @@ export default defineConfig({
 
 ### Testing the color mode
 
-`setColorMode()` stubs the two things that `@vuepress/theme-classic` reads to resolve the dark mode: the `(prefers-color-scheme: dark)` media query and the `vuepress-color-scheme` local storage key. It also sets `data-theme` on `<html>`. All other media queries are forwarded to the real `window.matchMedia()`.
+`setColorMode()` stubs the two things that `@vuepress/theme-classic` reads to resolve the dark mode: the `prefers-color-scheme` media queries and the `vuepress-color-scheme` local storage key. Both `(prefers-color-scheme: dark)` and `(prefers-color-scheme: light)` match according to the chosen mode. It also sets `data-theme` on `<html>`. All other media queries are forwarded to the real `window.matchMedia()`.
+
+Calling the returned `restore()` function reverts the stubs, including removing `window.matchMedia` when the environment did not provide it.
 
 ```ts
 // @vitest-environment happy-dom
@@ -255,6 +257,10 @@ The value to store under `storageKey`. It defaults to the `colorMode` argument.
 Shared by `createTestClient()`, `renderVuePress()` and `mountVuePress()`.
 
 :::: fields
+@`base` type=string default=`'/'`
+
+The base of the site.
+
 @`content` type=`Component | string`
 
 The content of the current page, i.e. the page chunk. A string is rendered as raw HTML.
@@ -301,7 +307,11 @@ The layout components. Its defaults are `Content` for `Layout` and `NotFound`.
 
 @`routes` type=`Record<string, TestRouteOptions>`
 
-Extra routes. Each route accepts `component` and `pageData`.
+Extra routes. Each route accepts `component`, `pageData` and `meta`.
+
+@@`routes.<routePath>.meta` type=`Record<string, unknown>` default=`{}`
+
+The route meta of the route.
 
 @`redirects` type=`Record<string, string>`
 
@@ -318,6 +328,17 @@ The client configs to apply. Their `setup`, `enhance`, `layouts` and `rootCompon
 @`ssr` type=boolean
 
 Whether to simulate the SSR mode. It defaults to `true` for `renderToString()` and `false` for `mount()`.
+
+::::
+
+### Test mount options
+
+Used by `mountVuePress()` and `client.mount()`.
+
+:::: fields
+@`attachTo` type=Element
+
+The element to attach the app to.
 
 ::::
 
@@ -338,7 +359,7 @@ The source directory. It defaults to a temporary directory, which is removed by 
 
 The theme of the app.
 
-@`init` type=boolean
+@`init` type=boolean default=`true`
 
 Whether to initialize the app.
 

@@ -9,7 +9,7 @@ import type {
   WebpackBundlerOptions,
   WebpackDevServerConfiguration,
 } from '@vuepress/bundler-webpack'
-import type { HandleFunction } from 'connect'
+import type { NextFunction } from 'connect'
 import type { Plugin } from 'vite'
 import type { App } from 'vuepress/core'
 import { removeLeadingSlash } from 'vuepress/shared'
@@ -24,6 +24,32 @@ type WebpackSetupMiddlewares = NonNullable<
 type RspackSetupMiddlewares = NonNullable<
   RspackBundlerOptions['devServerSetupMiddlewares']
 >
+
+type RequestHandler = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  next: NextFunction,
+) => void
+
+const normalizeRoute = (route: string): string =>
+  route.length > 1 && route.endsWith('/') ? route.slice(0, -1) : route
+
+const isRouteMatch = (request: IncomingMessage, route: string): boolean => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false
+
+  const url =
+    (request as IncomingMessage & { originalUrl?: string }).originalUrl ??
+    request.url
+
+  if (!url) return false
+
+  const [pathname] = url.split('?', 1)
+
+  return (
+    normalizeRoute(pathname).toLowerCase() ===
+    normalizeRoute(route).toLowerCase()
+  )
+}
 
 /**
  * Options for customizing VuePress Dev Server
@@ -90,28 +116,48 @@ export const customizeDevServer = (
 
   // in dev
   if (app.env.isDev) {
+    const route = `${base}${removeLeadingSlash(path)}`
+
+    const requestHandler: RequestHandler = (request, response, next) => {
+      if (!isRouteMatch(request, route)) {
+        next()
+        return
+      }
+
+      const initialStatusCode = response.statusCode
+
+      responseHandler(request, response)
+        .then((data) => {
+          if (response.writableEnded || response.destroyed) return
+
+          if (
+            !response.headersSent &&
+            response.statusCode === initialStatusCode
+          )
+            response.statusCode = 200
+
+          response.end(data)
+        })
+        .catch(() => {
+          if (response.writableEnded || response.destroyed) return
+
+          if (
+            !response.headersSent &&
+            response.statusCode === initialStatusCode
+          )
+            response.statusCode = 500
+
+          response.end(errMsg)
+        })
+    }
+
     // for vite
     if (bundlerName === 'vite') {
       const viteBundlerOptions = bundlerOptions as ViteBundlerOptions
-      const handler: HandleFunction = (
-        request: IncomingMessage,
-        response: ServerResponse,
-      ) => {
-        responseHandler(request, response)
-          .then((data) => {
-            response.statusCode = 200
-            response.end(data)
-          })
-          .catch(() => {
-            response.statusCode = 500
-            response.end(errMsg)
-          })
-      }
-
       const viteMockRequestPlugin: Plugin = {
         name: `virtual:dev-server-mock/${path}`,
         configureServer: ({ middlewares }) => {
-          middlewares.use(`${base}${removeLeadingSlash(path)}`, handler)
+          middlewares.use(route, requestHandler)
         },
       }
 
@@ -123,23 +169,6 @@ export const customizeDevServer = (
 
     // for webpack and rspack
     else if (bundlerName === 'webpack' || bundlerName === 'rspack') {
-      const route = `${base}${removeLeadingSlash(path)}`
-
-      const requestHandler = (
-        request: IncomingMessage,
-        response: ServerResponse,
-      ): void => {
-        responseHandler(request, response)
-          .then((data) => {
-            response.statusCode = 200
-            response.end(data)
-          })
-          .catch(() => {
-            response.statusCode = 500
-            response.end(errMsg)
-          })
-      }
-
       if (bundlerName === 'webpack') {
         const webpackBundlerOptions = bundlerOptions as WebpackBundlerOptions
         const { devServerSetupMiddlewares } = webpackBundlerOptions

@@ -36,11 +36,13 @@ const { items, isTimeline } = defineProps({
           >Date: {{ new Date(info.date).toLocaleDateString() }}</span
         >
 
-        <span v-if="info.category" class="category"
+        <span v-if="info.category?.length" class="category"
           >Category: {{ info.category.join(', ') }}</span
         >
 
-        <span v-if="info.tag" class="tag">Tag: {{ info.tag.join(', ') }}</span>
+        <span v-if="info.tag?.length" class="tag"
+          >Tag: {{ info.tag.join(', ') }}</span
+        >
       </div>
 
       <div v-if="info.excerpt" class="excerpt" v-html="info.excerpt" />
@@ -102,6 +104,7 @@ const { items, isTimeline } = defineProps({
 
     &:hover::after {
       visibility: visible;
+      transform: scaleX(1);
     }
   }
 

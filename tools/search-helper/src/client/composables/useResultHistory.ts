@@ -91,6 +91,12 @@ const getEmptyResultHistories = (): Ref<ResultHistoryItem[]> =>
  *
  * 获取结果历史状态
  *
+ * @example
+ *   import { useResultHistory } from '@vuepress/search-helper/client'
+ *
+ *   const { addResultHistory, resultHistories } = useResultHistory()
+ *   addResultHistory({ type: 'title', id: 0, display: [] })
+ *
  * @returns Result history state / 结果历史状态
  */
 export const useResultHistory = (): ResultHistory => {

@@ -17,5 +17,5 @@ import type { FunctionalComponent, VNode } from 'vue'
 export const RenderDefault: FunctionalComponent<
   Record<string, never>,
   Record<string, never>,
-  { default: () => VNode | VNode[] | null }
-> = (_props, { slots }) => slots.default()
+  { default?: () => VNode | VNode[] | null }
+> = (_props, { slots }) => slots.default?.() ?? null

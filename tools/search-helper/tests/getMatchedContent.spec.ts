@@ -196,6 +196,41 @@ describe('whole word highlighting', () => {
   })
 })
 
+describe('unicode case folding and normalization', () => {
+  it('should keep highlight offsets after Turkish dotted capital I', () => {
+    expect(getMatchedContent('İki İşlem a b', 'a')).toStrictEqual({
+      text: 'İki İşlem a b',
+      highlights: [10, 11],
+    })
+    expect(getMatchedContent('İptal', 'iptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
+    expect(getMatchedContent('İstanbul ve İzmir', 'izmir')).toStrictEqual({
+      text: 'İstanbul ve İzmir',
+      highlights: [12, 17],
+    })
+  })
+
+  it('should match decomposed and precomposed text equivalently', () => {
+    expect(getMatchedContent('Cafe\u0301s chaud', 'cafes')).toStrictEqual({
+      text: 'Cafe\u0301s chaud',
+      highlights: [0, 6],
+    })
+    expect(getMatchedContent('Cafés chaud', 'cafe\u0301s')).toStrictEqual({
+      text: 'Cafés chaud',
+      highlights: [0, 5],
+    })
+  })
+
+  it('should keep highlight offsets after decomposed characters', () => {
+    expect(getMatchedContent('Cafe\u0301 et thé', 'the')).toStrictEqual({
+      text: 'Cafe\u0301 et thé',
+      highlights: [9, 12],
+    })
+  })
+})
+
 interface SegmentsPrototype {
   containing?: (index: number) => Intl.SegmentData | undefined
 }

@@ -55,7 +55,6 @@
   "dependencies": {
     "@vuepress/helper": "workspace:*",
     "@vuepress/search-helper": "workspace:*",
-    "@vueuse/core": "catalog:",
     "flexsearch": "^0.8.212",
     "vue": "catalog:"
   },

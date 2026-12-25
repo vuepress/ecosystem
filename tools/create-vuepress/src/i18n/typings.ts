@@ -4,7 +4,6 @@ export type Lang = 'en' | 'zh'
 
 export interface CreateLocaleOptions {
   flow: {
-    getVersion: string
     createPackage: string
     generateTemplate: string
     install: string
@@ -12,7 +11,6 @@ export interface CreateLocaleOptions {
   }
 
   question: {
-    i18n: string
     packageManager: string
     name: string
     version: string

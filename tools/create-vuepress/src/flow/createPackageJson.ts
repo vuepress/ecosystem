@@ -8,7 +8,7 @@ import { input } from '@inquirer/prompts'
 import type { OfficialTheme } from '../config/index.js'
 import type { CreateLocaleOptions } from '../i18n/index.js'
 import type { PackageManager } from '../utils/index.js'
-import { devDependencies } from '../utils/index.js'
+import { checkYarnClassic, devDependencies } from '../utils/index.js'
 
 const PACKAGE_NAME_REG =
   /^(?:@[a-z0-9-*~][a-z0-9-*._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/u
@@ -81,6 +81,12 @@ export const createPackageJson = async ({
   const localVersion =
     packageManager === 'npm' ? '' : getLocalVersion(packageManager, targetDir)
 
+  const useNpx =
+    packageManager === 'npm' ||
+    (packageManager === 'yarn' &&
+      (localVersion.startsWith('1.') ||
+        (!localVersion && checkYarnClassic(targetDir))))
+
   const packageContent = {
     name,
     description,
@@ -95,7 +101,7 @@ export const createPackageJson = async ({
       'docs:clean-dev': `vuepress dev docs --clean-cache`,
       'docs:dev': `vuepress dev docs`,
       'docs:update-package': `${
-        packageManager === 'npm' ? 'npx' : `${packageManager} dlx`
+        useNpx ? 'npx' : `${packageManager} dlx`
       } vp-update`,
     },
     devDependencies: {

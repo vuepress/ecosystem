@@ -1,5 +1,6 @@
 export * from './checkYarnClassic.js'
 export * from './file.js'
+export * from './getCreateCommand.js'
 export * from './getInstallCommand.js'
 export * from './getPackageManager.js'
 export * from './getRegistry.js'
