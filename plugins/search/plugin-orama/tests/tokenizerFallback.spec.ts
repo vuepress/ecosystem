@@ -7,7 +7,6 @@ import {
   decodeIndex,
   encodeIndex,
   isSegmenterAvailable,
-  preloadTokenizers,
 } from '../src/shared/index.js'
 import type { IndexItem, SearchIndex } from '../src/shared/index.js'
 
@@ -26,19 +25,13 @@ describe('when `Intl.Segmenter` is not available', () => {
   beforeAll(() => {
     // Simulate a browser without `Intl.Segmenter`, such as Firefox < 125
     //
-    // It has to happen before any tokenizer is created, and this lives in its
-    // own test file because the loaded tokenizers are cached by the modules
+    // It has to happen before any tokenizer is created, which is why this
+    // lives in its own test file
     Reflect.deleteProperty(Intl, 'Segmenter')
   })
 
   it('should detect that the segmenter is missing', () => {
     expect(isSegmenterAvailable()).toBe(false)
-  })
-
-  it('should not load `@orama/tokenizers`', async () => {
-    // The module of `@orama/tokenizers` creates an `Intl.Segmenter` when it is
-    // evaluated, so loading it would throw
-    await expect(preloadTokenizers(['zh-CN', 'ja-JP'])).resolves.toBeUndefined()
   })
 
   it('should split words of whitespace separated languages', () => {
@@ -59,6 +52,10 @@ describe('when `Intl.Segmenter` is not available', () => {
       '文',
       '内',
       '容',
+    ])
+    expect(createTokenizer('ja-JP').tokenize('です')).toStrictEqual([
+      'で',
+      'す',
     ])
     expect(createTokenizer('ko-KR').tokenize('한국어')).toStrictEqual([
       '한',

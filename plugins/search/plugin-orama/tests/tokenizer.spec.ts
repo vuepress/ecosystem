@@ -8,7 +8,6 @@ import {
   createTokenizer,
   decodeIndex,
   encodeIndex,
-  preloadTokenizers,
   serializeIndex,
 } from '../src/shared/index.js'
 import type { IndexItem, SearchIndex } from '../src/shared/index.js'
@@ -18,8 +17,6 @@ const createSearchableIndex = async (
   language: string,
   docs: IndexItem[],
 ): Promise<SearchIndex> => {
-  await preloadTokenizers([language])
-
   const index = createIndex(language, null, {
     stopWords: await getStopWords(language),
   })
@@ -116,19 +113,68 @@ describe(createTokenizer, () => {
     })
 
     it('should lowercase tokens', () => {
-      // The official `@orama/tokenizers` tokenizers do not lowercase, so that
-      // `vuepress` would not match `VuePress` without this
+      // Tokens are lowercased by our tokenizer, so that `vuepress` matches
+      // `VuePress`
       expect(createTokenizer('zh-CN').tokenize('VuePress 插件文档')).toContain(
         'vuepress',
       )
     })
 
     it('should remove stop-words', () => {
-      // The official `@orama/tokenizers` tokenizers never apply their
-      // `stopWords` option
       expect(
         createTokenizer('zh-CN', ['内容']).tokenize('中文内容测试'),
       ).toStrictEqual(['中文', '测试'])
+    })
+
+    it('should keep voiced and semi-voiced kana', () => {
+      const tokenizer = createTokenizer('ja-JP')
+
+      expect(tokenizer.tokenize('バグ')).toStrictEqual(['バグ'])
+      expect(tokenizer.tokenize('ハク')).toStrictEqual(['ハク'])
+      expect(tokenizer.tokenize('パグ')).toStrictEqual(['パグ'])
+      expect(tokenizer.tokenize('です')).toStrictEqual(['です'])
+    })
+
+    it('should keep tokens stable when they are tokenized again', () => {
+      for (const language of ['ja-JP', 'zh-CN']) {
+        const tokenizer = createTokenizer(language)
+        const tokens = [
+          'バグ',
+          'ハク',
+          'パグ',
+          'です',
+          '日本語のテストです',
+        ].flatMap((text) => tokenizer.tokenize(text))
+
+        for (const token of tokens) {
+          expect(
+            tokenizer.tokenize(token),
+            `${language}: ${token}`,
+          ).toStrictEqual([token])
+        }
+      }
+    })
+
+    it('should tokenize canonically equivalent input identically', () => {
+      const japanese = createTokenizer('ja-JP')
+      const composed = 'です'
+      const decomposed = composed.normalize('NFD')
+
+      expect(decomposed).not.toBe(composed)
+      expect(japanese.tokenize(decomposed)).toStrictEqual(
+        japanese.tokenize(composed),
+      )
+      expect(japanese.tokenize(decomposed)).toStrictEqual(['です'])
+
+      const french = createTokenizer('fr-FR')
+      const cafe = 'Café'
+      const cafeDecomposed = cafe.normalize('NFD')
+
+      expect(cafeDecomposed).not.toBe(cafe)
+      expect(french.tokenize(cafeDecomposed)).toStrictEqual(
+        french.tokenize(cafe),
+      )
+      expect(french.tokenize(cafeDecomposed)).toStrictEqual(['cafe'])
     })
   })
 
@@ -196,7 +242,7 @@ describe('search with the out-of-the-box tokenizer', () => {
     ])
 
     expect(countResults(index, 'VuePress')).toBe(1)
-    // The official tokenizer does not lowercase, so this is our own behavior
+    // `VuePress` is lowercased, so its lowercase form matches it too
     expect(countResults(index, 'vuepress')).toBe(1)
   })
 
@@ -234,6 +280,37 @@ describe('search with the out-of-the-box tokenizer', () => {
 
     expect(countResults(index, '日本語')).toBe(1)
     expect(countResults(index, 'テスト')).toBe(1)
+  })
+
+  it('should match canonically equivalent Japanese queries', async () => {
+    const index = await createSearchableIndex('ja-JP', [
+      { id: '0', heading: 'がく' },
+    ])
+
+    expect(countResults(index, 'がく')).toBe(1)
+    expect(countResults(index, 'がく'.normalize('NFD'))).toBe(1)
+  })
+
+  it('should not match Japanese words that only differ in voiced marks', async () => {
+    const index = await createSearchableIndex('ja-JP', [
+      { id: '0', heading: 'バグ' },
+      { id: '1', heading: 'ハク' },
+      { id: '2', heading: 'パグ' },
+    ])
+
+    expect(countResults(index, 'バグ')).toBe(1)
+    expect(countResults(index, 'ハク')).toBe(1)
+    expect(countResults(index, 'パグ')).toBe(1)
+  })
+
+  it('should not match a Japanese word by its unvoiced form', async () => {
+    const index = await createSearchableIndex('ja-JP', [
+      { id: '0', heading: 'がく' },
+      { id: '1', heading: 'かく' },
+    ])
+
+    expect(countResults(index, 'がく')).toBe(1)
+    expect(countResults(index, 'かく')).toBe(1)
   })
 
   it('should match Korean words', async () => {

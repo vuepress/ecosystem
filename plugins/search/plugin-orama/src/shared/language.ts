@@ -2,12 +2,12 @@
  * Language names supported by Orama.
  *
  * Most of them are handled by the built-in tokenizer of `@orama/orama`, except
- * `mandarin` and `japanese` which require `@orama/tokenizers`.
+ * `mandarin` and `japanese` which are tokenized with `Intl.Segmenter`.
  *
  * Orama 支持的语言名称。
  *
- * 其中大部分由 `@orama/orama` 内置的分词器处理，只有 `mandarin` 与 `japanese` 需要
- * `@orama/tokenizers`。
+ * 其中大部分由 `@orama/orama` 内置的分词器处理，只有 `mandarin` 与 `japanese` 使用 `Intl.Segmenter`
+ * 分词。
  */
 export type OramaLanguage =
   | 'arabic'
@@ -44,9 +44,9 @@ export type OramaLanguage =
   | 'ukrainian'
 
 /**
- * Languages handled by `@orama/tokenizers` instead of the built-in tokenizer.
+ * Languages tokenized with `Intl.Segmenter` instead of the built-in tokenizer.
  *
- * 由 `@orama/tokenizers` 处理而非内置分词器的语言。
+ * 使用 `Intl.Segmenter` 分词而非内置分词器的语言。
  */
 export const TOKENIZER_LANGUAGES: readonly OramaLanguage[] = [
   'japanese',

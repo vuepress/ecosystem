@@ -185,28 +185,3 @@ export const decodeIndex = (encoded: string): SearchIndex => {
 
   return createIndex(lang, data, { stopWords })
 }
-
-/**
- * Read the language of an encoded index without restoring it.
- *
- * Restoring an index requires a tokenizer, which may need to be loaded first,
- * so the languages have to be read before the indexes are decoded.
- *
- * 读取编码后索引的语言，而不还原它。
- *
- * 还原索引需要分词器，而分词器可能需要先被加载，因此必须在解码索引前先读出语言。
- *
- * @example
- *   import {
- *     createIndex,
- *     encodeIndex,
- *     getIndexLanguage,
- *   } from '@vuepress/plugin-orama'
- *
- *   getIndexLanguage(encodeIndex(createIndex('zh-CN'))) // 'zh-CN'
- *
- * @param encoded - Base64-encoded index base64 / 编码的索引
- * @returns Language of the index / 索引的语言
- */
-export const getIndexLanguage = (encoded: string): string =>
-  (JSON.parse(decodeData(encoded)) as SerializedIndex).lang

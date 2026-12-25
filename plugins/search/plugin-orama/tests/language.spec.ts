@@ -35,7 +35,7 @@ describe(getOramaLanguage, () => {
     expect(getOramaLanguage('ru-RU')).toBe('russian')
   })
 
-  it('should map the languages handled by `@orama/tokenizers`', () => {
+  it('should map the languages tokenized with `Intl.Segmenter`', () => {
     expect(getOramaLanguage('zh-CN')).toBe('mandarin')
     expect(getOramaLanguage('zh-TW')).toBe('mandarin')
     expect(getOramaLanguage('ja-JP')).toBe('japanese')
