@@ -10,7 +10,13 @@ const DOCS_ORIGIN = 'https://ecosystem.vuejs.press/'
 const PACKAGE_DIRS = ['plugins', 'themes', 'tools']
 
 /** Directories that never hold a workspace package */
-const IGNORED_DIRS = new Set(['dist', 'node_modules'])
+const IGNORED_DIRS = new Set([
+  '__fixtures__',
+  'dist',
+  'node_modules',
+  'template',
+  'tests',
+])
 
 interface HomepageEntry {
   /** The package name, falling back to the directory when the manifest has none */

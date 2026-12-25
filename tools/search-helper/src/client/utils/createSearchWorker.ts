@@ -110,6 +110,18 @@ const WORKER_TERMINATED_MESSAGE = 'Worker has been terminated.'
  *
  * 搜索弹窗关闭且空闲超时后共享工作线程会被销毁，因此其调用方需要忽略被它拒绝的待处理请求。
  *
+ * @example
+ *   import {
+ *     getSearchWorker,
+ *     isWorkerTerminatedError,
+ *   } from '@vuepress/search-helper/client'
+ *
+ *   try {
+ *     await getSearchWorker().search('vue')
+ *   } catch (error) {
+ *     if (!isWorkerTerminatedError(error)) throw error
+ *   }
+ *
  * @param error - Error to check / 待判断的错误
  * @returns Whether the error comes from the terminated worker / 错误是否来自被终止的工作线程
  */
@@ -120,6 +132,14 @@ export const isWorkerTerminatedError = (error: unknown): boolean =>
  * Create a search worker
  *
  * 创建搜索工作线程
+ *
+ * @example
+ *   import { createSearchWorker } from '@vuepress/search-helper/client'
+ *
+ *   const worker = createSearchWorker((error) => {
+ *     console.error('Search worker failed:', error)
+ *   })
+ *   const results = await worker.search('vuepress')
  *
  * @param onFailure - Called when the worker fails to load or crashes, such a
  *   worker never answers again and must not be reused /

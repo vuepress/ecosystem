@@ -109,6 +109,15 @@ const applySearchConfig = (options: SearchOptions): void => {
  *
  * 会深度监听 ref、getter 和响应式对象，因此嵌套属性的变化也会更新选项。
  *
+ * @example
+ *   import { defineSearchConfig } from '@vuepress/search-helper/client'
+ *
+ *   defineSearchConfig({
+ *     locales: {
+ *       '/': { querySplitter: async (query) => [query] },
+ *     },
+ *   })
+ *
  * @param options - Options of the search box or a reactive source /
  *   搜索框的选项或响应式数据源
  */
@@ -146,6 +155,12 @@ export const defineSearchConfig = (
  *
  * 由插件提供的引擎特有默认值会先被合并，因此用户选项始终优先。
  *
+ * @example
+ *   import { useSearchOptions } from '@vuepress/search-helper/client'
+ *
+ *   const searchOptions = useSearchOptions()
+ *   const { querySplitter } = searchOptions.value
+ *
  * @returns Options of the search box / 搜索框的选项
  */
 export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
@@ -168,6 +183,13 @@ export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
  * Provide options of the search box to the app.
  *
  * 向应用提供搜索框的选项。
+ *
+ * @example
+ *   import { injectSearchConfig } from '@vuepress/search-helper/client'
+ *   import { createApp } from 'vue'
+ *
+ *   const app = createApp(App)
+ *   injectSearchConfig(app)
  *
  * @param app - Vue app / Vue 应用
  */

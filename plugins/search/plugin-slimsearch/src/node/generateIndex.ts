@@ -25,9 +25,9 @@ const warnedOptions = new Set<string>()
  * option would make the queries and the index diverge, so it is reported once
  * per locale and option.
  *
- * @param localePath - Path of the locale 语言环境的路径
- * @param language - Language of the locale 语言环境的语言
- * @param options - Plugin options 插件选项
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @param language - Language of the locale / 语言环境的语言
+ * @param options - Plugin options / 插件选项
  */
 const warnUnserializableOptions = (
   localePath: string,
@@ -65,10 +65,10 @@ const warnUnserializableOptions = (
  *
  * 创建某个语言环境的 SlimSearch 索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param localePath - Path of the locale 语言环境的路径
- * @returns SlimSearch index 该语言环境的 SlimSearch 索引
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns SlimSearch index / 该语言环境的 SlimSearch 索引
  */
 export const createLocaleIndex = (
   app: App,
@@ -94,12 +94,12 @@ export const createLocaleIndex = (
  *
  * 创建各语言环境的 SlimSearch 索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param store - Path store 路径存储
- * @param indexesByPage - Map to fill with the index ids of each page 用于填充每个页面索引
- *   id 的映射
- * @returns Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param store - Path store / 路径存储
+ * @param indexesByPage - Map to fill with the index ids of each page /
+ *   用于填充每个页面索引 id 的映射
+ * @returns Index store / 索引存储
  */
 export const getSearchIndexStore = async (
   app: App,

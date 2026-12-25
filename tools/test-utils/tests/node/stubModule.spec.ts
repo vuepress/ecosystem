@@ -9,6 +9,7 @@ import {
   stubTempModule,
 } from '../../src/node/stubModule.js'
 import type { getFixtureValues } from '../__fixtures__/stubModuleConsumer.js'
+import type { getCustomFixtureValues } from '../__fixtures__/stubModuleCustomConsumer.js'
 
 const INTERNAL_ID = '@internal/test-utils-fixture'
 
@@ -18,6 +19,14 @@ const loadConsumer = async (): Promise<{
   vi.resetModules()
 
   return import('../__fixtures__/stubModuleConsumer.js')
+}
+
+const loadCustomConsumer = async (): Promise<{
+  getCustomFixtureValues: typeof getCustomFixtureValues
+}> => {
+  vi.resetModules()
+
+  return import('../__fixtures__/stubModuleCustomConsumer.js')
 }
 
 describe(stubModule, () => {
@@ -41,6 +50,29 @@ describe(stubModule, () => {
     } finally {
       restoreInternal()
       restoreTemp()
+    }
+  })
+
+  it('should stub non-scoped and virtual module ids in the node environment', async () => {
+    const restoreService = stubModule('my-plugin/service', {
+      default: 'service-default',
+    })
+    const restoreVirtual = stubModule('virtual:my-data', {
+      default: 'virtual-default',
+      virtualValue: () => 'virtual-named',
+    })
+
+    try {
+      const { getCustomFixtureValues } = await loadCustomConsumer()
+
+      expect(getCustomFixtureValues()).toStrictEqual([
+        'service-default',
+        'virtual-default',
+        'virtual-named',
+      ])
+    } finally {
+      restoreService()
+      restoreVirtual()
     }
   })
 
