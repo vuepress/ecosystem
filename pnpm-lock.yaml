@@ -1709,9 +1709,6 @@ importers:
       '@vuepress/search-helper':
         specifier: workspace:*
         version: link:../../../tools/search-helper
-      '@vueuse/core':
-        specifier: 'catalog:'
-        version: 15.1.0(vue@3.5.48(typescript@6.0.3))
       flexsearch:
         specifier: ^0.8.212
         version: 0.8.212

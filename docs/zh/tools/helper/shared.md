@@ -217,3 +217,18 @@ encodeURIComponent(content) // '%0A%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%2
 ## 文件名相关 {#filename-related}
 
 - `getTitleFromFilename(filename)`: 从文件或目录名获取标题，例如 `'getting-started'` 会得到 `'Getting Started'`。
+
+## 路径相关 {#path-related}
+
+- `normalizePath(path, removeHash?)`: 将路径规范化为 URL 形式。扩展名会被规范化为 `.html`，末尾斜杠或 `README.md` 会转换为 `/index.html`。除非 `removeHash` 为 `true`，否则查询参数与 hash 会原样保留；绝对 URL 或协议相对 URL 的协议与域名部分也不会被修改。
+
+  ```ts
+  import { normalizePath } from '@vuepress/helper/shared'
+
+  normalizePath('/foo/bar.md') // '/foo/bar.html'
+  normalizePath('/foo/README.md') // '/foo/index.html'
+  normalizePath('/foo/bar/') // '/foo/bar/index.html'
+  normalizePath('/foo/bar.md?x=1#section') // '/foo/bar.html?x=1#section'
+  normalizePath('/foo/bar.md#section', true) // '/foo/bar.html'
+  normalizePath('https://example.com/a?x=1#h') // 'https://example.com/a.html?x=1#h'
+  ```

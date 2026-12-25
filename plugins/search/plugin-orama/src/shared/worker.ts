@@ -1,4 +1,4 @@
-import type { SearchParamsFullText } from '@orama/orama'
+import type { SearchParamsFullText, SorterParams } from '@orama/orama'
 import type {
   IndexItem,
   SearchableProperty,
@@ -16,7 +16,6 @@ export type WorkerSearchOptions = Omit<
     | 'limit'
     | 'offset'
     | 'properties'
-    | 'sortBy'
     | 'threshold'
     | 'tolerance'
   >,
@@ -33,6 +32,18 @@ export type WorkerSearchOptions = Omit<
    * 接受只读数组，因为该选项在通过只读 ref 注入时可能会变为只读。
    */
   properties?: '*' | readonly SearchableProperty[]
+
+  /**
+   * Property and order to sort the results by.
+   *
+   * Only the declarative object form is accepted: a custom comparator function
+   * can not be transferred to the search worker.
+   *
+   * 排序结果所用的属性与顺序。
+   *
+   * 仅接受声明式对象形式：自定义比较函数无法传递给搜索 Worker。
+   */
+  sortBy?: SorterParams<SearchIndex>
 }
 
 /** Data of the message sent to the search worker. 发送到搜索工作线程的消息数据。 */

@@ -82,10 +82,10 @@ export interface SerializedIndex {
  *
  *   const index = createIndex('zh-CN')
  *
- * @param lang - Language 语言
- * @param data - Serialized index data 序列化的索引数据
- * @param options - Index options 索引选项
- * @returns Orama index Orama 索引
+ * @param lang - Language / 语言
+ * @param data - Serialized index data / 序列化的索引数据
+ * @param options - Index options / 索引选项
+ * @returns Orama index / Orama 索引
  */
 export const createIndex = (
   lang: string,
@@ -124,8 +124,8 @@ export const createIndex = (
  *
  *   const data = serializeIndex(createIndex('zh-CN'))
  *
- * @param index - Live Orama index 实时的 Orama 索引
- * @returns Serializable data 可序列化的数据
+ * @param index - Live Orama index / 实时的 Orama 索引
+ * @returns Serializable data / 可序列化的数据
  */
 export const serializeIndex = (index: SearchIndex): SerializedIndex => {
   const { stopWords } = index.tokenizer as SearchTokenizer
@@ -154,8 +154,8 @@ export const serializeIndex = (index: SearchIndex): SerializedIndex => {
  *
  *   const encoded = encodeIndex(createIndex('zh-CN'))
  *
- * @param index - Live Orama index 实时的 Orama 索引
- * @returns Base64-encoded index 编码后的 base64 索引
+ * @param index - Live Orama index / 实时的 Orama 索引
+ * @returns Base64-encoded index / 编码后的 base64 索引
  */
 export const encodeIndex = (index: SearchIndex): string =>
   encodeData(JSON.stringify(serializeIndex(index)))
@@ -175,8 +175,8 @@ export const encodeIndex = (index: SearchIndex): string =>
  *
  *   const index = decodeIndex(encodeIndex(createIndex('zh-CN')))
  *
- * @param encoded - Base64-encoded index base64 编码的索引
- * @returns Restored Orama index 还原后的 Orama 索引
+ * @param encoded - Base64-encoded index base64 / 编码的索引
+ * @returns Restored Orama index / 还原后的 Orama 索引
  */
 export const decodeIndex = (encoded: string): SearchIndex => {
   const { lang, data, stopWords } = JSON.parse(
