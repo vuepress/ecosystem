@@ -108,19 +108,22 @@ export const useSuggestions = (queries: Ref<string[]>): SuggestionsRef => {
     )
 
     onMounted(() => {
-      watchImmediate([queries, routeLocale, searchOptions], ([newQueries]) => {
-        const query = newQueries.join(' ')
-        const minQueryLength = isCJKLang(lang.value) ? 1 : 3
+      watchImmediate(
+        [queries, routeLocale, searchOptions, lang],
+        ([newQueries]) => {
+          const query = newQueries.join(' ')
+          const minQueryLength = isCJKLang(lang.value) ? 1 : 3
 
-        if (query.length < minQueryLength) {
-          suggestRunId += 1
-          performSuggestion.cancel()
-          suggestions.value = []
-          return
-        }
+          if (query.length < minQueryLength) {
+            suggestRunId += 1
+            performSuggestion.cancel()
+            suggestions.value = []
+            return
+          }
 
-        void performSuggestion(query)
-      })
+          void performSuggestion(query)
+        },
+      )
     })
 
     // A pending suggestion must not write back after the modal is closed
