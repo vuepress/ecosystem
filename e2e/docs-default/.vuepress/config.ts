@@ -1,4 +1,3 @@
-// oxlint-disable typescript/no-deprecated -- the `link` key of the sidebar items is resolved to the deprecated `String.prototype.link`
 import process from 'node:process'
 
 import { rspackBundler } from '@vuepress/bundler-rspack'

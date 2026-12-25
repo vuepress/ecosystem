@@ -36,7 +36,8 @@ const { spawnMock } = vi.hoisted(() => ({
   >((_command, _args, _options) => ({
     // oxlint-disable-next-line promise/prefer-await-to-callbacks -- the mocked child process only exposes the callback API
     on: (event, callback): void => {
-      if (event === 'close') return callback(0)
+      if (event !== 'close') return
+      callback(0)
     },
   })),
 }))

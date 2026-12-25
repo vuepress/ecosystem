@@ -7,6 +7,13 @@ import type { KeyOptions } from '../../shared/index.js'
  *
  * 检查键盘事件是否匹配提供的任何热键
  *
+ * A string hotkey matches only when no `ctrl`, `meta` or `alt` modifier is
+ * pressed, while `shift` is ignored so characters that require it, such as `?`,
+ * still match.
+ *
+ * 字符串热键仅在不按下 `ctrl`、`meta` 或 `alt` 修饰键时匹配，`shift` 会被忽略， 以便 `?` 等需要 Shift
+ * 输入的字符仍可匹配。
+ *
  * @example
  *   const matched = isKeyMatched(event, [{ key: 'k', ctrl: true }, 'Escape'])
  *
@@ -19,7 +26,12 @@ export const isKeyMatched = (
   hotKeys: (KeyOptions | string)[],
 ): boolean =>
   hotKeys.some((item) => {
-    if (isString(item)) return item === event.key
+    if (isString(item)) {
+      // Shift is intentionally ignored so shifted characters can still match.
+      return (
+        item === event.key && !event.ctrlKey && !event.metaKey && !event.altKey
+      )
+    }
 
     const { key, ctrl = false, shift = false, alt = false, meta = false } = item
 

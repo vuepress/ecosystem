@@ -148,14 +148,44 @@ export const setSsr = (ssr: boolean): void => {
   globals.__VUEPRESS_SSR__ = ssr
 }
 
-// The global can only hold one value, so it is restored once every concurrent
-// render has finished.
-let activeRenders = 0
-let ssrBeforeFirstRender: unknown
+// The global can only hold one value, so the renders and mounts that are still
+// active are tracked in order, and the previous value is restored once the last
+// of them has finished.
+interface SsrScope {
+  released: boolean
+  ssr: boolean
+}
 
-const restoreSsr = (): void => {
-  if (ssrBeforeFirstRender === undefined) delete globals.__VUEPRESS_SSR__
-  else globals.__VUEPRESS_SSR__ = ssrBeforeFirstRender
+const activeSsrScopes: SsrScope[] = []
+let ssrBeforeFirstScope: unknown
+
+const releaseSsrScope = (scope: SsrScope): void => {
+  if (scope.released) return
+
+  scope.released = true
+  activeSsrScopes.splice(activeSsrScopes.indexOf(scope), 1)
+
+  const latestScope = activeSsrScopes.at(-1)
+
+  if (latestScope) {
+    setSsr(latestScope.ssr)
+    return
+  }
+
+  if (ssrBeforeFirstScope === undefined) delete globals.__VUEPRESS_SSR__
+  else globals.__VUEPRESS_SSR__ = ssrBeforeFirstScope
+}
+
+const enterSsrScope = (ssr: boolean): SsrScope => {
+  if (activeSsrScopes.length === 0)
+    ssrBeforeFirstScope = globals.__VUEPRESS_SSR__
+
+  const scope: SsrScope = { released: false, ssr }
+
+  activeSsrScopes.push(scope)
+  setSsr(ssr)
+
+  return scope
 }
 
 const createPageData = (
@@ -344,47 +374,51 @@ const mountClient = async (
   ssr: boolean | undefined,
   mountOptions: TestMountOptions,
 ): Promise<VueWrapper> => {
-  setSsr(ssr ?? false)
-
-  const { mount } = await import('@vue/test-utils')
-
-  // `@vue/test-utils` mounts the root component synchronously, so the page is
-  // rendered only once the async `enhance` hooks have finished.
-  const ready = ref(false)
-  let enhanceResult: Promise<void> = Promise.resolve()
-
-  const wrapper = mount(
-    createAppRoot(context.clientConfigs, rootComponent, ready),
-    {
-      ...(mountOptions.attachTo ? { attachTo: mountOptions.attachTo } : {}),
-      global: {
-        components: { ClientOnly, Content, RouteLink },
-        plugins: [
-          (app: App): void => {
-            enhanceResult = setupClientConfigs(context, app)
-          },
-          context.router,
-        ],
-        provide: {
-          [clientDataSymbol as symbol]: context.clientData,
-          [updateHeadSymbol as symbol]: context.updateHead,
-        },
-      },
-    },
-  )
+  const ssrScope = enterSsrScope(ssr ?? false)
 
   try {
-    await enhanceResult
-  } catch (err) {
-    wrapper.unmount()
-    throw err
+    const { mount } = await import('@vue/test-utils')
+
+    // `@vue/test-utils` mounts the root component synchronously, so the page is
+    // rendered only once the async `enhance` hooks have finished.
+    const ready = ref(false)
+    let enhanceResult: Promise<void> = Promise.resolve()
+
+    const wrapper = mount(
+      createAppRoot(context.clientConfigs, rootComponent, ready),
+      {
+        ...(mountOptions.attachTo ? { attachTo: mountOptions.attachTo } : {}),
+        global: {
+          components: { ClientOnly, Content, RouteLink },
+          plugins: [
+            (app: App): void => {
+              enhanceResult = setupClientConfigs(context, app)
+            },
+            context.router,
+          ],
+          provide: {
+            [clientDataSymbol as symbol]: context.clientData,
+            [updateHeadSymbol as symbol]: context.updateHead,
+          },
+        },
+      },
+    )
+
+    try {
+      await enhanceResult
+    } catch (err) {
+      wrapper.unmount()
+      throw err
+    }
+
+    ready.value = true
+
+    await nextTick()
+
+    return wrapper
+  } finally {
+    releaseSsrScope(ssrScope)
   }
-
-  ready.value = true
-
-  await nextTick()
-
-  return wrapper
 }
 
 const renderClient = async (
@@ -392,11 +426,7 @@ const renderClient = async (
   rootComponent: Component | undefined,
   ssr: boolean | undefined,
 ): Promise<string> => {
-  if (activeRenders === 0) ssrBeforeFirstRender = globals.__VUEPRESS_SSR__
-
-  activeRenders += 1
-
-  setSsr(ssr ?? true)
+  const ssrScope = enterSsrScope(ssr ?? true)
 
   try {
     const { renderToString: render } = await import('vue/server-renderer')
@@ -413,9 +443,7 @@ const renderClient = async (
 
     return await render(app)
   } finally {
-    activeRenders -= 1
-
-    if (activeRenders === 0) restoreSsr()
+    releaseSsrScope(ssrScope)
   }
 }
 

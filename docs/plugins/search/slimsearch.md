@@ -67,8 +67,7 @@ export default {
     slimsearchPlugin({
       customFields: [
         {
-          name: 'author',
-          getter: (page) => page.frontmatter.author,
+          getter: (page) => page.frontmatter.author as string | undefined,
           formatter: 'Author: $content',
         },
       ],
@@ -104,8 +103,10 @@ export default defineUserConfig({
     slimsearchPlugin({
       customFields: [
         {
-          name: 'updateTime',
-          getter: (page) => page.data.git?.updateTime.toLocaleString(),
+          getter: (page) =>
+            (
+              page.data.git as { updatedTime?: number } | undefined
+            )?.updatedTime?.toLocaleString(),
           formatter: {
             '/': 'Update time: $content',
             '/zh/': '更新时间：$content',
@@ -321,6 +322,7 @@ Empty history hint.
 @@`locales.<localePath>.emptyResult` type=string
 
 Empty result hint.
+
 ::::
 
 ## Frontmatter
@@ -422,7 +424,7 @@ interface SearchLocaleOptions extends Omit<
   'boostDocument' | 'fields' | 'filter' | 'processTerm' | 'tokenize'
 > {
   /** A function to split words */
-  querySplitter?: (query: string) => Promise<string[]>
+  querySplitter?: (query: string, lang: string) => Promise<string[]>
 
   /** A function to filter suggestions */
   suggestionsFilter?: (
