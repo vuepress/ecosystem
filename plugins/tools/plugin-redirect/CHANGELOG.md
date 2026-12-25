@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-redirect:** load switch styles and locales only when needed ([#1637](https://github.com/vuepress/ecosystem/issues/1637)) ([d916030](https://github.com/vuepress/ecosystem/commit/d9160300cbfbc688cc92dae34564dddac4a0deba))
+- **plugin-redirect:** polish locales, RTL styles and public exports ([#1638](https://github.com/vuepress/ecosystem/issues/1638)) ([d20f7ca](https://github.com/vuepress/ecosystem/commit/d20f7caaed5e4be2a7dda5103b95b7eb213b794a))
+- **plugin-redirect:** preserve query and hash on redirects ([#1632](https://github.com/vuepress/ecosystem/issues/1632)) ([b4c213e](https://github.com/vuepress/ecosystem/commit/b4c213e4fa15c149cb88c23ced73ff363fe7dd05))
+- **plugin-redirect:** skip locale redirect files for existing root pages ([#1628](https://github.com/vuepress/ecosystem/issues/1628)) ([cda635f](https://github.com/vuepress/ecosystem/commit/cda635fb69155b59ef6384085f0775c1056ddf0f))
+
+### Documentation
+
+- **plugin-redirect:** complete bilingual JSDoc for public API ([#1691](https://github.com/vuepress/ecosystem/issues/1691)) ([015ec21](https://github.com/vuepress/ecosystem/commit/015ec21636bbd04fae0b8ad55c883a45e3883559))
+
+### Tests
+
+- **plugin-redirect:** put the vitest environment directive first ([#1640](https://github.com/vuepress/ecosystem/issues/1640)) ([fd15d7c](https://github.com/vuepress/ecosystem/commit/fd15d7cc7b4c726c6ce14d19abc41828c4a43b7a))
+
+### Build System
+
+- **plugin-redirect:** enable isolated declarations ([#1704](https://github.com/vuepress/ecosystem/issues/1704)) ([a34a7ab](https://github.com/vuepress/ecosystem/commit/a34a7abb6a86a1aa32f6a48eabfa0e6ac04c2018))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

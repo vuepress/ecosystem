@@ -1,9 +1,9 @@
+import { getCreateCommand } from '../utils/getCreateCommand.js'
 import type { PackageManager } from '../utils/index.js'
 import type { CreateLocaleOptions } from './typings.js'
 
 export const zh: CreateLocaleOptions = {
   flow: {
-    getVersion: '获取依赖的最新版本...',
     createPackage: '生成 package.json...',
     generateTemplate: '生成模板...',
     install: '安装依赖...',
@@ -13,7 +13,6 @@ export const zh: CreateLocaleOptions = {
 
   question: {
     packageManager: '选择包管理器',
-    i18n: '项目需要用到多语言么?',
     workflow: '是否需要一个自动部署文档到 GitHub Pages 的工作流？',
     bundler: '你想要使用哪个打包器？',
     preset: '你想要创建什么类型的项目？',
@@ -42,7 +41,7 @@ export const zh: CreateLocaleOptions = {
     unsupportedTheme: (themePackageName: string): string =>
       `当前主题不受支持，将使用 ${themePackageName} 代替`,
     dirMissing: (packageManager: PackageManager): string =>
-      `你应该指定一个项目文件夹名称，例如 "my-blog", "my-docs"。\n例如: "${packageManager} init vuepress my-docs"`,
+      `你应该指定一个项目文件夹名称，例如 "my-blog", "my-docs"。\n例如: "${getCreateCommand(packageManager, 'my-docs')}"`,
     dirNotEmpty: (dir: string) =>
       `目标文件夹 "${dir}" 不为空，请选择一个空文件夹或者手动删除文件夹中的文件`,
   },

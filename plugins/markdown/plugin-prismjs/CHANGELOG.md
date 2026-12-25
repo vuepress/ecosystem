@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602))
+
+### ✨ Features
+
+- **highlighter-helper:** prefix code block CSS classes and color variables ([#1602](https://github.com/vuepress/ecosystem/issues/1602)) ([cc1c26b](https://github.com/vuepress/ecosystem/commit/cc1c26bc90b608b1a30f5a676b96436104b52560))
+
+### 🐛 Bug Fixes
+
+- **plugin-prismjs:** read highlighter options from markdown.code ([#1765](https://github.com/vuepress/ecosystem/issues/1765)) ([1f1357a](https://github.com/vuepress/ecosystem/commit/1f1357a4a659776e3d164d2e46df8b6a04a04a90))
+- **plugin-prismjs:** support SQL comments for word highlight notation ([#1788](https://github.com/vuepress/ecosystem/issues/1788)) ([fa237ce](https://github.com/vuepress/ecosystem/commit/fa237cea90ff63236acc2b4db6821355549ff6cc))
+- **plugin-prismjs:** treat meta highlight words literally ([#1777](https://github.com/vuepress/ecosystem/issues/1777)) ([a16dca5](https://github.com/vuepress/ecosystem/commit/a16dca52b747d85a1b477884973a40b9c9fc96aa))
+
+### Documentation
+
+- **plugin-prismjs:** add bilingual JSDoc for public API ([#1673](https://github.com/vuepress/ecosystem/issues/1673)) ([21e5dc8](https://github.com/vuepress/ecosystem/commit/21e5dc85a95a440cee10ba91bf980fdfd830c76c))
+- **plugin-prismjs:** fix metaWhitespace typo ([#1806](https://github.com/vuepress/ecosystem/issues/1806)) ([ed83907](https://github.com/vuepress/ecosystem/commit/ed839072ddd335298a35d2b4b60ca1247b0a2fcf))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

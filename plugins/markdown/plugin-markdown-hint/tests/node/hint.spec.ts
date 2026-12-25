@@ -3,6 +3,7 @@ import { createTestMarkdown } from '@vuepress/test-utils'
 import { describe, expect, it } from 'vitest'
 import type { Markdown } from 'vuepress/markdown'
 
+import { alert } from '../../src/node/alert.js'
 import { hint } from '../../src/node/hint.js'
 
 const locales = {
@@ -130,5 +131,54 @@ describe('markdown-hint', () => {
     expect(html).toContain(
       '<div class="hint-container caution">\n<p class="hint-container-title">Caution</p>',
     )
+  })
+
+  it('should escape custom locale titles', () => {
+    const html = createTestMarkdown({
+      plugins: [
+        (md): void => {
+          hint(md, {
+            '/': {
+              ...locales['/'],
+              tip: '<b>Tip</b> & more',
+              caution: '<i>Caution</i>',
+              details: '<s>Details</s>',
+            },
+          })
+        },
+      ],
+    }).render(
+      '::: tip\n\nA tip.\n\n:::\n\n::: danger\n\nDanger.\n\n:::\n\n::: details\n\nDetails.\n\n:::',
+      {},
+    )
+
+    expect(html).toContain(
+      '<p class="hint-container-title">&lt;b&gt;Tip&lt;/b&gt; &amp; more</p>',
+    )
+    expect(html).toContain(
+      '<p class="hint-container-title">&lt;i&gt;Caution&lt;/i&gt;</p>',
+    )
+    expect(html).toContain('<summary>&lt;s&gt;Details&lt;/s&gt;</summary>')
+    expect(html).not.toContain('<b>Tip</b>')
+  })
+
+  it('should escape custom alert locale titles', () => {
+    const html = createTestMarkdown({
+      plugins: [
+        (md): void => {
+          alert(md, {
+            '/': {
+              ...locales['/'],
+              tip: '<b>Tip</b> & more',
+            },
+          })
+        },
+      ],
+    }).render('> [!TIP]\n>\n> A tip.\n', {})
+
+    expect(html).toContain(
+      '<p class="hint-container-title">&lt;b&gt;Tip&lt;/b&gt; &amp; more</p>',
+    )
+    expect(html).not.toContain('<b>Tip</b>')
   })
 })

@@ -14,6 +14,24 @@ const renderTabs = (titles: string[]): string =>
   )
 
 describe(tabs, () => {
+  it('should resolve reference links in tab titles', () => {
+    const html = md.render(
+      `::: tabs
+
+@tab [Docs][docs]
+
+content
+
+[docs]: https://example.com
+
+:::
+`,
+      { filePathRelative: 'guide/index.md' },
+    )
+
+    expect(html).toContain('<a href="https://example.com">Docs</a>')
+  })
+
   it('should render single block', () => {
     expect(
       md.render(`

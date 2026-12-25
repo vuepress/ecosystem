@@ -6,7 +6,6 @@ exports[`embedCodeTree > should embed a directory as code tree 1`] = `
     <span>index.ts</span>
   </div>
   <pre><code class="language-ts">export * from './utils.js'
-
 </code></pre>
 
 </div><div class="vp-code-block-with-title">
@@ -18,7 +17,6 @@ exports[`embedCodeTree > should embed a directory as code tree 1`] = `
 \`\`\`ts
 const a = 1
 \`\`\`
-
 </code></pre>
 
 </div><div class="vp-code-block-with-title">
@@ -26,7 +24,6 @@ const a = 1
     <span>package.json</span>
   </div>
   <pre><code class="language-json">{}
-
 </code></pre>
 
 </div><div class="vp-code-block-with-title">
@@ -36,7 +33,6 @@ const a = 1
   <pre><code class="language-vue">&lt;template&gt;
   &lt;div /&gt;
 &lt;/template&gt;
-
 </code></pre>
 
 </div><div class="vp-code-block-with-title">
@@ -44,7 +40,6 @@ const a = 1
     <span>utils.ts</span>
   </div>
   <pre><code class="language-ts">export const foo = 'foo'
-
 </code></pre>
 
 </div></VPCodeTree>"

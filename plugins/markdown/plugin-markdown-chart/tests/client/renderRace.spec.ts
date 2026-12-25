@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
 import { encodeData } from '@vuepress/helper/shared'
+import { setColorMode } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -8,7 +9,11 @@ import ChartJS from '../../src/client/components/ChartJS.js'
 import ECharts from '../../src/client/components/ECharts.js'
 import FlowChart from '../../src/client/components/FlowChart.js'
 import MarkMap from '../../src/client/components/MarkMap.js'
-import Mermaid from '../../src/client/components/Mermaid.js'
+import Mermaid, {
+  mermaidLoaderKey,
+} from '../../src/client/components/Mermaid.js'
+import type { MermaidRuntime } from '../../src/client/components/Mermaid.js'
+import { defineMermaidConfig } from '../../src/client/helpers/index.js'
 
 // the components expect compressed data, as the markdown-it extensions encode it
 const CONFIG = encodeData('{}')
@@ -42,7 +47,10 @@ const mocks = vi.hoisted(() => {
   }))
 
   const echartsInit = vi.fn<
-    (container: HTMLElement) => {
+    (
+      container: HTMLElement,
+      theme?: string,
+    ) => {
       dispose: () => void
       resize: (size: unknown) => void
       setOption: (option: unknown) => void
@@ -76,13 +84,26 @@ const mocks = vi.hoisted(() => {
   )
 
   const mermaidInitialize = vi.fn<(options: unknown) => void>()
+  const mermaidDetectType = vi.fn<(code: string) => string>(() => 'flowchart')
 
-  const mermaidRenderCalls: Deferred<{ svg: string }>[] = []
+  const mermaidRenderCalls: Deferred<{
+    svg: string
+    bindFunctions?: (element: Element) => void
+  }>[] = []
 
   const mermaidRender = vi.fn<
-    (id: string, code: string) => Promise<{ svg: string }>
+    (
+      id: string,
+      code: string,
+    ) => Promise<{
+      svg: string
+      bindFunctions?: (element: Element) => void
+    }>
   >(() => {
-    const deferred = createDeferred<{ svg: string }>()
+    const deferred = createDeferred<{
+      svg: string
+      bindFunctions?: (element: Element) => void
+    }>()
 
     mermaidRenderCalls.push(deferred)
 
@@ -101,7 +122,8 @@ const mocks = vi.hoisted(() => {
     flowchartChart,
     flowchartParse,
     markmapCreate,
-    mermaid: createDeferred(),
+    mermaid: createDeferred<MermaidRuntime>(),
+    mermaidDetectType,
     mermaidInitialize,
     mermaidRender,
     mermaidRenderCalls,
@@ -132,8 +154,6 @@ vi.mock('echarts', () => mocks.echarts.promise)
 // oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('flowchart.ts', () => mocks.flowchart.promise)
 // oxlint-disable-next-line vitest/prefer-import-in-mock
-vi.mock('mermaid', () => mocks.mermaid.promise)
-// oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('vuepress/client', () => ({
   onContentUpdated: (listener: (reason: string) => unknown): void => {
     mocks.contentUpdatedCallbacks.add(listener)
@@ -156,7 +176,7 @@ const resetMocks = (): void => {
   mocks.echarts = mocks.createDeferred()
   mocks.chartjs = mocks.createDeferred()
   mocks.flowchart = mocks.createDeferred()
-  mocks.mermaid = mocks.createDeferred()
+  mocks.mermaid = mocks.createDeferred<MermaidRuntime>()
   mocks.contentUpdatedCallbacks.clear()
   mocks.markmapCreate.mockClear()
   mocks.echartsInit.mockClear()
@@ -165,6 +185,8 @@ const resetMocks = (): void => {
   mocks.flowchartChart.draw.mockReset()
   mocks.flowchartParse.mockClear()
   mocks.mermaidInitialize.mockClear()
+  mocks.mermaidDetectType.mockReset()
+  mocks.mermaidDetectType.mockReturnValue('flowchart')
   mocks.mermaidRender.mockClear()
   mocks.mermaidRenderCalls.length = 0
 
@@ -229,18 +251,21 @@ const resolveFlowchartModules = (): void => {
 }
 
 /**
- * Resolve the deferred mermaid module
+ * Resolve the deferred mermaid runtime
  *
- * 让延迟的 mermaid 模块完成加载
+ * 让延迟的 mermaid 运行时完成加载
  *
+ * @param diagrams - The installed diagram ids / 已安装的图表 ID
  * @returns Nothing / 无返回值
  */
-const resolveMermaidModules = (): void => {
+const resolveMermaidModules = (diagrams?: MermaidRuntime['diagrams']): void => {
   mocks.mermaid.resolve({
-    default: {
+    mermaid: {
       initialize: mocks.mermaidInitialize,
+      detectType: mocks.mermaidDetectType,
       render: mocks.mermaidRender,
     },
+    ...(diagrams ? { diagrams } : {}),
   })
 }
 
@@ -251,17 +276,40 @@ const resolveMermaidModules = (): void => {
  *
  * @param index - The index of the call / 调用序号
  * @param svg - The svg to return / 要返回的 svg
+ * @param bindFunctions - The bind functions to return / 要返回的绑定函数
  * @returns Nothing / 无返回值
  */
-const resolveMermaidRender = (index: number, svg: string): void => {
-  mocks.mermaidRenderCalls[index]?.resolve({ svg })
+const resolveMermaidRender = (
+  index: number,
+  svg: string,
+  bindFunctions?: (element: Element) => void,
+): void => {
+  mocks.mermaidRenderCalls[index]?.resolve({ svg, bindFunctions })
 }
 
 /**
- * Trigger the content update listeners that `ECharts` registers, which is how a
- * page update starts a render
+ * Mount a Mermaid component with the provided runtime loader
  *
- * 触发 `ECharts` 注册的内容更新监听器，页面更新正是通过它开始渲染
+ * 使用提供的运行时加载器挂载 Mermaid 组件
+ *
+ * @param code - The encoded Mermaid code / 编码后的 Mermaid 代码
+ * @returns The mounted component / 已挂载的组件
+ */
+const mountMermaid = (code: string): ReturnType<typeof mount> =>
+  mount(Mermaid, {
+    props: { code },
+    global: {
+      provide: {
+        [mermaidLoaderKey]: () => mocks.mermaid.promise,
+      },
+    },
+  })
+
+/**
+ * Trigger the content update listeners that `FlowChart` registers, which is how
+ * a page update starts a render
+ *
+ * 触发 `FlowChart` 注册的内容更新监听器，页面更新正是通过它开始渲染
  *
  * @returns Nothing / 无返回值
  */
@@ -308,7 +356,7 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
+    await nextTick()
     wrapper.unmount()
 
     resolveEChartsModules()
@@ -322,14 +370,34 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    fireContentUpdated()
+    await nextTick()
     resolveEChartsModules()
     await flushPromises()
 
     expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
     expect(mocks.echartsInit.mock.calls[0]?.[0]).toBeInstanceOf(HTMLElement)
+    expect(mocks.echartsInit.mock.calls[0]?.[1]).toBeUndefined()
 
     wrapper.unmount()
+  })
+
+  it('should init the chart with the dark theme when dark mode is enabled', async () => {
+    resetMocks()
+
+    const restore = setColorMode('dark')
+    const wrapper = mount(ECharts, { props: { config: CONFIG } })
+
+    try {
+      await nextTick()
+      resolveEChartsModules()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBe('dark')
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
   })
 
   it('should only apply the latest render request', async () => {
@@ -337,16 +405,61 @@ describe('echarts render race', () => {
 
     const wrapper = mount(ECharts, { props: { config: CONFIG } })
 
-    // two updates arrive while the module is still loading
-    fireContentUpdated()
-    fireContentUpdated()
+    const restore = setColorMode('dark')
 
-    resolveEChartsModules()
-    await flushPromises()
+    try {
+      // the module is still loading when the color mode changes
+      await nextTick()
+      await flushPromises()
 
-    expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      resolveEChartsModules()
+      await flushPromises()
 
-    wrapper.unmount()
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBe('dark')
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
+  })
+
+  it('should re-init the chart when the color mode changes after rendering', async () => {
+    resetMocks()
+
+    const restore = setColorMode('light')
+    const wrapper = mount(ECharts, { props: { config: CONFIG } })
+
+    try {
+      await nextTick()
+      resolveEChartsModules()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(1)
+      expect(mocks.echartsInit.mock.calls[0]?.[1]).toBeUndefined()
+
+      setColorMode('dark')
+      await nextTick()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(2)
+      expect(mocks.echartsInit.mock.calls[1]?.[1]).toBe('dark')
+      expect(
+        mocks.echartsInit.mock.results[0]?.value.dispose,
+      ).toHaveBeenCalledTimes(1)
+
+      setColorMode('light')
+      await nextTick()
+      await flushPromises()
+
+      expect(mocks.echartsInit).toHaveBeenCalledTimes(3)
+      expect(mocks.echartsInit.mock.calls[2]?.[1]).toBeUndefined()
+      expect(
+        mocks.echartsInit.mock.results[1]?.value.dispose,
+      ).toHaveBeenCalledTimes(1)
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
   })
 })
 
@@ -375,6 +488,81 @@ describe('chart.js render race', () => {
     await flushPromises()
 
     expect(mocks.chartJsConstructions).toHaveLength(1)
+
+    wrapper.unmount()
+  })
+})
+
+describe('chart.js configuration', () => {
+  it('should use the canvas element and pass theme defaults per chart', async () => {
+    resetMocks()
+
+    const restore = setColorMode('dark')
+    const wrapper = mount(ChartJS, {
+      props: {
+        config: encodeData(
+          JSON.stringify({
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: { responsive: false },
+          }),
+        ),
+      },
+    })
+
+    try {
+      await nextTick()
+      resolveChartJsModules()
+      await flushPromises()
+
+      expect(mocks.chartJs.defaults).toStrictEqual({})
+
+      const [canvas, data] = mocks.chartJsConstructions[0] as [
+        HTMLCanvasElement,
+        { options: Record<string, unknown> },
+      ]
+
+      expect(canvas).toBe(wrapper.find('canvas').element)
+      expect(data.options).toMatchObject({
+        borderColor: '#ccc',
+        color: '#fff',
+        maintainAspectRatio: false,
+        responsive: false,
+      })
+    } finally {
+      wrapper.unmount()
+      restore()
+    }
+  })
+
+  it('should keep options provided by the chart config', async () => {
+    resetMocks()
+
+    const wrapper = mount(ChartJS, {
+      props: {
+        config: encodeData(
+          JSON.stringify({
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: { color: '#123456', maintainAspectRatio: true },
+          }),
+        ),
+      },
+    })
+
+    await nextTick()
+    resolveChartJsModules()
+    await flushPromises()
+
+    const [, data] = mocks.chartJsConstructions[0] as [
+      HTMLCanvasElement,
+      { options: Record<string, unknown> },
+    ]
+
+    expect(data.options).toMatchObject({
+      color: '#123456',
+      maintainAspectRatio: true,
+    })
 
     wrapper.unmount()
   })
@@ -470,7 +658,7 @@ describe('mermaid render race', () => {
   it('should not render the diagram when the component is unmounted during the import', async () => {
     resetMocks()
 
-    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+    const wrapper = mountMermaid(CONTENT)
 
     await nextTick()
     wrapper.unmount()
@@ -484,7 +672,7 @@ describe('mermaid render race', () => {
   it('should render the diagram when it stays mounted', async () => {
     resetMocks()
 
-    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+    const wrapper = mountMermaid(CONTENT)
 
     await nextTick()
     resolveMermaidModules()
@@ -492,6 +680,7 @@ describe('mermaid render race', () => {
 
     expect(mocks.mermaidRender).toHaveBeenCalledTimes(1)
     expect(mocks.mermaidRender.mock.calls[0]?.[1]).toBe('# Root')
+    expect(mocks.mermaidDetectType).not.toHaveBeenCalled()
 
     resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
     await flushPromises()
@@ -501,10 +690,118 @@ describe('mermaid render race', () => {
     wrapper.unmount()
   })
 
+  it('should render the actions only after the diagram is available', async () => {
+    resetMocks()
+
+    const wrapper = mountMermaid(CONTENT)
+
+    await nextTick()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(false)
+
+    resolveMermaidModules()
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(false)
+
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>')
+    await flushPromises()
+
+    expect(wrapper.find('.mermaid-actions').exists()).toBe(true)
+    expect(wrapper.find('.preview-button').exists()).toBe(true)
+    expect(wrapper.find('.download-button').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('should bind the rendered diagram interactions after mounting the svg', async () => {
+    resetMocks()
+
+    const wrapper = mountMermaid(CONTENT)
+
+    await nextTick()
+    resolveMermaidModules()
+    await flushPromises()
+
+    const bindFunctions = vi.fn<(element: Element) => void>()
+
+    resolveMermaidRender(0, '<svg id="mermaid-diagram"></svg>', bindFunctions)
+    await flushPromises()
+
+    expect(bindFunctions).toHaveBeenCalledTimes(1)
+    expect(bindFunctions).toHaveBeenCalledWith(
+      wrapper.find('.mermaid-content').element,
+    )
+
+    wrapper.unmount()
+  })
+
+  it('should read the Mermaid options when the render starts', async () => {
+    resetMocks()
+
+    const wrapper = mountMermaid(CONTENT)
+
+    try {
+      await nextTick()
+      defineMermaidConfig({ theme: 'forest' })
+
+      resolveMermaidModules()
+      await flushPromises()
+
+      expect(mocks.mermaidInitialize).toHaveBeenCalledWith(
+        expect.objectContaining({ theme: 'forest' }),
+      )
+    } finally {
+      wrapper.unmount()
+      defineMermaidConfig({})
+    }
+  })
+
+  it('should only allow the diagrams installed with the base package', async () => {
+    resetMocks()
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+
+    mocks.mermaidDetectType.mockReturnValue('flowchart-v2')
+
+    const wrapper = mountMermaid(CONTENT)
+
+    await nextTick()
+    resolveMermaidModules(['flowchart'])
+    await flushPromises()
+
+    expect(mocks.mermaidDetectType).toHaveBeenCalledWith('# Root')
+    expect(mocks.mermaidRender).toHaveBeenCalledTimes(1)
+    expect(warn).not.toHaveBeenCalled()
+
+    wrapper.unmount()
+    warn.mockRestore()
+  })
+
+  it('should warn when the detected diagram package is not installed', async () => {
+    resetMocks()
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined)
+
+    mocks.mermaidDetectType.mockReturnValue('pie')
+
+    const wrapper = mountMermaid(CONTENT)
+
+    await nextTick()
+    resolveMermaidModules(['flowchart'])
+    await flushPromises()
+
+    expect(mocks.mermaidRender).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledWith(
+      '[mermaid]: Diagram type "pie" requires @mermaid-js/diagram-pie. Install it to render this diagram.',
+    )
+
+    wrapper.unmount()
+    warn.mockRestore()
+  })
+
   it('should only apply the latest render result', async () => {
     resetMocks()
 
-    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+    const wrapper = mountMermaid(CONTENT)
 
     await nextTick()
     resolveMermaidModules()
@@ -535,7 +832,7 @@ describe('mermaid preview', () => {
   it('should remove the preview overlay on unmount', async () => {
     resetMocks()
 
-    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+    const wrapper = mountMermaid(CONTENT)
 
     await nextTick()
     resolveMermaidModules()
@@ -555,7 +852,7 @@ describe('mermaid preview', () => {
   it('should close the preview overlay on click', async () => {
     resetMocks()
 
-    const wrapper = mount(Mermaid, { props: { code: CONTENT } })
+    const wrapper = mountMermaid(CONTENT)
 
     await nextTick()
     resolveMermaidModules()

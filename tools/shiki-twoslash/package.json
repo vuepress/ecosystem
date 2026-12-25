@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/shiki-twoslash",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress shiki twoslash",
   "keywords": [
     "shiki",
@@ -49,20 +49,20 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@shikijs/twoslash": "^4.6.1",
+    "@shikijs/twoslash": "^4.7.0",
     "@vuepress/helper": "workspace:*",
     "floating-vue": "^5.4.0",
-    "get-tsconfig": "^4.14.7",
+    "get-tsconfig": "^4.14.8",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-hast": "^13.2.2",
-    "twoslash": "^0.3.9",
-    "twoslash-vue": "^0.3.9",
+    "twoslash": "^0.3.10",
+    "twoslash-vue": "^0.3.10",
     "vue": "catalog:"
   },
   "devDependencies": {
     "@types/hast": "^3.0.5",
-    "shiki": "^4.6.1"
+    "shiki": "^4.7.0"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

@@ -191,30 +191,29 @@ const checkPage = (
 ): boolean => {
   const pagePath = page.filePathRelative ?? page.path
 
+  const brokenLinks: string[] = []
   const markdownLinks = page.links.filter(({ raw }) =>
     /\.md(?:[?#]|$)/u.test(raw),
   )
 
-  const brokenLinks = [
-    ...markdownLinks
-      // Relative markdown links
-      .filter(({ raw }) => !isLinkAbsolute(raw))
-      .filter(({ relative }) => {
-        if (isIgnoreLink(relative)) return false
+  for (const { raw, relative } of markdownLinks) {
+    if (
+      !isLinkAbsolute(raw) &&
+      !isIgnoreLink(relative) &&
+      !context.pagesByRelativePath.has(tryDecodeURI(relative))
+    )
+      brokenLinks.push(raw)
+  }
 
-        // Check whether the page exists
-        return !context.pagesByRelativePath.has(tryDecodeURI(relative))
-      }),
-    ...markdownLinks
-      // Absolute markdown links
-      .filter(({ raw }) => isLinkAbsolute(raw))
-      .filter(({ absolute }) => {
-        if (absolute == null || isIgnoreLink(absolute)) return false
-
-        // Check whether the page exists
-        return !context.pagesByAbsolutePath.has(tryDecodeURI(absolute))
-      }),
-  ].map(({ raw }) => raw)
+  for (const { raw, absolute } of markdownLinks) {
+    if (
+      isLinkAbsolute(raw) &&
+      absolute != null &&
+      !isIgnoreLink(absolute) &&
+      !context.pagesByAbsolutePath.has(tryDecodeURI(absolute))
+    )
+      brokenLinks.push(raw)
+  }
 
   const brokenAnchors =
     anchors === false

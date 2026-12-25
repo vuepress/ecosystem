@@ -17,4 +17,4 @@ import { getSearchClientConfig } from '../define.js'
  */
 export const getResultPath = (item: MatchedItem): string =>
   getSearchClientConfig().store[item.id] +
-  ('anchor' in item ? `#${item.anchor}` : '')
+  ('anchor' in item && item.anchor ? `#${item.anchor}` : '')

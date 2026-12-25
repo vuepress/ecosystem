@@ -9,7 +9,10 @@ import {
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
-import type { SearchIndexStore } from '@vuepress/search-helper'
+import type {
+  SearchCustomFieldFormatter,
+  SearchIndexStore,
+} from '@vuepress/search-helper'
 import type { App, Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndex } from '../shared/index.js'
@@ -60,7 +63,10 @@ export const slimsearchPlugin =
             ?.map(({ formatter }, index) =>
               formatter ? [index.toString(), formatter] : null,
             )
-            .filter((item): item is [string, string] => item != null) ?? [],
+            .filter(
+              (item): item is [string, SearchCustomFieldFormatter] =>
+                item != null,
+            ) ?? [],
         ),
         __SLIMSEARCH_LOCALES__: getFullLocaleConfig({
           app,

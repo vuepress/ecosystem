@@ -1,4 +1,5 @@
 import { defaultTheme, getEditLinkPattern } from '@vuepress/theme-default'
+import type { ThemeObject } from 'vuepress'
 
 import {
   hostname,
@@ -30,7 +31,7 @@ const editLinkEn = {
   text: 'Edit this page on GitHub',
 }
 
-export default defaultTheme({
+const theme: ThemeObject = defaultTheme({
   logo: '/images/hero.png',
   hostname,
   navbar: navbarConfigEn,
@@ -126,3 +127,5 @@ export default defaultTheme({
     },
   },
 })
+
+export default theme

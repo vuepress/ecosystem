@@ -7,7 +7,7 @@ import {
   isModuleAvailable,
 } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
-import { colors, logger } from 'vuepress/utils'
+import { colors } from 'vuepress/utils'
 
 import type {
   MarkdownKatexPluginOptions,
@@ -18,7 +18,7 @@ import {
   prepareClientConfigFile,
   prepareMathjaxStyle,
 } from './prepare/index.js'
-import { PLUGIN_NAME } from './utils.js'
+import { PLUGIN_NAME, logger } from './utils.js'
 
 declare module 'vuepress/markdown' {
   interface MarkdownOptions {

@@ -8,6 +8,12 @@ const CJK_REGEXP =
  *
  * 按空白拆分查询，并将较长的 CJK 词语拆分为单个字符
  *
+ * @example
+ *   import { fallbackQuerySplitter } from '@vuepress/search-helper/client'
+ *
+ *   fallbackQuerySplitter('vuepress search') // ['vuepress', 'search']
+ *   fallbackQuerySplitter('中文搜索') // ['中', '文', '搜', '索']
+ *
  * @param query - Search query / 搜索查询
  * @returns The split query parts / 拆分后的查询片段
  */
@@ -27,6 +33,12 @@ export const fallbackQuerySplitter = (query: string): string[] =>
  * {@link fallbackQuerySplitter} otherwise
  *
  * 在可用时使用 `Intl.Segmenter` 拆分查询，否则回退到 {@link fallbackQuerySplitter}
+ *
+ * @example
+ *   import { defaultQuerySplitter } from '@vuepress/search-helper/client'
+ *
+ *   defaultQuerySplitter('VuePress search', 'en-US')
+ *   // ['VuePress', 'search']
  *
  * @param query - Search query / 搜索查询
  * @param lang - Language tag of the query / 查询的语言标签

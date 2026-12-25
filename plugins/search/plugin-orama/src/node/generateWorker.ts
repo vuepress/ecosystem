@@ -11,9 +11,9 @@ import { WORKER_FILE } from './utils.js'
  *
  * 生成插件的搜索工作线程。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param searchIndexStore - Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param searchIndexStore - Index store / 索引存储
  */
 export const generateWorker = async (
   app: App,

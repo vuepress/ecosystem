@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-back-to-top:** support uk-UA in the built-in locale codes ([#1717](https://github.com/vuepress/ecosystem/issues/1717)) ([88c694f](https://github.com/vuepress/ecosystem/commit/88c694f0c00d1c7064689948d349df9f3f4b3e63))
+- **plugin-photo-swipe:** keep the wheel listener passive ([#1729](https://github.com/vuepress/ecosystem/issues/1729)) ([7efabde](https://github.com/vuepress/ecosystem/commit/7efabde0db3884f4b8a732514b2f0bdb538150c4))
+- **plugin-photo-swipe:** resolve the slide data lazily ([#1728](https://github.com/vuepress/ecosystem/issues/1728)) ([c103ece](https://github.com/vuepress/ecosystem/commit/c103ecef99b612dfa36b4f93fbbfb74678234b80))
+- **plugin-photo-swipe:** transition the bullet background ([#1746](https://github.com/vuepress/ecosystem/issues/1746)) ([36d942c](https://github.com/vuepress/ecosystem/commit/36d942cbe3e7a2943e0eec693def65875d449b71))
+
+### Documentation
+
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Tests
+
+- **plugin-back-to-top:** verify the locale tables ([#1718](https://github.com/vuepress/ecosystem/issues/1718)) ([af2acaf](https://github.com/vuepress/ecosystem/commit/af2acaf3fb988dca8e9eb7ba96c4e5fde5e9a45c))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

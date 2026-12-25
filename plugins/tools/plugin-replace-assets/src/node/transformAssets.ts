@@ -97,7 +97,7 @@ const getRulesCache = (
 export const replacementAssetWithRules = (
   rules: ReplacementRule[],
   url: string,
-): string | void => {
+): string | undefined => {
   // the miss is cached as well: every candidate url of every transformed file
   // runs through the rules, and most candidates match none of them
   const rulesCache = getRulesCache(rules)
@@ -120,6 +120,8 @@ export const replacementAssetWithRules = (
   }
 
   rulesCache.set(url, undefined)
+
+  return undefined
 }
 
 const ESCAPED_DOUBLE_QUOTE = String.raw`\"`

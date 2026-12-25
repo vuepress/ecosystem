@@ -6,6 +6,59 @@ import { fileTree } from '../src/node/fileTree.js'
 describe(fileTree, () => {
   const md = markdownIt({ linkify: true }).use(fileTree)
 
+  it('should interrupt a paragraph', () => {
+    const result = md.render(`Some text
+::: file-tree
+- file1.js
+:::
+`)
+
+    expect(result).toContain('<VPFileTree>')
+    expect(result).not.toContain('::: file-tree')
+  })
+
+  it('should keep the token range within the document when unclosed', () => {
+    const tokens = md.parse('::: file-tree\n- file1.js', {})
+    const containerToken = tokens.find(
+      (token) => token.type === 'file-tree_container',
+    )
+
+    expect(containerToken?.map).toStrictEqual([0, 2])
+  })
+
+  it('should render comments with the markdown env', () => {
+    let linkEnv: unknown
+
+    md.renderer.rules.link_open = (
+      _tokens,
+      _index,
+      _options,
+      env,
+      _self,
+    ): string => {
+      linkEnv = env
+
+      return '<a>'
+    }
+
+    try {
+      const result = md.render(
+        `::: file-tree
+- file1.js # see [docs](./docs.md)
+:::
+`,
+        { filePathRelative: 'guide/index.md' },
+      )
+
+      expect(result).toContain(
+        '<template #comment># see <a>docs</a></template>',
+      )
+      expect(linkEnv).toMatchObject({ filePathRelative: 'guide/index.md' })
+    } finally {
+      delete md.renderer.rules.link_open
+    }
+  })
+
   it('should render basic file tree', () => {
     const content = `
 ::: file-tree

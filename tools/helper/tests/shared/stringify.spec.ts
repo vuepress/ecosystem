@@ -12,4 +12,16 @@ describe(stringifyVueProp, () => {
       '{"text":"&#39;5 &#38; &#39;6"}',
     )
   })
+
+  it('serializes values without a JSON representation as null', () => {
+    const noop = (): undefined => undefined
+
+    expect(stringifyVueProp(undefined)).toBe('null')
+    expect(stringifyVueProp(noop)).toBe('null')
+    expect(stringifyVueProp(Symbol('value'))).toBe('null')
+    expect(stringifyVueProp({ value: undefined })).toBe('{}')
+    expect(stringifyVueProp([undefined, noop, Symbol('value')])).toBe(
+      '[null,null,null]',
+    )
+  })
 })

@@ -1,7 +1,8 @@
-import { createTestApp, mockLogger } from '@vuepress/test-utils'
-import { describe, expect, it } from 'vitest'
+import { createTestApp } from '@vuepress/test-utils'
+import { describe, expect, it, vi } from 'vitest'
 
 import { markdownMathPlugin } from '../../src/node/index.js'
+import { logger } from '../../src/node/utils.js'
 
 describe('markdown math plugin', () => {
   it('renders inline math with katex and marks it with v-pre', async () => {
@@ -149,7 +150,7 @@ describe('markdown math plugin', () => {
     const app = await createTestApp({
       plugins: [markdownMathPlugin({ type: 'katex' })],
     })
-    const { warn, restore } = mockLogger()
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
 
     try {
       app.markdown.render('$你$', {})
@@ -158,7 +159,7 @@ describe('markdown math plugin', () => {
         expect.stringContaining('unicode character'),
       )
     } finally {
-      restore()
+      warn.mockRestore()
       app.cleanup()
     }
   })

@@ -38,7 +38,6 @@ export const tocPlugin = (options: TocPluginOptions = {}): Plugin => {
     defaultPropsOptions,
     // oxlint-disable-next-line typescript/no-deprecated
     propsOptions = {},
-    // oxlint-disable-next-line typescript/no-deprecated
     headersOptions = headerOptions,
     renderOptions = defaultPropsOptions ?? propsOptions,
   } = options

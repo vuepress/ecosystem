@@ -70,17 +70,17 @@
 
     &::before {
       background: radial-gradient(
-        12px at left top,
+        calc(2 * var(--code-border-radius)) at left top,
         transparent 50%,
-        var(--code-c-bg) 50%
+        var(--code-c-bg, var(--vp-c-bg-alt)) 50%
       );
     }
 
     &::after {
       background: radial-gradient(
-        12px at right top,
+        calc(2 * var(--code-border-radius)) at right top,
         transparent 50%,
-        var(--code-c-bg) 50%
+        var(--code-c-bg, var(--vp-c-bg-alt)) 50%
       );
     }
   }

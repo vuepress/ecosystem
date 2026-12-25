@@ -50,7 +50,7 @@ declare module 'vuepress/markdown' {
  * @param options - Plugin options / 插件选项
  */
 export const markdownStylizePlugin =
-  (options: MarkdownStylizePluginOptions): Plugin =>
+  (options: MarkdownStylizePluginOptions = {}): Plugin =>
   (app) => {
     const opts = deepAssign({}, app.options.markdown.stylize, options)
     app.options.markdown.stylize = opts
@@ -95,11 +95,15 @@ export const markdownStylizePlugin =
         }
       },
 
-      clientConfigFile: () =>
-        prepareClientConfigFile(app, {
-          spoiler,
-          steps,
-          window: windowContainer,
-        }),
+      ...(spoiler || steps || windowContainer
+        ? {
+            clientConfigFile: () =>
+              prepareClientConfigFile(app, {
+                spoiler,
+                steps,
+                window: windowContainer,
+              }),
+          }
+        : {}),
     }
   }

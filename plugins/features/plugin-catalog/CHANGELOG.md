@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-back-to-top:** support uk-UA in the built-in locale codes ([#1717](https://github.com/vuepress/ecosystem/issues/1717)) ([88c694f](https://github.com/vuepress/ecosystem/commit/88c694f0c00d1c7064689948d349df9f3f4b3e63))
+- **plugin-catalog:** index the catalog paths once ([#1719](https://github.com/vuepress/ecosystem/issues/1719)) ([f0ef5d2](https://github.com/vuepress/ecosystem/commit/f0ef5d238feb094767e71e0dcf39f91de7f5d2ed))
+
+### Documentation
+
+- complete the bilingual JSDoc of the affected exports ([#1716](https://github.com/vuepress/ecosystem/issues/1716)) ([ec1c8fa](https://github.com/vuepress/ecosystem/commit/ec1c8fa88dcc8d9c9a39b5f7d8fa8d1a65e59b9c))
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
+### Tests
+
+- **plugin-back-to-top:** verify the locale tables ([#1718](https://github.com/vuepress/ecosystem/issues/1718)) ([af2acaf](https://github.com/vuepress/ecosystem/commit/af2acaf3fb988dca8e9eb7ba96c4e5fde5e9a45c))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

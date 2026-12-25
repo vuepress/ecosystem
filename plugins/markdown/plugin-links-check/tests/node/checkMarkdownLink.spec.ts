@@ -332,6 +332,23 @@ describe('malformed and encoded link paths', () => {
     )
     expect(logger.warn).not.toHaveBeenCalled()
   })
+
+  it('should report broken relative links before broken absolute links', () => {
+    mockWarn()
+
+    const page = createPage('guide/a.md', {
+      links: [
+        createLink('/missing.md', 'missing.md', '/missing.md'),
+        createLink('./missing2.md', 'guide/missing2.md', '/guide/missing2.md'),
+      ],
+      markdownEnv: { markdownAnchors: [] },
+    })
+
+    expect(checkMarkdownLink(page, createApp([page]), () => false)).toBe(true)
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Broken links found in guide/a.md: ./missing2.md, /missing.md',
+    )
+  })
 })
 
 describe(checkMarkdownLinks, () => {

@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-llms",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - llms.txt",
   "keywords": [
     "AI",
@@ -47,7 +47,7 @@
     "mdast-util-from-markdown": "^2.1.0",
     "millify": "^6.1.0",
     "remark": "^15.0.1",
-    "tokenx": "^2.3.0",
+    "tokenx": "^2.4.0",
     "unist-util-remove": "^4.0.0",
     "unist-util-visit": "^5.2.0"
   },

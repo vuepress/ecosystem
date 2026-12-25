@@ -3,10 +3,11 @@
  *
  * @example
  *   const result = await retry(
- *     async () => {
- *       return await fetch('https://example.com').then((res) => res.json())
+ *     () => fetch('https://example.com').then((res) => res.json()),
+ *     3,
+ *     (attempts, error) => {
+ *       console.warn(`Attempt ${attempts} failed`, error)
  *     },
- *     { limit: 3, delay: 1000 },
  *   )
  *
  * @param fn - The function to retry

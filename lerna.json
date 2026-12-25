@@ -1,6 +1,6 @@
 {
   "npmClient": "pnpm",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "command": {
     "version": {
       "allowBranch": "main",

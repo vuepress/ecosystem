@@ -3,6 +3,8 @@ import { container } from '@mdit/plugin-container'
 import { encodeData } from '@vuepress/helper'
 import { colors } from 'vuepress/utils'
 
+import { logger } from '../utils.js'
+
 export interface ChartJSPluginOptions {
   /**
    * Allow executing custom scripts inside Chart.js blocks.
@@ -79,8 +81,7 @@ export const chartjs: PluginWithOptions<ChartJSPluginOptions> = (
             nestedDepth -= 1
           } else {
             if (isJavaScript && !isInAllowList) {
-              // oxlint-disable-next-line no-console
-              console.warn(
+              logger.warn(
                 `\
 ${colors.magenta('chartjs')}: JavaScript in Chart.js block is found in ${colors.cyan(filePathRelative)}, ${colors.red('it is ignored for security reasons')}.
 To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/chartjs.html#syntax for details.
@@ -92,9 +93,9 @@ To enable the chart, you must manually add it to allowlist, see https://ecosyste
           }
         } else if (type === 'fence' && nestedDepth === 0) {
           if (info === 'json') {
-            config = encodeData(content)
+            config = content
           } else if (info === 'js' || info === 'javascript') {
-            config = encodeData(content)
+            config = content
             isJavaScript = true
 
             isInAllowList = isScriptAllowed(filePathRelative)
@@ -110,7 +111,7 @@ To enable the chart, you must manually add it to allowlist, see https://ecosyste
 
       if (isJavaScript && !isInAllowList) return ''
 
-      return `<ChartJS config="${config}"${
+      return `<ChartJS config="${encodeData(config)}"${
         title ? ` title="${encodeURIComponent(title)}"` : ''
       }${isJavaScript ? ' type="js"' : ''}>`
     },

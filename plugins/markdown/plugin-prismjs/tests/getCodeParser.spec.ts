@@ -330,6 +330,20 @@ console.log(message) // prints Hello World\
     expect(result).toMatchSnapshot()
   })
 
+  it('should support SQL style comments for notation word highlight', () => {
+    const code = genCode(`\
+-- [!code word:Hello]
+const message = 'Hello World'\
+`)
+    const parser = getCodeParser(code)
+    notationWordHighlight(parser)
+    parser.stringify()
+
+    expect(parser.lines[0].content).toContain(
+      '<span class="highlighted-word">Hello</span>',
+    )
+  })
+
   it('parse word highlight within meta', () => {
     const code = genCode(`\
 const message = 'Hello World'
@@ -355,7 +369,7 @@ const message = 'Hello Foo'
 console.log(message) // prints Hello Bar\
 `)
     const parser = getCodeParser(code)
-    metaWordHighlight(parser, '/Foo|Bar/')
+    metaWordHighlight(parser, '/Foo/ /Bar/')
 
     const result = parser.stringify()
 
@@ -363,6 +377,38 @@ console.log(message) // prints Hello Bar\
     expect(parser.lines[1].content).toContain('class="highlighted-word"')
 
     expect(result).toMatchSnapshot()
+  })
+
+  it('should treat meta highlight words literally', () => {
+    const code = genCode(`\
+const literal = 'a+b'
+const other = 'aab'\
+`)
+    const parser = getCodeParser(code)
+    metaWordHighlight(parser, '/a+b/')
+    parser.stringify()
+
+    expect(parser.lines[0].content).toContain(
+      '<span class="highlighted-word">a+b</span>',
+    )
+    expect(parser.lines[1].content).not.toContain('highlighted-word')
+  })
+
+  it('should not treat an alternation in a meta word as a pattern', () => {
+    const code = genCode(`\
+const literal = 'Hello|Hi'
+const hello = 'Hello'
+const hi = 'Hi'\
+`)
+    const parser = getCodeParser(code)
+    metaWordHighlight(parser, '/Hello|Hi/')
+    parser.stringify()
+
+    expect(parser.lines[0].content).toContain(
+      '<span class="highlighted-word">Hello|Hi</span>',
+    )
+    expect(parser.lines[1].content).not.toContain('highlighted-word')
+    expect(parser.lines[2].content).not.toContain('highlighted-word')
   })
 
   describe('multiple notation markers', () => {

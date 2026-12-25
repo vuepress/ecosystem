@@ -12,29 +12,33 @@ icon: chart-pie
 
 ## 安装 {#installation}
 
-在你的项目中安装 [Mermaid][]：
+如果只需要部分图表类型，请安装 `@mermaid-js/mermaid-base` 和对应的图表包。例如，要支持流程图和时序图：
 
 ::: code-tabs#shell
 
 @tab pnpm
 
 ```bash
-pnpm add -D mermaid
+pnpm add -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 @tab yarn
 
 ```bash
-yarn add -D mermaid
+yarn add -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 @tab npm
 
 ```bash
-npm i -D mermaid
+npm i -D @mermaid-js/mermaid-base @mermaid-js/diagram-flowchart @mermaid-js/diagram-sequence
 ```
 
 :::
+
+插件会检测项目中已安装的图表包，并仅注册这些图表。如果渲染的图表包未安装，将会输出警告且不渲染。全部图表包列表请参考 [Mermaid 迁移指南](https://mermaid.js.org/config/migration.html)。
+
+如果希望只安装一个包含全部图表类型的包，也可以改为安装 `mermaid`。已有的完整包项目可以继续使用该方式。
 
 然后通过以下方式启用：
 

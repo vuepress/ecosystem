@@ -146,9 +146,9 @@ restoreNotice()
 restoreReveal()
 ```
 
-`stubTempModule(name, ...)` 是 `stubModule('@temp/<name>/index.js', ...)` 的快捷方式。任意模块 id 都可以创建存根，包括仅在构建期存在的子路径别名，如 `@vuepress/plugin-comment` 的 `@vuepress/plugin-comment/service`。
+`stubTempModule(name, ...)` 是 `stubModule('@temp/<name>/index.js', ...)` 的快捷方式。任意模块 id 都可以创建存根，包括仅在构建期存在的子路径别名，如 `@vuepress/plugin-comment` 的 `@vuepress/plugin-comment/service`。相对路径、绝对路径（包括 Windows 盘符路径）以及包含 `\0`（Vite 的内部虚拟模块）的 id 会留给其他解析器处理。
 
-模块 id 会映射到临时目录中的一个生成文件：把 id 追加到该目录，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。id、导出名与引用它的模块都必须与真实生成模块一致。由于生成模块会重新导出它们，导出名只支持标识符与 `default`。返回的还原函数会用先前的导出重写生成的文件，若模块此前没有创建过存根则删除该文件，因此被还原的模块不再可被解析。
+模块 id 会映射到临时目录中的一个生成文件：把 id 追加到该目录，当 id 不以 `.js` 结尾时补上 `.js` 扩展名。文件名中不安全的字符（如 `:`、`\`）以及结尾的点或空格会按确定规则进行百分号编码，Windows 保留设备名则会添加 `%` 前缀。id、导出名与引用它的模块都必须与真实生成模块一致。由于生成模块会重新导出它们，导出名只支持标识符与 `default`。返回的还原函数会用先前的导出重写生成的文件，若模块此前没有创建过存根则删除该文件，因此被还原的模块不再可被解析。
 
 ::: warning
 
@@ -172,7 +172,9 @@ export default defineConfig({
 
 ### 测试颜色模式
 
-`setColorMode()` 会模拟 `@vuepress/theme-classic` 用来解析夜间模式的两处来源：`(prefers-color-scheme: dark)` 媒体查询与 `vuepress-color-scheme` 本地存储键，同时设置 `<html>` 上的 `data-theme`。其他媒体查询会转发给真实的 `window.matchMedia()`。
+`setColorMode()` 会模拟 `@vuepress/theme-classic` 用来解析夜间模式的两处来源：`prefers-color-scheme` 媒体查询与 `vuepress-color-scheme` 本地存储键。`(prefers-color-scheme: dark)` 与 `(prefers-color-scheme: light)` 都会根据所选模式匹配。它同时设置 `<html>` 上的 `data-theme`，其他媒体查询则转发给真实的 `window.matchMedia()`。
+
+调用返回的 `restore()` 函数会还原这些存根；若环境原本没有提供 `window.matchMedia`，它还会移除该属性。
 
 ```ts
 // @vitest-environment happy-dom
@@ -255,6 +257,10 @@ app.cleanup()
 由 `createTestClient()`、`renderVuePress()` 与 `mountVuePress()` 共用。
 
 :::: fields
+@`base` type=string default=`'/'`
+
+站点的 base。
+
 @`content` type=`Component | string`
 
 当前页面的内容，即 page chunk。字符串会作为原始 HTML 渲染。
@@ -301,7 +307,11 @@ app.cleanup()
 
 @`routes` type=`Record<string, TestRouteOptions>`
 
-额外的路由。每个路由接受 `component` 与 `pageData`。
+额外的路由。每个路由接受 `component`、`pageData` 与 `meta`。
+
+@@`routes.<routePath>.meta` type=`Record<string, unknown>` default=`{}`
+
+该路由的元数据。
 
 @`redirects` type=`Record<string, string>`
 
@@ -318,6 +328,17 @@ app.cleanup()
 @`ssr` type=boolean
 
 是否模拟 SSR 模式。`renderToString()` 默认 `true`，`mount()` 默认 `false`。
+
+::::
+
+### Test mount options
+
+由 `mountVuePress()` 与 `client.mount()` 使用。
+
+:::: fields
+@`attachTo` type=Element
+
+挂载 app 的元素。
 
 ::::
 
@@ -338,7 +359,7 @@ source 目录。默认为临时目录，会被 `app.cleanup()` 删除。
 
 app 的主题。
 
-@`init` type=boolean
+@`init` type=boolean default=`true`
 
 是否初始化 app。
 

@@ -40,7 +40,7 @@ declare module 'vuepress/markdown' {
  *   }
  */
 export const markdownExtPlugin =
-  (options: MarkdownExtPluginOptions): Plugin =>
+  (options: MarkdownExtPluginOptions = {}): Plugin =>
   (app) => {
     const mergedOptions = deepAssign({}, app.options.markdown.ext, options)
     const {
@@ -80,11 +80,15 @@ export const markdownExtPlugin =
         if (isCjkFriendlyEnabled) md.use(markdownItCjkFriendlyPlugin)
       },
 
-      clientConfigFile: () =>
-        prepareClientConfigFile(app, {
-          gfm,
-          footnote,
-          tasklist,
-        }),
+      ...((footnote ?? gfm) || (tasklist ?? gfm)
+        ? {
+            clientConfigFile: () =>
+              prepareClientConfigFile(app, {
+                gfm,
+                footnote,
+                tasklist,
+              }),
+          }
+        : {}),
     }
   }

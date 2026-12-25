@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### Documentation
+
+- **plugin-google-tag-manager:** document the plugin factory with bilingual JSDoc ([#1666](https://github.com/vuepress/ecosystem/issues/1666)) ([81653b4](https://github.com/vuepress/ecosystem/commit/81653b463b44bace0224370e90cd3afe269420cc))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

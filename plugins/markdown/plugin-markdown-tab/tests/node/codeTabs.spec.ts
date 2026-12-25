@@ -18,6 +18,26 @@ const renderCodeTabs = (titles: string[]): string =>
   )
 
 describe('code tabs', () => {
+  it('should resolve reference links in tab titles', () => {
+    const html = md.render(
+      `::: code-tabs
+
+@tab [Docs][docs]
+
+\`\`\`js
+const a = 1;
+\`\`\`
+
+[docs]: https://example.com
+
+:::
+`,
+      { filePathRelative: 'guide/index.md' },
+    )
+
+    expect(html).toContain('<a href="https://example.com">Docs</a>')
+  })
+
   it('should render single block', () => {
     expect(
       md.render(`
@@ -382,6 +402,42 @@ const a = 1;
     expect(raw.replaceAll('&#38;', '').replaceAll('&#39;', '')).not.toContain(
       '&',
     )
+  })
+
+  it('should not mutate the current tab_open token while hiding elements', () => {
+    const env: Record<string, unknown> = {}
+    const tokens = md.parse(
+      `::: code-tabs
+
+@tab js
+
+\`\`\`js
+const a = 1;
+\`\`\`
+
+@tab ts
+
+\`\`\`ts
+const a = 2;
+\`\`\`
+:::`,
+      env,
+    )
+    const tabOpenIndexes = tokens
+      .keys()
+      .filter((index) => tokens[index].type === 'code-tabs_tab_open')
+      .toArray()
+
+    expect(tabOpenIndexes).toHaveLength(2)
+
+    md.renderer.render(tokens, md.options, env)
+
+    for (const index of tabOpenIndexes) {
+      expect(tokens[index]).toMatchObject({
+        type: 'code-tabs_tab_open',
+        hidden: false,
+      })
+    }
   })
 
   it('should escape special characters in the container id', () => {

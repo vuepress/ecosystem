@@ -75,12 +75,12 @@ $default-variables: meta.module-variables('vars');
 
   .reveal[data-theme='#{$theme}'] {
     --r-background-color: #{$background-color};
-    --r-main-font: #{$main-font};
+    --r-main-font: #{meta.inspect($main-font)};
     --r-main-font-size: #{$main-font-size};
     --r-main-color: #{$main-color};
     --r-block-margin: #{$block-margin};
     --r-heading-margin: #{$heading-margin};
-    --r-heading-font: #{$heading-font};
+    --r-heading-font: #{meta.inspect($heading-font)};
     --r-heading-color: #{$heading-color};
     --r-heading-line-height: #{$heading-line-height};
     --r-heading-letter-spacing: #{$heading-letter-spacing};

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-register-components:** fix hash, matcher and glob order ([#1645](https://github.com/vuepress/ecosystem/issues/1645)) ([d3f72e7](https://github.com/vuepress/ecosystem/commit/d3f72e7c7f5a1acfa4072623bcd5a3b20ab7fd25))
+
+### Documentation
+
+- **plugin-register-components:** complete bilingual JSDoc for public API ([#1699](https://github.com/vuepress/ecosystem/issues/1699)) ([39fccda](https://github.com/vuepress/ecosystem/commit/39fccdad5bf01910cb0cfeb81db2659c2983c2e3))
+
+### Tests
+
+- **plugin-register-components:** cover plugin entry and clean temp ([#1654](https://github.com/vuepress/ecosystem/issues/1654)) ([11c53da](https://github.com/vuepress/ecosystem/commit/11c53da3f9644390269e5d7a1e8647a62e3122b6))
+
 ## [2.0.0-rc.143](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.142...v2.0.0-rc.143) (2026-12-04)
 
 ### 🐛 Bug Fixes

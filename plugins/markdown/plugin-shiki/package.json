@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-shiki",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - shiki",
   "keywords": [
     "highlight",
@@ -48,11 +48,11 @@
     "style": "unrun scripts/generateThemeColors.ts"
   },
   "dependencies": {
-    "@shikijs/transformers": "^4.6.1",
+    "@shikijs/transformers": "^4.7.0",
     "@vuepress/helper": "workspace:*",
     "@vuepress/highlighter-helper": "workspace:*",
     "nanoid": "^6.0.2",
-    "shiki": "^4.6.1",
+    "shiki": "^4.7.0",
     "synckit": "^0.12.3"
   },
   "devDependencies": {

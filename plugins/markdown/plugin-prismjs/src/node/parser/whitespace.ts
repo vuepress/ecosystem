@@ -108,7 +108,7 @@ export const renderWhitespaceInLine = (
  * @example
  *   import { metaWhitespace } from '@vuepress/plugin-prismjs'
  *
- *   MetaWhitespace(parser, ':whitespace=all', true)
+ *   metaWhitespace(parser, ':whitespace=all', true)
  *
  * @param parser - Code parser instance / 代码解析器实例
  * @param meta - Meta string / 元字符串

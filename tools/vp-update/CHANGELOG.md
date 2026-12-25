@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **vp-update:** correct the deprecated package warning message ([#1587](https://github.com/vuepress/ecosystem/issues/1587)) ([4b3d074](https://github.com/vuepress/ecosystem/commit/4b3d07476ee98404104d778910a2fdde61fd6180))
+- **vp-update:** update official tool packages ([#1570](https://github.com/vuepress/ecosystem/issues/1570)) ([6cffb0f](https://github.com/vuepress/ecosystem/commit/6cffb0f013f73b8e8982fb627eff94f9d5dcb692))
+
+### Documentation
+
+- **vp-update:** explain how official packages are upgraded ([#1599](https://github.com/vuepress/ecosystem/issues/1599)) ([d032798](https://github.com/vuepress/ecosystem/commit/d0327980895428bcfd0539fd04a3d80c012671d1))
+
+### Miscellaneous Chores
+
+- upgrade dependencies ([#1747](https://github.com/vuepress/ecosystem/issues/1747)) ([3a87613](https://github.com/vuepress/ecosystem/commit/3a87613a2d1d5c5b9326699037c48559eee0bf9a))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

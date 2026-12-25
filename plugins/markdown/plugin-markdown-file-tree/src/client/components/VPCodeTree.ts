@@ -4,6 +4,7 @@ import {
   h,
   nextTick,
   onMounted,
+  onUpdated,
   provide,
   ref,
   watch,
@@ -12,7 +13,6 @@ import {
 import { activeFileKey } from '../utils.js'
 import { VPFileTree } from './VPFileTree.js'
 
-import '../styles/vars.scss'
 import '../styles/codeTree.scss'
 
 /**
@@ -98,7 +98,9 @@ export const VPCodeTree = defineComponent({
       if (!panel) return
 
       const blocks = [
-        ...panel.querySelectorAll<HTMLElement>('.vp-code-block-with-title'),
+        ...panel.querySelectorAll<HTMLElement>(
+          ':scope > .vp-code-block-with-title',
+        ),
       ]
 
       if (blocks.length === 0) return
@@ -121,32 +123,45 @@ export const VPCodeTree = defineComponent({
       })
     }
 
-    watch(activeFile, () => {
-      syncActiveFile()
+    watch(
+      activeFile,
+      () => {
+        syncActiveFile()
 
-      // On small screens the file tree is an overlay, so selecting a file
-      // hides the element that has the focus. Move the focus to the toggle
-      // afterwards, so that keyboard users do not lose their position.
-      const activeElement =
-        typeof document === 'undefined' ? null : document.activeElement
-      const fileTreeElement = fileTreeInstance.value?.$el as
-        | HTMLElement
-        | undefined
-      const shouldRestoreFocus =
-        showFileTree.value &&
-        activeElement instanceof HTMLElement &&
-        fileTreeElement?.contains(activeElement) === true
+        // On small screens the file tree is an overlay, so selecting a file
+        // hides the element that has the focus. Move the focus to the toggle
+        // afterwards, so that keyboard users do not lose their position.
+        const activeElement =
+          typeof document === 'undefined' ? null : document.activeElement
+        const fileTreeElement = fileTreeInstance.value?.$el as
+          | HTMLElement
+          | undefined
+        const shouldRestoreFocus =
+          showFileTree.value &&
+          activeElement instanceof HTMLElement &&
+          fileTreeElement?.contains(activeElement) === true
 
-      // Collapse the file tree, so that the opened file gets the full width
-      showFileTree.value = false
+        // Collapse the file tree, so that the opened file gets the full width
+        showFileTree.value = false
 
-      if (shouldRestoreFocus) {
-        void nextTick(() => {
-          toggleButton.value?.focus()
-        })
-      }
-    })
+        if (shouldRestoreFocus) {
+          void nextTick(() => {
+            toggleButton.value?.focus()
+          })
+        }
+      },
+      // The code blocks are rendered through slots, so the DOM must be updated
+      // before resolving the active entry against their titles.
+      { flush: 'post' },
+    )
+    watch(
+      () => props.entry,
+      (entry) => {
+        activeFile.value = entry
+      },
+    )
     onMounted(syncActiveFile)
+    onUpdated(syncActiveFile)
 
     return (): VNode => {
       const fileTree = slots['file-tree']

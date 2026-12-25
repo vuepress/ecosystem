@@ -1,6 +1,9 @@
 import type { MarkdownItFigureOptions } from '@mdit/plugin-figure'
 import type { MarkdownItImgMarkOptions } from '@mdit/plugin-img-mark'
 
+export type * from '@mdit/plugin-figure'
+export type * from '@mdit/plugin-img-mark'
+
 /**
  * Options of the markdown image plugin
  *

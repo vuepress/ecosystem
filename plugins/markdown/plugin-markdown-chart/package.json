@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-chart",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - markdown chart",
   "keywords": [
     "chart",
@@ -64,6 +64,7 @@
     "vue": "catalog:"
   },
   "devDependencies": {
+    "@mermaid-js/mermaid-base": "^13.0.0",
     "markdown-it": "catalog:"
   },
   "peerDependencies": {
@@ -72,10 +73,10 @@
     "@markmap/render": "^1.0.0",
     "@markmap/toolbar": "^1.0.0",
     "@markmap/view": "^1.0.0",
+    "@mermaid-js/mermaid-base": "^13.0.0",
     "chart.js": "^4.6.1",
     "echarts": "^6.1.0",
     "flowchart.ts": "^4.0.0",
-    "mermaid": "^12.3.0",
     "vuepress": "catalog:"
   },
   "peerDependenciesMeta": {
@@ -94,6 +95,9 @@
     "@markmap/view": {
       "optional": true
     },
+    "@mermaid-js/mermaid-base": {
+      "optional": true
+    },
     "chart.js": {
       "optional": true
     },
@@ -101,9 +105,6 @@
       "optional": true
     },
     "flowchart.ts": {
-      "optional": true
-    },
-    "mermaid": {
       "optional": true
     }
   }

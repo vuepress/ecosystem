@@ -1,4 +1,8 @@
-import { addCustomElement, addViteSsrNoExternal } from '@vuepress/helper'
+import {
+  addCustomElement,
+  addViteSsrNoExternal,
+  deepAssign,
+} from '@vuepress/helper'
 import type { App, Plugin } from 'vuepress/core'
 
 import { codeTree as codeTreePlugin } from './codeTree/codeTree.js'
@@ -13,6 +17,12 @@ import {
 import { fileTree as fileTreePlugin } from './fileTree.js'
 import type { MarkdownFileTreePluginOptions } from './options.js'
 import { prepareClientConfigFile } from './prepareClientConfigFile.js'
+
+declare module 'vuepress/markdown' {
+  interface MarkdownOptions {
+    fileTree?: MarkdownFileTreePluginOptions
+  }
+}
 
 /**
  * Markdown File Tree Plugin
@@ -40,10 +50,13 @@ import { prepareClientConfigFile } from './prepareClientConfigFile.js'
 export const markdownFileTreePlugin =
   (options: MarkdownFileTreePluginOptions = {}): Plugin =>
   (app: App) => {
-    const fileTreeEnabled = options.fileTree ?? false
-    const codeTreeEnabled = Boolean(options.codeTree)
+    const mergedOptions = deepAssign({}, app.options.markdown.fileTree, options)
+    app.options.markdown.fileTree = mergedOptions
+
+    const fileTreeEnabled = mergedOptions.fileTree ?? false
+    const codeTreeEnabled = Boolean(mergedOptions.codeTree)
     const codeTreeOptions =
-      typeof options.codeTree === 'object' ? options.codeTree : {}
+      typeof mergedOptions.codeTree === 'object' ? mergedOptions.codeTree : {}
     // The icons are an optional enhancement, which needs the Iconify web
     // component and the icon set package, and the built-in icons are rendered
     // when either of them is missing
@@ -64,7 +77,8 @@ export const markdownFileTreePlugin =
         }
       },
 
-      clientConfigFile: () => prepareClientConfigFile(app, options, icons),
+      clientConfigFile: () =>
+        prepareClientConfigFile(app, mergedOptions, icons),
     }
 
     // Only the embedded code tree reads files from the source directory

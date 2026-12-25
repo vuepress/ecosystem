@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/theme-default",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "Default theme of VuePress",
   "keywords": [
     "default",
@@ -80,9 +80,9 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@volar/typescript": "^2.4.33",
-    "@vue/language-core": "^3.4.1",
-    "vue-sfc-transformer": "^0.3.6"
+    "@volar/typescript": "^2.4.36",
+    "@vue/language-core": "^3.4.4",
+    "vue-sfc-transformer": "^0.3.7"
   },
   "peerDependencies": {
     "vuepress": "catalog:"

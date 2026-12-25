@@ -57,8 +57,8 @@ const languages = new WeakMap<SearchIndex, string>()
  *
  *   getIndexLanguage(createIndex('zh-CN')) // 'zh-CN'
  *
- * @param index - FlexSearch index FlexSearch 索引
- * @returns Language of the index 索引的语言
+ * @param index - FlexSearch index / FlexSearch 索引
+ * @returns Language of the index / 索引的语言
  */
 export const getIndexLanguage = (index: SearchIndex): string =>
   languages.get(index) ?? ''
@@ -83,8 +83,8 @@ export const getIndexLanguage = (index: SearchIndex): string =>
  *
  *   getIndexTokenizer(createIndex('zh-CN'))
  *
- * @param index - FlexSearch index FlexSearch 索引
- * @returns Tokenizer of the index 索引的分词器
+ * @param index - FlexSearch index / FlexSearch 索引
+ * @returns Tokenizer of the index / 索引的分词器
  */
 export const getIndexTokenizer = (index: SearchIndex): SearchTokenizer => {
   const tokenizer = tokenizers.get(index)
@@ -113,10 +113,10 @@ export const getIndexTokenizer = (index: SearchIndex): SearchTokenizer => {
  *
  *   const index = createIndex('zh-CN')
  *
- * @param lang - Language of the index 索引的语言
- * @param chunks - Serialized chunks of the index 索引的序列化分块
- * @param options - Index options 索引选项
- * @returns FlexSearch index FlexSearch 索引
+ * @param lang - Language of the index / 索引的语言
+ * @param chunks - Serialized chunks of the index / 索引的序列化分块
+ * @param options - Index options / 索引选项
+ * @returns FlexSearch index / FlexSearch 索引
  */
 export const createIndex = (
   lang: string,
@@ -155,8 +155,8 @@ export const createIndex = (
  *
  *   const data = serializeIndex(createIndex('zh-CN'))
  *
- * @param index - FlexSearch index FlexSearch 索引
- * @returns Serialized index 序列化的索引
+ * @param index - FlexSearch index / FlexSearch 索引
+ * @returns Serialized index / 序列化的索引
  */
 export const serializeIndex = (index: SearchIndex): SerializedIndex => {
   const chunks: [string, string][] = []
@@ -184,8 +184,8 @@ export const serializeIndex = (index: SearchIndex): SerializedIndex => {
  *
  *   const encoded = encodeIndex(createIndex('zh-CN'))
  *
- * @param index - FlexSearch index FlexSearch 索引
- * @returns Base64-encoded index 编码后的 base64 索引
+ * @param index - FlexSearch index / FlexSearch 索引
+ * @returns Base64-encoded index / 编码后的 base64 索引
  */
 export const encodeIndex = (index: SearchIndex): string =>
   encodeData(JSON.stringify(serializeIndex(index)))
@@ -205,8 +205,8 @@ export const encodeIndex = (index: SearchIndex): string =>
  *
  *   const index = decodeIndex(encodeIndex(createIndex('zh-CN')))
  *
- * @param encoded - Base64-encoded index base64 编码的索引
- * @returns Restored FlexSearch index 还原后的 FlexSearch 索引
+ * @param encoded - Base64-encoded index base64 / 编码的索引
+ * @returns Restored FlexSearch index / 还原后的 FlexSearch 索引
  */
 export const decodeIndex = (encoded: string): SearchIndex => {
   const { lang, chunks } = JSON.parse(decodeData(encoded)) as SerializedIndex

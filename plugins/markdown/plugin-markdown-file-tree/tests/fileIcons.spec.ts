@@ -102,6 +102,13 @@ describe(getFileIcon, () => {
     expect(getFileIcon('unknown-folder', 'folder')).toBe(defaultFolder)
   })
 
+  it('should not resolve names that match Object.prototype properties', () => {
+    expect(getFileIcon('constructor')).toBe(defaultFile)
+    expect(getFileIcon('toString')).toBe(defaultFile)
+    expect(getFileIcon('constructor', 'folder')).toBe(defaultFolder)
+    expect(getFileIconByExtension('foo.constructor')).toBeNull()
+  })
+
   it('should resolve the gaps filled by the overlay', () => {
     expect(getFileIcon('a.cjs')).toBe('vscode-icons:file-type-js')
     expect(getFileIcon('a.styl')).toBe('vscode-icons:file-type-light-stylus')

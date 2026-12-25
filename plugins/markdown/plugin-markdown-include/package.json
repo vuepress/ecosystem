@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-markdown-include",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - markdown include",
   "keywords": [
     "include",
@@ -28,8 +28,7 @@
     "dist"
   ],
   "type": "module",
-  "main": "./dist/node/index.js",
-  "types": "./dist/node/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/node/index.d.ts",

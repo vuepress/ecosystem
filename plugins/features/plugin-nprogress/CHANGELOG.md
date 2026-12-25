@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.0-rc.145](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.144...v2.0.0-rc.145) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **plugin-nprogress:** align the bar and rename the color variable ([#1745](https://github.com/vuepress/ecosystem/issues/1745)) ([f2ac1e2](https://github.com/vuepress/ecosystem/commit/f2ac1e26b84254a6ee762eeff4907011eaf9ddbf))
+- **plugin-nprogress:** bundle the helper in SSR ([#1756](https://github.com/vuepress/ecosystem/issues/1756)) ([58414ae](https://github.com/vuepress/ecosystem/commit/58414ae1fd1e323acb4a7d14485cdeda7ce8069c))
+- **plugin-nprogress:** restart the trickle loop and clean up the router hooks ([#1730](https://github.com/vuepress/ecosystem/issues/1730)) ([9aefb54](https://github.com/vuepress/ecosystem/commit/9aefb540f2759f032b9c4927ec3b8c76d929dbd3))
+
+### Documentation
+
+- **features:** complete bilingual JSDoc for public APIs ([#1713](https://github.com/vuepress/ecosystem/issues/1713)) ([b0b8523](https://github.com/vuepress/ecosystem/commit/b0b8523e7ff62ef2da0b13da2d22605502bd1e23))
+
 ## [2.0.0-rc.144](https://github.com/vuepress/ecosystem/compare/v2.0.0-rc.143...v2.0.0-rc.144) (2026-12-08)
 
 ### 🐛 Bug Fixes

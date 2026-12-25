@@ -22,7 +22,7 @@ declare module 'vuepress/markdown' {
 }
 
 /** Ids written in raw html */
-const ID_PATTERN = /\bid="(?<id>[^"]+)"/gu
+const ID_PATTERN = /\bid=(?:"(?<id>[^"]+)"|'(?<singleId>[^']+)')/gu
 
 /**
  * Collect anchors and anchor links from the tokens
@@ -45,8 +45,11 @@ const collect = (
 
     // Raw html may also add ids to the page
     if (token.type === 'html_block' || token.type === 'html_inline') {
-      for (const { groups } of token.content.matchAll(ID_PATTERN))
-        if (groups?.id) anchors.push(groups.id)
+      for (const { groups } of token.content.matchAll(ID_PATTERN)) {
+        const htmlId = groups?.id ?? groups?.singleId
+
+        if (htmlId) anchors.push(htmlId)
+      }
     }
 
     if (token.type === 'link_open') {

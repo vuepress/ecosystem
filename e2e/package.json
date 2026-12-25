@@ -11,13 +11,14 @@
     "docs-default:dev-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs-default:dev",
     "docs-default:dev-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs-default:dev",
     "docs-default:serve": "serve -l 9081 docs-default/.vuepress/dist",
-    "docs:build": "vuepress build docs --clean-cache --clean-temp",
+    "docs:build": "pnpm docs:prepare && vuepress build docs --clean-cache --clean-temp",
     "docs:build-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs:build",
     "docs:build-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs:build",
     "docs:clean": "rimraf docs/.vuepress/.temp docs/.vuepress/.cache docs/.vuepress/dist",
-    "docs:dev": "vuepress dev docs --clean-cache --clean-temp",
+    "docs:dev": "pnpm docs:prepare && vuepress dev docs --clean-cache --clean-temp",
     "docs:dev-rspack": "cross-env E2E_BUNDLER=rspack pnpm docs:dev",
     "docs:dev-webpack": "cross-env E2E_BUNDLER=webpack pnpm docs:dev",
+    "docs:prepare": "node scripts/prepare-docs.js",
     "docs:serve": "serve -l 9080 docs/.vuepress/dist",
     "e2e:build": "cross-env E2E_COMMAND=build playwright test",
     "e2e:build-rspack": "cross-env E2E_COMMAND=build E2E_BUNDLER=rspack playwright test",
@@ -27,8 +28,8 @@
     "e2e:dev-webpack": "cross-env E2E_COMMAND=dev E2E_BUNDLER=webpack playwright test"
   },
   "dependencies": {
-    "@iconify-json/vscode-icons": "^1.2.105",
-    "@videojs/html": "10.9.0",
+    "@iconify-json/vscode-icons": "^1.2.109",
+    "@videojs/html": "10.10.0",
     "@vuepress/bundler-rspack": "catalog:",
     "@vuepress/bundler-vite": "catalog:",
     "@vuepress/bundler-webpack": "catalog:",
@@ -60,7 +61,7 @@
     "vuepress": "catalog:"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@vuepress/theme-default": "workspace:*"
   }
 }

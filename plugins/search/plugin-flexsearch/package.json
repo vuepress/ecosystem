@@ -1,6 +1,6 @@
 {
   "name": "@vuepress/plugin-flexsearch",
-  "version": "2.0.0-rc.144",
+  "version": "2.0.0-rc.145",
   "description": "VuePress plugin - built-in FlexSearch",
   "keywords": [
     "flexsearch",
@@ -55,7 +55,6 @@
   "dependencies": {
     "@vuepress/helper": "workspace:*",
     "@vuepress/search-helper": "workspace:*",
-    "@vueuse/core": "catalog:",
     "flexsearch": "^0.8.212",
     "vue": "catalog:"
   },

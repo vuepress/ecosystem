@@ -32,7 +32,7 @@ const PLUGIN_NAME = '@vuepress/plugin-markdown-tab'
  *   }
  */
 export const markdownTabPlugin =
-  (options: MarkdownTabPluginOptions): Plugin =>
+  (options: MarkdownTabPluginOptions = {}): Plugin =>
   (app) => {
     const mergedOptions = deepAssign({}, app.options.markdown.tab, options)
     app.options.markdown.tab = mergedOptions
