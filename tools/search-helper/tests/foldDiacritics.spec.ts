@@ -14,6 +14,10 @@ describe(foldDiacritics, () => {
     expect(foldDiacritics('أهلاً')).toBe('اهلاً')
   })
 
+  it('should fold Cyrillic diacritics', () => {
+    expect(foldDiacritics('ёлка')).toBe('елка')
+  })
+
   it('should not change ASCII text', () => {
     expect(foldDiacritics('Hello World 123')).toBe('Hello World 123')
   })
@@ -41,6 +45,14 @@ describe(foldDiacritics, () => {
     expect(foldDiacritics('中文内容')).toBe('中文内容')
     expect(foldDiacritics('😀')).toBe('😀')
     expect(foldDiacritics('1️⃣')).toBe('1️⃣')
+  })
+
+  it('should preserve Japanese voiced and semi-voiced sound marks', () => {
+    expect(foldDiacritics('ハクとバグの報告')).toBe('ハクとバグの報告')
+    expect(foldDiacritics('ハンとパンの報告')).toBe('ハンとパンの報告')
+    expect(foldDiacritics('はんだとぱんだ')).toBe('はんだとぱんだ')
+    expect(foldDiacritics('て\u3099す')).toBe('です')
+    expect(foldDiacritics('ハ\u309A')).toBe('パ')
   })
 
   it('should be idempotent', () => {
@@ -75,5 +87,13 @@ describe(foldText, () => {
 
   it('should keep an empty text without offsets', () => {
     expect(foldText('')).toStrictEqual({ text: '', starts: [], ends: [] })
+  })
+
+  it('should preserve Japanese sound marks and their offsets', () => {
+    expect(foldText('ハクとバグの報告')).toStrictEqual({
+      text: 'ハクとバグの報告',
+      starts: [0, 1, 2, 3, 4, 5, 6, 7],
+      ends: [1, 2, 3, 4, 5, 6, 7, 8],
+    })
   })
 })

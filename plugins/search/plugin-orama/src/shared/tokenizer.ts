@@ -1,5 +1,4 @@
-import { components } from '@orama/orama'
-import type { DefaultTokenizer, Tokenizer } from '@orama/orama'
+import type { Tokenizer } from '@orama/orama'
 import {
   FALLBACK_LANGUAGE,
   createSegmenter,
@@ -39,23 +38,33 @@ export interface SearchTokenizer extends Tokenizer {
 }
 
 /**
- * Orama language used by the normalizer.
- *
- * Only the diacritics folding of the normalizer is used, which is the same for
- * every language, so the default one is used.
- *
- * 规范化器使用的 Orama 语言。
- *
- * 只使用规范化器的变音符号折叠，它对所有语言都相同，因此使用默认语言。
- */
-const NORMALIZER_LANGUAGE = 'english'
-
-/**
  * Regex matching a character that can be part of a word.
  *
  * 匹配可组成单词的字符的正则。
  */
 const WORD_CHAR_REGEXP = /[\p{L}\p{N}]/u
+
+/**
+ * Normalize a word token for indexing.
+ *
+ * Words are segmented before normalization, then folded with the same
+ * `foldDiacritics` used to match and highlight content. This keeps `İptal` and
+ * `iptal` identical, preserves `ß` and Japanese sound marks, and folds accents
+ * in other scripts as well as Latin. With the shared `foldToken` those
+ * non-ASCII accents were kept instead, so unaccented Greek, Russian and Arabic
+ * queries could no longer find accented content.
+ *
+ * 规范化用于索引的单词词条。
+ *
+ * 词条先分词再规范化，随后使用与匹配高亮内容相同的 `foldDiacritics` 折叠。这样既能让 `İptal` 与 `iptal` 保持一致，保留
+ * `ß` 与日语浊音标记，也能折叠拉丁语系之外文字的变音符号。若使用共用的 `foldToken`，这些非 ASCII
+ * 变音符号会被保留，导致不带重音的希腊语、俄语和阿拉伯语查询无法再找到带重音的内容。
+ *
+ * @param word - Word token 单词词条
+ * @returns Normalized token 规范化后的词条
+ */
+const normalizeWord = (word: string): string =>
+  foldDiacritics(word).toLowerCase()
 
 /**
  * Loaders of the tokenizers provided by `@orama/tokenizers`.
@@ -131,65 +140,23 @@ export const preloadTokenizers = async (
 }
 
 /**
- * Create the normalizer used to normalize the tokens of the generic tokenizer.
- *
- * Orama's built-in tokenizer is reused so that tokens are normalized exactly
- * like the ones of the supported languages: stop-words are removed and
- * diacritics are folded. Its language only affects the (unused) splitter and
- * the cache keys, so the fallback one is used.
- *
- * 创建用于规范化通用分词器词条的规范化器。
- *
- * 复用 Orama
- * 内置的分词器，使词条与受支持语言的词条完全一致地被规范化：移除停用词并折叠变音符号。其语言只影响（未使用的）分隔符与缓存键，因此使用回退语言。
- *
- * @param stopWords - Stop-words of the language / 语言的停用词
- * @returns Orama tokenizer / Orama 分词器
- */
-const createNormalizer = (stopWords?: string[]): DefaultTokenizer =>
-  components.tokenizer.createTokenizer({
-    language: NORMALIZER_LANGUAGE,
-    stopWords,
-    // The tokens are already deduplicated
-    allowDuplicates: true,
-  })
-
-/**
- * Fold the diacritics that Orama itself does not fold.
- *
- * Orama only replaces the characters of the Latin-1 Supplement and Latin
- * Extended-A blocks, so Vietnamese, Romanian, Greek and Sanskrit diacritics
- * survive it. Folding is applied to the index and to the queries alike, so it
- * never breaks a match.
- *
- * 折叠 Orama 自身不会折叠的变音符号。
- *
- * Orama 只替换拉丁字母补充与拉丁字母扩展 A
- * 区段的字符，因此越南语、罗马尼亚语、希腊语与梵语的变音符号会被保留。折叠会同时应用于索引与查询，因此不会破坏匹配。
- *
- * @param tokens - Tokens / 词条
- * @returns Folded tokens / 折叠后的词条
- */
-const foldTokens = (tokens: string[]): string[] =>
-  tokens.map((token) => foldDiacritics(token))
-
-/**
  * Create a tokenizer that segments text with `Intl.Segmenter`.
  *
- * It is used for the languages that Orama does not support, and for the
- * languages of `@orama/tokenizers` when their tokenizer can not be loaded.
+ * It is used for every language, so that the indexed tokens, the query tokens
+ * and the content matched for highlighting are normalized the same way.
  *
- * Note that the official tokenizer of `@orama/tokenizers` is only a segmenter:
- * it does not lowercase its tokens, does not remove stop-words and does not
- * fold diacritics (its `stopWords` option is never applied), so those are
- * always handled here.
+ * Orama's built-in language tokenizers are deliberately not used: their
+ * language-specific splitters drop or truncate characters outside their
+ * character set (non-ASCII Latin words, CJK characters in other locales,
+ * Turkish `İ`) and their diacritic normalization rewrites `ß` to `s`, which
+ * disagrees with the folding used to highlight the matched content.
  *
  * 创建使用 `Intl.Segmenter` 分词的分词器。
  *
- * 它用于 Orama 不支持的语言，以及 `@orama/tokenizers` 的语言在无法加载其分词器时。
+ * 它用于所有语言，从而使索引词条、查询词条与用于高亮的匹配内容以相同方式规范化。
  *
- * 注意官方的 `@orama/tokenizers` 分词器只是一个分词器：它不会将词条转换为小写、不会移除停用词、也不会折叠变音符号（其
- * `stopWords` 选项从未生效），因此这些始终在这里处理。
+ * 刻意不使用 Orama 内置的语言分词器：它们按语言编写的分隔正则会把字符集之外的字符丢弃或截断（非 ASCII
+ * 拉丁词条、其他语言环境中的中日韩字符、土耳其语 `İ`），且其变音符号规范化会把 `ß` 改写为 `s`，与高亮匹配内容时使用的折叠不一致。
  *
  * @param language - Language tag / 语言标签
  * @param stopWords - Stop-words of the language / 语言的停用词
@@ -200,11 +167,13 @@ const createSegmenterTokenizer = (
   stopWords?: string[],
 ): SearchTokenizer => {
   const segmenter = createSegmenter(language)
-  const normalizer = createNormalizer(stopWords)
+  const normalizedStopWords = stopWords
+    ? new Set(stopWords.map((word) => normalizeWord(word)))
+    : undefined
 
   return {
     language: language || FALLBACK_LANGUAGE,
-    normalizationCache: normalizer.normalizationCache,
+    normalizationCache: new Map(),
     stopWords,
     tokenize: (raw: string): string[] => {
       // Match the behavior of the default Orama tokenizer for non-strings
@@ -212,14 +181,10 @@ const createSegmenterTokenizer = (
 
       return [
         ...new Set(
-          foldTokens(
-            segmentWords(raw, segmenter)
-              .map((token) => token.toLowerCase().trim())
-              .filter((token) => token && WORD_CHAR_REGEXP.test(token))
-              // Stop-words and diacritics are handled by Orama itself
-              .map((token) => normalizer.normalizeToken('', token, true))
-              .filter(Boolean),
-          ),
+          segmentWords(raw, segmenter)
+            .map((token) => normalizeWord(token))
+            .filter((token) => token && WORD_CHAR_REGEXP.test(token))
+            .filter((token) => !normalizedStopWords?.has(token)),
         ),
       ]
     },
@@ -229,15 +194,12 @@ const createSegmenterTokenizer = (
 /**
  * Create an out-of-the-box tokenizer for the given language.
  *
- * The tokenizer is chosen from the locale language:
+ * Words are segmented with `Intl.Segmenter` for every language, falling back to
+ * a regex based splitter when the API is unavailable.
  *
- * - Chinese and Japanese use the official `@orama/tokenizers` tokenizers, which
- *   segment words with `Intl.Segmenter` instead of splitting on whitespace.
- * - The languages supported by Orama use its built-in tokenizer.
- * - Any other language falls back to `Intl.Segmenter`.
- *
- * Tokens are lowercased, stop-words are removed and diacritics are folded, so
- * that `Café` matches `cafe` and `VuePress` matches `vuepress`.
+ * Tokens are lowercased and folded, and stop-words are removed, so that `Café`
+ * matches `cafe`, `Straße` matches `straße`, `İptal` matches `iptal` and
+ * `VuePress` matches `vuepress`.
  *
  * Since a word is only matched when the index and the query are tokenized the
  * same way, the tokenizer only depends on the language and the stop-words: an
@@ -246,13 +208,10 @@ const createSegmenterTokenizer = (
  *
  * 为给定语言创建开箱即用的分词器。
  *
- * 分词器根据语言环境的语言选择：
+ * 所有语言都使用 `Intl.Segmenter` 分词，该 API 不可用时回退到基于正则的拆分器。
  *
- * - 中文与日文使用官方的 `@orama/tokenizers` 分词器，它们使用 `Intl.Segmenter` 分词，而不是按空格拆分。
- * - Orama 支持的语言使用其内置分词器。
- * - 其他语言回退到 `Intl.Segmenter`。
- *
- * 词条会被转换为小写、移除停用词并折叠变音符号，因此 `Café` 能匹配 `cafe`，`VuePress` 能匹配 `vuepress`。
+ * 词条会被转换为小写并折叠变音符号，同时移除停用词，因此 `Café` 能匹配 `cafe`、`Straße` 能匹配 `straße`、`İptal`
+ * 能匹配 `iptal`，`VuePress` 也能匹配 `vuepress`。
  *
  * 由于只有索引与查询用相同方式分词时才能匹配，分词器只取决于语言与停用词：索引还原时始终会使用其语言对应的分词器重新分词，见 `createIndex` 与
  * `decodeIndex`。
@@ -261,6 +220,7 @@ const createSegmenterTokenizer = (
  *   import { createTokenizer } from '@vuepress/plugin-orama'
  *
  *   createTokenizer('zh-CN').tokenize('中文内容') // ['中文', '内容']
+ *   createTokenizer('tr-TR').tokenize('İptal') // ['iptal']
  *
  * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
  * @param stopWords - Stop-words of the language, provided by `@orama/stopwords`
@@ -270,26 +230,4 @@ const createSegmenterTokenizer = (
 export const createTokenizer = (
   language: string,
   stopWords?: string[],
-): SearchTokenizer => {
-  const oramaLanguage = getOramaLanguage(language)
-
-  // Languages handled by the built-in tokenizer already lowercase their tokens,
-  // remove the stop-words and fold the diacritics
-  if (oramaLanguage && !TOKENIZER_LANGUAGES.includes(oramaLanguage)) {
-    const tokenizer = components.tokenizer.createTokenizer({
-      language: oramaLanguage,
-      stopWords,
-    })
-
-    // The language tag is kept, so that the tokenizer can be recreated from it
-    return {
-      language: language || oramaLanguage,
-      normalizationCache: tokenizer.normalizationCache,
-      stopWords: tokenizer.stopWords,
-      tokenize: (raw: string) =>
-        typeof raw === 'string' ? foldTokens(tokenizer.tokenize(raw)) : [raw],
-    }
-  }
-
-  return createSegmenterTokenizer(language, stopWords)
-}
+): SearchTokenizer => createSegmenterTokenizer(language, stopWords)

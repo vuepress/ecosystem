@@ -344,23 +344,11 @@ export default defineUserConfig({
 
 每个语言环境的索引都会使用其自身语言的分词器进行分词，语言由该语言环境的 `lang` 检测得到。
 
-分词器会自动选择：
-
-- 中文与日文使用官方的 [`@orama/tokenizers`](https://docs.orama.com/docs/orama-js/supported-languages/using-chinese-with-orama) 分词器，它们使用 `Intl.Segmenter` 分词，而不是按空格拆分。
-- Orama 支持的语言使用其内置分词器。
-- 其他语言回退到 `Intl.Segmenter`。
-
-词条会被转换为小写、移除[停用词](https://docs.orama.com/docs/orama-js/text-analysis/stop-words)并折叠变音符号，因此 `VuePress` 能匹配 `vuepress`，`Café` 能匹配 `cafe`。
+分词使用 `Intl.Segmenter`，该 API 不可用时回退到基于正则的拆分器。词条会被转换为小写、移除[停用词](https://docs.orama.com/docs/orama-js/text-analysis/stop-words)并折叠变音符号，因此 `VuePress` 能匹配 `vuepress`、`Café` 能匹配 `cafe`、`Straße` 能匹配 `straße`。
 
 ::: tip
 
 停用词会被内嵌到搜索索引中，因此只有你站点实际使用的语言会被发送到浏览器。
-
-:::
-
-::: note
-
-Orama 的文档声称支持韩语、波兰语、斯洛伐克语与越南语，但其所有包都并未实现。这些语言会回退到 `Intl.Segmenter`，它仍能将它们分词，但不会移除其停用词。
 
 :::
 

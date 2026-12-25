@@ -39,6 +39,21 @@ describe(getMatchedContent, () => {
     )
   })
 
+  it('should fold before lowercasing Turkish `İ` without shifting offsets', () => {
+    expect(getMatchedContent('İptal', 'iptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
+    expect(getMatchedContent('İptal', 'i\u0307ptal')).toStrictEqual({
+      text: 'İptal',
+      highlights: [0, 5],
+    })
+    expect(getMatchedContent('İki İşlem a b', 'a')).toStrictEqual({
+      text: 'İki İşlem a b',
+      highlights: [10, 11],
+    })
+  })
+
   it('should return null if no content is matched', () => {
     expect(getMatchedContent('b c d', 'a')).toBeNull()
   })
@@ -227,6 +242,42 @@ describe('unicode case folding and normalization', () => {
     expect(getMatchedContent('Cafe\u0301 et thé', 'the')).toStrictEqual({
       text: 'Cafe\u0301 et thé',
       highlights: [9, 12],
+    })
+  })
+
+  it('should highlight decomposed Turkish content for all query forms', () => {
+    const content = 'I\u0307ptal işlemi'
+
+    for (const query of ['İptal', 'iptal', 'i\u0307ptal']) {
+      expect(getMatchedContent(content, query)).toStrictEqual({
+        text: content,
+        highlights: [0, 6],
+      })
+    }
+  })
+
+  it('should expand a mid-word match in decomposed `très` to its original range', () => {
+    expect(getMatchedContent('un tre\u0300s chaud', 'rès')).toStrictEqual({
+      text: 'un tre\u0300s chaud',
+      highlights: [3, 8],
+    })
+  })
+
+  it('should preserve Japanese voiced sound marks in highlights', () => {
+    expect(getMatchedContent('ハクとバグの報告', 'バグ')).toStrictEqual({
+      text: 'ハクとバグの報告',
+      highlights: [3, 5],
+    })
+  })
+
+  it('should preserve Japanese semi-voiced sound marks in highlights', () => {
+    expect(getMatchedContent('ハンとパンの報告', 'パン')).toStrictEqual({
+      text: 'ハンとパンの報告',
+      highlights: [3, 5],
+    })
+    expect(getMatchedContent('はんだとぱんだの報告', 'ぱんだ')).toStrictEqual({
+      text: 'はんだとぱんだの報告',
+      highlights: [4, 7],
     })
   })
 })
