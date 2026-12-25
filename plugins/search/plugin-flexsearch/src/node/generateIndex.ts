@@ -12,10 +12,10 @@ import type { FlexSearchPluginOptions } from './options.js'
  *
  * 创建某个语言环境的索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param localePath - Path of the locale 语言环境的路径
- * @returns FlexSearch index FlexSearch 索引
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param localePath - Path of the locale / 语言环境的路径
+ * @returns FlexSearch index / FlexSearch 索引
  */
 export const createLocaleIndex = (
   app: App,
@@ -32,12 +32,12 @@ export const createLocaleIndex = (
  *
  * 创建各语言环境的 FlexSearch 索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param store - Path store 路径存储
- * @param indexesByPage - Map to fill with the index ids of each page 用于填充每个页面索引
- *   id 的映射
- * @returns Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param store - Path store / 路径存储
+ * @param indexesByPage - Map to fill with the index ids of each page /
+ *   用于填充每个页面索引 id 的映射
+ * @returns Index store / 索引存储
  */
 export const getSearchIndexStore = (
   app: App,

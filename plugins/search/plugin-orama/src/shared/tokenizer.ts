@@ -96,7 +96,7 @@ const tokenizerFactories = new Map<string, TokenizerFactory>()
  *
  *   await preloadTokenizers(['zh-CN', 'ja-JP'])
  *
- * @param languages - Languages of the indexes 索引的语言
+ * @param languages - Languages of the indexes / 索引的语言
  */
 export const preloadTokenizers = async (
   languages: Iterable<string>,
@@ -143,8 +143,8 @@ export const preloadTokenizers = async (
  * 复用 Orama
  * 内置的分词器，使词条与受支持语言的词条完全一致地被规范化：移除停用词并折叠变音符号。其语言只影响（未使用的）分隔符与缓存键，因此使用回退语言。
  *
- * @param stopWords - Stop-words of the language 语言的停用词
- * @returns Orama tokenizer Orama 分词器
+ * @param stopWords - Stop-words of the language / 语言的停用词
+ * @returns Orama tokenizer / Orama 分词器
  */
 const createNormalizer = (stopWords?: string[]): DefaultTokenizer =>
   components.tokenizer.createTokenizer({
@@ -167,8 +167,8 @@ const createNormalizer = (stopWords?: string[]): DefaultTokenizer =>
  * Orama 只替换拉丁字母补充与拉丁字母扩展 A
  * 区段的字符，因此越南语、罗马尼亚语、希腊语与梵语的变音符号会被保留。折叠会同时应用于索引与查询，因此不会破坏匹配。
  *
- * @param tokens - Tokens 词条
- * @returns Folded tokens 折叠后的词条
+ * @param tokens - Tokens / 词条
+ * @returns Folded tokens / 折叠后的词条
  */
 const foldTokens = (tokens: string[]): string[] =>
   tokens.map((token) => foldDiacritics(token))
@@ -191,9 +191,9 @@ const foldTokens = (tokens: string[]): string[] =>
  * 注意官方的 `@orama/tokenizers` 分词器只是一个分词器：它不会将词条转换为小写、不会移除停用词、也不会折叠变音符号（其
  * `stopWords` 选项从未生效），因此这些始终在这里处理。
  *
- * @param language - Language tag 语言标签
- * @param stopWords - Stop-words of the language 语言的停用词
- * @returns Orama tokenizer Orama 分词器
+ * @param language - Language tag / 语言标签
+ * @param stopWords - Stop-words of the language / 语言的停用词
+ * @returns Orama tokenizer / Orama 分词器
  */
 const createSegmenterTokenizer = (
   language: string,
@@ -262,10 +262,10 @@ const createSegmenterTokenizer = (
  *
  *   createTokenizer('zh-CN').tokenize('中文内容') // ['中文', '内容']
  *
- * @param language - Language of the locale (e.g. `zh-CN`) 语言环境的语言（如 `zh-CN`）
+ * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
  * @param stopWords - Stop-words of the language, provided by `@orama/stopwords`
- *   语言的停用词，由 `@orama/stopwords` 提供
- * @returns Orama tokenizer Orama 分词器
+ *   / 语言的停用词，由 `@orama/stopwords` 提供
+ * @returns Orama tokenizer / Orama 分词器
  */
 export const createTokenizer = (
   language: string,

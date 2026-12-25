@@ -2,6 +2,9 @@ import { blogPlugin } from '@vuepress/plugin-blog'
 import { defaultTheme } from '@vuepress/theme-default'
 import { defineUserConfig } from 'vuepress'
 
+// Normalize a frontmatter field into an array
+const toArray = (value) => (Array.isArray(value) ? value : value ? [value] : [])
+
 export default defineUserConfig({
   lang: 'en-US',
 
@@ -43,8 +46,8 @@ export default defineUserConfig({
         title,
         author: frontmatter.author || '',
         date: frontmatter.date || null,
-        category: frontmatter.category || [],
-        tag: frontmatter.tag || [],
+        category: toArray(frontmatter.category),
+        tag: toArray(frontmatter.tag),
         excerpt:
           // Support manually set excerpt through frontmatter
           typeof frontmatter.excerpt === 'string'
@@ -61,7 +64,7 @@ export default defineUserConfig({
       category: [
         {
           key: 'category',
-          getter: (page) => page.frontmatter.category || [],
+          getter: (page) => toArray(page.frontmatter.category),
           layout: 'Category',
           itemLayout: 'Category',
           frontmatter: () => ({
@@ -75,7 +78,7 @@ export default defineUserConfig({
         },
         {
           key: 'tag',
-          getter: (page) => page.frontmatter.tag || [],
+          getter: (page) => toArray(page.frontmatter.tag),
           layout: 'Tag',
           itemLayout: 'Tag',
           frontmatter: () => ({
@@ -101,15 +104,22 @@ export default defineUserConfig({
           }),
           // Sort pages with time and sticky
           sorter: (pageA, pageB) => {
-            if (pageA.frontmatter.sticky && pageB.frontmatter.sticky)
-              return pageB.frontmatter.sticky - pageA.frontmatter.sticky
+            const stickyA = pageA.frontmatter.sticky
+            const stickyB = pageB.frontmatter.sticky
 
-            if (pageA.frontmatter.sticky && !pageB.frontmatter.sticky) return -1
+            // Sticky articles come first, with higher sticky values first
+            if (Boolean(stickyA) !== Boolean(stickyB)) return stickyA ? -1 : 1
 
-            if (!pageA.frontmatter.sticky && pageB.frontmatter.sticky) return 1
+            if (stickyA && stickyB) {
+              const stickyDiff = Number(stickyB) - Number(stickyA)
 
-            if (!pageB.frontmatter.date) return 1
-            if (!pageA.frontmatter.date) return -1
+              if (stickyDiff) return stickyDiff
+            }
+
+            // Articles without a date are sorted after the dated ones
+            if (!pageA.frontmatter.date) return pageB.frontmatter.date ? 1 : 0
+
+            if (!pageB.frontmatter.date) return -1
 
             return (
               new Date(pageB.frontmatter.date).getTime() -

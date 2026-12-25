@@ -5,13 +5,11 @@ test.describe('copy-code', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 
     await page.goto('copy-code/')
-    await new Promise((resolve) => {
-      setTimeout(resolve, 1000)
-    })
 
-    const locator = page.locator('.vp-copy-code-button')
+    const locator = page.getByRole('button', { name: 'Copy code' })
 
     await expect(locator).toHaveCount(1)
+    await expect(locator.first()).toBeVisible()
 
     await locator.first().click()
 
@@ -30,13 +28,11 @@ test.describe('copy-code', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 
     await page.goto('copy-code/client-config.html')
-    await new Promise((resolve) => {
-      setTimeout(resolve, 1000)
-    })
 
-    const locator = page.locator('.vp-copy-code-button')
+    const locator = page.getByRole('button', { name: 'Copy code' })
 
     await expect(locator).toHaveCount(1)
+    await expect(locator.first()).toBeVisible()
 
     await locator.first().click()
 
