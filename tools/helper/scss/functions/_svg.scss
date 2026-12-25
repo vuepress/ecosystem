@@ -15,8 +15,10 @@
 
   @for $i from 1 through $loops {
     $chunk: string.slice($svg, $index, $index + $slice - 1);
-    $chunk: str-replace($chunk, '"', "'");
     $chunk: str-replace($chunk, '%', '%25');
+    $chunk: str-replace($chunk, '"', '%22');
+    $chunk: str-replace($chunk, "'", '%27');
+    $chunk: str-replace($chunk, '&', '%26');
     $chunk: str-replace($chunk, '#', '%23');
     $chunk: str-replace($chunk, '{', '%7B');
     $chunk: str-replace($chunk, '}', '%7D');

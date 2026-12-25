@@ -52,7 +52,7 @@ const GRAPHEME_REGEXP = /\P{M}\p{M}*/gu
  *
  * 匹配一个字符折叠后得到的 ASCII 字母。
  */
-const FOLDED_LETTER_REGEXP = /^[a-z]$/u
+const FOLDED_LETTER_REGEXP = /^[A-Za-z]$/u
 
 /**
  * Tokenizer that splits a text into its word tokens.
@@ -70,6 +70,11 @@ export type WordTokenizer = (text: string) => string[]
  *
  * 它在 Chrome 87+、Edge 87+、Safari 14.1+ 与 Firefox 125+ 中可用。
  *
+ * @example
+ *   import { isSegmenterAvailable } from '@vuepress/search-helper/shared'
+ *
+ *   isSegmenterAvailable() // true in modern runtimes
+ *
  * @returns Whether `Intl.Segmenter` is available / `Intl.Segmenter` 是否可用
  */
 export const isSegmenterAvailable = (): boolean =>
@@ -84,6 +89,11 @@ export const isSegmenterAvailable = (): boolean =>
  * 为给定语言创建 `Intl.Segmenter`。
  *
  * 当给定语言缺失或不是合法的语言标签时，会改用回退语言。
+ *
+ * @example
+ *   import { createSegmenter } from '@vuepress/search-helper/shared'
+ *
+ *   const segmenter = createSegmenter('en-US')
  *
  * @param language - Language tag / 语言标签
  * @returns Segmenter, or `null` when unavailable / 分词器，不可用时返回 `null`
@@ -144,26 +154,36 @@ export const segmentWords = (
 /**
  * Fold the diacritics of a token that can be folded safely.
  *
- * Folding is applied grapheme by grapheme, and only to the characters that fold
- * into an ASCII letter. Folding the others can change how their words are
- * segmented: `です` folds into `てす`, which `Intl.Segmenter` then splits into `て`
- * and `す`. A token that is tokenized again after being folded would no longer
- * be a single token, which changes what a search for it means.
+ * Folding is applied grapheme by grapheme: each grapheme is normalized to NFC,
+ * and only graphemes that fold into an ASCII letter are changed further.
+ * Folding the others can change how their words are segmented: `foldDiacritics`
+ * turns `です` into `てす`, which `Intl.Segmenter` then splits into `て` and `す`. A
+ * token that is tokenized again after being folded would no longer be a single
+ * token, which changes what a search for it means.
+ *
+ * Each grapheme is normalized to NFC before folding, so a decomposed sequence
+ * such as `cafe\u0301` produces the same token as `café`. The case of the token
+ * is preserved.
  *
  * Use `foldDiacritics` instead when the whole text is folded at once and the
- * segmentation comes first, e.g. to also match `Hướng` with `huong`.
+ * segmentation comes first, or to fold diacritics into non-ASCII base letters
+ * (e.g. `Καλημέρα` becomes `Καλημερα`).
  *
  * 折叠可以安全折叠变音符号的词条。
  *
- * 折叠是逐字形进行的，且只对折叠后为 ASCII 字母的字符生效。折叠其他字符会改变其单词的分词方式：`です` 会折叠为 `てす`，而
+ * 折叠会逐字形进行：每个字形先规范化为 NFC，只有折叠后为 ASCII
+ * 字母的字形才会进一步改变。折叠其他字符会改变其单词的分词方式：`foldDiacritics` 会把 `です` 折叠为 `てす`，而
  * `Intl.Segmenter` 会把它拆成 `て` 与 `す`。一个被折叠后再分词的词条将不再是一个词条，从而改变搜索它的语义。
  *
- * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`，例如为了同时让 `Hướng` 与 `huong` 匹配。
+ * 每个字形在折叠前都会规范化为 NFC，因此像 `cafe\u0301` 这样的分解序列会与 `café` 产生相同的词条。词条的大小写会被保留。
+ *
+ * 当整段文本是一次性折叠、且分词发生在其之前时，应改用 `foldDiacritics`；需要把变音符号折叠为非 ASCII 基础字母（例如
+ * `Καλημέρα` 变为 `Καλημερα`）时也应使用它。
  *
  * @example
  *   import { foldToken } from '@vuepress/search-helper/shared'
  *
- *   foldToken('Café') // 'cafe'
+ *   foldToken('Café') // 'Cafe'
  *   foldToken('です') // 'です'
  *
  * @param token - Token to fold / 需要折叠的词条
@@ -171,13 +191,15 @@ export const segmentWords = (
  */
 export const foldToken = (token: string): string =>
   token.replaceAll(GRAPHEME_REGEXP, (grapheme) => {
-    if (grapheme.codePointAt(0)! < 0x80) return grapheme
+    if (grapheme.length === 1 && grapheme.codePointAt(0)! < 0x80)
+      return grapheme
 
-    const folded = foldDiacritics(grapheme)
+    const normalized = grapheme.normalize('NFC')
+    const folded = foldDiacritics(normalized)
 
-    return folded !== grapheme && FOLDED_LETTER_REGEXP.test(folded)
+    return folded !== normalized && FOLDED_LETTER_REGEXP.test(folded)
       ? folded
-      : grapheme
+      : normalized
   })
 
 /**
@@ -213,7 +235,7 @@ export const createWordTokenizer = (language: string): WordTokenizer => {
 
   return (text: string): string[] =>
     segmentWords(text, segmenter)
-      .map((word) => foldToken(word.toLowerCase()))
+      .map((word) => foldToken(word).toLowerCase())
       .filter((word) => WORD_CHAR_REGEXP.test(word))
 }
 

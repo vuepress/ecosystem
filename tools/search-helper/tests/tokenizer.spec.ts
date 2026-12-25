@@ -12,6 +12,14 @@ describe(foldToken, () => {
     expect(foldToken('naïve')).toBe('naive')
     expect(foldToken('uber')).toBe('uber')
     expect(foldToken('über')).toBe('uber')
+    expect(foldToken('iptal')).toBe('iptal')
+    expect(foldToken('İptal')).toBe('Iptal')
+  })
+
+  it('should fold decomposed characters like their precomposed forms', () => {
+    expect(foldToken('cafe\u0301')).toBe('cafe')
+    expect(foldToken('cafe\u0301s')).toBe('cafes')
+    expect(foldToken('cafe\u0301')).toBe(foldToken('café'))
   })
 
   it('should keep the letters that are not an accented letter', () => {
@@ -24,6 +32,8 @@ describe(foldToken, () => {
     // Folding them would change how they are segmented, e.g. `です` would be
     // split into `て` and `す` by the segmenter
     expect(foldToken('です')).toBe('です')
+    // Decomposed voiced marks belong to the grapheme and must not be folded
+    expect(foldToken('て\u3099す')).toBe('です')
     expect(foldToken('中文')).toBe('中文')
     expect(foldToken('한국어')).toBe('한국어')
   })
@@ -67,6 +77,20 @@ describe(createWordTokenizer, () => {
       'cafe',
       'cafe',
     ])
+  })
+
+  it('should fold decomposed words like their precomposed forms', () => {
+    expect(createWordTokenizer('fr-FR')('Cafe\u0301s')).toStrictEqual(['cafes'])
+    expect(createWordTokenizer('fr-FR')('Cafe\u0301s')).toStrictEqual(
+      createWordTokenizer('fr-FR')('Cafés'),
+    )
+  })
+
+  it('should fold Turkish dotted capital I before lowercasing', () => {
+    expect(createWordTokenizer('tr-TR')('İptal')).toStrictEqual(['iptal'])
+    expect(createWordTokenizer('tr-TR')('İptal')).toStrictEqual(
+      createWordTokenizer('tr-TR')('iptal'),
+    )
   })
 })
 
