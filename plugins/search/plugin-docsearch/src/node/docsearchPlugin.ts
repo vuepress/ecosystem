@@ -1,4 +1,8 @@
-import { Logger, getFullLocaleConfig } from '@vuepress/helper'
+import {
+  Logger,
+  addViteSsrNoExternal,
+  getFullLocaleConfig,
+} from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { colors } from 'vuepress/utils'
 
@@ -67,6 +71,10 @@ export const docsearchPlugin = ({
         }),
       },
     }),
+
+    extendsBundlerOptions: (bundlerOptions, app) => {
+      addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
+    },
 
     clientConfigFile: (app) => prepareClientConfig(app, injectStyles),
   }

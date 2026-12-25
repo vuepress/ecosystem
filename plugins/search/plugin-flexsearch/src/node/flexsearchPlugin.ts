@@ -14,7 +14,7 @@ import {
   searchLocaleInfo,
 } from '@vuepress/search-helper'
 import type { SearchCustomFieldFormatter } from '@vuepress/search-helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type { App, Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndexStore } from '../shared/index.js'
 import { getSearchIndexStore } from './generateIndex.js'
@@ -100,10 +100,16 @@ export const flexsearchPlugin =
           ? `${CLIENT_FOLDER}config.dev.js`
           : `${CLIENT_FOLDER}config.js`,
 
-      extendsBundlerOptions: (bundlerOptions: unknown) => {
-        addViteOptimizeDepsInclude(bundlerOptions, app, 'flexsearch', true)
-        addViteSsrNoExternal(bundlerOptions, app, [
+      extendsBundlerOptions: (bundlerOptions: unknown, bundlerApp: App) => {
+        addViteOptimizeDepsInclude(
+          bundlerOptions,
+          bundlerApp,
+          'flexsearch',
+          true,
+        )
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, [
           '@vuepress/helper',
+          '@vuepress/search-helper',
           'fflate',
           'flexsearch',
         ])
@@ -111,11 +117,11 @@ export const flexsearchPlugin =
         // which webpack and rspack do not rewrite, so a classic worker can not
         // parse it. Resolve flexsearch to its classic build under webpack and
         // rspack instead.
-        chainWebpack(bundlerOptions, app, (config) => {
+        chainWebpack(bundlerOptions, bundlerApp, (config) => {
           config.resolve.alias.set('flexsearch$', resolveFlexsearch())
         })
 
-        chainRspack(bundlerOptions, app, (config) => {
+        chainRspack(bundlerOptions, bundlerApp, (config) => {
           config.resolve.alias.set('flexsearch$', resolveFlexsearch())
         })
       },

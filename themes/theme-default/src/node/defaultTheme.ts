@@ -1,5 +1,6 @@
 import path from 'node:path'
 
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import { activeHeaderLinksPlugin } from '@vuepress/plugin-active-header-links'
 import { backToTopPlugin } from '@vuepress/plugin-back-to-top'
 import { copyCodePlugin } from '@vuepress/plugin-copy-code'
@@ -594,6 +595,14 @@ export const defaultTheme = (options: ThemeOptions = {}): ThemeObject => {
     templateBuildRenderer: createTemplateBuildRenderer(themeData.appearance),
 
     clientConfigFile: path.resolve(__dirname, '../client/config.js'),
+
+    extendsBundlerOptions: (bundlerOptions, app) => {
+      addViteSsrNoExternal(bundlerOptions, app, [
+        '@vuepress/helper',
+        '@vuepress/theme-helper',
+      ])
+    },
+
     // the built-in texts are resolved at build time for the languages of the
     // site locales only, so a site never bundles the texts it does not use
     define: (app) => ({

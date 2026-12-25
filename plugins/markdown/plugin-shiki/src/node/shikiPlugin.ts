@@ -1,4 +1,4 @@
-import { isModuleAvailable } from '@vuepress/helper'
+import { addViteSsrNoExternal, isModuleAvailable } from '@vuepress/helper'
 import {
   codeBlockTitle as codeBlockTitlePlugin,
   collapsedLines as collapsedLinesPlugin,
@@ -117,6 +117,10 @@ export const shikiPlugin =
             codeBlockTitle,
           })
         }
+      },
+
+      extendsBundlerOptions: (bundlerOptions, bundlerApp) => {
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, '@vuepress/helper')
       },
 
       clientConfigFile: () => prepareClientConfigFile(app, shikiOptions),
