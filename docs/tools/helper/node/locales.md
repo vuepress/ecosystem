@@ -6,13 +6,57 @@ icon: languages
 
 These functions are only available in `@vuepress/helper`.
 
+## getLocaleInfo
+
+Get the locale path and language pairs of the site.
+
+```ts
+export const getLocaleInfo: (
+  app: App,
+  logger?: Logger,
+) => [localePath: string, lang: string][]
+```
+
+When no locale is configured in `app.options.locales`, it returns `[['/', app.options.lang]]`. If a locale has no `lang`, it falls back to `app.options.lang`, and a warning is logged in debug mode.
+
+## getLocaleData
+
+Get the locale data for a language from the default locale info.
+
+```ts
+export const getLocaleData: <Locale extends LocaleDataValue>(
+  info: DefaultLocaleInfo<Locale>,
+  lang: string,
+  logger?: Logger,
+) => Locale
+```
+
+It looks up the exact language first, then the short language when `lang` contains a region, then `en-US`, then any English entry (`en`), and finally the first entry. A warning is logged when no match is found.
+
+## Types
+
+```ts
+export type LocaleDataValue = LocaleData | string
+
+export type DefaultLocaleInfoItem<
+  Locale extends LocaleDataValue = LocaleDataValue,
+> = [lang: string[], data: Locale]
+
+export type DefaultLocaleInfo<
+  Locale extends LocaleDataValue = LocaleDataValue,
+> = DefaultLocaleInfoItem<Locale>[]
+
+export type LocaleDataConfig<Locale extends LocaleDataValue> = Record<
+  string,
+  Partial<Locale>
+>
+```
+
 ## getFullLocaleConfig
 
 A helper function to get full locale config from built-in locale info and user configuration.
 
 ```ts
-export type LocaleDataValue = LocaleData | string
-
 export interface GetLocaleConfigOption<T extends LocaleDataValue> {
   app: App
   default: DefaultLocaleInfo<T>

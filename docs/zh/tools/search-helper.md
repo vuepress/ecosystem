@@ -100,7 +100,7 @@ const store = new PathStore()
 store.addPath('/guide/') // 0
 store.addPaths(['/guide/a.html', '/guide/b.html']) // [1, 2]
 store.deletePath('/guide/a.html')
-store.toJSON() // { '0': '/guide/', '2': '/guide/b.html' }
+store.toJSON() // '{"0":"/guide/","2":"/guide/b.html"}'
 ```
 
 `generatePageIndex()` 生成单个页面的索引项，开发服务器用它更新某个页面的索引，而无需重建全部内容。
@@ -113,13 +113,13 @@ store.toJSON() // { '0': '/guide/', '2': '/guide/b.html' }
 - `writeLocaleIndex()` 把某个语言环境编码后的索引写入独立分块。
 - `writeLocaleRegistry()` 写入 `<tempDir>/index.js`，它会惰性导入各语言环境的分块。
 - `prepareSearchIndex()` 写入索引存储中所有语言环境的分块与注册表。
-- `prepareWorkerOptions()` 把排序策略写入 `<tempDir>/worker-options.js`。
+- `prepareWorkerOptions()` 把排序策略与各语言环境的语言写入 `<tempDir>/worker-options.js`。
 
 在开发环境中，客户端加载这些文件；在构建时，索引由 `generateSearchWorker()` 内嵌到 Worker 中，因此 Worker 必须在所有页面都已知后，于 `onGenerated` 钩子中生成。
 
 ### 生成搜索 Worker {#generating-the-search-worker}
 
-`generateSearchWorker()` 会读取 Worker 模板，替换索引与排序策略的占位符，并把结果写入输出目录。模板就是普通的 Worker 模块，它会导入搜索引擎、解码内嵌的索引，并用共享协议回答每条消息：
+`generateSearchWorker()` 会读取 Worker 模板，替换索引与排序策略的占位符以及额外的占位符，并把结果写入输出目录。模板就是普通的 Worker 模块，它会导入搜索引擎、解码内嵌的索引，并用共享协议回答每条消息：
 
 ```ts title="src/worker/build.ts"
 import { entries, fromEntries } from '@vuepress/helper/shared'
@@ -161,9 +161,12 @@ import { buildSearchResults } from '@vuepress/search-helper/shared'
 const results = buildSearchResults({
   hits,
   displayTerms: terms,
-  getPageTitle: (pageId) => store[pageId],
+  // 从语言环境索引的页面索引项获取页面标题
+  getPageTitle: (pageId) => getPageItem(localeIndex, pageId)?.heading,
 })
 ```
+
+`getPageTitle` 接收数字页面 id，并从搜索引擎语言环境索引中的页面索引项读取标题，而不是从客户端的路径存储读取。这里的 `getPageItem` 代表搜索引擎自己的页面查询，例如 SlimSearch 中的 `getStoredFields()`。
 
 每个匹配项都保留 `getMatchedContent()` 计算出的位置范围，因此客户端可以直接高亮搜索词，无需再次解析内容。
 
@@ -197,6 +200,7 @@ const results = buildSearchResults({
 @`indexesByPage` type=`Map<string, string[]>`
 
 用于填充每个页面索引 id 的映射，页面更新时用它移除过期的索引项。
+
 :::
 
 它返回 `CollectedPageIndex`，即 `{ indexesByLocale, indexesByPage }`，其中索引项按语言环境路径分组。
@@ -215,6 +219,7 @@ const results = buildSearchResults({
 @`options` type=`GeneratePageIndexOptions`
 
 `indexContent`、`customFields` 与 `preserveTags` 选项。
+
 :::
 
 它返回单个页面的 `IndexItem[]`：一个页面索引项、每个标题一个段落索引项，以及每个可索引字段一个自定义字段索引项。
@@ -227,7 +232,7 @@ const results = buildSearchResults({
 - `addPaths(paths)`：返回这些路径的 id。
 - `deletePath(path)`：释放路径的 id，之后会被新路径复用。
 - `clear()`：移除所有路径。
-- `toJSON()`：返回已存储路径的 `Record<number, string>`。
+- `toJSON()`：返回把已存储的 id 映射到页面路径的 JSON 字符串。
 
 ### prepareStore
 
@@ -243,6 +248,7 @@ const results = buildSearchResults({
 @`store` type=`PathStore` required
 
 插件的路径存储。
+
 :::
 
 它把路径存储写入 `<tempDir>/store.js`。
@@ -265,6 +271,7 @@ const results = buildSearchResults({
 @`index` type=`TIndex` required
 
 该语言环境的索引。
+
 :::
 
 它把某个语言环境编码后的索引写入临时目录中独立的块。
@@ -283,6 +290,7 @@ const results = buildSearchResults({
 @`locales` type=`string[]` required
 
 各语言环境的路径。
+
 :::
 
 它写入 `<tempDir>/index.js`，其中每一项都惰性导入对应语言环境的块。
@@ -301,6 +309,7 @@ const results = buildSearchResults({
 @`searchIndexStore` type=`SearchIndexStore<TIndex>` required
 
 所有语言环境的索引。
+
 :::
 
 它先写入各语言环境的块，再写入注册表。
@@ -316,16 +325,25 @@ const results = buildSearchResults({
 
 插件临时目录的名称。
 
-@`sortStrategy` type=`SearchSortStrategy` required
+@`sortStrategy` type=string required
 
 结果的排序策略，即 `'max'` 或 `'total'`。
+
+@`languages` type=`Record<string, string>` default=`{}`
+
+各语言环境路径对应的语言，以语言环境路径为键。Worker 用它们以与索引相同的方式对查询分词。
+
 :::
 
-它把排序策略写入 `<tempDir>/worker-options.js`。
+它把排序策略与各语言环境的语言写入 `<tempDir>/worker-options.js`。
 
 ### generateSearchWorker
 
 ::: fields
+@`app` type=`App` required
+
+站点的 VuePress 应用实例。
+
 @`workerFile` type=string required
 
 Worker 模板的路径。
@@ -350,12 +368,28 @@ Worker 模板的路径。
 
 结果的排序策略。
 
+@`extraPlaceholders` type=`Record<string, unknown>` default=`{}`
+
+Worker 模板中需要替换的额外占位符。每个值都会序列化为 JSON；序列化结果为 `undefined` 的占位符会保持原样。
+
 @`searchIndexStore` type=`SearchIndexStore<TIndex>` required
 
 所有语言环境的索引。
+
 :::
 
-它把各语言环境编码后的索引内嵌到 Worker 模板，并把结果写入输出目录。必须在 `onGenerated` 钩子中调用。
+它把各语言环境编码后的索引内嵌到 Worker 模板，替换排序策略与额外占位符，并把结果写入输出目录。必须在 `onGenerated` 钩子中调用。
+
+### resolveWorkerIdleTimeout
+
+::: fields
+@`timeout` type=number default=`60000`
+
+空闲超时（毫秒）。`Infinity` 表示页面存活期间保持 Worker 存活，负数与其他非有限值会被归一化为 `0`。
+
+:::
+
+它返回解析后的空闲超时（毫秒）。由于客户端 define 会做 JSON 序列化，它会把 `Infinity` 编码为 `Number.MAX_SAFE_INTEGER`，并把负数限制为 `0`。
 
 ### createSearchLogger
 
@@ -392,9 +426,14 @@ Worker 模板的路径。
 
 通过索引 id 返回页面标题。
 
+@`properties` type=`'*' | readonly SearchableProperty[]` default=`'*'`
+
+可以生成匹配项的字段。`heading` 生成页面标题与段落标题，`text` 生成文本项，`customFields` 生成自定义字段项；`id` 没有可展示的内容。省略或为 `'*'` 时使用所有字段。没有任何匹配项的页面会被省略。
+
 @`sortStrategy` type=`SearchSortStrategy` default=`'max'`
 
 页面按最佳匹配（`'max'`）排序，还是按所有匹配项之和（`'total'`）排序。
+
 :::
 
 它返回搜索词的 `SearchResult[]`，即页面标题与页面的匹配项。
@@ -458,6 +497,7 @@ Worker 与客户端共用一套消息协议，因此搜索引擎只需实现搜�
 @`getLocaleSearchOptions` type=`(lang: string) => WorkerSearchOptions`
 
 搜索引擎特有的语言环境搜索选项默认值，会在用户选项之前合并。
+
 :::
 
 它返回插件的客户端配置，会注入选项、注册 `SearchBox` 组件并挂载 `SearchModal` 根组件。

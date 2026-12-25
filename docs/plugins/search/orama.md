@@ -67,7 +67,7 @@ export default {
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.frontmatter.author,
+          getter: (page) => page.frontmatter.author as string | undefined,
           formatter: 'Author: $content',
         },
       ],
@@ -103,7 +103,10 @@ export default defineUserConfig({
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.data.git?.updateTime.toLocaleString(),
+          getter: (page) =>
+            (
+              page.data.git as { updatedTime?: number } | undefined
+            )?.updatedTime?.toLocaleString(),
           formatter: {
             '/': 'Update time: $content',
             '/zh/': '更新时间：$content',
@@ -321,6 +324,7 @@ Empty history hint.
 @@`locales.<localePath>.emptyResult` type=string
 
 Empty result hint.
+
 ::::
 
 ## Frontmatter
@@ -421,6 +425,8 @@ Notably, [DocSearch](https://docsearch.algolia.com/) is a free service by Algoli
 Customize [search options](https://docs.orama.com/docs/orama-js/search/). Accepts a plain object, a ref, or a getter function.
 
 Since searching is performed inside a Web Worker, you cannot pass function-typed options directly to Orama.
+
+By default, every searchable field can produce matched result items and snippets. You can set `properties` to a list of fields to restrict which fields are searched and which fields produce matched items: `heading` for page titles and section headings, `text` for text items, and `customFields` for custom-field items. `id` has no displayable content. A page with no matched item is omitted from the results.
 
 However, to provide more accurate queries, suggestions, and results, we expose `querySplitter`, `suggestionsFilter`, and `resultsFilter` options in the client config. You can set these for specific languages or globally:
 

@@ -128,6 +128,11 @@ const foldGrapheme = (grapheme: string): string => {
  * 长度，但长度并不总能保持不变：由多个编码单元组成的字形可能折叠为更短的基础字符（例如 `Cafe\u0301` 变为 `Cafe`，`é\u0302`
  * 变为 `e`）。因此不能假定折叠后文本的偏移量与原文本一致：需要映射回去时请使用 `foldText`。
  *
+ * @example
+ *   import { foldDiacritics } from '@vuepress/search-helper/shared'
+ *
+ *   foldDiacritics('Café') // 'Cafe'
+ *
  * @param text - Text to fold / 需要折叠的文本
  * @returns Folded text / 折叠后的文本
  */

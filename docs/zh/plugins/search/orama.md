@@ -69,7 +69,7 @@ export default {
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.frontmatter.author,
+          getter: (page) => page.frontmatter.author as string | undefined,
           formatter: '作者: $content',
         },
       ],
@@ -105,7 +105,10 @@ export default defineUserConfig({
     oramaPlugin({
       customFields: [
         {
-          getter: (page) => page.data.git?.updateTime.toLocaleString(),
+          getter: (page) =>
+            (
+              page.data.git as { updatedTime?: number } | undefined
+            )?.updatedTime?.toLocaleString(),
           formatter: {
             '/': 'Update time: $content',
             '/zh/': '更新时间：$content',
@@ -323,6 +326,7 @@ export default defineUserConfig({
 @@`locales.<localePath>.emptyResult` type=string
 
 结果为空提示。
+
 ::::
 
 ## Frontmatter
@@ -423,6 +427,8 @@ terminate()
 自定义 [搜索选项](https://docs.orama.com/docs/orama-js/search/)，接受普通对象、Ref 或 Getter 函数作为参数。
 
 由于搜索是在 Web Worker 中完成的，因此不支持直接为 Orama 设置函数类型的选项。
+
+默认情况下，每个可搜索字段都可以生成匹配的结果项与摘要片段。你可以将 `properties` 设置为字段列表，以同时限制搜索的字段以及可以生成匹配项的字段：`heading` 对应页面标题与段落标题，`text` 对应文本项，`customFields` 对应自定义字段项。`id` 没有可展示的内容。没有任何匹配项的页面会从结果中省略。
 
 为了提供更准确的搜索查询、建议和结果，我们提供了 `querySplitter`、`suggestionsFilter` 和 `resultsFilter` 选项。你可以为特定语言或所有语言设置它们：
 

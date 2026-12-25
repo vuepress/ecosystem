@@ -6,13 +6,57 @@ icon: languages
 
 这些函数仅在 `@vuepress/helper` 中可用。
 
+## getLocaleInfo
+
+获取站点的本地化路径与语言对。
+
+```ts
+export const getLocaleInfo: (
+  app: App,
+  logger?: Logger,
+) => [localePath: string, lang: string][]
+```
+
+当 `app.options.locales` 中未配置任何语言环境时，返回 `[['/', app.options.lang]]`。如果某个语言环境没有 `lang`，则回退到 `app.options.lang`，并在调试模式下记录警告。
+
+## getLocaleData
+
+从默认本地化信息中获取指定语言的本地化数据。
+
+```ts
+export const getLocaleData: <Locale extends LocaleDataValue>(
+  info: DefaultLocaleInfo<Locale>,
+  lang: string,
+  logger?: Logger,
+) => Locale
+```
+
+它会优先匹配精确语言，其次在 `lang` 包含地区时匹配短语言，然后依次匹配 `en-US`、任意英文条目（`en`），最后回退到第一个条目。未找到匹配时会记录警告。
+
+## 类型 {#types}
+
+```ts
+export type LocaleDataValue = LocaleData | string
+
+export type DefaultLocaleInfoItem<
+  Locale extends LocaleDataValue = LocaleDataValue,
+> = [lang: string[], data: Locale]
+
+export type DefaultLocaleInfo<
+  Locale extends LocaleDataValue = LocaleDataValue,
+> = DefaultLocaleInfoItem<Locale>[]
+
+export type LocaleDataConfig<Locale extends LocaleDataValue> = Record<
+  string,
+  Partial<Locale>
+>
+```
+
 ## getFullLocaleConfig
 
 一个从内置的 locale 信息和用户配置中获取完整 locale 配置的辅助函数。
 
 ```ts
-export type LocaleDataValue = LocaleData | string
-
 export interface GetLocaleConfigOption<T extends LocaleDataValue> {
   app: App
   default: DefaultLocaleInfo<T>

@@ -100,7 +100,7 @@ const tokenizerFactories = new Map<string, TokenizerFactory>()
  *
  *   await preloadTokenizers(['zh-CN', 'ja-JP'])
  *
- * @param languages - Languages of the indexes 索引的语言
+ * @param languages - Languages of the indexes / 索引的语言
  */
 export const preloadTokenizers = async (
   languages: Iterable<string>,
@@ -153,9 +153,9 @@ export const preloadTokenizers = async (
  * 刻意不使用 Orama 内置的语言分词器：它们按语言编写的分隔正则会把字符集之外的字符丢弃或截断（非 ASCII
  * 拉丁词条、其他语言环境中的中日韩字符、土耳其语 `İ`），且其变音符号规范化会把 `ß` 改写为 `s`，与高亮匹配内容时使用的折叠不一致。
  *
- * @param language - Language tag 语言标签
- * @param stopWords - Stop-words of the language 语言的停用词
- * @returns Orama tokenizer Orama 分词器
+ * @param language - Language tag / 语言标签
+ * @param stopWords - Stop-words of the language / 语言的停用词
+ * @returns Orama tokenizer / Orama 分词器
  */
 const createSegmenterTokenizer = (
   language: string,
@@ -217,10 +217,10 @@ const createSegmenterTokenizer = (
  *   createTokenizer('zh-CN').tokenize('中文内容') // ['中文', '内容']
  *   createTokenizer('tr-TR').tokenize('İptal') // ['iptal']
  *
- * @param language - Language of the locale (e.g. `zh-CN`) 语言环境的语言（如 `zh-CN`）
+ * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
  * @param stopWords - Stop-words of the language, provided by `@orama/stopwords`
- *   语言的停用词，由 `@orama/stopwords` 提供
- * @returns Orama tokenizer Orama 分词器
+ *   / 语言的停用词，由 `@orama/stopwords` 提供
+ * @returns Orama tokenizer / Orama 分词器
  */
 export const createTokenizer = (
   language: string,
