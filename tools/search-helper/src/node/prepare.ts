@@ -1,5 +1,6 @@
 import { entries, keys } from '@vuepress/helper'
 import type { App } from 'vuepress/core'
+import { fs } from 'vuepress/utils'
 
 import type { SearchIndexStore } from '../shared/index.js'
 import type { PathStore } from './pathStore.js'
@@ -49,8 +50,8 @@ export const prepareStore = async (
   tempDir: string,
   store: PathStore,
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/store.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/store.js`),
     `\
 export const store = ${store.toJSON()}
 `,
@@ -83,8 +84,8 @@ export const writeLocaleIndex = async <TIndex>(
   locale: string,
   index: TIndex,
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/${getLocaleChunkName(locale)}.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/${getLocaleChunkName(locale)}.js`),
     `export default ${JSON.stringify(encode(index))}`,
   )
 }
@@ -108,8 +109,8 @@ export const writeLocaleRegistry = async (
   tempDir: string,
   locales: string[],
 ): Promise<void> => {
-  await app.writeTemp(
-    `${tempDir}/index.js`,
+  await fs.outputFile(
+    app.dir.temp(`${tempDir}/index.js`),
     `export default {${locales
       .map(
         (locale) =>
@@ -151,6 +152,59 @@ export const prepareSearchIndex = async <TIndex>(
   )
 
   await writeLocaleRegistry(app, options.tempDir, keys(searchIndexStore))
+}
+
+/**
+ * Rewrite the dev temp files of the locales whose index changed.
+ *
+ * The path store and the registry are rewritten as well. A changed locale that
+ * is no longer in the index store has its chunk removed, and is left out of the
+ * registry, so that an emptied locale does not leave a ghost index behind.
+ *
+ * 重写索引发生变化的语言环境的开发临时文件。
+ *
+ * 路径存储与注册表也会被重写。发生变化但已不在索引存储中的语言环境会移除其分块，并且不会出现在注册表中，因此被清空的语言环境不会留下幽灵索引。
+ *
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Prepare options / 准备选项
+ * @param searchIndexStore - Index store / 索引存储
+ * @param store - Path store / 路径存储
+ * @param localePaths - Paths of the locales whose index changed or was removed
+ *   / 索引发生变化或被移除的语言环境的路径
+ */
+export const writeDevSearchFiles = async <TIndex>(
+  app: App,
+  options: PrepareIndexOptions<TIndex>,
+  searchIndexStore: SearchIndexStore<TIndex>,
+  store: PathStore,
+  localePaths: Iterable<string>,
+): Promise<void> => {
+  const locales = new Set(localePaths)
+  const removedLocales = [...locales].filter(
+    (locale) => !searchIndexStore[locale],
+  )
+
+  if (removedLocales.length > 0) {
+    await Promise.all(
+      removedLocales.map((locale) =>
+        fs.remove(
+          app.dir.temp(`${options.tempDir}/${getLocaleChunkName(locale)}.js`),
+        ),
+      ),
+    )
+  }
+
+  const writes = [...locales].flatMap((locale) => {
+    const index = searchIndexStore[locale]
+
+    return index ? [writeLocaleIndex(app, options, locale, index)] : []
+  })
+
+  await Promise.all([
+    ...writes,
+    writeLocaleRegistry(app, options.tempDir, Object.keys(searchIndexStore)),
+    prepareStore(app, options.tempDir, store),
+  ])
 }
 
 /**
