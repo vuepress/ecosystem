@@ -38,7 +38,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 | `pnpm run format`     | Format all files with Oxfmt                                   |
 | `pnpm run clean`      | Delete all `dist/` outputs                                    |
 
-> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases and do **not** require a build step.
+> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases, but tests that depend on built-only exports need those packages built first (see [Testing](#testing)).
 
 ## Directory Structure
 
@@ -163,7 +163,7 @@ Plugins that must inject client-side styles or register components **conditional
 
 ### Commit Messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `e2e` and `release`. Examples:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `docs`, `e2e`, `deps`, and `release`. Examples:
 
 ```plain
 feat(plugin-shiki): add line number toggle
@@ -195,7 +195,7 @@ All packages use a shared `tsdownConfig` factory defined in `scripts/tsdown.ts`:
 
 - **Unit tests**: located at `<package>/tests/**/*.spec.ts`, run with Vitest (`pnpm test:unit`).
 - **E2e tests**: located in `e2e/`, run with Playwright (`pnpm test:e2e`).
-- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source so you do not need to build before unit testing an individual package.
+- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source, so most tests do not need a build. Tests that import CSS subpath exports from `@vuepress/helper` (such as `colors.css`, `normalize.css`, `message.css`, or `transition/*.css`) require `pnpm --filter @vuepress/helper build` on a clean checkout. Tests that import `@vuepress/plugin-shiki` require `pnpm --filter @vuepress/plugin-shiki build` because its highlighter resolves `@vuepress/plugin-shiki/resolveLang` from `dist/` at module scope.
 - Time-sensitive tests should be run with `TZ=Etc/UTC` (already set by the `test:unit` script).
 
 ### Writing a unit test

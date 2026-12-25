@@ -256,6 +256,9 @@ export const generatePageIndex = (
           })
         }
       } else if (node.type === 'text') {
+        // Do not collect text nodes while content indexing is disabled.
+        if (!shouldIndexContent) return
+
         // Whitespace-only text nodes between inline elements are preserved as a
         // single space, so that adjacent inline elements (e.g. `<span>a</span>
         // <span>b</span>`) are indexed as separate words instead of being
@@ -295,12 +298,11 @@ export const generatePageIndex = (
     customFieldsGetter
       .map(({ getter }, index) => {
         const result = getter(page)
+        const values = (
+          isArray<string>(result) ? result : result ? [result] : []
+        ).filter(Boolean)
 
-        return isArray(result)
-          ? [index.toString(), result]
-          : result
-            ? [index.toString(), [result]]
-            : null
+        return values.length > 0 ? [index.toString(), values] : null
       })
       .filter((item): item is [string, string[]] => item != null),
   )

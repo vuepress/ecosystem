@@ -6,7 +6,8 @@ export default defineHopeConfig(
 
     node: [
       '**/src/{cli,node}/**/*.ts',
-      'tools/**/*.ts',
+      'tools/{create-vuepress,vp-update}/**/*.ts',
+      'tools/*/tests/**/*.ts',
       '**/.vuepress/config.ts',
       // the docs read their deployment settings from the environment
       '**/.vuepress/configs/**/*.ts',
@@ -257,17 +258,22 @@ export default defineHopeConfig(
     },
   },
   {
-    files: ['tools/**/*.ts'],
+    files: [
+      'tools/{create-vuepress,vp-update}/**/*.ts',
+      'tools/*/tests/**/*.ts',
+    ],
     plugins: ['node'],
     rules: {
-      // alow accessing env variables in tools
+      // allow accessing env variables in Node CLI tools and their tests
       'node/no-process-env': 'off',
     },
   },
   {
-    files: ['tools/create-vuepress/**/*.ts', 'tools/vp-update/**/*.ts'],
+    files: ['tools/*/src/{client,shared}/**/*.ts'],
     plugins: ['node'],
     rules: {
+      // browser and shared code must not read Node environment variables
+      'node/no-process-env': 'error',
       'node/no-sync': 'off',
     },
   },

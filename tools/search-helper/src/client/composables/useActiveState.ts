@@ -23,6 +23,12 @@ let activeState: ActiveState | null = null
  *
  * 该状态由所有调用方共享，因此从某个组件打开弹窗会对所有组件可见。
  *
+ * @example
+ *   import { useActiveState } from '@vuepress/search-helper/client'
+ *
+ *   const [isActive, toggleActive] = useActiveState()
+ *   toggleActive(true)
+ *
  * @returns The active state / 激活状态
  */
 export const useActiveState = (): ActiveState => (activeState ??= useToggle())
