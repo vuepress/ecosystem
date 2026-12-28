@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { defineConfig } from 'tsdown'
@@ -9,14 +9,6 @@ import { tsdownConfig } from '../../scripts/tsdown.ts'
 import { vueSfcRuntimePlugin } from '../../scripts/vueSfc.ts'
 
 const ROOT = import.meta.dirname
-
-// Both builds emit files that the bundler does not track (`clean: false`), so
-// remove the whole output directory before building to avoid stale artifacts
-// (for example files of removed modules) leaking into the published package
-rmSync(path.join(ROOT, 'dist'), {
-  recursive: true,
-  force: true,
-})
 
 const toPosixPath = (filePath: string): string => filePath.replaceAll('\\', '/')
 

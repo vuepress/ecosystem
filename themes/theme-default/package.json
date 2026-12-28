@@ -54,7 +54,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "pnpm run build:tsdown && pnpm run build:dts",
+    "build": "pnpm run clean && pnpm run build:dts && pnpm run build:tsdown",
     "build:dts": "tsc -p tsconfig.dts.json --runExternalCode",
     "build:tsdown": "tsdown",
     "clean": "rimraf ./dist"
