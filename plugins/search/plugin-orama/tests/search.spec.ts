@@ -220,7 +220,7 @@ describe(getSuggestions, () => {
 
     await insertMultiple(index, [{ id: '0', heading: 'Cafe\u0301s chaud' }])
 
-    expect(getSuggestions('caf', index)).toContain('Cafe\u0301')
+    expect(getSuggestions('caf', index)).toContain('Cafe\u0301s')
   })
 
   it('should preserve Turkish dotted capital I in suggestions', async () => {
