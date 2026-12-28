@@ -26,17 +26,18 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 
 ## Essential Commands
 
-| Command               | What it does                                                  |
-| --------------------- | ------------------------------------------------------------- |
-| `pnpm run bundle`     | Build every package with `tsdown` (required before e2e tests) |
-| `pnpm run test:unit`  | Run Vitest unit tests                                         |
-| `pnpm run test:cov`   | Run Vitest unit tests with coverage (enforces the thresholds) |
-| `pnpm run test:e2e`   | Run Playwright e2e tests                                      |
-| `pnpm run test`       | Run `test:unit` + `test:e2e`                                  |
-| `pnpm run lint`       | OxLint + Oxfmt + Stylelint (auto-fix)                         |
-| `pnpm run lint:check` | Same checks without auto-fix                                  |
-| `pnpm run format`     | Format all files with Oxfmt                                   |
-| `pnpm run clean`      | Delete all `dist/` outputs                                    |
+| Command                | What it does                                                  |
+| ---------------------- | ------------------------------------------------------------- |
+| `pnpm run bundle`      | Build every package with `tsdown` (required before e2e tests) |
+| `pnpm run check-types` | Type-check the workspace with `tsc`                           |
+| `pnpm run test:unit`   | Run Vitest unit tests                                         |
+| `pnpm run test:cov`    | Run Vitest unit tests with coverage (enforces the thresholds) |
+| `pnpm run test:e2e`    | Run Playwright e2e tests                                      |
+| `pnpm run test`        | Run `test:unit` + `test:e2e`                                  |
+| `pnpm run lint`        | OxLint + Oxfmt + Stylelint (auto-fix)                         |
+| `pnpm run lint:check`  | Same checks without auto-fix                                  |
+| `pnpm run format`      | Format all files with Oxfmt                                   |
+| `pnpm run clean`       | Delete all `dist/` outputs                                    |
 
 > **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases, but tests that depend on built-only exports need those packages built first (see [Testing](#testing)).
 
