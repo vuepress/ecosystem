@@ -22,7 +22,7 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 ## Requirements
 
 - **Node.js** `^22.24.0 || ^24.24.0 || ^26.15.1` (`devEngines.runtime` in `package.json`)
-- **pnpm** `12.30.1` (pinned by `devEngines.packageManager` in `package.json`)
+- **pnpm** `12.31.0` (pinned by `devEngines.packageManager` in `package.json`)
 
 ## Essential Commands
 

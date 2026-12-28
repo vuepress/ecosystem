@@ -56,7 +56,7 @@
     "@vuepress/theme-default": "workspace:*",
     "@vueuse/core": "catalog:",
     "echarts-wordcloud": "^2.1.0",
-    "katex": "^0.19.1",
+    "katex": "^0.19.3",
     "mermaid": "^13.0.0",
     "sass-embedded": "catalog:",
     "sass-loader": "catalog:",

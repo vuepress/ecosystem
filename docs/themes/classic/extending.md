@@ -86,7 +86,7 @@ Every component also ships with a generated type declaration, so importing a com
 }
 ```
 
-Use vue-tsc v3 or later, so that its `@vue/language-core` and `@volar/typescript` dependencies resolve the Vue SFC declarations.
+Use TypeScript 7.1 or later with `@vue/content-mapper` configured in `compilerOptions.contentMappers`, so that the Vue SFC declarations resolve.
 
 Then, if you want to replace the `HomeFooter.vue` component, just override the alias in your config file `.vuepress/config.ts`:
 

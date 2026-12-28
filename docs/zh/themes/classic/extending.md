@@ -86,7 +86,7 @@ import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
 }
 ```
 
-请使用 vue-tsc v3 或更高版本，这样它的 `@vue/language-core` 与 `@volar/typescript` 依赖才能解析 Vue SFC 声明。
+请使用 TypeScript 7.1 或更高版本，并在 `compilerOptions.contentMappers` 中配置 `@vue/content-mapper`，这样 Vue SFC 声明才能被解析。
 
 接下来，如果你想要替换 `VPHomeFooter.vue` 组件，只需要在配置文件 `.vuepress/config.ts` 中覆盖这个别名即可：
 

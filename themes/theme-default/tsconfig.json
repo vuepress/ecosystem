@@ -5,6 +5,17 @@
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "types": ["node", "vuepress/client-types", "vite/client"]
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["src/**/*.vue"],
+      "options": {
+        "target": 3.5,
+        "dataAttributes": ["data-*", "vp-*"]
+      }
+    }
+  ],
   "include": ["**/*.ts", "**/*.vue", "*.config.ts"],
   "exclude": ["dist", "node_modules"]
 }

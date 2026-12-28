@@ -48,7 +48,7 @@
   "dependencies": {
     "@vuepress/helper": "workspace:*",
     "commander": "^15.1.0",
-    "meilisearch-docsearch": "^0.8.0",
+    "meilisearch-docsearch": "^0.8.1",
     "vue": "catalog:"
   },
   "peerDependencies": {

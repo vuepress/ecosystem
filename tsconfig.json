@@ -20,6 +20,24 @@
     },
     "types": ["node", "vuepress/client-types", "webpack-env", "vite/client"]
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": [
+        "**/.vuepress/**/*.vue",
+        "docs/**/src/**/*.vue",
+        "plugins/**/src/**/*.vue",
+        "plugins/**/tests/**/*.vue",
+        "themes/**/src/**/*.vue",
+        "tools/**/src/**/*.vue"
+      ],
+      "options": {
+        "target": 3.5,
+        "dataAttributes": ["data-*", "vp-*"]
+      }
+    }
+  ],
   "include": [
     "**/.vuepress/**/*",
     "e2e/**/*",
@@ -29,5 +47,11 @@
     "scripts/**/*",
     "*.config.ts"
   ],
-  "exclude": ["node_modules", "**/.cache", "**/.temp", "**/dist"]
+  "exclude": [
+    "node_modules",
+    "plugins/tools/plugin-register-components/tests/__fixtures__/**",
+    "**/.cache",
+    "**/.temp",
+    "**/dist"
+  ]
 }
