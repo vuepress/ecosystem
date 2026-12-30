@@ -156,7 +156,7 @@ $$
 
 ## 布局
 
-![Logo](https://theme-hope-assets.vuejs.press/logo.svg)
+![Logo](https://theme-hope-assets.vuepress.dev/logo.svg)
 
 <!-- .element: class="r-stretch" -->
 

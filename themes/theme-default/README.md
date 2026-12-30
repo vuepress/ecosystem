@@ -20,7 +20,7 @@ theme, which is now published as `@vuepress/theme-classic`.
   `@vuepress/theme-classic`: `nav`, `sidebar`, `outline`, `socialLinks`, `locales`, `appearance`, …
   The type only contains the supported fields, so VitePress-only theme config keys are rejected by
   the type checker. See
-  [the equivalents to `@vuepress/theme-classic`](https://ecosystem.vuejs.press/themes/default/migrating-from-classic.html).
+  [the equivalents to `@vuepress/theme-classic`](https://ecosystem.vuepress.dev/themes/default/migrating-from-classic.html).
 - The dark mode state is written as `data-theme="light|dark"` on `<html>` (no `dark` class) and
   persisted in the `vuepress-color-scheme` storage key. The theme's `useDarkMode()` and the build
   template read the key, and it is the same key that `@vuepress/test-utils` drives in tests.
@@ -66,10 +66,10 @@ The theme decouples features into plugins and only keeps layout-related behaviou
 
 The documentation lives on the documentation site:
 
-- [Theme documentation](https://ecosystem.vuejs.press/themes/default/)
-- [Configuration](https://ecosystem.vuejs.press/themes/default/config.html)
-- [Migrating from `@vuepress/theme-classic`](https://ecosystem.vuejs.press/themes/default/migrating-from-classic.html)
-- [Differences from VitePress](https://ecosystem.vuejs.press/themes/default/differences.html)
+- [Theme documentation](https://ecosystem.vuepress.dev/themes/default/)
+- [Configuration](https://ecosystem.vuepress.dev/themes/default/config.html)
+- [Migrating from `@vuepress/theme-classic`](https://ecosystem.vuepress.dev/themes/default/migrating-from-classic.html)
+- [Differences from VitePress](https://ecosystem.vuepress.dev/themes/default/differences.html)
 
 ## Usage
 

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
-const DOCS_ORIGIN = 'https://ecosystem.vuejs.press/'
+const DOCS_ORIGIN = 'https://ecosystem.vuepress.dev/'
 
 /** The workspace directories that hold published packages */
 const PACKAGE_DIRS = ['plugins', 'themes', 'tools']
@@ -146,7 +146,7 @@ describe('package homepages', () => {
     it('maps an .html route to the Markdown page', () => {
       expect(
         resolveHomepageTarget(
-          'https://ecosystem.vuejs.press/plugins/blog/blog.html',
+          'https://ecosystem.vuepress.dev/plugins/blog/blog.html',
         ),
       ).toStrictEqual({
         kind: 'mapped',
@@ -156,7 +156,7 @@ describe('package homepages', () => {
 
     it('accepts both layouts of a slash route', () => {
       expect(
-        resolveHomepageTarget('https://ecosystem.vuejs.press/themes/default/'),
+        resolveHomepageTarget('https://ecosystem.vuepress.dev/themes/default/'),
       ).toStrictEqual({
         kind: 'mapped',
         pages: ['docs/themes/default/README.md', 'docs/themes/default.md'],
@@ -173,7 +173,7 @@ describe('package homepages', () => {
 
     it('reports a documentation URL that cannot be mapped', () => {
       expect(
-        resolveHomepageTarget('https://ecosystem.vuejs.press/plugins/blog'),
+        resolveHomepageTarget('https://ecosystem.vuepress.dev/plugins/blog'),
       ).toStrictEqual({ kind: 'unmappable', route: 'plugins/blog' })
     })
   })
@@ -184,7 +184,7 @@ describe('package homepages', () => {
         findHomepageFailures({
           name: '@vuepress/plugin-blog',
           dir: 'plugins/blog/plugin-blog',
-          homepage: 'https://ecosystem.vuejs.press/plugins/blog/blog.html',
+          homepage: 'https://ecosystem.vuepress.dev/plugins/blog/blog.html',
         }),
       ).toStrictEqual([])
     })
@@ -194,10 +194,10 @@ describe('package homepages', () => {
         findHomepageFailures({
           name: '@vuepress/plugin-blog',
           dir: 'plugins/blog/plugin-blog',
-          homepage: 'https://ecosystem.vuejs.press/blog/plugins/blog.html',
+          homepage: 'https://ecosystem.vuepress.dev/blog/plugins/blog.html',
         }),
       ).toStrictEqual([
-        '@vuepress/plugin-blog (plugins/blog/plugin-blog) → https://ecosystem.vuejs.press/blog/plugins/blog.html → docs/blog/plugins/blog.md',
+        '@vuepress/plugin-blog (plugins/blog/plugin-blog) → https://ecosystem.vuepress.dev/blog/plugins/blog.html → docs/blog/plugins/blog.md',
       ])
     })
 

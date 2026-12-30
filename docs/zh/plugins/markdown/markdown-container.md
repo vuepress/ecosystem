@@ -77,7 +77,7 @@ export default {
 }
 ```
 
-参考：[指南 > 多语言支持](https://vuejs.press/zh/guide/i18n.html)。
+参考：[指南 > 多语言支持](https://vuepress.dev/zh/guide/i18n.html)。
 
 @@`locales.<localePath>.defaultInfo` type=string
 

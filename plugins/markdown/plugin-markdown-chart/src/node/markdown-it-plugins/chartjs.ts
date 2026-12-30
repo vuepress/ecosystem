@@ -84,7 +84,7 @@ export const chartjs: PluginWithOptions<ChartJSPluginOptions> = (
               logger.warn(
                 `\
 ${colors.magenta('chartjs')}: JavaScript in Chart.js block is found in ${colors.cyan(filePathRelative)}, ${colors.red('it is ignored for security reasons')}.
-To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuejs.press/plugins/markdown/markdown-chart/chartjs.html#syntax for details.
+To enable the chart, you must manually add it to allowlist, see https://ecosystem.vuepress.dev/plugins/markdown/markdown-chart/chartjs.html#syntax for details.
 `,
               )
               tokens[i].hidden = true

@@ -33,14 +33,14 @@ Check [default theme docs][default-theme] for full reference.
 
 You can [add extra style][style] with `.vuepress/styles/index.css` file.
 
-[routing]: https://vuejs.press/guide/page.html#routing
-[content]: https://vuejs.press/guide/page.html#content
-[syntax-extensions]: https://vuejs.press/guide/markdown.html#syntax-extensions
-[vue-feature]: https://vuejs.press/guide/markdown.html#using-vue-in-markdown
-[config]: https://vuejs.press/guide/configuration.html#config-file
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
-[frontmatter]: https://vuejs.press/guide/page.html#frontmatter
-[navbar]: https://ecosystem.vuejs.press/themes/default/config.html#navbar
-[sidebar]: https://ecosystem.vuejs.press/themes/default/config.html#sidebar
-[default-theme]: https://ecosystem.vuejs.press/themes/default/
-[style]: https://ecosystem.vuejs.press/themes/default/styles.html#custom-styles
+[routing]: https://vuepress.dev/guide/page.html#routing
+[content]: https://vuepress.dev/guide/page.html#content
+[syntax-extensions]: https://vuepress.dev/guide/markdown.html#syntax-extensions
+[vue-feature]: https://vuepress.dev/guide/markdown.html#using-vue-in-markdown
+[config]: https://vuepress.dev/guide/configuration.html#config-file
+[client-config]: https://vuepress.dev/guide/configuration.html#client-config-file
+[frontmatter]: https://vuepress.dev/guide/page.html#frontmatter
+[navbar]: https://ecosystem.vuepress.dev/themes/default/config.html#navbar
+[sidebar]: https://ecosystem.vuepress.dev/themes/default/config.html#sidebar
+[default-theme]: https://ecosystem.vuepress.dev/themes/default/
+[style]: https://ecosystem.vuepress.dev/themes/default/styles.html#custom-styles

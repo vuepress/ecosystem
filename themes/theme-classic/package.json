@@ -8,7 +8,7 @@
     "vuepress",
     "vuepress-theme"
   ],
-  "homepage": "https://ecosystem.vuejs.press/themes/classic/",
+  "homepage": "https://ecosystem.vuepress.dev/themes/classic/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
