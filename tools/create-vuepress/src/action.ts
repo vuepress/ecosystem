@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console */
 import { execSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 import { confirm, select } from '@inquirer/prompts'
@@ -190,6 +190,66 @@ const installDependencies = async (
   })
 }
 
+/**
+ * Start the dev server of the generated project and wait for it to exit
+ *
+ * Ctrl+C (SIGINT) and termination (SIGTERM) are treated as a normal stop of the
+ * dev server instead of a failed command.
+ *
+ * 启动生成项目的开发服务器并等待其退出
+ *
+ * Ctrl+C（SIGINT）与终止信号（SIGTERM）会视为开发服务器的正常停止，而不是命令失败。
+ *
+ * @param packageManager - Package manager used by the generated project /
+ *   生成项目使用的包管理器
+ * @param targetDirPath - Resolved directory of the generated project /
+ *   生成项目的解析后目录
+ * @returns Promise resolved when the dev server stops normally / 开发服务器正常停止时完成的
+ *   Promise
+ */
+export const startDevServer = async (
+  packageManager: PackageManager,
+  targetDirPath: string,
+): Promise<void> => {
+  const { args, command, shell } = getSpawnCommand(packageManager, [
+    'run',
+    'docs:dev',
+  ])
+
+  await new Promise<void>((resolve, reject) => {
+    const childProcess = spawn(command, args, {
+      cwd: targetDirPath,
+      // inherit stdin as well so that interactive dev server shortcuts work
+      stdio: 'inherit',
+      shell,
+      env: { ...process.env },
+    })
+
+    childProcess.on('error', (error) => {
+      reject(error)
+    })
+
+    childProcess.on('close', (code, signal) => {
+      // 'close' event fires after stdio streams are closed.
+      // Ctrl+C may be reported as exit code 130 by a shell.
+      if (
+        code === 0 ||
+        code === 130 ||
+        signal === 'SIGINT' ||
+        signal === 'SIGTERM'
+      ) {
+        resolve()
+      } else {
+        reject(
+          new Error(
+            `Command failed with exit code ${code ?? 'unknown'} (signal: ${signal ?? 'none'}, code: ${code})`,
+          ),
+        )
+      }
+    })
+  })
+}
+
 export const mainAction = async function (
   this: Command,
   targetDir: string,
@@ -225,8 +285,13 @@ export const mainAction = async function (
   const targetDirPath = path.resolve(process.cwd(), targetDir)
 
   // check if the user is trying to cover his files
-  if (existsSync(targetDirPath) && readdirSync(targetDirPath).length > 0)
-    this.error(locale.error.dirNotEmpty(targetDir))
+  if (existsSync(targetDirPath)) {
+    if (!statSync(targetDirPath).isDirectory())
+      this.error(locale.error.dirNotDirectory(targetDir))
+
+    if (readdirSync(targetDirPath).length > 0)
+      this.error(locale.error.dirNotEmpty(targetDir))
+  }
 
   ensureDirExistSync(targetDirPath)
 
@@ -298,35 +363,7 @@ export const mainAction = async function (
   ) {
     console.log(locale.flow.devServer)
 
-    // Wrap spawn in a Promise for async/await
-    await new Promise<void>((resolve, reject) => {
-      // When shell: true, pass the *entire* command string as the first argument.
-      // The 'args' array is typically ignored or handled differently by the shell itself.
-      const childProcess = spawn(`${packageManager} run docs:dev`, [], {
-        cwd: targetDir,
-        stdio: ['ignore', 'inherit', 'inherit'],
-        shell: true,
-        env: { ...process.env },
-      })
-
-      childProcess.on('error', (error) => {
-        reject(error)
-      })
-
-      childProcess.on('close', (code, signal) => {
-        // 'close' event fires after stdio streams are closed.
-        if (code === 0) {
-          // Success
-          resolve()
-        } else {
-          reject(
-            new Error(
-              `Command failed with exit code ${code ?? 'unknown'} (signal: ${signal ?? 'none'}, code: ${code})`,
-            ),
-          )
-        }
-      })
-    })
+    await startDevServer(packageManager, targetDirPath)
   } else {
     console.log(locale.hint.devServer(packageManager))
   }
