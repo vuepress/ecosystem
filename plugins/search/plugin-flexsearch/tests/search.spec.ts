@@ -306,6 +306,102 @@ describe('createIndex and its search helpers', () => {
     expect(getSuggestions('nowhere', index)).toHaveLength(0)
   })
 
+  it('should preserve the prefix of a multi-word query', () => {
+    const index = createTestIndex()
+
+    const suggestions = getSuggestions('VuePress plu', index)
+
+    expect(suggestions).toContain('VuePress plugin')
+    expect(suggestions).not.toContain('plugin')
+    expect(
+      suggestions.every((suggestion) => suggestion.startsWith('VuePress ')),
+    ).toBe(true)
+  })
+
+  it('should deduplicate suggestions that only differ by case', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Plugin guide',
+      text: ['plugin details'],
+    })
+
+    expect(getSuggestions('plu', index)).toStrictEqual(['Plugin'])
+  })
+
+  it('should only collect suggestion tokens from the searched properties', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Alpha heading',
+      text: ['Alphabet text'],
+      customFields: ['Alpine custom'],
+    })
+
+    expect(getSuggestions('alp', index, { properties: '*' })).toStrictEqual([
+      'Alpha',
+      'Alphabet',
+      'Alpine',
+    ])
+    expect(
+      getSuggestions('alp', index, { properties: ['heading'] }),
+    ).toStrictEqual(['Alpha'])
+    expect(
+      getSuggestions('alp', index, { properties: ['text'] }),
+    ).toStrictEqual(['Alphabet'])
+    expect(
+      getSuggestions('alp', index, { properties: ['customFields'] }),
+    ).toStrictEqual(['Alpine'])
+  })
+
+  it('should preserve a prefix whose lowercase changes length', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İstanbul plugin' })
+
+    expect(getSuggestions('İstanbul plu', index)).toStrictEqual([
+      'İstanbul plugin',
+    ])
+  })
+
+  it('should preserve spacing before the final token', () => {
+    const index = createTestIndex()
+
+    expect(getSuggestions('  VuePress   plu  ', index)).toStrictEqual([
+      '  VuePress   plugin',
+    ])
+  })
+
+  it('should preserve diacritics before the final token', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Café plugin' })
+
+    expect(getSuggestions('Café plu', index)).toStrictEqual(['Café plugin'])
+  })
+
+  it('should preserve punctuation before the final token', () => {
+    const index = createIndex('en')
+
+    index.add({ id: '0', heading: 'VuePress/plugin' })
+
+    expect(getSuggestions('VuePress/plu', index)).toStrictEqual([
+      'VuePress/plugin',
+    ])
+  })
+
+  it('should preserve CJK text before the final token', () => {
+    const index = createIndex('zh-CN')
+
+    index.add({ id: '0', heading: 'İstanbul 你好世界' })
+
+    expect(getSuggestions('İstanbul 你好世', index)).toStrictEqual([
+      'İstanbul 你好世界',
+    ])
+  })
+
   it('should match Turkish dotted capital I', () => {
     const index = createIndex('tr-TR')
 
