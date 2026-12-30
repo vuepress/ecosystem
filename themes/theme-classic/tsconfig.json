@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "paths": {
+      "@theme/*": [
+        "./src/client/components/*",
+        "./src/client/composables/*.js",
+        "./src/client/utils/*.js"
+      ]
+    },
+    "types": ["node", "vuepress/client-types", "webpack-env", "vite/client"]
+  },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["src/**/*.vue"],
+      "options": { "target": 3.5, "dataAttributes": ["data-*", "vp-*"] }
+    }
+  ],
+  "include": ["**/*.ts", "**/*.vue", "*.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

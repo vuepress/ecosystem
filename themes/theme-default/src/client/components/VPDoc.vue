@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useThemeLocaleData } from '@vuepress/plugin-theme-data/client'
 import { computed } from 'vue'
-import { useRoute } from 'vuepress/client'
+import { Content, useRoute } from 'vuepress/client'
 
 import type { ThemeConfig } from '../../shared/index.js'
 import { useLayout, useThemePageFrontmatter } from '../composables/index.js'

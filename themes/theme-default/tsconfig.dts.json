@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["src/**/*.vue"],
+      "options": {
+        "target": 3.5,
+        "dataAttributes": ["data-*", "vp-*"]
+      }
+    }
+  ],
+  "include": ["src/**/*.ts", "src/**/*.vue"]
+}

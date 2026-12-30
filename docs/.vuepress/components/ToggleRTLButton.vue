@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VPIcon } from '@vuepress/plugin-icon/client'
 import { onMounted, ref } from 'vue'
 
 const isRTL = ref(false)
