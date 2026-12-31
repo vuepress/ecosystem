@@ -1,11 +1,27 @@
 @use 'sass:color';
 @use 'sass:math';
 
-/**
- * By adjusting the brightness of a color and calculating a new opacity value based on the color's lightness, a high-contrast color within the same color scheme can be obtained.
- */
+// stylelint-disable-next-line scss/at-function-pattern
+@function _to-hsl-color($color) {
+  @if color.is-legacy($color) {
+    @return color.to-space($color, hsl);
+  } @else {
+    $rgb-color: color.to-space(
+      color.to-gamut($color, rgb, $method: local-minde),
+      rgb
+    );
+    $red: math.clamp(0, color.channel($rgb-color, 'red', $space: rgb), 255);
+    $green: math.clamp(0, color.channel($rgb-color, 'green', $space: rgb), 255);
+    $blue: math.clamp(0, color.channel($rgb-color, 'blue', $space: rgb), 255);
+
+    @return color.to-space(rgb($red $green $blue), hsl);
+  }
+}
+
+/// By adjusting the brightness of a color and calculating a new opacity value based on the color's lightness, a high-contrast color within the same color scheme can be obtained.
 @function get-soft-color($color) {
-  $lightness: color.lightness($color);
+  $base-color: _to-hsl-color($color);
+  $lightness: color.channel($base-color, 'lightness', $space: hsl);
   $alpha: 1;
 
   @if $lightness > 50% {
@@ -19,11 +35,12 @@
   /* stylelint-disable-next-line order/order */
   $alpha: math.div(math.floor(100 * $alpha), 100);
 
-  @return rgba(color.scale($color, $lightness: $lightness), $alpha);
+  @return rgba(color.scale($base-color, $lightness: $lightness), $alpha);
 }
 
 @function get-hover-color($color) {
-  $lightness: color.lightness($color);
+  $base-color: _to-hsl-color($color);
+  $lightness: color.channel($base-color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -17%;
@@ -31,11 +48,12 @@
     $lightness: 17%;
   }
 
-  @return rgba(color.scale($color, $lightness: $lightness), 1);
+  @return rgba(color.scale($base-color, $lightness: $lightness), 1);
 }
 
 @function get-background-color($color) {
-  $lightness: color.lightness($color);
+  $base-color: _to-hsl-color($color);
+  $lightness: color.channel($base-color, 'lightness', $space: hsl);
 
   @if $lightness > 50% {
     $lightness: -36.265%;
@@ -43,5 +61,5 @@
     $lightness: 36.265%;
   }
 
-  @return rgba(color.scale($color, $lightness: $lightness), 1);
+  @return rgba(color.scale($base-color, $lightness: $lightness), 1);
 }

@@ -1,3 +1,4 @@
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -93,5 +94,9 @@ export const activeHeaderLinksPlugin = ({
     __AHL_HEADER_ANCHOR_SELECTOR__: headerAnchorSelector,
     __AHL_DELAY__: delay,
     __AHL_OFFSET__: offset,
+  },
+
+  extendsBundlerOptions: (bundlerOptions, app) => {
+    addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
   },
 })

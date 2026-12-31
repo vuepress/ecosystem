@@ -4,13 +4,17 @@ import { flushPromises } from '@vue/test-utils'
 import { mountVuePress } from '@vuepress/test-utils/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { Ref, VNode } from 'vue'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { defineClientConfig } from 'vuepress/client'
 
 import { useResults } from '../src/client/composables/index.js'
 import type { SearchClientConfig } from '../src/client/define.js'
 import { setSearchClientConfig } from '../src/client/define.js'
-import { injectSearchConfig } from '../src/client/helpers/index.js'
+import type { SearchOptions } from '../src/client/helpers/index.js'
+import {
+  defineSearchConfig,
+  injectSearchConfig,
+} from '../src/client/helpers/index.js'
 import type { SharedSearchWorker } from '../src/client/utils/index.js'
 import type { SearchResult } from '../src/shared/index.js'
 
@@ -98,7 +102,7 @@ const createProbe = (
     },
   })
 
-const mountProbe = async (queries: Ref<string[]>): Promise<VueWrapper> => {
+const mountProbe = (queries: Ref<string[]>): Promise<VueWrapper> => {
   const container = document.createElement('div')
 
   document.body.append(container)
@@ -125,6 +129,7 @@ const createResult = (title: string): SearchResult => ({
 
 const cleanup = (wrapper: VueWrapper | undefined): void => {
   wrapper?.unmount()
+  defineSearchConfig({})
   searchMock.mockReset()
   vi.useRealTimers()
   document.body.innerHTML = ''
@@ -194,6 +199,87 @@ describe(useResults, () => {
       await flushPromises()
 
       expect(wrapper.get('#results').text()).toBe('empty')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
+
+  it('refreshes the current results when reactive options change', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    setSearchClientConfig(createConfig())
+
+    const options = ref<SearchOptions>({ limit: 1 })
+
+    defineSearchConfig(options)
+
+    searchMock
+      .mockResolvedValueOnce([createResult('first')])
+      .mockResolvedValueOnce([createResult('second')])
+
+    const queries = ref<string[]>([])
+    const wrapper = await mountProbe(queries)
+
+    try {
+      queries.value = ['abc']
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(1)
+      expect(searchMock.mock.calls[0]?.[0]).toBe('abc')
+      expect(searchMock.mock.calls[0]?.[2]).toStrictEqual({ limit: 1 })
+      expect(wrapper.get('#results').text()).toBe('first')
+
+      options.value = { limit: 2 }
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(2)
+      expect(searchMock.mock.calls[1]?.[0]).toBe('abc')
+      expect(searchMock.mock.calls[1]?.[2]).toStrictEqual({ limit: 2 })
+      expect(wrapper.get('#results').text()).toBe('second')
+    } finally {
+      cleanup(wrapper)
+    }
+  })
+
+  it('refreshes the current results when nested reactive options change', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    setSearchClientConfig(createConfig())
+
+    const options = ref<SearchOptions>({ boost: { heading: 5 } })
+
+    defineSearchConfig(options)
+
+    searchMock
+      .mockResolvedValueOnce([createResult('first')])
+      .mockResolvedValueOnce([createResult('second')])
+
+    const queries = ref<string[]>([])
+    const wrapper = await mountProbe(queries)
+
+    try {
+      queries.value = ['abc']
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(1)
+      expect(searchMock.mock.calls[0]?.[2]).toStrictEqual({
+        boost: { heading: 5 },
+      })
+      expect(wrapper.get('#results').text()).toBe('first')
+
+      options.value.boost!.heading = 10
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(150)
+      await flushPromises()
+
+      expect(searchMock).toHaveBeenCalledTimes(2)
+      expect(searchMock.mock.calls[1]?.[0]).toBe('abc')
+      expect(searchMock.mock.calls[1]?.[2]).toStrictEqual({
+        boost: { heading: 10 },
+      })
+      expect(wrapper.get('#results').text()).toBe('second')
     } finally {
       cleanup(wrapper)
     }

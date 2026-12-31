@@ -73,6 +73,12 @@ const getEmptyQueryHistories = (): Ref<string[]> =>
  *
  * 获取查询历史状态
  *
+ * @example
+ *   import { useQueryHistory } from '@vuepress/search-helper/client'
+ *
+ *   const { enabled, queryHistories, addQueryHistory } = useQueryHistory()
+ *   addQueryHistory('vuepress')
+ *
  * @returns Query history state / 查询历史状态
  */
 export const useQueryHistory = (): QueryHistory => {

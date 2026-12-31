@@ -162,4 +162,93 @@ describe('search modal accessibility', () => {
     wrapper.unmount()
     container?.remove()
   })
+
+  it('should expose the modal as a dialog labelled by the search label', async () => {
+    setSearchClientConfig(createConfig())
+    useActiveState()[1](false)
+
+    const wrapper = await mountSearchModal()
+
+    try {
+      useActiveState()[1](true)
+      await nextTick()
+      await nextTick()
+      await flushPromises()
+
+      const dialog = wrapper.find('.vp-search-modal')
+
+      expect(dialog.attributes('role')).toBe('dialog')
+      expect(dialog.attributes('aria-modal')).toBe('true')
+      expect(dialog.attributes('aria-labelledby')).toBe('vp-search-label')
+      expect(dialog.attributes('tabindex')).toBe('-1')
+      expect(wrapper.find('#vp-search-label').exists()).toBe(true)
+    } finally {
+      wrapper.unmount()
+      container?.remove()
+    }
+  })
+
+  it('should trap the keyboard focus inside the modal', async () => {
+    setSearchClientConfig(createConfig())
+    useActiveState()[1](false)
+
+    const wrapper = await mountSearchModal()
+    const outside = document.createElement('button')
+
+    document.body.append(outside)
+
+    try {
+      useActiveState()[1](true)
+      await nextTick()
+      await nextTick()
+      await flushPromises()
+
+      const first = wrapper.find('#vp-search-input').element as HTMLElement
+      const last = wrapper.find('.vp-search-close-button')
+        .element as HTMLElement
+
+      last.focus()
+
+      const forward = new KeyboardEvent('keydown', {
+        cancelable: true,
+        key: 'Tab',
+      })
+
+      window.dispatchEvent(forward)
+
+      expect(forward.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(first)
+
+      first.focus()
+
+      const backward = new KeyboardEvent('keydown', {
+        cancelable: true,
+        key: 'Tab',
+        shiftKey: true,
+      })
+
+      window.dispatchEvent(backward)
+
+      expect(backward.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(last)
+
+      // A focus outside the dialog must be brought back instead of letting
+      // Tab reach the page behind the modal
+      outside.focus()
+
+      const outsideTab = new KeyboardEvent('keydown', {
+        cancelable: true,
+        key: 'Tab',
+      })
+
+      window.dispatchEvent(outsideTab)
+
+      expect(outsideTab.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(first)
+    } finally {
+      wrapper.unmount()
+      outside.remove()
+      container?.remove()
+    }
+  })
 })

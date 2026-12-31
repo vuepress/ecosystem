@@ -306,4 +306,264 @@ describe(buildSearchResults, () => {
 
     expect(results).toHaveLength(0)
   })
+
+  it('should only build heading matches when properties only allow heading', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 5,
+          document: {
+            id: '0',
+            heading: 'Hello world',
+            text: ['Hello page content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}#install`,
+          score: 3,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}#install`,
+            heading: 'Hello install',
+            text: ['Hello section content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 4,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: Hello'],
+          },
+        },
+      ],
+      displayTerms: ['hello'],
+      getPageTitle,
+      properties: ['heading'],
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0].title).toBe('Hello world')
+    expect(results[0].contents).toMatchObject([
+      { type: 'title', id: 0 },
+      { type: 'heading', id: 0, anchor: 'install' },
+    ])
+    expect(results[0].contents.map(({ type }) => type)).toStrictEqual([
+      'title',
+      'heading',
+    ])
+  })
+
+  it('should only build text matches when properties only allow text', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 5,
+          document: {
+            id: '0',
+            heading: 'Hello world',
+            text: ['Hello page content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}#install`,
+          score: 3,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}#install`,
+            heading: 'Hello install',
+            text: ['Hello section content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 4,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: Hello'],
+          },
+        },
+      ],
+      displayTerms: ['hello'],
+      getPageTitle,
+      properties: ['text'],
+    })
+
+    expect(results).toHaveLength(1)
+    // The page title is still available as the title of the result
+    expect(results[0].title).toBe('Hello world')
+    expect(results[0].contents).toMatchObject([
+      { type: 'text', id: 0, display: [{ text: 'Hello page content' }] },
+      {
+        type: 'text',
+        id: 0,
+        anchor: 'install',
+        display: [{ text: 'Hello section content' }],
+      },
+    ])
+    expect(results[0].contents.map(({ type }) => type)).toStrictEqual([
+      'text',
+      'text',
+    ])
+  })
+
+  it('should only build custom field matches when properties only allow customFields', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 5,
+          document: {
+            id: '0',
+            heading: 'Hello world',
+            text: ['Hello page content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}#install`,
+          score: 3,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}#install`,
+            heading: 'Hello install',
+            text: ['Hello section content'],
+          },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 4,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: Hello'],
+          },
+        },
+      ],
+      displayTerms: ['hello'],
+      getPageTitle,
+      properties: ['customFields'],
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0].title).toBe('Hello world')
+    expect(results[0].contents).toMatchObject([
+      { type: 'customField', id: 0, index: '1' },
+    ])
+    expect(results[0].contents.map(({ type }) => type)).toStrictEqual([
+      'customField',
+    ])
+  })
+
+  it('should not build custom field matches when properties exclude customFields', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 5,
+          document: { id: '0', heading: 'Hello world' },
+        },
+        {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          score: 4,
+          document: {
+            id: `0${INDEX_ID_SEPARATOR}@1`,
+            customFields: ['author: Hello'],
+          },
+        },
+      ],
+      displayTerms: ['hello'],
+      getPageTitle,
+      properties: ['heading', 'text'],
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0].contents).toMatchObject([{ type: 'title', id: 0 }])
+  })
+
+  it('should keep building every field when properties is omitted or a wildcard', () => {
+    const hits = [
+      {
+        id: '0',
+        score: 5,
+        document: {
+          id: '0',
+          heading: 'Hello world',
+          text: ['Hello page content'],
+        },
+      },
+      {
+        id: `0${INDEX_ID_SEPARATOR}#install`,
+        score: 3,
+        document: {
+          id: `0${INDEX_ID_SEPARATOR}#install`,
+          heading: 'Hello install',
+          text: ['Hello section content'],
+        },
+      },
+      {
+        id: `0${INDEX_ID_SEPARATOR}@1`,
+        score: 4,
+        document: {
+          id: `0${INDEX_ID_SEPARATOR}@1`,
+          customFields: ['author: Hello'],
+        },
+      },
+    ]
+    const baseline = buildSearchResults({
+      hits,
+      displayTerms: ['hello'],
+      getPageTitle,
+    })
+
+    expect(baseline[0].contents.map(({ type }) => type)).toStrictEqual([
+      'title',
+      'text',
+      'heading',
+      'text',
+      'customField',
+    ])
+    expect(
+      buildSearchResults({
+        hits,
+        displayTerms: ['hello'],
+        getPageTitle,
+        properties: undefined,
+      }),
+    ).toStrictEqual(baseline)
+    expect(
+      buildSearchResults({
+        hits,
+        displayTerms: ['hello'],
+        getPageTitle,
+        properties: '*',
+      }),
+    ).toStrictEqual(baseline)
+    expect(
+      buildSearchResults({
+        hits,
+        displayTerms: ['hello'],
+        getPageTitle,
+        properties: ['heading', 'text', 'customFields'],
+      }),
+    ).toStrictEqual(baseline)
+  })
+
+  it('should not build matched items from id when properties only allow id', () => {
+    const results = buildSearchResults({
+      hits: [
+        {
+          id: '0',
+          score: 5,
+          document: {
+            id: '0',
+            heading: 'Hello world',
+            text: ['Hello page content'],
+          },
+        },
+      ],
+      displayTerms: ['hello'],
+      getPageTitle,
+      properties: ['id'],
+    })
+
+    expect(results).toHaveLength(0)
+  })
 })

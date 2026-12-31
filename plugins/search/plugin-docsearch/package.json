@@ -10,7 +10,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/search/docsearch.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/search/docsearch.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

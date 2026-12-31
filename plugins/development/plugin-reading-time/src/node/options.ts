@@ -23,8 +23,8 @@ export interface ReadingTimePluginOptions {
    * 多语言选项
    *
    * @default The built-in locale data
-   * @see https://ecosystem.vuejs.press/plugins/reading-time.html#locales
-   * @see https://ecosystem.vuejs.press/plugins/zh/reading-time.html#locales
+   * @see https://ecosystem.vuepress.dev/plugins/reading-time.html#locales
+   * @see https://ecosystem.vuepress.dev/plugins/zh/reading-time.html#locales
    */
   locales?: LocaleConfig<ReadingTimePluginLocaleData>
 

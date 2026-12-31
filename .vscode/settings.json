@@ -100,5 +100,6 @@
     "zoomable"
   ],
   "stylelint.validate": ["css", "html", "scss", "vue"],
-  "js/ts.experimental.useTsgo": false
+  "js/ts.contentMappers.enabled": true,
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
 }

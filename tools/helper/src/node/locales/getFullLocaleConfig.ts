@@ -43,11 +43,12 @@ export const getLocaleInfo = (
  *
  * 获取给定语言的本地化数据
  *
- * It prefers the exact language match, then the short language match (only when
- * the language code contains a region), then `en-US` / `en`, and finally falls
- * back to the first entry.
+ * It matches language codes case-insensitively. It prefers the exact match,
+ * then progressively strips trailing subtags (`zh-Hant-HK` → `zh-Hant` → `zh`),
+ * then `en-US` / `en`, and finally falls back to the first entry.
  *
- * 它优先匹配精确语言，其次匹配短语言（仅当语言代码包含地区时），然后是 `en-US` / `en`，最后回退到第一个条目。
+ * 它不区分大小写地匹配语言代码，优先匹配精确语言，其次从右向左逐级剥离子标签（`zh-Hant-HK` → `zh-Hant` → `zh`），然后是
+ * `en-US` / `en`，最后回退到第一个条目。
  *
  * @example
  *   getLocaleData(localeInfo, 'en-US')
@@ -62,30 +63,34 @@ export const getLocaleData = <Locale extends LocaleDataValue>(
   lang: string,
   logger?: Logger,
 ): Locale => {
-  const isShortLang = !lang.includes('-')
+  // Language tags are case-insensitive, so compare them in lowercase.
+  const subtags = lang.toLowerCase().split('-')
 
-  // full search
-  const localeData = info.find(([langs]) => langs.includes(lang))
+  // Look up the exact tag first, then progressively drop trailing subtags so
+  // that `zh-Hant-HK` falls back to `zh-Hant` before `zh`.
+  while (subtags.length > 0) {
+    const candidate = subtags.join('-')
 
-  // find exact match
-  if (localeData) return localeData[1]
+    const localeData = info.find(([langs]) =>
+      langs.some((item) => item.toLowerCase() === candidate),
+    )
 
-  if (!isShortLang) {
-    // find short lang match
-    const [shortLang] = lang.split('-')
+    if (localeData) return localeData[1]
 
-    const shortLocaleData = info.find(([langs]) => langs.includes(shortLang))
-
-    if (shortLocaleData) return shortLocaleData[1]
+    subtags.pop()
   }
   ;(logger ?? console).warn(`${lang} is missing its i18n config`)
 
   return (
     // en-US
     (
-      info.find(([langs]) => langs.includes('en-US')) ??
+      info.find(([langs]) =>
+        langs.some((item) => item.toLowerCase() === 'en-us'),
+      ) ??
       // en
-      info.find(([langs]) => langs.some((item) => item.startsWith('en'))) ??
+      info.find(([langs]) =>
+        langs.some((item) => item.toLowerCase().startsWith('en')),
+      ) ??
       // first one
       info[0]
     )[1]

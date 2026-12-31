@@ -84,6 +84,17 @@ export type SearchIndexStore<T = unknown> = Record<string, T>
  *
  * 该索引项是否为自定义字段。
  *
+ * @example
+ *   import {
+ *     INDEX_ID_SEPARATOR,
+ *     isCustomFieldIndexItem,
+ *   } from '@vuepress/search-helper/shared'
+ *
+ *   isCustomFieldIndexItem({
+ *     id: `0${INDEX_ID_SEPARATOR}@1`,
+ *     customFields: ['author: Mr.Hope'],
+ *   }) // true
+ *
  * @param item - Index item / 索引项
  * @returns Whether it is a custom field / 是否为自定义字段
  */
@@ -95,6 +106,17 @@ export const isCustomFieldIndexItem = (
  * Whether the index item is a section of a page.
  *
  * 该索引项是否为页面的段落。
+ *
+ * @example
+ *   import {
+ *     INDEX_ID_SEPARATOR,
+ *     isSectionIndexItem,
+ *   } from '@vuepress/search-helper/shared'
+ *
+ *   isSectionIndexItem({
+ *     id: `0${INDEX_ID_SEPARATOR}#intro`,
+ *     heading: 'Intro',
+ *   }) // true
  *
  * @param item - Index item / 索引项
  * @returns Whether it is a section / 是否为段落

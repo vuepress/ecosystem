@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-theme"
   ],
-  "homepage": "https://ecosystem.vuejs.press/themes/default/",
+  "homepage": "https://ecosystem.vuepress.dev/themes/default/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
@@ -54,7 +54,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "pnpm run clean && pnpm run build:dts && pnpm run build:tsdown",
+    "build:dts": "tsc -p tsconfig.dts.json --runExternalCode",
+    "build:tsdown": "tsdown",
     "clean": "rimraf ./dist"
   },
   "dependencies": {
@@ -80,8 +82,6 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@volar/typescript": "^2.4.36",
-    "@vue/language-core": "^3.4.4",
     "vue-sfc-transformer": "^0.3.7"
   },
   "peerDependencies": {

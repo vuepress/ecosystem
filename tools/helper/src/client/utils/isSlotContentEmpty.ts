@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import { Comment, Fragment } from 'vue'
+import { Comment, Fragment, Text } from 'vue'
 
 import { isArray } from '../../shared/index.js'
 import type { SlotContent } from '../typings/index.js'
@@ -8,11 +8,16 @@ const isVNodeChildrenEmpty = (children: VNode[]): boolean =>
   children.every((item) => {
     if (item.type === Comment) return true
 
+    if (item.type === Text)
+      return typeof item.children === 'string' && item.children.trim() === ''
+
     if (item.type === Fragment) {
+      if (item.children == null) return true
+
+      if (typeof item.children === 'string') return item.children.trim() === ''
+
       return (
-        item.children == null ||
-        (isArray(item.children) &&
-          isVNodeChildrenEmpty(item.children as VNode[]))
+        isArray(item.children) && isVNodeChildrenEmpty(item.children as VNode[])
       )
     }
 
@@ -37,8 +42,11 @@ export const isSlotContentEmpty = (
 ): boolean => {
   if (normalizedSlotContent == null) return true
 
+  if (typeof normalizedSlotContent === 'string')
+    return normalizedSlotContent.trim() === ''
+
   if (isArray(normalizedSlotContent))
     return isVNodeChildrenEmpty(normalizedSlotContent)
 
-  return false
+  return isVNodeChildrenEmpty([normalizedSlotContent])
 }

@@ -135,4 +135,122 @@ describe('deep merge', () => {
     expect(Object.hasOwn(result, 'prototype')).toBe(false)
     expect(({} as Record<string, unknown>).polluted).toBeUndefined()
   })
+
+  it('deep clones objects and nested arrays inside arrays', () => {
+    const source = {
+      actions: [{ text: 'OK', meta: { count: 1 } }],
+      groups: [[{ nested: true }]],
+    }
+
+    const result = deepAssign({}, source)
+
+    expect(result).toStrictEqual({
+      actions: [{ text: 'OK', meta: { count: 1 } }],
+      groups: [[{ nested: true }]],
+    })
+    expect(result.actions).not.toBe(source.actions)
+    expect(result.actions[0]).not.toBe(source.actions[0])
+    expect(result.actions[0].meta).not.toBe(source.actions[0].meta)
+    expect(result.groups).not.toBe(source.groups)
+    expect(result.groups[0]).not.toBe(source.groups[0])
+    expect(result.groups[0][0]).not.toBe(source.groups[0][0])
+
+    result.actions[0].meta.count = 2
+    result.groups[0][0].nested = false
+
+    expect({
+      count: source.actions[0].meta.count,
+      nested: source.groups[0][0].nested,
+    }).toStrictEqual({ count: 1, nested: true })
+  })
+
+  it('does not share array elements with shared default data', () => {
+    const defaultData = {
+      notice: { actions: [{ text: 'OK', options: { closable: true } }] },
+    }
+
+    const result = deepAssign({}, defaultData)
+
+    result.notice.actions[0].text = 'Changed'
+    result.notice.actions[0].options.closable = false
+
+    expect(defaultData).toStrictEqual({
+      notice: { actions: [{ text: 'OK', options: { closable: true } }] },
+    })
+  })
+
+  it('deep clones arrays from override objects', () => {
+    const defaults = { items: [{ name: 'default', meta: { flag: true } }] }
+    const userData = { items: [{ name: 'user', meta: { flag: true } }] }
+
+    const result = deepAssign({}, defaults, userData)
+
+    expect(result).toStrictEqual({
+      items: [{ name: 'user', meta: { flag: true } }],
+    })
+    expect(result.items[0]).not.toBe(userData.items[0])
+    expect(result.items[0].meta).not.toBe(userData.items[0].meta)
+
+    result.items[0].meta.flag = false
+
+    expect(userData.items[0].meta.flag).toBe(true)
+  })
+
+  it('keeps non-plain objects inside arrays by reference', () => {
+    const date = new Date('2026-01-01T00:00:00Z')
+    const regexp = /vuepress/giu
+    const map = new Map([['key', { value: 1 }]])
+    const set = new Set(['value'])
+    const callback = (): string => 'ok'
+
+    const source = { items: [date, regexp, map, set, callback] }
+    const result = deepAssign({}, source)
+
+    expect(result.items[0]).toBe(date)
+    expect(result.items[1]).toBe(regexp)
+    expect(result.items[2]).toBe(map)
+    expect(result.items[3]).toBe(set)
+    expect(result.items[4]).toBe(callback)
+  })
+
+  it('handles cyclic arrays and cyclic objects inside arrays', () => {
+    const item: Record<string, unknown> = { name: 'item' }
+    const list: unknown[] = [item]
+    item.self = item
+    item.list = list
+    list.push(list)
+
+    const result = deepAssign({}, { list })
+
+    expect(result.list).not.toBe(list)
+    expect(result.list[0]).not.toBe(item)
+    expect((result.list[0] as Record<string, unknown>).self).toBe(
+      result.list[0],
+    )
+    expect((result.list[0] as Record<string, unknown>).list).toBe(result.list)
+    expect(result.list[1]).toBe(result.list)
+  })
+
+  it('preserves shared references inside a cloned array', () => {
+    const shared = { value: 1 }
+    const source = { list: [shared, shared] }
+
+    const result = deepAssign({}, source)
+
+    expect(result.list[0]).not.toBe(shared)
+    expect(result.list[0]).toBe(result.list[1])
+  })
+
+  it('ignores prototype keys in array elements', () => {
+    const source = JSON.parse(
+      '{"list":[{"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"prototype":{"polluted":true},"safe":1}]}',
+    ) as { list: { safe: number }[] }
+
+    const result = deepAssign({}, source)
+
+    expect(result).toStrictEqual({ list: [{ safe: 1 }] })
+    expect(Object.hasOwn(result.list[0], '__proto__')).toBe(false)
+    expect(Object.hasOwn(result.list[0], 'constructor')).toBe(false)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
 })

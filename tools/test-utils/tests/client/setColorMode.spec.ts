@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { setColorMode } from '../../src/client/setColorMode.js'
 
@@ -32,6 +32,47 @@ describe(setColorMode, () => {
       expect(localStorage.getItem(STORAGE_KEY)).toBe('auto')
     } finally {
       restore()
+    }
+  })
+
+  it('should stub both the dark and light color scheme queries', () => {
+    for (const colorMode of ['dark', 'light'] as const) {
+      const restore = setColorMode(colorMode)
+
+      try {
+        expect(window.matchMedia(DARK_QUERY).matches).toBe(colorMode === 'dark')
+        expect(window.matchMedia('(prefers-color-scheme: light)').matches).toBe(
+          colorMode === 'light',
+        )
+        expect(window.matchMedia('(prefers-color-scheme:light)').matches).toBe(
+          colorMode === 'light',
+        )
+      } finally {
+        restore()
+      }
+    }
+  })
+
+  it('should remove the stub when `matchMedia` did not exist', () => {
+    const winWithoutMatchMedia: {
+      document: Document
+      matchMedia?: typeof window.matchMedia
+    } = { document: window.document }
+
+    vi.stubGlobal('window', winWithoutMatchMedia)
+
+    try {
+      expect('matchMedia' in winWithoutMatchMedia).toBe(false)
+
+      const restore = setColorMode('dark')
+
+      expect(winWithoutMatchMedia.matchMedia?.(DARK_QUERY).matches).toBe(true)
+
+      restore()
+
+      expect('matchMedia' in winWithoutMatchMedia).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
     }
   })
 

@@ -47,7 +47,7 @@ console.log(a + b)
 ```
 ````
 
-The transformer only runs on `ts`, `tsx`, `js`, `jsx`, `json` and `vue` code blocks. A Vue block is compiled by `twoslash-vue` first, so the script of a single file component can be checked as well.
+The transformer only runs on `ts`, `tsx`, `js`, `jsx`, `json` and `vue` code blocks. A Vue block is compiled to TypeScript first, so the script of a single file component can be checked as well.
 
 The transformer disables the `v-pre` handling of the triggered blocks, because the markup of the popups must be compiled by Vue, so do not add the `:v-pre` marker to a Twoslash block. The braces of the generated markup are escaped, so that Vue does not read them as interpolations.
 

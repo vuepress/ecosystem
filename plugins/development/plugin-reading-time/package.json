@@ -9,7 +9,7 @@
     "vuepress-plugin",
     "word count"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/development/reading-time.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/development/reading-time.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

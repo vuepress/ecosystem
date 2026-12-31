@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VPIcon } from '@vuepress/plugin-icon/client'
 import { computed } from 'vue'
 import { RouteLink, useLang, useRouteLocale } from 'vuepress/client'
 

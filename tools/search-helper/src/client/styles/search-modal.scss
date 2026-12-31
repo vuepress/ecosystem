@@ -103,7 +103,7 @@
     top: calc(50% - 0.75rem);
     color: var(--vp-c-accent);
 
-    .search-icon {
+    .vp-search-icon {
       width: 1.5rem;
       height: 1.5rem;
     }
@@ -239,7 +239,7 @@
     max-height: unset;
   }
 
-  &.loading,
+  &.vp-search-loading,
   &.empty {
     display: flex;
     align-items: center;

@@ -35,6 +35,11 @@ export interface PrepareIndexOptions<TIndex> {
  *
  * 路径存储将索引使用的数字页面 id 映射到真实的页面路径，以便客户端能把搜索结果链接回对应页面。
  *
+ * @example
+ *   import { PathStore, prepareStore } from '@vuepress/search-helper'
+ *
+ *   await prepareStore(app, 'search', new PathStore())
+ *
  * @param app - VuePress app / VuePress 应用实例
  * @param tempDir - Name of the temp directory / 临时目录名称
  * @param store - Path store / 路径存储
@@ -57,6 +62,16 @@ export const store = ${store.toJSON()}
  *
  * 将语言环境索引写入其独立的临时分块。
  *
+ * @example
+ *   import { writeLocaleIndex } from '@vuepress/search-helper'
+ *
+ *   await writeLocaleIndex(
+ *     app,
+ *     { tempDir: 'search', encode: (index) => JSON.stringify(index) },
+ *     '/',
+ *     index,
+ *   )
+ *
  * @param app - VuePress app / VuePress 应用实例
  * @param options - Prepare options / 准备选项
  * @param locale - Path of the locale / 语言环境的路径
@@ -78,6 +93,11 @@ export const writeLocaleIndex = async <TIndex>(
  * Write the registry that lazily imports the temp chunk of each locale.
  *
  * 写入懒加载各语言环境临时分块的注册表。
+ *
+ * @example
+ *   import { writeLocaleRegistry } from '@vuepress/search-helper'
+ *
+ *   await writeLocaleRegistry(app, 'search', ['/', '/zh/'])
  *
  * @param app - VuePress app / VuePress 应用实例
  * @param tempDir - Name of the temp directory / 临时目录名称
@@ -106,6 +126,15 @@ export const writeLocaleRegistry = async (
  *
  * 将所有语言环境的搜索索引写入临时分块。
  *
+ * @example
+ *   import { prepareSearchIndex } from '@vuepress/search-helper'
+ *
+ *   await prepareSearchIndex(
+ *     app,
+ *     { tempDir: 'search', encode },
+ *     searchIndexStore,
+ *   )
+ *
  * @param app - VuePress app / VuePress 应用实例
  * @param options - Prepare options / 准备选项
  * @param searchIndexStore - Index store / 索引存储
@@ -128,6 +157,11 @@ export const prepareSearchIndex = async <TIndex>(
  * Write the worker options into a temp file.
  *
  * 将工作线程选项写入临时文件。
+ *
+ * @example
+ *   import { prepareWorkerOptions } from '@vuepress/search-helper'
+ *
+ *   await prepareWorkerOptions(app, 'search', 'max', { '/': 'en-US' })
  *
  * @param app - VuePress app / VuePress 应用实例
  * @param tempDir - Name of the temp directory / 临时目录名称

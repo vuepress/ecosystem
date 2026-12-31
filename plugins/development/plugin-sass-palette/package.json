@@ -8,7 +8,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/development/sass-palette/",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/development/sass-palette/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

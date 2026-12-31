@@ -10,7 +10,7 @@ This repo contains 62 official plugins, 2 official themes and 8 tool packages.
 
 ## Documentation
 
-<https://ecosystem.vuejs.press>
+<https://ecosystem.vuepress.dev>
 
 ## Contribution
 

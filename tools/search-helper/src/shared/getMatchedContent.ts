@@ -1,4 +1,4 @@
-import { foldDiacritics } from './foldDiacritics.js'
+import { foldText } from './foldDiacritics.js'
 import type { MatchedContent } from './result.js'
 
 const MAX_LENGTH = 100
@@ -222,25 +222,33 @@ export const getMatchedContent = (
   content: string,
   queryString: string,
 ): MatchedContent | null => {
-  // Tokens are lowercased and their diacritics are folded when they are
-  // indexed, so the content has to be normalized the same way. Folding keeps
-  // the length of the text, so the offsets remain valid on the original text.
-  const contentLowerCase = foldDiacritics(content.toLowerCase())
-  const queryStringLowerCase = foldDiacritics(queryString.toLowerCase())
+  // Tokens are folded before being lowercased when they are indexed, so the
+  // content has to be normalized the same way. The offset map translates the
+  // matches of the folded text back to the original text, including decomposed
+  // graphemes whose folded form is shorter.
+  const {
+    text: contentFolded,
+    starts: contentStarts,
+    ends: contentEnds,
+  } = foldText(content)
+  const { text: queryStringFolded } = foldText(queryString)
 
   // An empty query matches at every position, which would make the scan below
   // loop forever.
-  if (!queryStringLowerCase.trim()) return null
+  if (!queryStringFolded.trim()) return null
 
-  const matchLength = queryStringLowerCase.length
+  const matchLength = queryStringFolded.length
 
   const rawMatches: [start: number, end: number][] = []
-  let matchIndex = contentLowerCase.indexOf(queryStringLowerCase)
+  let matchIndex = contentFolded.indexOf(queryStringFolded)
 
   while (matchIndex >= 0) {
-    rawMatches.push([matchIndex, matchIndex + matchLength])
-    matchIndex = contentLowerCase.indexOf(
-      queryStringLowerCase,
+    rawMatches.push([
+      contentStarts[matchIndex],
+      contentEnds[matchIndex + matchLength - 1],
+    ])
+    matchIndex = contentFolded.indexOf(
+      queryStringFolded,
       matchIndex + matchLength,
     )
   }
