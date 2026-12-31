@@ -6,6 +6,16 @@ import { getPackageManager } from '../../utils/index.js'
 import { getBundlerName } from '../getBundlerName.js'
 import { mergeViteConfig } from './mergeViteConfig.js'
 
+const FALSY_FORCE_OPTIMIZE_DEPS_VALUES = new Set(['', '0', 'false'])
+
+const isForceOptimizeDepsEnabled = (): boolean | undefined => {
+  const value = process.env.FORCE_OPTIMIZE_DEPS
+
+  if (value === undefined) return undefined
+
+  return !FALSY_FORCE_OPTIMIZE_DEPS_VALUES.has(value.trim().toLowerCase())
+}
+
 /**
  * Add Vite config
  *
@@ -53,11 +63,9 @@ export const addViteOptimizeDepsInclude = (
   isDeep = false,
 ): void => {
   if (
-    getPackageManager() !== 'pnpm' ||
+    getPackageManager(app.dir.source()) !== 'pnpm' ||
     // pnpm is not able to optimize deps in tree at first startup
-    ('FORCE_OPTIMIZE_DEPS' in process.env
-      ? Boolean(process.env.FORCE_OPTIMIZE_DEPS)
-      : !isDeep)
+    (isForceOptimizeDepsEnabled() ?? !isDeep)
   ) {
     addViteConfig(bundlerOptions, app, {
       optimizeDeps: {

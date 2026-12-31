@@ -522,7 +522,7 @@
           </xsl:for-each>
         </div>
         <footer>
-          Generatd by <a href="https://ecosystem.vuejs.press/plugins/feed/">@vuepress/plugin-feed</a>
+          Generatd by <a href="https://ecosystem.vuepress.dev/plugins/feed/">@vuepress/plugin-feed</a>
         </footer>
       </body>
     </html>

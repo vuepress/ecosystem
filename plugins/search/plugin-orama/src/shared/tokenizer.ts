@@ -3,23 +3,8 @@ import {
   FALLBACK_LANGUAGE,
   createSegmenter,
   foldDiacritics,
-  isSegmenterAvailable,
   segmentWords,
 } from '@vuepress/search-helper/shared'
-
-import { TOKENIZER_LANGUAGES, getOramaLanguage } from './language.js'
-
-/**
- * Factory of an official tokenizer.
- *
- * The tokenizers of `@orama/tokenizers` are created with their default config,
- * which already targets the right language.
- *
- * 官方分词器的工厂函数。
- *
- * `@orama/tokenizers` 的分词器使用其默认配置创建，该配置已针对正确的语言。
- */
-type TokenizerFactory = () => Tokenizer
 
 /**
  * Tokenizer of an index.
@@ -67,79 +52,6 @@ const normalizeWord = (word: string): string =>
   foldDiacritics(word).toLowerCase()
 
 /**
- * Loaders of the tokenizers provided by `@orama/tokenizers`.
- *
- * They are imported dynamically because the module creates an `Intl.Segmenter`
- * at its top level, which throws when the API is not available (e.g. Firefox <
- * 125). A dynamic import defers that to the moment the tokenizer is actually
- * needed, and it is guarded by an availability check.
- *
- * `@orama/tokenizers` 提供的分词器的加载器。
- *
- * 它们被动态导入，因为该模块在顶层创建了 `Intl.Segmenter`，当该 API 不可用（如 Firefox <
- * 125）时会抛错。动态导入会将其推迟到真正需要分词器时，且会先做可用性检查。
- */
-const TOKENIZER_LOADERS: Record<
-  string,
-  () => Promise<{ createTokenizer: TokenizerFactory }>
-> = {
-  japanese: () => import('@orama/tokenizers/japanese'),
-  mandarin: () => import('@orama/tokenizers/mandarin'),
-}
-
-/** Already loaded official tokenizers. 已加载的官方分词器。 */
-const tokenizerFactories = new Map<string, TokenizerFactory>()
-
-/**
- * Load the official tokenizers required by the given languages.
- *
- * This is a best-effort preload: when a tokenizer can not be loaded, a generic
- * segmenter with equivalent behavior is used instead.
- *
- * 加载给定语言所需的官方分词器。
- *
- * 这是一个尽力而为的预加载：当分词器无法加载时，会改用行为等价的通用分词器。
- *
- * @example
- *   import { preloadTokenizers } from '@vuepress/plugin-orama'
- *
- *   await preloadTokenizers(['zh-CN', 'ja-JP'])
- *
- * @param languages - Languages of the indexes / 索引的语言
- */
-export const preloadTokenizers = async (
-  languages: Iterable<string>,
-): Promise<void> => {
-  // `@orama/tokenizers` requires `Intl.Segmenter`
-  if (!isSegmenterAvailable()) return
-
-  const pending = new Set<string>()
-
-  for (const language of languages) {
-    const oramaLanguage = getOramaLanguage(language)
-
-    if (
-      oramaLanguage &&
-      TOKENIZER_LANGUAGES.includes(oramaLanguage) &&
-      !tokenizerFactories.has(oramaLanguage)
-    )
-      pending.add(oramaLanguage)
-  }
-
-  await Promise.all(
-    [...pending].map(async (oramaLanguage) => {
-      try {
-        const { createTokenizer } = await TOKENIZER_LOADERS[oramaLanguage]()
-
-        tokenizerFactories.set(oramaLanguage, createTokenizer)
-      } catch {
-        // Fall back to the generic segmenter, which behaves identically
-      }
-    }),
-  )
-}
-
-/**
  * Create a tokenizer that segments text with `Intl.Segmenter`.
  *
  * It is used for every language, so that the indexed tokens, the query tokens
@@ -179,9 +91,11 @@ const createSegmenterTokenizer = (
       // Match the behavior of the default Orama tokenizer for non-strings
       if (typeof raw !== 'string') return [raw]
 
+      const normalized = raw.normalize('NFC')
+
       return [
         ...new Set(
-          segmentWords(raw, segmenter)
+          segmentWords(normalized, segmenter)
             .map((token) => normalizeWord(token))
             .filter((token) => token && WORD_CHAR_REGEXP.test(token))
             .filter((token) => !normalizedStopWords?.has(token)),

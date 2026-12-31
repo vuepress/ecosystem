@@ -6,6 +6,7 @@ import type { VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
 import VPFeature from '../../src/client/components/VPFeature.vue'
+import type { FeatureIcon } from '../../src/shared/index.js'
 
 const VPIcon = defineComponent({
   name: 'VPIcon',
@@ -16,9 +17,11 @@ const VPIcon = defineComponent({
       h('i', { 'class': 'vp-icon', 'data-icon': props.icon }),
 })
 
-const mountFeature = (
-  props: Record<string, unknown>,
-): ReturnType<typeof mount> =>
+const mountFeature = (props: {
+  title: string
+  details?: string | string[]
+  icon?: FeatureIcon
+}): ReturnType<typeof mount> =>
   mount(VPFeature, {
     props,
     global: { components: { VPIcon } },

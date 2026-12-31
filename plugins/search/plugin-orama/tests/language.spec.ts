@@ -28,14 +28,14 @@ describe(getLanguageSubtag, () => {
 })
 
 describe(getOramaLanguage, () => {
-  it('should map the languages handled by the built-in tokenizer', () => {
+  it('should map the languages supported by Orama', () => {
     expect(getOramaLanguage('en-US')).toBe('english')
     expect(getOramaLanguage('de-DE')).toBe('german')
     expect(getOramaLanguage('fr-FR')).toBe('french')
     expect(getOramaLanguage('ru-RU')).toBe('russian')
   })
 
-  it('should map the languages handled by `@orama/tokenizers`', () => {
+  it('should map Chinese and Japanese', () => {
     expect(getOramaLanguage('zh-CN')).toBe('mandarin')
     expect(getOramaLanguage('zh-TW')).toBe('mandarin')
     expect(getOramaLanguage('ja-JP')).toBe('japanese')

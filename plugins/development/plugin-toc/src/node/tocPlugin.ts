@@ -1,3 +1,4 @@
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import type { Plugin } from 'vuepress/core'
 import { path } from 'vuepress/utils'
 
@@ -63,6 +64,10 @@ export const tocPlugin = (options: TocPluginOptions = {}): Plugin => {
       __TOC_COMPONENT_NAME__: componentName,
       __TOC_HEADERS_OPTIONS__: headersOptions,
       __TOC_RENDER_OPTIONS__: renderOptions,
+    },
+
+    extendsBundlerOptions: (bundlerOptions, app) => {
+      addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
     },
   }
 }

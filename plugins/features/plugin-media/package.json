@@ -10,7 +10,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/media.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/media.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

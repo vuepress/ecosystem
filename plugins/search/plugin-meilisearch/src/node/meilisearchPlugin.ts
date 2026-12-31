@@ -1,6 +1,7 @@
 import {
   Logger,
   addViteSsrExternal,
+  addViteSsrNoExternal,
   deepAssign,
   getFullLocaleConfig,
 } from '@vuepress/helper'
@@ -81,8 +82,9 @@ export const meilisearchPlugin =
         __ML_SEARCH_OPTIONS__: options,
       },
 
-      extendsBundlerOptions: (bundlerOptions) => {
-        addViteSsrExternal(bundlerOptions, app, 'meilisearch-docsearch')
+      extendsBundlerOptions: (bundlerOptions, bundlerApp) => {
+        addViteSsrExternal(bundlerOptions, bundlerApp, 'meilisearch-docsearch')
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, '@vuepress/helper')
       },
 
       clientConfigFile: path.resolve(__dirname, '../client/config.js'),

@@ -1,13 +1,13 @@
 /**
  * Language names supported by Orama.
  *
- * Most of them are handled by the built-in tokenizer of `@orama/orama`, except
- * `mandarin` and `japanese` which require `@orama/tokenizers`.
+ * They are used to resolve the stop-words provided by `@orama/stopwords`.
+ * Tokenization itself uses the shared `Intl.Segmenter` tokenizer for every
+ * language.
  *
  * Orama 支持的语言名称。
  *
- * 其中大部分由 `@orama/orama` 内置的分词器处理，只有 `mandarin` 与 `japanese` 需要
- * `@orama/tokenizers`。
+ * 它们用于解析 `@orama/stopwords` 提供的停用词。分词本身对所有语言都使用共用的 `Intl.Segmenter` 分词器。
  */
 export type OramaLanguage =
   | 'arabic'
@@ -44,9 +44,14 @@ export type OramaLanguage =
   | 'ukrainian'
 
 /**
- * Languages handled by `@orama/tokenizers` instead of the built-in tokenizer.
+ * Languages that previously required dedicated tokenizers.
  *
- * 由 `@orama/tokenizers` 处理而非内置分词器的语言。
+ * Kept for backward compatibility. Tokenization now uses the shared
+ * `Intl.Segmenter` tokenizer for every language.
+ *
+ * 以前需要专用分词器的语言。
+ *
+ * 为向后兼容而保留。现在所有语言都使用共用的 `Intl.Segmenter` 分词器。
  */
 export const TOKENIZER_LANGUAGES: readonly OramaLanguage[] = [
   'japanese',
@@ -63,14 +68,14 @@ export const TOKENIZER_LANGUAGES: readonly OramaLanguage[] = [
  *
  * Languages supported by Orama's official documentation but missing from its
  * packages (Korean, Polish, Slovak, Vietnamese) are intentionally absent, so
- * that they fall back to the generic tokenizer.
+ * that they are not associated with a stop-word list that does not exist.
  *
  * BCP-47 主语言子标签到 Orama 语言的映射。
  *
  * 注意有多个 Orama 语言名与其 BCP-47 子标签并不一致（印地语为 `indian`，中文为 `mandarin`），Orama
  * 内部使用的语言码同样如此（`sanskrit` 为 `sk`，`slovenian` 为 `ru`）。
  *
- * Orama 官方文档声称支持、但其包中并不存在的语言（韩语、波兰语、斯洛伐克语、越南语）被刻意排除，以便它们回退到通用分词器。
+ * Orama 官方文档声称支持、但其包中并不存在的语言（韩语、波兰语、斯洛伐克语、越南语）被刻意排除，以免关联到并不存在的停用词表。
  */
 const LANGUAGE_BY_SUBTAG: Record<string, OramaLanguage> = {
   ar: 'arabic',

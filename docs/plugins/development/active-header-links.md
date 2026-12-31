@@ -41,9 +41,9 @@ If a _header anchor_ does not have a corresponding _header link_, this plugin wo
 
 Selector of _header anchor_.
 
-You don't need to specify this option unless you have changed the class of the _header anchor_ through [markdown.anchor](https://vuejs.press/reference/config.html#markdown-anchor), e.g. by passing a custom `permalink` created with `headerLink({ class: '...' })` from [@mdit/plugin-anchor](https://mdit-plugins.github.io/anchor.html).
+You don't need to specify this option unless you have changed the class of the _header anchor_ through [markdown.anchor](https://vuepress.dev/reference/config.html#markdown-anchor), e.g. by passing a custom `permalink` created with `headerLink({ class: '...' })` from [@mdit/plugin-anchor](https://mdit-plugins.github.io/anchor.html).
 
-See also: [Guide > Markdown > Syntax Extensions > Header Anchors](https://vuejs.press/guide/markdown.html#header-anchors).
+See also: [Guide > Markdown > Syntax Extensions > Header Anchors](https://vuepress.dev/guide/markdown.html#header-anchors).
 
 @`delay` type=number default=`200`
 

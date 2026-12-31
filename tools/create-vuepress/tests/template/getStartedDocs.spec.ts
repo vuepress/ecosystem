@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const templatePath = path.resolve(import.meta.dirname, '../../template')
 const templates = ['docs', 'blog', 'blog-classic'] as const
-const configurationUrl = 'https://vuejs.press/guide/configuration.html'
+const configurationUrl = 'https://vuepress.dev/guide/configuration.html'
 
 describe('get-started template', () => {
   it.each(templates)(

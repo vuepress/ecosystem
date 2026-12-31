@@ -69,6 +69,9 @@ li.vp-search-record {
 }
 
 .vp-search-record-matches {
+  display: flex;
+  align-items: center;
+
   margin: 0.5rem 0;
   padding: 0.5rem 0.75rem;
   border-radius: 0.25rem;
@@ -81,9 +84,15 @@ li.vp-search-record {
   white-space: pre-wrap;
   overflow-wrap: break-word;
 
-  > * {
+  > a,
+  > div {
     display: flex;
     align-items: center;
+  }
+
+  > :first-child {
+    flex-grow: 1;
+    min-width: 0;
   }
 
   a {
@@ -132,6 +141,8 @@ li.vp-search-record {
 }
 
 .vp-search-remove-icon {
+  flex-shrink: 0;
+
   box-sizing: content-box;
   height: 1.5rem;
   padding: 0;

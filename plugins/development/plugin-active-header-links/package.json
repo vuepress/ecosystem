@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/development/active-header-links.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/development/active-header-links.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

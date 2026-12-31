@@ -177,86 +177,120 @@ export const generatePageIndex = (
     heading: page.title,
   }
   const results: IndexItem[] = [pageIndex]
+  const sectionIndexes = new Map<string, SectionIndexItem>()
 
-  // Here are some variables holding the current state of the parser
-  let shouldIndexContent = hasExcerptMarker || indexContent
-  let sectionIndex: PageIndexItem | SectionIndexItem | null = null
-  let indexedText = ''
-  let foundFirstHeader = false
+  // Add a section to the page index, merging it with an existing section of
+  // the same id. The first heading and position are preserved, and the text of
+  // every occurrence is combined in order.
+  const addSectionIndex = (sectionIndex: SectionIndexItem): void => {
+    const existingSection = sectionIndexes.get(sectionIndex.id)
 
-  const addTextToIndex = (): void => {
-    if (indexedText && shouldIndexContent) {
-      // Trim the text and skip empty content, as whitespace-only text nodes are
-      // now preserved as word separators
-      const text = indexedText.replaceAll(/[\n\s]+/gu, ' ').trim()
+    if (!existingSection) {
+      sectionIndexes.set(sectionIndex.id, sectionIndex)
+      return
+    }
 
-      if (text) {
-        ;((foundFirstHeader ? sectionIndex! : pageIndex).text ??= []).push(text)
+    if (!existingSection.heading && sectionIndex.heading)
+      existingSection.heading = sectionIndex.heading
+
+    if (sectionIndex.text?.length)
+      (existingSection.text ??= []).push(...sectionIndex.text)
+  }
+
+  // Parse a list of nodes with its own indexing state, so that an excerpt walk
+  // cannot leak section state into the walk of the page content.
+  const processNodes = (
+    nodesToProcess: AnyNode[],
+    shouldIndexContentInitially: boolean,
+  ): void => {
+    let shouldIndexContent = shouldIndexContentInitially
+    let sectionIndex: SectionIndexItem | null = null
+    let indexedText = ''
+
+    const addTextToIndex = (): void => {
+      if (indexedText && shouldIndexContent) {
+        // Trim the text and skip empty content, as whitespace-only text nodes
+        // are preserved as word separators
+        const text = indexedText.replaceAll(/[\n\s]+/gu, ' ').trim()
+
+        if (text) {
+          ;((sectionIndex ?? pageIndex).text ??= []).push(text)
+        }
       }
       indexedText = ''
     }
-  }
 
-  const render = (node: AnyNode, preserveSpace = false): void => {
-    if (node.type === 'tag') {
-      if (HEADING_TAGS.has(node.name)) {
-        const { id } = node.attribs
-        const header = renderHeader(node)
+    const render = (node: AnyNode, preserveSpace = false): void => {
+      if (node.type === 'tag') {
+        if (HEADING_TAGS.has(node.name)) {
+          const { id } = node.attribs
+          const header = renderHeader(node)
 
-        addTextToIndex()
+          addTextToIndex()
 
-        // Update current section index only if it has an id
-        if (id) {
-          if (foundFirstHeader) results.push(sectionIndex!)
-          else foundFirstHeader = true
+          // Update current section index only if it has an id
+          if (id) {
+            if (sectionIndex) addSectionIndex(sectionIndex)
 
-          sectionIndex = {
-            id: `${pageId}${INDEX_ID_SEPARATOR}#${id}`,
-            heading: header,
+            sectionIndex = {
+              id: `${pageId}${INDEX_ID_SEPARATOR}#${id}`,
+              heading: header,
+            }
+          } else if (header) {
+            ;((sectionIndex ?? pageIndex).text ??= []).push(header)
           }
-        } else if (header) {
-          ;((sectionIndex ?? pageIndex).text ??= []).push(header)
+        } else if (CONTENT_BLOCK_TAGS.has(node.name)) {
+          addTextToIndex()
+          node.childNodes.forEach((item) => {
+            render(item, preserveSpace || node.name === 'pre')
+          })
+        } else if (preserveTagsSet.has(node.name.replaceAll('-', ''))) {
+          // Preserve tags should flush previous text and process children
+          addTextToIndex()
+          node.childNodes.forEach((item) => {
+            render(item, preserveSpace)
+          })
+        } else if (CONTENT_INLINE_TAGS.has(node.name)) {
+          node.childNodes.forEach((item) => {
+            render(item, preserveSpace)
+          })
         }
-      } else if (CONTENT_BLOCK_TAGS.has(node.name)) {
-        addTextToIndex()
-        node.childNodes.forEach((item) => {
-          render(item, preserveSpace || node.name === 'pre')
-        })
-      } else if (preserveTagsSet.has(node.name.replaceAll('-', ''))) {
-        // Preserve tags should flush previous text and process children
-        addTextToIndex()
-        node.childNodes.forEach((item) => {
-          render(item, preserveSpace)
-        })
-      } else if (CONTENT_INLINE_TAGS.has(node.name)) {
-        node.childNodes.forEach((item) => {
-          render(item, preserveSpace)
-        })
-      }
-    } else if (node.type === 'text') {
-      // Do not collect text nodes while content indexing is disabled.
-      if (!shouldIndexContent) return
+      } else if (node.type === 'text') {
+        // Do not collect text nodes while content indexing is disabled.
+        if (!shouldIndexContent) return
 
-      // Whitespace-only text nodes between inline elements are preserved as a
-      // single space, so that adjacent inline elements (e.g. `<span>a</span>
-      // <span>b</span>`) are indexed as separate words instead of being joined.
-      // `preserveSpace` contexts (e.g. `<pre>`) keep the original whitespace.
-      indexedText += node.data.trim()
-        ? node.data
-        : preserveSpace
+        // Whitespace-only text nodes between inline elements are preserved as a
+        // single space, so that adjacent inline elements (e.g. `<span>a</span>
+        // <span>b</span>`) are indexed as separate words instead of being
+        // joined. `preserveSpace` contexts (e.g. `<pre>`) keep the original
+        // whitespace.
+        indexedText += node.data.trim()
           ? node.data
-          : ' '
-    } else if (
-      // We are expecting to stop at excerpt marker if content is not indexed
-      hasExcerptMarker &&
-      !indexContent &&
-      isExcerptMarker(node)
-    ) {
-      // The text right before the marker must not be left pending, otherwise it
-      // is never added to the index.
-      addTextToIndex()
-      shouldIndexContent = false
+          : preserveSpace
+            ? node.data
+            : ' '
+      } else if (
+        // We are expecting to stop at excerpt marker if content is not indexed
+        hasExcerptMarker &&
+        !indexContent &&
+        isExcerptMarker(node)
+      ) {
+        // The text right before the marker must not be left pending, otherwise
+        // it is never added to the index.
+        addTextToIndex()
+        shouldIndexContent = false
+      }
     }
+
+    nodesToProcess.forEach((node) => {
+      render(node)
+    })
+
+    // Push contents in last block tags
+    addTextToIndex()
+
+    // Push last section
+    if (sectionIndex) addSectionIndex(sectionIndex)
   }
 
   // Get custom fields
@@ -282,24 +316,13 @@ export const generatePageIndex = (
   if (!indexContent && !hasExcerptMarker && page.data.excerpt) {
     const excerptNodes = cheerio.parseHTML(page.data.excerpt) ?? []
 
-    shouldIndexContent = true
-    excerptNodes.forEach((node) => {
-      render(node)
-    })
-    addTextToIndex()
-    shouldIndexContent = false
+    processNodes(excerptNodes, true)
   }
 
   // Walk through nodes and extract indexes
-  nodes.forEach((node) => {
-    render(node)
-  })
+  processNodes(nodes, hasExcerptMarker || indexContent)
 
-  // Push contents in last block tags
-  addTextToIndex()
-
-  // Push last section
-  if (sectionIndex) results.push(sectionIndex)
+  results.push(...sectionIndexes.values())
 
   // Add custom fields
   entries(customFields).forEach(([customField, values]) => {

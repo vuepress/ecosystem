@@ -10,7 +10,7 @@
     "vuepress-plugin",
     "zoom"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/medium-zoom.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/medium-zoom.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

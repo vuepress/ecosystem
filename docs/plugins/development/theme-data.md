@@ -6,7 +6,7 @@ icon: database
 
 <NpmBadge package="@vuepress/plugin-theme-data" />
 
-Provide client data for your theme, with VuePress [i18n](https://vuejs.press/guide/i18n.html) support.
+Provide client data for your theme, with VuePress [i18n](https://vuepress.dev/guide/i18n.html) support.
 
 This plugin is mainly used to develop themes, and has been integrated into the default theme. You won't need to use it directly in most cases.
 

@@ -5,9 +5,10 @@ import type { VNode } from 'vue'
 import { defineComponent, h } from 'vue'
 
 import VPNavbarDropdown from '../../src/client/components/VPNavbarDropdown.vue'
-import type { AutoLinkOptions, NavGroup } from '../../src/shared/index.js'
+import type { NavbarItem } from '../../src/client/typings.js'
+import type { NavGroup } from '../../src/shared/index.js'
 
-const dropdownConfig: NavGroup<AutoLinkOptions> = {
+const dropdownConfig: NavGroup<NavbarItem> = {
   text: 'Dropdown',
   children: [{ text: 'Item', link: '/item.html' }],
 }

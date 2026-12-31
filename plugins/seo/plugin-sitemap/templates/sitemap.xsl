@@ -195,7 +195,7 @@
           </table>
         </div>
         <footer>
-          Generatd by <a href="https://ecosystem.vuejs.press/plugins/sitemap/">@vuepress/plugin-sitemap</a>
+          Generatd by <a href="https://ecosystem.vuepress.dev/plugins/sitemap/">@vuepress/plugin-sitemap</a>
         </footer>
       </body>
     </html>

@@ -7,7 +7,7 @@
     "test-utils",
     "vuepress"
   ],
-  "homepage": "https://ecosystem.vuejs.press/tools/test-utils.html",
+  "homepage": "https://ecosystem.vuepress.dev/tools/test-utils.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
@@ -53,7 +53,7 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "vite": "~8.4.5",
+    "vite": "~8.4.6",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

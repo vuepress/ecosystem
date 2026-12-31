@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/analytics/umami-analytics.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/analytics/umami-analytics.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

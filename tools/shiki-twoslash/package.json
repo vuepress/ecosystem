@@ -7,7 +7,7 @@
     "twoslash",
     "vuepress"
   ],
-  "homepage": "https://ecosystem.vuejs.press/tools/shiki-twoslash.html",
+  "homepage": "https://ecosystem.vuepress.dev/tools/shiki-twoslash.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
@@ -49,7 +49,8 @@
     "clean": "rimraf ./dist"
   },
   "dependencies": {
-    "@shikijs/twoslash": "^4.7.0",
+    "@shikijs/twoslash": "^4.8.2",
+    "@vue/language-core": "^3.4.5",
     "@vuepress/helper": "workspace:*",
     "floating-vue": "^5.4.0",
     "get-tsconfig": "^4.14.8",
@@ -57,12 +58,13 @@
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-hast": "^13.2.2",
     "twoslash": "^0.3.10",
-    "twoslash-vue": "^0.3.10",
+    "twoslash-protocol": "^0.3.10",
+    "typescript-native-bridge": "6.0.3-tsgo.7.1.2.bridge.3",
     "vue": "catalog:"
   },
   "devDependencies": {
     "@types/hast": "^3.0.5",
-    "shiki": "^4.7.0"
+    "shiki": "^4.8.2"
   },
   "peerDependencies": {
     "vuepress": "catalog:"
