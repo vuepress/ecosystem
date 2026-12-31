@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { checkDeployment } from '../docsDeployment.js'
 
-const PRODUCTION = 'https://ecosystem.vuejs.press'
+const PRODUCTION = 'https://ecosystem.vuepress.dev'
 const MIRROR_HOSTNAME = 'https://vuepress.github.io'
 
 interface Site {

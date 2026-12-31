@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/ai/llms.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/ai/llms.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

@@ -8,7 +8,7 @@
     "vuepress-plugin",
     "vuepress2"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/blog/feed/",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/blog/feed/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

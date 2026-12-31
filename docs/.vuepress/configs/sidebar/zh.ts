@@ -225,18 +225,18 @@ export const sidebarZh: SidebarOptions = {
     },
     {
       text: 'Hope 主题',
-      icon: 'https://theme-hope-assets.vuejs.press/logo.svg',
-      link: 'https://theme-hope.vuejs.press/zh/',
+      icon: 'https://theme-hope-assets.vuepress.dev/logo.svg',
+      link: 'https://theme-hope.vuepress.dev/zh/',
     },
     {
       text: 'Plume 主题',
-      icon: 'https://theme-plume.vuejs.press/favicon.ico',
-      link: 'https://theme-plume.vuejs.press',
+      icon: 'https://theme-plume.vuepress.dev/favicon.ico',
+      link: 'https://theme-plume.vuepress.dev',
     },
     {
       text: 'Reco 主题',
-      icon: 'https://theme-reco.vuejs.press/favicon.ico',
-      link: 'https://theme-reco.vuejs.press',
+      icon: 'https://theme-reco.vuepress.dev/favicon.ico',
+      link: 'https://theme-reco.vuepress.dev',
     },
   ],
 

@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/copy-code.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/copy-code.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

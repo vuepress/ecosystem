@@ -160,7 +160,7 @@ You can use all kinds of markup in slides.
 
 ## Layout
 
-![Logo](https://theme-hope-assets.vuejs.press/logo.svg)
+![Logo](https://theme-hope-assets.vuepress.dev/logo.svg)
 
 <!-- .element: class="r-stretch" -->
 

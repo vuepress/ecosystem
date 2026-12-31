@@ -1,14 +1,14 @@
 ---
 home: true
 title: Home
-heroImage: https://vuejs.press/images/hero.png
+heroImage: https://vuepress.dev/images/hero.png
 actions:
   - text: Get Started
     link: /get-started.html
     type: primary
 
   - text: Introduction
-    link: https://vuejs.press/guide/introduction.html
+    link: https://vuepress.dev/guide/introduction.html
     type: secondary
 
 features:
@@ -30,4 +30,4 @@ footer: MIT Licensed | Copyright © 2018-present VuePress Community
 
 This is the content of home page. Check [Home Page Docs][default-theme-home] for more details.
 
-[default-theme-home]: https://ecosystem.vuejs.press/themes/classic/frontmatter.html#home-page
+[default-theme-home]: https://ecosystem.vuepress.dev/themes/classic/frontmatter.html#home-page

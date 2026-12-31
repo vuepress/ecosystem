@@ -650,4 +650,4 @@ graph TB
 
 :::
 
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
+[client-config]: https://vuepress.dev/guide/configuration.html#client-config-file

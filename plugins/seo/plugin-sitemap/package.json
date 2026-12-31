@@ -8,7 +8,7 @@
     "vuepress-plugin",
     "vuepress2"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/seo/sitemap/",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/seo/sitemap/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

@@ -23,7 +23,7 @@ export const base = (process.env.BASE as '/' | `/${string}/` | undefined) ?? '/'
  *
  * 这是希望用户访问的地址，因此无论页面来自哪个部署，它都是页面的首选地址。
  */
-export const productionHostname = 'https://ecosystem.vuejs.press'
+export const productionHostname = 'https://ecosystem.vuepress.dev'
 
 /**
  * Origin the site is served from, without the base path or a trailing slash.

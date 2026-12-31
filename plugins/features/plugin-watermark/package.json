@@ -8,7 +8,7 @@
     "vuepress-plugin",
     "watermark"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/watermark.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/watermark.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

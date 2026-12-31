@@ -10,7 +10,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/markdown/markdown-file-tree.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/markdown/markdown-file-tree.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
