@@ -1,0 +1,15 @@
+diff --git a/package.json b/package.json
+index f3e83f04ca4fa8ef3702c9cadeb124be8fd06e3e..1237b3ca21fd15efca12a79e87e49a0ce6ea2efd 100644
+--- a/package.json
++++ b/package.json
+@@ -126,8 +126,8 @@
+     "esbuild": "^0.27.0 || ^0.28.0",
+     "jiti": ">=1.21.0",
+     "less": "^4.0.0",
+-    "sass": "^1.70.0",
+-    "sass-embedded": "^1.70.0",
++    "sass": "^1.70.0 || ^2.0.0",
++    "sass-embedded": "^1.70.0 || ^2.0.0",
+     "stylus": ">=0.54.8",
+     "sugarss": "^5.0.0",
+     "terser": "^5.16.0",
