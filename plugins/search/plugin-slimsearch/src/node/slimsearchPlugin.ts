@@ -13,7 +13,7 @@ import type {
   SearchCustomFieldFormatter,
   SearchIndexStore,
 } from '@vuepress/search-helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type { App, Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndex } from '../shared/index.js'
 import { getSearchIndexStore } from './generateIndex.js'
@@ -96,10 +96,16 @@ export const slimsearchPlugin =
           ? `${CLIENT_FOLDER}config.dev.js`
           : `${CLIENT_FOLDER}config.js`,
 
-      extendsBundlerOptions: (bundlerOptions: unknown) => {
-        addViteOptimizeDepsInclude(bundlerOptions, app, 'slimsearch', true)
-        addViteSsrNoExternal(bundlerOptions, app, [
+      extendsBundlerOptions: (bundlerOptions: unknown, bundlerApp: App) => {
+        addViteOptimizeDepsInclude(
+          bundlerOptions,
+          bundlerApp,
+          'slimsearch',
+          true,
+        )
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, [
           '@vuepress/helper',
+          '@vuepress/search-helper',
           'fflate',
         ])
       },
