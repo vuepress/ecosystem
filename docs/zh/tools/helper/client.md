@@ -360,6 +360,43 @@ const renderContent = () => {
 
 :::
 
+### toStructuredCloneable
+
+创建可进行结构化克隆的值副本。
+
+```ts
+export const toStructuredCloneable: <T>(value: T) => T
+```
+
+返回值可传给 `structuredClone()`、`postMessage()` 或其他结构化克隆 API。该函数会递归解开 Vue 响应式与只读代理，并复制数组、`Map`、`Set` 和对象，同时保留共享与循环引用。函数和 symbol 会被省略：数组对应元素变为 `undefined`，`Map`/`Set` 中对应的项及对象上的属性会被移除。
+
+`Date`、`RegExp`、`ArrayBuffer`、`SharedArrayBuffer`、`ArrayBuffer` 视图和 `Blob`/`File` 会原样传递，由结构化克隆算法处理。其他对象（包括类实例和 `Error`）会按其可枚举的自有字符串属性复制为普通对象。
+
+**参数:**
+
+- `value`: 要转换的值
+
+**返回值:**
+
+- `T`: `value` 的可结构化克隆副本
+
+::: details 示例
+
+```ts
+import { toStructuredCloneable } from '@vuepress/helper/client'
+import { readonly } from 'vue'
+
+const options = readonly({
+  weights: { fuzzy: 0.2 },
+  callback: () => {},
+})
+
+worker.postMessage(toStructuredCloneable(options))
+// { weights: { fuzzy: 0.2 } }
+```
+
+:::
+
 ### wait
 
 等待指定的时间：
