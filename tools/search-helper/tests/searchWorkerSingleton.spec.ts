@@ -14,18 +14,25 @@ import type {
   SearchClientOptions,
 } from '../src/client/define.js'
 import { setSearchClientConfig } from '../src/client/define.js'
-import { injectSearchConfig } from '../src/client/helpers/index.js'
+import {
+  defineSearchConfig,
+  injectSearchConfig,
+} from '../src/client/helpers/index.js'
+import type { SearchOptions } from '../src/client/helpers/index.js'
 import {
   cancelWorkerIdleTermination,
   getSearchWorker,
   scheduleWorkerIdleTermination,
   terminateSearchWorker,
 } from '../src/client/utils/index.js'
+import type { SearchResult, WorkerSearchOptions } from '../src/shared/index.js'
 
 interface WorkerMessage {
   type: 'all' | 'search' | 'suggest'
   id: number
   query: string
+  locale?: string
+  options?: WorkerSearchOptions
 }
 
 class MockWorker {
@@ -47,7 +54,9 @@ class MockWorker {
   }
 
   postMessage(message: WorkerMessage): void {
-    this.messages.push(message)
+    // A real worker clones every message with the structured clone algorithm,
+    // which rejects Vue reactive and readonly proxies
+    this.messages.push(structuredClone(message))
   }
 
   terminate(): void {
@@ -251,6 +260,88 @@ describe('shared search worker', () => {
 
     await flushPromises()
     await cleanup(wrapper)
+  })
+
+  it('should send configured nested options as structured-cloneable data', async () => {
+    prepare()
+
+    const normalize = (score: number): number => score
+    const filterSuggestions = (suggestions: string[]): string[] => suggestions
+    const options = {
+      boost: { heading: 5, text: 1 },
+      nested: { array: [{ value: 'option' }] },
+      locales: {
+        '/': {
+          properties: ['heading', 'customFields'],
+          threshold: 0.5,
+          weights: { fuzzy: 0.2, nested: { normalize, label: 'keep' } },
+          suggestionsFilter: filterSuggestions,
+          resultsFilter: (items: SearchResult[]): SearchResult[] => items,
+        },
+      },
+    } satisfies SearchOptions
+
+    let wrapper: VueWrapper | undefined
+
+    try {
+      defineSearchConfig(options)
+      wrapper = await mountSearchModal()
+      const modal = wrapper
+
+      await setModalActive(true)
+      await vi.waitFor(() => {
+        expect(modal.find('#vp-search-results').exists()).toBe(true)
+      })
+
+      const worker = firstWorker()
+      const input = modal.find<HTMLInputElement>('#vp-search-input')
+
+      input.element.value = 'vue'
+      input.element.dispatchEvent(new Event('input'))
+
+      await vi.waitFor(() => {
+        expect(worker.messages.map(({ type }) => type).sort()).toStrictEqual([
+          'search',
+          'suggest',
+        ])
+      })
+
+      for (const message of worker.messages) {
+        expect(message.options).toStrictEqual({
+          boost: { heading: 5, text: 1 },
+          nested: { array: [{ value: 'option' }] },
+          properties: ['heading', 'customFields'],
+          threshold: 0.5,
+          weights: { fuzzy: 0.2, nested: { label: 'keep' } },
+        })
+      }
+
+      // The shared reactive options must not be modified while cloning them
+      expect(options.locales['/'].weights.nested.normalize).toBe(normalize)
+      expect(options.locales['/'].suggestionsFilter).toBe(filterSuggestions)
+
+      const responses: Record<WorkerMessage['type'], unknown> = {
+        all: [],
+        search: [{ title: 'VuePress', contents: [] }],
+        suggest: ['vuepress', 'vue-router'],
+      }
+
+      for (const message of worker.messages) {
+        worker.dispatch('message', {
+          data: [message.type, message.id, responses[message.type]],
+        })
+      }
+
+      await flushPromises()
+
+      await vi.waitFor(() => {
+        expect(modal.text()).toContain('vuepress')
+        expect(modal.text()).toContain('VuePress')
+      })
+    } finally {
+      defineSearchConfig({})
+      await cleanup(wrapper)
+    }
   })
 
   it('should return the same instance until it is terminated', () => {

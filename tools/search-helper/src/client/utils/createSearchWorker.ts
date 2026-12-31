@@ -1,4 +1,4 @@
-import { values } from '@vuepress/helper/client'
+import { toStructuredCloneable, values } from '@vuepress/helper/client'
 
 import type {
   QueryResult,
@@ -198,7 +198,7 @@ export const createSearchWorker = (
           id,
           query,
           locale,
-          options: searchOptions,
+          options: toStructuredCloneable(searchOptions),
           // oxlint-disable-next-line unicorn/require-post-message-target-origin
         })
       } catch (err) {

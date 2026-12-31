@@ -532,6 +532,43 @@ const renderContent = () => {
 
 :::
 
+### toStructuredCloneable
+
+Create a structured-cloneable copy of a value.
+
+```ts
+export const toStructuredCloneable: <T>(value: T) => T
+```
+
+The returned value can be passed to `structuredClone()`, `postMessage()`, or other structured clone APIs. Vue reactive and readonly proxies are unwrapped recursively; arrays, `Map`s, `Set`s, and objects are copied, and shared or cyclic references are preserved. Functions and symbols are omitted: array elements become `undefined`, while matching `Map`/`Set` entries and object properties are removed.
+
+`Date`, `RegExp`, `ArrayBuffer`, `SharedArrayBuffer`, `ArrayBuffer` views, and `Blob`/`File` values are passed through for the structured clone algorithm. Other objects, including class instances and `Error`, are copied as plain objects from their enumerable own string-keyed properties.
+
+**Params:**
+
+- `value`: The value to convert
+
+**Returns:**
+
+- `T`: A structured-cloneable copy of `value`
+
+::: details Example
+
+```ts
+import { toStructuredCloneable } from '@vuepress/helper/client'
+import { readonly } from 'vue'
+
+const options = readonly({
+  weights: { fuzzy: 0.2 },
+  callback: () => {},
+})
+
+worker.postMessage(toStructuredCloneable(options))
+// { weights: { fuzzy: 0.2 } }
+```
+
+:::
+
 ### wait
 
 Wait for a given time.
