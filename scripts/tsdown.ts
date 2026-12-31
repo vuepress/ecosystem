@@ -166,17 +166,25 @@ const resolveDts = (
   if (dts === false) return false
 
   const options = typeof dts === 'object' && dts != null ? dts : {}
+  const usesOxc =
+    options.generator === 'oxc' ||
+    (options.generator === undefined && isolatedDeclarations)
 
   return {
+    tsconfig: path.resolve(import.meta.dirname, '../tsconfig.dts.json'),
     ...options,
     compilerOptions: {
       ...(isolatedDeclarations ? { isolatedDeclarations: true } : {}),
       ...options.compilerOptions,
     },
-    tsgo: {
-      runExternalCode: true,
-      ...options.tsgo,
-    },
+    ...(usesOxc
+      ? {}
+      : {
+          tsgo: {
+            runExternalCode: true,
+            ...options.tsgo,
+          },
+        }),
   }
 }
 

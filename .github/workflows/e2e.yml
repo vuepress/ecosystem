@@ -44,7 +44,9 @@ jobs:
         os:
           - ubuntu-latest
           - windows-latest
-          - macos-latest
+          # GitHub's macOS arm64 hosted runners are frequently capacity
+          # constrained; pin the Intel image so jobs are picked up promptly.
+          - macos-15-intel
         bundler:
           - vite
           - webpack
@@ -88,7 +90,42 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - e2e
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result,
-          'cancelled') }}
-        run: exit 1
+      # `needs.e2e.result` is aggregated as `success` when a matrix job is
+      # cancelled before it starts, so inspect every matrix job directly.
+      # `always()` is required because `success()` would skip this step when
+      # any matrix job failed.
+      - name: Verify all matrix jobs succeeded
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_NODE: ${{ inputs.node }}
+        run: |
+          set -euo pipefail
+          prefix=''
+          if [ -n "$INPUT_NODE" ]; then
+            prefix="e2e (Node $INPUT_NODE) / "
+          fi
+          jobs=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --attempt "$GITHUB_RUN_ATTEMPT" --json jobs)
+          problems=$(jq -r --arg prefix "$prefix" '
+            [.jobs[]
+              | select(.name | startswith($prefix + "e2e ("))
+              | {name, status, conclusion}
+            ] as $matrix
+            | if ($matrix | length) != 9 then
+                "Expected 9 e2e matrix jobs, found \($matrix | length)",
+                ($matrix[] | "  \(.name): \(.status)/\(.conclusion)")
+              else
+                $matrix[]
+                | select(.conclusion != "success")
+                | "\(.name): \(.status)/\(.conclusion)"
+              end
+          ' <<<"$jobs")
+          if [ -n "$problems" ]; then
+            printf '%s\n' "$problems"
+            exit 1
+          fi
+          echo "All 9 e2e matrix jobs succeeded."

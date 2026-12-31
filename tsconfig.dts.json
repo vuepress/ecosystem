@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "contentMappers": [],
+  "include": ["plugins/**/src/**/*", "themes/**/src/**/*", "tools/**/src/**/*"],
+  "exclude": [
+    "node_modules",
+    "plugins/tools/plugin-register-components/tests/__fixtures__/**",
+    "**/.cache",
+    "**/.temp",
+    "**/dist"
+  ]
+}

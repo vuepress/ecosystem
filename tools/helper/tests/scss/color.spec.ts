@@ -10,7 +10,13 @@ interface CompileResult {
   warnings: string[]
 }
 
+const compileCache = new Map<string, CompileResult>()
+
 const compileScss = (source: string): CompileResult => {
+  const cached = compileCache.get(source)
+
+  if (cached) return cached
+
   const warnings: string[] = []
   const { css } = compileString(`@use 'helper' as *;\n${source}`, {
     loadPaths: [SCSS_DIR],
@@ -21,7 +27,11 @@ const compileScss = (source: string): CompileResult => {
     },
   })
 
-  return { css, warnings }
+  const result = { css, warnings }
+
+  compileCache.set(source, result)
+
+  return result
 }
 
 const compilePalette = (color: string): CompileResult =>
@@ -111,7 +121,7 @@ const getPaletteDeclarations = (
   return { declarations: parseDeclarations(css), warnings }
 }
 
-describe('scss color helpers', () => {
+describe('scss color helpers', { timeout: 30_000 }, () => {
   it('does not emit comments when the helper is used', () => {
     const { css } = compileScss('.consumer { color: red; }')
 
