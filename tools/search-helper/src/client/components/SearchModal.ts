@@ -17,7 +17,7 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import { useLang, useSiteLocale } from 'vuepress/client'
+import { useLang, useRouter, useSiteLocale } from 'vuepress/client'
 
 import {
   useActiveState,
@@ -67,10 +67,57 @@ const SUGGESTIONS_KEYCODE = new Set([
   'Enter',
 ])
 
+const focusableSelector =
+  'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+const isElementVisible = (
+  element: HTMLElement & { checkVisibility?: () => boolean },
+): boolean => element.checkVisibility?.() ?? true
+
+const trapFocus = (
+  event: KeyboardEvent,
+  dialog: HTMLElement | undefined,
+): void => {
+  if (!dialog) return
+
+  const focusable = [
+    ...dialog.querySelectorAll<HTMLElement>(focusableSelector),
+  ].filter((element) => isElementVisible(element))
+
+  if (focusable.length === 0) {
+    event.preventDefault()
+    dialog.focus()
+    return
+  }
+
+  const [first] = focusable
+  const last = focusable.at(-1)!
+  const active = document.activeElement
+
+  if (
+    !(active instanceof Node) ||
+    !dialog.contains(active) ||
+    active === dialog
+  ) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus()
+    return
+  }
+
+  if (event.shiftKey && active === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
 export default defineComponent({
   name: 'SearchModal',
 
   setup() {
+    const router = useRouter()
     const lang = useLang()
     const { locales, options } = getSearchClientConfig()
     const locale = useLocale(locales)
@@ -91,6 +138,7 @@ export default defineComponent({
 
     const inputElement = shallowRef<HTMLInputElement>()
     const suggestionsElement = shallowRef<HTMLDivElement>()
+    const modalElement = shallowRef<HTMLElement>()
     const body = shallowRef<HTMLElement>()
     // The lock must follow the body element, which is only available after
     // mounting, so the ref is passed instead of its current value
@@ -106,26 +154,22 @@ export default defineComponent({
       showSuggestion.value = false
     }
 
-    useEventListener(
-      'keydown',
-      (event: KeyboardEvent) => {
-        if (!isActive.value) return
+    useEventListener('keydown', (event: KeyboardEvent) => {
+      if (!isActive.value) return
 
-        // handle suggestion keys
-        if (hasSuggestions.value) {
-          if (event.key === 'ArrowUp') activePreviousSuggestion()
-          else if (event.key === 'ArrowDown') activeNextSuggestion()
-          else if (event.key === 'Tab') applySuggestion()
-          else if (event.key === 'Enter' || event.key === 'Escape')
-            showSuggestion.value = false
-        }
-        // hide the modal when pressing the escape key
-        else if (event.key === 'Escape') {
-          toggleActive(false)
-        }
-      },
-      { passive: true },
-    )
+      // handle suggestion keys
+      if (hasSuggestions.value) {
+        if (event.key === 'ArrowUp') activePreviousSuggestion()
+        else if (event.key === 'ArrowDown') activeNextSuggestion()
+        else if (event.key === 'Tab') applySuggestion()
+        else if (event.key === 'Enter' || event.key === 'Escape')
+          showSuggestion.value = false
+        return
+      }
+      // hide the modal when pressing the escape key
+      if (event.key === 'Escape') toggleActive(false)
+      else if (event.key === 'Tab') trapFocus(event, modalElement.value)
+    })
 
     onClickOutside(suggestionsElement, () => {
       showSuggestion.value = false
@@ -154,8 +198,13 @@ export default defineComponent({
       void updateQueries(value)
     })
 
+    let removeAfterEach: (() => void) | undefined
+
     onMounted(() => {
       body.value = document.body
+      removeAfterEach = router.afterEach(() => {
+        if (isActive.value) toggleActive(false)
+      })
 
       watch(
         isActive,
@@ -191,10 +240,20 @@ export default defineComponent({
 
     onUnmounted(() => {
       splitRunId += 1
+      removeAfterEach?.()
       isLocked.value = false
       // No search can reuse the worker after the modal is unmounted
       scheduleWorkerIdleTermination(options.workerIdleTimeout)
     })
+
+    const modalAttributes = {
+      'ref': modalElement,
+      'class': 'vp-search-modal',
+      'role': 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'vp-search-label',
+      'tabindex': -1,
+    }
 
     return (): VNode | null =>
       isActive.value
@@ -206,7 +265,7 @@ export default defineComponent({
                 input.value = ''
               },
             }),
-            h('div', { class: 'vp-search-modal' }, [
+            h('div', modalAttributes, [
               h('div', { class: 'vp-search-box' }, [
                 h(
                   'form',
