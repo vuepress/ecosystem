@@ -1,19 +1,30 @@
+import { createRequire } from 'node:module'
+import path from 'node:path'
 import process from 'node:process'
 
-import type { TwoslashShikiReturn } from '@shikijs/twoslash'
+import type {
+  TwoslashShikiFunction,
+  TwoslashShikiReturn,
+} from '@shikijs/twoslash'
 import {
   createTransformerFactory,
   defaultTwoslashOptions,
 } from '@shikijs/twoslash/core'
 import type { ShikiTransformer } from 'shiki'
-import type { TwoslashExecuteOptions } from 'twoslash'
+import type { TwoslashExecuteOptions, TwoslashInstance } from 'twoslash'
 import { removeTwoslashNotations } from 'twoslash'
-import { createTwoslasher } from 'twoslash-vue'
+import tsBridge from 'typescript-native-bridge'
 import { logger } from 'vuepress/utils'
 
+import { createVueTwoslasher } from './createVueTwoslasher.js'
 import type { ShikiTwoslashOptions } from './options.js'
 import { rendererFloatingVue } from './rendererFloatingVue.js'
 import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
+
+const require = createRequire(import.meta.url)
+const tsNativeBridgeLibDirectory = path.dirname(
+  require.resolve('typescript-native-bridge'),
+)
 
 /**
  * Merge user compiler options with the paths resolved from `tsconfig.json`
@@ -40,11 +51,12 @@ import { resolveTypeScriptPaths } from './resolveTypeScriptPaths.js'
 export const resolveTwoslashCompilerOptions = async (
   compilerOptions: NonNullable<TwoslashExecuteOptions['compilerOptions']> = {},
 ): Promise<NonNullable<TwoslashExecuteOptions['compilerOptions']>> => ({
-  // oxlint-disable-next-line typescript/no-deprecated -- twoslash resolves path mappings from this base URL
   baseUrl: process.cwd(),
   ...compilerOptions,
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- twoslash compilerOptions loses its types without the removed TypeScript 7 JS API
   paths: {
     ...(await resolveTypeScriptPaths()),
+    // oxlint-disable-next-line typescript/no-unsafe-member-access -- twoslash compilerOptions loses its types without the removed TypeScript 7 JS API
     ...compilerOptions.paths,
   },
 })
@@ -73,6 +85,7 @@ export const createTwoslashTransformer = async (
   const explicitTrigger = options.explicitTrigger ?? true
   const _twoslashOptions = options.twoslashOptions ?? {}
 
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- twoslash compilerOptions loses its types without the removed TypeScript 7 JS API
   const { compilerOptions = {} } = _twoslashOptions
 
   const twoslashOptions: ShikiTwoslashOptions['twoslashOptions'] = {
@@ -99,7 +112,21 @@ export const createTwoslashTransformer = async (
     return removeTwoslashNotations(code)
   }
 
-  const defaultTwoslashInstance = createTwoslasher(twoslashOptions)
+  const defaultTwoslashInstance = (options.twoslasher ??
+    createVueTwoslasher({
+      tsLibDirectory: tsNativeBridgeLibDirectory,
+      ...twoslashOptions,
+      // TypeScript 7 no longer ships the JavaScript compiler API required by
+      // twoslash's synchronous runner. Use the TypeScript 6 API backed by the
+      // TypeScript 7 checker through the native bridge.
+      tsModule:
+        twoslashOptions.tsModule ??
+        (tsBridge as unknown as NonNullable<
+          ShikiTwoslashOptions['twoslashOptions']
+        >['tsModule']),
+    })) as TwoslashShikiFunction & {
+    getCacheMap: TwoslashInstance['getCacheMap']
+  }
   const { typesCache } = options
   let twoslashInstance = defaultTwoslashInstance
   if (typesCache) {

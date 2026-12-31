@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import path from 'node:path'
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { App } from 'vuepress/core'
 
 import {
@@ -10,13 +12,31 @@ import {
   addViteSsrNoExternal,
 } from '../../src/node/bundler/vite/index.js'
 
-const appMock = {
-  options: {
-    bundler: { name: '@vuepress/bundler-vite' },
-  },
-} as unknown as App
+// oxlint-disable vitest/no-hooks -- environment stubs must be restored after each test
 
-process.env.FORCE_OPTIMIZE_DEPS = 'true'
+const __dirname = import.meta.dirname
+
+const pnpmProjectDir = path.resolve(
+  __dirname,
+  '../__fixtures__/package-manager/config/pnpm',
+)
+const npmProjectDir = path.resolve(
+  __dirname,
+  '../__fixtures__/package-manager/lock-file/npm',
+)
+
+const createAppMock = (sourceDir: string): App =>
+  ({
+    dir: {
+      source: () => sourceDir,
+    },
+    options: {
+      bundler: { name: '@vuepress/bundler-vite' },
+    },
+  }) as unknown as App
+
+const appMock = createAppMock(pnpmProjectDir)
+const npmAppMock = createAppMock(npmProjectDir)
 
 describe(addViteConfig, () => {
   it('should add vite config', () => {
@@ -69,7 +89,13 @@ describe(addViteConfig, () => {
 })
 
 describe(addViteOptimizeDepsInclude, () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('should add optimizeDeps.include config', () => {
+    vi.stubEnv('FORCE_OPTIMIZE_DEPS', undefined)
+
     const config = {}
 
     addViteOptimizeDepsInclude(config, appMock, 'vue')
@@ -88,6 +114,67 @@ describe(addViteOptimizeDepsInclude, () => {
       viteOptions: {
         optimizeDeps: {
           include: ['vue', 'vue-router'],
+        },
+      },
+    })
+  })
+
+  it('should skip deep dependencies of pnpm projects by default', () => {
+    vi.stubEnv('FORCE_OPTIMIZE_DEPS', undefined)
+
+    const config = {}
+
+    addViteOptimizeDepsInclude(config, appMock, 'vue', true)
+
+    expect(config).toStrictEqual({})
+  })
+
+  it('should add deep dependencies when FORCE_OPTIMIZE_DEPS is enabled', () => {
+    vi.stubEnv('FORCE_OPTIMIZE_DEPS', 'true')
+
+    const config = {}
+
+    addViteOptimizeDepsInclude(config, appMock, 'vue', true)
+
+    expect(config).toStrictEqual({
+      viteOptions: {
+        optimizeDeps: {
+          include: ['vue'],
+        },
+      },
+    })
+  })
+
+  it.each(['', '0', 'false', 'FALSE', ' false '])(
+    'should treat FORCE_OPTIMIZE_DEPS=%j as disabled',
+    (value) => {
+      vi.stubEnv('FORCE_OPTIMIZE_DEPS', value)
+
+      const config = {}
+
+      addViteOptimizeDepsInclude(config, appMock, 'vue')
+
+      expect(config).toStrictEqual({})
+
+      const deepConfig = {}
+
+      addViteOptimizeDepsInclude(deepConfig, appMock, 'vue', true)
+
+      expect(deepConfig).toStrictEqual({})
+    },
+  )
+
+  it('should detect the package manager from the app source directory', () => {
+    vi.stubEnv('FORCE_OPTIMIZE_DEPS', undefined)
+
+    const config = {}
+
+    addViteOptimizeDepsInclude(config, npmAppMock, 'vue', true)
+
+    expect(config).toStrictEqual({
+      viteOptions: {
+        optimizeDeps: {
+          include: ['vue'],
         },
       },
     })

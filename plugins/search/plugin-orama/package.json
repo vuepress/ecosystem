@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/search/orama.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/search/orama.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
@@ -55,7 +55,6 @@
   "dependencies": {
     "@orama/orama": "^3.1.18",
     "@orama/stopwords": "^3.1.18",
-    "@orama/tokenizers": "^3.1.18",
     "@vuepress/helper": "workspace:*",
     "@vuepress/search-helper": "workspace:*",
     "vue": "catalog:"

@@ -8,7 +8,7 @@ export default defineUserConfig({
   description: 'My first VuePress Site',
 
   theme: defaultTheme({
-    logo: 'https://vuejs.press/images/hero.png',
+    logo: 'https://vuepress.dev/images/hero.png',
 
     navbar: [
       { text: 'Home', link: '/' },

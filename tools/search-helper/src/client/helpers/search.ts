@@ -1,6 +1,13 @@
 import { watchImmediate } from '@vueuse/core'
-import type { App, ComputedRef, InjectionKey, MaybeRefOrGetter, Ref } from 'vue'
-import { computed, inject, isRef, readonly, ref } from 'vue'
+import type {
+  App,
+  ComputedRef,
+  InjectionKey,
+  MaybeRefOrGetter,
+  Ref,
+  WatchStopHandle,
+} from 'vue'
+import { computed, inject, isReactive, isRef, readonly, ref } from 'vue'
 import type { PageData } from 'vuepress/client'
 import { useLang, useRouteLocale } from 'vuepress/client'
 import { isFunction } from 'vuepress/shared'
@@ -72,15 +79,35 @@ export interface SearchOptions extends SearchLocaleOptions {
 }
 
 const searchOptions: Ref<SearchOptions> = ref({})
+let searchConfigWatcher: WatchStopHandle | undefined
 
 const searchSymbol: InjectionKey<Ref<SearchOptions>> = Symbol(
   __VUEPRESS_DEV__ ? 'search' : '',
 )
 
+const stopSearchConfigWatcher = (): void => {
+  searchConfigWatcher?.()
+  searchConfigWatcher = undefined
+}
+
+const applySearchConfig = (options: SearchOptions): void => {
+  searchOptions.value = { ...options }
+}
+
 /**
  * Define options of the search box.
  *
+ * Calling this function again replaces the previous options and stops watching
+ * the previous ref or getter.
+ *
+ * Reactive refs, getters and reactive objects are watched deeply, so changes to
+ * nested properties also update the options.
+ *
  * 定义搜索框的选项。
+ *
+ * 再次调用会替换之前的选项，并停止监听之前的 ref 或 getter。
+ *
+ * 会深度监听 ref、getter 和响应式对象，因此嵌套属性的变化也会更新选项。
  *
  * @example
  *   import { defineSearchConfig } from '@vuepress/search-helper/client'
@@ -91,21 +118,27 @@ const searchSymbol: InjectionKey<Ref<SearchOptions>> = Symbol(
  *     },
  *   })
  *
- * @param options - Options of the search box / 搜索框的选项
+ * @param options - Options of the search box or a reactive source /
+ *   搜索框的选项或响应式数据源
  */
 export const defineSearchConfig = (
   options: MaybeRefOrGetter<SearchOptions>,
 ): void => {
+  stopSearchConfigWatcher()
+
   if (isRef(options)) {
-    watchImmediate(
+    searchConfigWatcher = watchImmediate(
       () => options.value,
-      (value) => {
-        searchOptions.value = value
-      },
+      applySearchConfig,
+      { deep: true },
     )
   } else if (isFunction(options)) {
-    watchImmediate(computed(options), (value) => {
-      searchOptions.value = value
+    searchConfigWatcher = watchImmediate(computed(options), applySearchConfig, {
+      deep: true,
+    })
+  } else if (isReactive(options)) {
+    searchConfigWatcher = watchImmediate(() => options, applySearchConfig, {
+      deep: true,
     })
   } else {
     searchOptions.value = options
@@ -162,4 +195,16 @@ export const useSearchOptions = (): ComputedRef<SearchLocaleOptions> => {
  */
 export const injectSearchConfig = (app: App): void => {
   app.provide(searchSymbol, readonly(searchOptions))
+}
+
+if (__VUEPRESS_DEV__ && import.meta.webpackHot) {
+  import.meta.webpackHot.dispose(() => {
+    stopSearchConfigWatcher()
+  })
+}
+
+if (__VUEPRESS_DEV__ && import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    stopSearchConfigWatcher()
+  })
 }

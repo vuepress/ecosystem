@@ -15,11 +15,11 @@ catalog:
     '@vuepress/bundler-webpack': 2.0.0-rc.33
     '@vueuse/core': ^15.1.0
     chokidar: ^6.0.1
-    markdown-it: ^15.2.0
+    markdown-it: ^15.2.2
     sass-embedded: ^2.3.0
     sass-loader: ^17.2.0
     vue: ^3.5.48
-    vue-router: ^5.7.6
+    vue-router: ^5.7.7
     vuepress: 2.0.0-rc.33
 
 # Pin vulnerable transitive dependencies to patched versions.
@@ -55,6 +55,7 @@ minimumReleaseAgeExclude:
   - 'vitest'
   - 'vue'
   - 'vuepress'
+  - markdown-it@15.2.2
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 720

@@ -1,3 +1,4 @@
+import { addViteSsrNoExternal } from '@vuepress/helper'
 import type { PluginObject } from 'vuepress/core'
 import { resolveLocalePath } from 'vuepress/shared'
 import { path } from 'vuepress/utils'
@@ -63,6 +64,10 @@ export const rtlPlugin = (options: RTLPluginOptions = {}): PluginObject => {
     define: {
       __RTL_LOCALES__: locales,
       __RTL_SELECTOR__: selector,
+    },
+
+    extendsBundlerOptions: (bundlerOptions, app) => {
+      addViteSsrNoExternal(bundlerOptions, app, '@vuepress/helper')
     },
 
     extendsPage: (page, app) => {

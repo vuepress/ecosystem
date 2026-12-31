@@ -42,6 +42,8 @@ export const en: CreateLocaleOptions = {
       `Current theme is not supported by the scaffold, using ${themePackageName} instead.`,
     dirMissing: (packageManager: PackageManager): string =>
       `You should specify a folder name for your project, e.g.: "my-blog", "my-docs"\nFor example: "${getCreateCommand(packageManager, 'my-docs')}"`,
+    dirNotDirectory: (dir: string): string =>
+      `Target path "${dir}" is not a directory, please choose another path.`,
     dirNotEmpty: (dir: string) =>
       `Target folder "${dir}" is not empty, please choose an empty folder or delete files in it.`,
   },

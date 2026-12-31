@@ -186,7 +186,7 @@ Customizes how to extract catalog info from route meta.
   - `index`: Adds index numbers to catalog items, default is no numbers.
   - `hideHeading`: Hides the component title, default is to display the `Catalog` title.
 
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
+[client-config]: https://vuepress.dev/guide/configuration.html#client-config-file
 
 ## Styles
 

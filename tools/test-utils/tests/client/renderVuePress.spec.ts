@@ -380,6 +380,464 @@ describe(createTestClient, () => {
     )
   })
 
+  it('should keep the component and page data of the route of the current path', async () => {
+    const Guide = defineComponent({
+      name: 'Guide',
+      setup: (): (() => VNode) => () => h('span', { class: 'guide' }, 'Guide'),
+    })
+
+    const client = await createTestClient({
+      route: '/guide/',
+      routes: {
+        '/': { component: Probe, pageData: { title: 'Home' } },
+        '/guide/': {
+          component: Guide,
+          pageData: { title: 'Guide' },
+        },
+      },
+    })
+
+    expect(client.clientData.pageData.value.title).toBe('Guide')
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="guide">Guide</span>',
+    )
+  })
+
+  it('should preserve the page data and meta of the route of the current path', async () => {
+    const client = await createTestClient({
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          component: Probe,
+          pageData: {
+            title: 'Guide',
+            lang: 'zh-CN',
+            frontmatter: { description: 'Guide description' },
+            filePathRelative: 'guide/README.md',
+          },
+          meta: { requiresAuth: true },
+        },
+      },
+    })
+
+    expect(client.router.currentRoute.value.meta.requiresAuth).toBe(true)
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      lang: 'zh-CN',
+      path: '/guide/',
+      frontmatter: { description: 'Guide description' },
+      filePathRelative: 'guide/README.md',
+    })
+  })
+
+  it('should apply explicit content and page options over the route of the current path', async () => {
+    const Override = defineComponent({
+      name: 'Override',
+      setup: (): (() => VNode) => () =>
+        h('span', { class: 'override' }, 'Override'),
+    })
+
+    const client = await createTestClient({
+      content: Override,
+      page: {
+        data: { filePathRelative: 'guide/override.md' },
+        frontmatter: { description: 'Overridden' },
+        title: 'Overridden',
+      },
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          component: Probe,
+          pageData: {
+            title: 'Guide',
+            lang: 'zh-CN',
+            frontmatter: { description: 'Guide' },
+            filePathRelative: 'guide/README.md',
+            custom: 'kept',
+          },
+          meta: { requiresAuth: true },
+        },
+      },
+    })
+
+    expect(client.router.currentRoute.value.meta.requiresAuth).toBe(true)
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Overridden',
+      lang: 'zh-CN',
+      frontmatter: { description: 'Overridden' },
+      filePathRelative: 'guide/override.md',
+      custom: 'kept',
+    })
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="override">Override</span>',
+    )
+  })
+
+  it('should prefer the route of the current path over a redirect', async () => {
+    const client = await createTestClient({
+      redirects: { '/old/': '/new/' },
+      route: '/old/',
+      routes: {
+        '/old/': { pageData: { title: 'Old' } },
+        '/new/': { pageData: { title: 'New' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/old/')
+    expect(client.clientData.pageData.value.title).toBe('Old')
+  })
+
+  it('should follow the redirect of the initial route when no content or page is given', async () => {
+    const client = await createTestClient({
+      redirects: { '/old/': '/new/' },
+      route: '/old/',
+      routes: {
+        '/new/': { component: Probe, pageData: { title: 'New' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/new/')
+    expect(client.clientData.pageData.value.title).toBe('New')
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="title">New</span>',
+    )
+  })
+
+  it('should render explicit content on a redirect path', async () => {
+    const client = await createTestClient({
+      content: '<p>Local content</p>',
+      redirects: { '/old/': '/new/' },
+      route: '/old/',
+      routes: {
+        '/new/': { pageData: { title: 'New' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/old/')
+    await expect(client.renderToString()).resolves.toContain(
+      '<p>Local content</p>',
+    )
+  })
+
+  it('should resolve a decoded current path to an encoded route key', async () => {
+    const Guide = defineComponent({
+      name: 'Guide',
+      setup: (): (() => VNode) => () => h('span', { class: 'guide' }, 'Guide'),
+    })
+
+    const client = await createTestClient({
+      route: '/指南/',
+      routes: {
+        '/%E6%8C%87%E5%8D%97/': {
+          component: Guide,
+          pageData: { title: 'Guide' },
+        },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/%E6%8C%87%E5%8D%97/')
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/%E6%8C%87%E5%8D%97/',
+    })
+    expect(client.clientData.routes.value['/指南/']).toBeUndefined()
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="guide">Guide</span>',
+    )
+  })
+
+  it('should resolve a pushed decoded path to an encoded route key', async () => {
+    const Guide = defineComponent({
+      name: 'Guide',
+      setup: (): (() => VNode) => () => h('span', { class: 'guide' }, 'Guide'),
+    })
+
+    const client = await createTestClient({
+      route: '/',
+      routes: {
+        '/': { component: Probe, pageData: { title: 'Home' } },
+        '/%E6%8C%87%E5%8D%97/': {
+          component: Guide,
+          pageData: { title: 'Guide' },
+        },
+      },
+    })
+
+    await client.router.push('/指南/')
+
+    expect(client.router.currentRoute.value.path).toBe('/%E6%8C%87%E5%8D%97/')
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/%E6%8C%87%E5%8D%97/',
+    })
+    expect(client.clientData.routes.value['/指南/']).toBeUndefined()
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="guide">Guide</span>',
+    )
+  })
+
+  it('should keep a decoded route key for a decoded current path', async () => {
+    const Guide = defineComponent({
+      name: 'Guide',
+      setup: (): (() => VNode) => () => h('span', { class: 'guide' }, 'Guide'),
+    })
+
+    const client = await createTestClient({
+      route: '/指南/',
+      routes: {
+        '/指南/': {
+          component: Guide,
+          pageData: { title: 'Guide' },
+        },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/指南/')
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/指南/',
+    })
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="guide">Guide</span>',
+    )
+  })
+
+  it('should follow a redirect whose key is encoded', async () => {
+    const client = await createTestClient({
+      redirects: { '/%E6%97%A7/': '/new/' },
+      route: '/旧/',
+      routes: {
+        '/new/': { component: Probe, pageData: { title: 'New' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/new/')
+    expect(client.clientData.pageData.value.title).toBe('New')
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="title">New</span>',
+    )
+  })
+
+  it('should normalize the current path when injecting a route', async () => {
+    const client = await createTestClient({
+      content: '<p>Normalized</p>',
+      route: '/guide',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/guide.html')
+    expect(client.clientData.pageData.value.path).toBe('/guide.html')
+    await expect(client.renderToString()).resolves.toContain(
+      '<p>Normalized</p>',
+    )
+  })
+
+  it('should always force the page data path to the current route', async () => {
+    const client = await createTestClient({
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          component: Probe,
+          pageData: { title: 'Guide', path: '/stale-guide/' },
+        },
+        '/other/': {
+          component: Probe,
+          pageData: { title: 'Other', path: '/stale-other/' },
+        },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/guide/',
+    })
+
+    await client.router.push('/other/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Other',
+      path: '/other/',
+    })
+
+    await client.router.push('/guide/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/guide/',
+    })
+  })
+
+  it('should ignore undefined values in explicit page data', async () => {
+    const client = await createTestClient({
+      page: {
+        data: {
+          custom: undefined,
+          extra: 'added',
+          filePathRelative: undefined,
+        },
+        lang: undefined,
+        title: undefined,
+      },
+      route: '/guide/',
+      routes: {
+        '/guide/': {
+          pageData: {
+            title: 'Guide',
+            lang: 'zh-CN',
+            frontmatter: { description: 'Guide description' },
+            filePathRelative: 'guide/README.md',
+            custom: 'kept',
+          },
+        },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      lang: 'zh-CN',
+      frontmatter: { description: 'Guide description' },
+      filePathRelative: 'guide/README.md',
+      custom: 'kept',
+      extra: 'added',
+      path: '/guide/',
+    })
+  })
+
+  it('should preserve the default title of an existing route without page data', async () => {
+    const client = await createTestClient({
+      route: '/guide/',
+      routes: {
+        '/guide/': { component: Probe },
+        '/other/': { component: Probe, pageData: { title: 'Other' } },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: '/guide/',
+      path: '/guide/',
+    })
+
+    await client.router.push('/other/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Other',
+      path: '/other/',
+    })
+
+    await client.router.push('/guide/')
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: '/guide/',
+      path: '/guide/',
+    })
+  })
+
+  it('should apply explicit page data to an existing route without page data', async () => {
+    const client = await createTestClient({
+      page: { data: { custom: 'added' } },
+      route: '/guide/',
+      routes: {
+        '/guide/': { component: Probe },
+      },
+    })
+
+    expect(client.clientData.pageData.value).toMatchObject({
+      custom: 'added',
+      title: '/guide/',
+      path: '/guide/',
+    })
+  })
+
+  it('should resolve page data when the current path has query and hash', async () => {
+    const client = await createTestClient({
+      route: '/guide/?from=test#section',
+      routes: {
+        '/guide/': { component: Probe, pageData: { title: 'Guide' } },
+      },
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/guide/')
+    expect(client.router.currentRoute.value.fullPath).toBe(
+      '/guide/?from=test#section',
+    )
+    expect(client.clientData.pageData.value).toMatchObject({
+      title: 'Guide',
+      path: '/guide/',
+    })
+    await expect(client.renderToString()).resolves.toContain(
+      '<span class="title">Guide</span>',
+    )
+  })
+
+  it('should remove query and hash from a generated page data path', async () => {
+    const client = await createTestClient({
+      content: '<p>Guide</p>',
+      route: '/guide/?from=test#section',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/guide/')
+    expect(client.router.currentRoute.value.fullPath).toBe(
+      '/guide/?from=test#section',
+    )
+    expect(client.clientData.pageData.value.path).toBe('/guide/')
+    await expect(client.renderToString()).resolves.toContain('<p>Guide</p>')
+  })
+
+  it('should throw when redirects form a cycle', async () => {
+    await expect(
+      createTestClient({
+        redirects: { '/a/': '/b/', '/b/': '/a/' },
+        route: '/a/',
+      }),
+    ).rejects.toThrow('Redirect cycle detected: /a/ -> /b/ -> /a/')
+  })
+
+  it('should resolve a self-target redirect to a 404 page', async () => {
+    const client = await createTestClient({
+      redirects: { '/a/': '/a/' },
+      route: '/a/',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/a/')
+    expect(client.clientData.pageData.value.title).toBe('404')
+  })
+
+  it('should resolve a self-target redirect with query and hash to a 404 page', async () => {
+    const client = await createTestClient({
+      redirects: { '/a/': '/a/' },
+      route: '/a/?from=test#section',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/a/')
+    expect(client.router.currentRoute.value.fullPath).toBe(
+      '/a/?from=test#section',
+    )
+    expect(client.clientData.pageData.value.title).toBe('404')
+  })
+
+  it('should not treat a normalized unresolved self target as a redirect cycle', async () => {
+    const client = await createTestClient({
+      redirects: { '/guide.html': '/guide.html' },
+      route: '/guide',
+    })
+
+    expect(client.router.currentRoute.value.path).toBe('/guide.html')
+    expect(client.clientData.pageData.value.title).toBe('404')
+  })
+
+  it('should throw when navigating into a redirect cycle', async () => {
+    const client = await createTestClient({
+      page: { title: 'Home' },
+      redirects: { '/a/': '/b/', '/b/': '/a/' },
+      route: '/',
+    })
+
+    client.router.onError(() => {})
+
+    await expect(client.router.push('/a/')).rejects.toThrow(
+      'Redirect cycle detected: /a/ -> /b/ -> /a/',
+    )
+  })
+
   it('should collect the head updates', async () => {
     const HeadProbe = defineComponent({
       name: 'HeadProbe',

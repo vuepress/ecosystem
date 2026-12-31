@@ -1,4 +1,4 @@
-import { foldText } from '@vuepress/search-helper/shared'
+import { foldText, getQueryPrefix } from '@vuepress/search-helper/shared'
 
 import { getIndexTokenizer } from '../../shared/index.js'
 import type { SearchIndex, WorkerSearchOptions } from '../../shared/index.js'
@@ -49,8 +49,11 @@ const getOriginalToken = (field: string, token: string): string | null => {
  *
  * FlexSearch does not expose the tokens of a query, so the tokens of the
  * matched documents that extend the last token of the query are collected
- * instead. Only the fields that are searched are collected from, so the
- * suggestions never extend a word of a field the search excludes.
+ * instead. The suggestions keep the text of the query before its last token, so
+ * accepting one completes the whole query instead of replacing it. The original
+ * text and spacing before the token are kept; text after it, such as trailing
+ * whitespace, is not included. Only the fields that are searched are collected
+ * from, so the suggestions never extend a word of a field the search excludes.
  *
  * Only the boost and the searched properties of the search options are reused:
  * the suggestions are collected from the matched documents rather than from the
@@ -59,7 +62,8 @@ const getOriginalToken = (field: string, token: string): string | null => {
  * 获取查询的自动建议。
  *
  * FlexSearch 不会暴露查询的词条，因此改为从命中文档中收集以查询最后一个词条为前缀扩展的词条。
- * 只会从被搜索的字段中收集，因此建议不会扩展来自被搜索排除的字段中的单词。
+ * 建议会保留查询中最后一个词条之前的文本，因此采纳一条建议会补全整个查询而不是替换它。
+ * 词条之前的原始文本与空格会被保留，其后的文本（例如尾随空白）不会包含在内。 只会从被搜索的字段中收集，因此建议不会扩展来自被搜索排除的字段中的单词。
  *
  * 只会复用搜索选项中的权重与被搜索的属性：建议是从命中的文档而非结果本身中收集的。
  *
@@ -81,8 +85,9 @@ export const getSuggestions = (
 
   if (!queryToken) return []
 
+  const prefix = getQueryPrefix(query, tokenize, queryToken)
   const searchedFields = resolveFields(searchOptions.properties)
-  const suggestions = new Set<string>()
+  const completions = new Map<string, string>()
 
   for (const { document } of searchIndex(localeIndex, query, {
     boost: searchOptions.boost,
@@ -101,11 +106,17 @@ export const getSuggestions = (
       if (!field) continue
 
       for (const token of tokenize(field)) {
-        if (token.startsWith(queryToken) && token.length > queryToken.length)
-          suggestions.add(getOriginalToken(field, token) ?? token)
+        if (
+          token.startsWith(queryToken) &&
+          token.length > queryToken.length &&
+          !completions.has(token)
+        )
+          completions.set(token, getOriginalToken(field, token) ?? token)
       }
     }
   }
 
-  return [...suggestions].slice(0, SUGGESTION_COUNT)
+  return [...completions.values()]
+    .map((completion) => `${prefix}${completion}`)
+    .slice(0, SUGGESTION_COUNT)
 }

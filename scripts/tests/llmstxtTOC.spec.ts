@@ -142,19 +142,19 @@ describe(tocGetter, () => {
     expect(
       countOccurrences(
         themes,
-        '- [Hope Theme](https://theme-hope.vuejs.press)',
+        '- [Hope Theme](https://theme-hope.vuepress.dev)',
       ),
     ).toBe(1)
     expect(
       countOccurrences(
         themes,
-        '- [Plume Theme](https://theme-plume.vuejs.press)',
+        '- [Plume Theme](https://theme-plume.vuepress.dev)',
       ),
     ).toBe(1)
     expect(
       countOccurrences(
         themes,
-        '- [Reco Theme](https://theme-reco.vuejs.press/en)',
+        '- [Reco Theme](https://theme-reco.vuepress.dev/en)',
       ),
     ).toBe(1)
   })

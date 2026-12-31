@@ -43,7 +43,7 @@ export default {
           actions: [
             {
               text: 'Primary Action',
-              link: 'https://theme-hope.vuejs.press/',
+              link: 'https://theme-hope.vuepress.dev/',
               type: 'primary',
             },
             { text: 'Default Action' },
@@ -57,7 +57,7 @@ export default {
           actions: [
             {
               text: 'Primary Action',
-              link: 'https://theme-hope.vuejs.press/',
+              link: 'https://theme-hope.vuepress.dev/',
               type: 'primary',
             },
             { text: 'Default Action' },
@@ -70,7 +70,7 @@ export default {
           actions: [
             {
               text: 'Primary Action',
-              link: 'https://theme-hope.vuejs.press/',
+              link: 'https://theme-hope.vuepress.dev/',
               type: 'primary',
             },
             { text: 'Default Action' },

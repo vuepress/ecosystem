@@ -12,7 +12,7 @@ export default defineUserConfig({
   description: 'My first VuePress Site',
 
   theme: classicTheme({
-    logo: 'https://vuejs.press/images/hero.png',
+    logo: 'https://vuepress.dev/images/hero.png',
 
     navbar: [
       '/',

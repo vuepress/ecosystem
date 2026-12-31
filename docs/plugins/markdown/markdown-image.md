@@ -145,13 +145,13 @@ If the image is standalone in a line, wrapped or not wrapped by link, it will be
 
 ![VuePress Logo](/favicon.ico)
 
-[![VuePress Logo](/favicon.ico)](https://vuejs.press/)
+[![VuePress Logo](/favicon.ico)](https://vuepress.dev/)
 
 ![VuePress Logo](/favicon.ico 'VuePress Logo')
 
-[![VuePress Logo](/favicon.ico 'VuePress Logo')](https://vuejs.press/)
+[![VuePress Logo](/favicon.ico 'VuePress Logo')](https://vuepress.dev/)
 
-![VuePress Logo](https://vuejs.press/images/hero.png "VuePress Logo" =300x300)
+![VuePress Logo](https://vuepress.dev/images/hero.png "VuePress Logo" =300x300)
 
 :::
 

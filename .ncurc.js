@@ -41,8 +41,7 @@ export default {
     )
       return '@next'
 
-    if (['@types/node', 'domhandler', 'typescript'].includes(name))
-      return 'minor'
+    if (['@types/node', 'domhandler'].includes(name)) return 'minor'
 
     if (['vite'].includes(name)) return 'patch'
 

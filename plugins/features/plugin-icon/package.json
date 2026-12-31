@@ -8,7 +8,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/icon.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/icon.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },
@@ -57,7 +57,7 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.168",
+    "@iconify-json/lucide": "^1.2.169",
     "@iconify-json/mdi": "^1.2.3",
     "iconify-icon": "^3.0.5"
   },

@@ -1,4 +1,12 @@
+import path from 'node:path'
+
 import { defineHopeConfig } from 'oxc-config-hope/oxlint'
+
+process.env.OXLINT_TSGOLINT_PATH ??= path.resolve(
+  import.meta.dirname,
+  `node_modules/.bin/tsrs-lint${process.platform === 'win32' ? '.cmd' : ''}`,
+)
+process.env.TSRS_LINT_RUN_EXTERNAL_CODE ??= '1'
 
 export default defineHopeConfig(
   {

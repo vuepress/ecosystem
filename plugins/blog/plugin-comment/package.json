@@ -12,7 +12,7 @@
     "vuepress-plugin",
     "waline"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/blog/comment/",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/blog/comment/",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

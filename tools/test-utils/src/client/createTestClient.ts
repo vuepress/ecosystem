@@ -28,8 +28,13 @@ import {
   updateHeadSymbol,
   usePageLayout,
 } from 'vuepress/client'
+import { normalizeRoutePath, splitPath } from 'vuepress/shared'
 
-import type { TestClientOptions, TestPageOptions } from '../shared/types.js'
+import type {
+  TestClientOptions,
+  TestPageOptions,
+  TestRouteOptions,
+} from '../shared/types.js'
 import { createTestRouter } from './createTestRouter.js'
 import {
   getRoutesState,
@@ -188,22 +193,29 @@ const enterSsrScope = (ssr: boolean): SsrScope => {
   return scope
 }
 
-const createPageData = (
-  {
-    data = {},
-    frontmatter = {},
-    lang = '',
-    path = '/',
-    title = '',
-  }: TestPageOptions,
-  fallbackPath = '/',
-): PageData => ({
-  ...data,
-  frontmatter,
-  lang,
-  path: path || fallbackPath,
-  title,
-})
+const mergePageData = (
+  existingPageData: Partial<PageData> | undefined,
+  page: TestPageOptions | undefined,
+  routePath: string,
+  defaultTitle: string = existingPageData ? routePath : '',
+): PageData => {
+  const { data = {}, frontmatter, lang, title } = page ?? {}
+  const definedData: Partial<PageData> = Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== undefined),
+  )
+
+  return {
+    frontmatter: {},
+    lang: '',
+    title: defaultTitle,
+    ...existingPageData,
+    ...definedData,
+    ...(frontmatter === undefined ? {} : { frontmatter }),
+    ...(lang === undefined ? {} : { lang }),
+    ...(title === undefined ? {} : { title }),
+    path: routePath,
+  }
+}
 
 const createContentComponent = (content: Component | string): Component =>
   typeof content === 'string'
@@ -212,6 +224,87 @@ const createContentComponent = (content: Component | string): Component =>
         setup: () => () => h('div', { innerHTML: content }),
       })
     : content
+
+const resolveOptionRoute = (
+  routePath: string,
+  optionRoutes: Record<string, TestRouteOptions>,
+  redirects: Record<string, string>,
+): {
+  existingRouteKey: string | undefined
+  normalizedRoutePath: string
+  redirectTarget: string | undefined
+} => {
+  const { pathname } = splitPath(routePath)
+  const normalizedRoutePath = normalizeRoutePath(pathname)
+  const encodedRoutePath = encodeURI(normalizedRoutePath)
+
+  if (optionRoutes[normalizedRoutePath]) {
+    return {
+      existingRouteKey: normalizedRoutePath,
+      normalizedRoutePath,
+      redirectTarget: undefined,
+    }
+  }
+  if (optionRoutes[encodedRoutePath]) {
+    return {
+      existingRouteKey: encodedRoutePath,
+      normalizedRoutePath,
+      redirectTarget: undefined,
+    }
+  }
+
+  return {
+    existingRouteKey: undefined,
+    normalizedRoutePath,
+    redirectTarget:
+      redirects[normalizedRoutePath] || redirects[encodedRoutePath],
+  }
+}
+
+const resolveTestRoutes = (
+  optionRoutes: Record<string, TestRouteOptions>,
+  routePath: string,
+  options: TestClientOptions,
+): Record<string, TestRouteOptions> => {
+  const { existingRouteKey, normalizedRoutePath, redirectTarget } =
+    resolveOptionRoute(routePath, optionRoutes, options.redirects ?? {})
+  // A redirect path should only be registered as a route when the route
+  // already exists or the caller explicitly defines the current page.
+  const shouldInjectRoute =
+    existingRouteKey !== undefined ||
+    options.content !== undefined ||
+    options.page !== undefined ||
+    redirectTarget === undefined
+
+  if (existingRouteKey === undefined) {
+    if (!shouldInjectRoute) return optionRoutes
+    return {
+      ...optionRoutes,
+      [normalizedRoutePath]: {
+        component: createContentComponent(
+          options.content ?? ((): null => null),
+        ),
+        pageData: mergePageData(undefined, options.page, normalizedRoutePath),
+      },
+    }
+  }
+
+  const existingRoute = optionRoutes[existingRouteKey]
+  const mergedRoute: TestRouteOptions = {
+    ...existingRoute,
+    ...(options.content === undefined
+      ? {}
+      : { component: createContentComponent(options.content) }),
+    pageData: mergePageData(
+      existingRoute.pageData,
+      options.page,
+      existingRouteKey,
+      existingRouteKey,
+    ),
+  }
+
+  return { ...optionRoutes, [existingRouteKey]: mergedRoute }
+}
 
 const createAppRoot = (
   clientConfigs: ClientConfig[],
@@ -472,7 +565,6 @@ export const createTestClient = async (
   const {
     base = '/',
     clientConfigs = [],
-    content = (): null => null,
     layouts: optionLayouts = {},
     page = {},
     redirects = {},
@@ -485,7 +577,20 @@ export const createTestClient = async (
   } = options
 
   const routePath = route ?? page.path ?? '/'
-  const initialPageData = createPageData({ ...page, path: routePath })
+  const { existingRouteKey, normalizedRoutePath } = resolveOptionRoute(
+    routePath,
+    optionRoutes,
+    redirects,
+  )
+  const existingRoute =
+    existingRouteKey === undefined ? undefined : optionRoutes[existingRouteKey]
+  const initialRoutePath = existingRouteKey ?? normalizedRoutePath
+  const initialPageData = mergePageData(
+    existingRoute?.pageData,
+    page,
+    initialRoutePath,
+    existingRoute ? initialRoutePath : undefined,
+  )
 
   setSiteData({ base, ...site })
   setThemeData(themeData)
@@ -495,13 +600,7 @@ export const createTestClient = async (
     base,
     initialPath: routePath,
     redirects,
-    routes: {
-      ...optionRoutes,
-      [routePath]: {
-        component: createContentComponent(content),
-        pageData: initialPageData,
-      },
-    },
+    routes: resolveTestRoutes(optionRoutes, routePath, options),
   })
 
   const { clientData, headUpdates, siteData, updateHead } = createClientData(

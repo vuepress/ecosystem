@@ -145,13 +145,13 @@ interface MarkdownItImgMarkOptions {
 
 ![VuePress 图标](/favicon.ico)
 
-[![VuePress 图标](/favicon.ico)](https://vuejs.press/)
+[![VuePress 图标](/favicon.ico)](https://vuepress.dev/)
 
 ![VuePress 图标](/favicon.ico 'VuePress 图标')
 
-[![VuePress 图标](/favicon.ico 'VuePress 图标')](https://vuejs.press/)
+[![VuePress 图标](/favicon.ico 'VuePress 图标')](https://vuepress.dev/)
 
-![VuePress 图标](https://vuejs.press/images/hero.png "VuePress 图标" =300x300)
+![VuePress 图标](https://vuepress.dev/images/hero.png "VuePress 图标" =300x300)
 
 :::
 
