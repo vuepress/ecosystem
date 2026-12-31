@@ -6,6 +6,8 @@ import { path } from 'vuepress/utils'
 import { oramaPlugin } from '../src/node/index.js'
 import { emptyTheme } from './__fixtures__/theme/empty.js'
 
+const source = path.resolve(import.meta.dirname, './__fixtures__/src')
+
 interface ViteBundlerOptionsLike {
   viteOptions?: {
     ssr?: {
@@ -23,13 +25,14 @@ interface ViteBundlerOptionsLike {
  */
 const createViteApp = (): App =>
   ({
+    dir: { source: () => source },
     env: { isDebug: false, isDev: false },
     options: { bundler: { name: '@vuepress/bundler-vite' } },
   }) as unknown as App
 
 const app = createBuildApp({
   bundler: {} as Bundler,
-  source: path.resolve(import.meta.dirname, './__fixtures__/src'),
+  source,
   theme: emptyTheme,
 })
 

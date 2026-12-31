@@ -5,6 +5,13 @@ const COMBINING_MARKS_REGEXP = /^\p{M}+$/u
 const ASCII_LETTER_REGEXP = /^[A-Za-z]$/u
 
 /**
+ * Regex matching a Japanese voiced or semi-voiced sound mark.
+ *
+ * 匹配日语的浊音或半浊音标记。
+ */
+const JAPANESE_SOUND_MARKS_REGEXP = /[\u3099\u309A]/u
+
+/**
  * Regex matching a character together with its combining marks.
  *
  * It also matches standalone combining marks, so that no character of a text is
@@ -67,11 +74,16 @@ const foldedGraphemes = new Map<string, string>()
  * has an ASCII letter as its base, so that combining marks of other scripts
  * (e.g. the Arabic tanween) are kept instead of being stripped.
  *
+ * Japanese voiced and semi-voiced sound marks are kept as well: they change the
+ * consonant of a kana (e.g. `ハ` / `バ` / `パ`) and must not be stripped.
+ *
  * 字形会先规范化为 NFC，因此像 `e\u0301`
  * 这样的分解序列会像其预组合形式一样折叠。规范化为单个码点的字形若分解为单个基础字符后跟组合标记，或属于书写时常省略笔画的字母，则会被折叠。其他分解形式的字形（如
  * `ﬁ`）保持不变。
  *
  * 不是单个预组合字符的字形只有在其基础字符为 ASCII 字母时才会折叠，从而保留其他文字的组合标记（如阿拉伯语的 tanween）。
+ *
+ * 日语的浊音与半浊音标记也会保留：它们会改变假名的辅音（如 `ハ` / `バ` / `パ`），不能被去除。
  *
  * @param grapheme - Grapheme to fold / 需要折叠的字形
  * @returns Folded grapheme / 折叠后的字形
@@ -89,6 +101,7 @@ const foldGrapheme = (grapheme: string): string => {
   const base = String.fromCodePoint(decomposition.codePointAt(0)!)
   const marks = decomposition.slice(base.length)
   const hasOnlyCombiningMarks = COMBINING_MARKS_REGEXP.test(marks)
+  const hasJapaneseSoundMarks = JAPANESE_SOUND_MARKS_REGEXP.test(marks)
   let folded: string
 
   if (
@@ -96,12 +109,15 @@ const foldGrapheme = (grapheme: string): string => {
     (normalized.length === 2 && normalized.codePointAt(0)! > 0xffff)
   ) {
     folded =
-      marks && hasOnlyCombiningMarks
+      marks && hasOnlyCombiningMarks && !hasJapaneseSoundMarks
         ? base
         : (STROKED_CHARS[normalized] ?? normalized)
   } else {
     folded =
-      marks && hasOnlyCombiningMarks && ASCII_LETTER_REGEXP.test(base)
+      marks &&
+      hasOnlyCombiningMarks &&
+      !hasJapaneseSoundMarks &&
+      ASCII_LETTER_REGEXP.test(base)
         ? base
         : normalized
   }
@@ -122,11 +138,16 @@ const foldGrapheme = (grapheme: string): string => {
  * computed on a folded text therefore cannot be assumed to match offsets in the
  * original text; use `foldText` to map them back.
  *
+ * Japanese voiced and semi-voiced kana are preserved, so `バグ` keeps its sound
+ * mark and does not become the unrelated `ハク`.
+ *
  * 折叠文本中的变音符号，使 `Café` 与 `cafe` 在索引与搜索时完全一致。
  *
  * 折叠会逐字形进行。由单个编码单元字母组成的普通拉丁预组合文本（如 `Café`）会保持 UTF-16
  * 长度，但长度并不总能保持不变：由多个编码单元组成的字形可能折叠为更短的基础字符（例如 `Cafe\u0301` 变为 `Cafe`，`é\u0302`
  * 变为 `e`）。因此不能假定折叠后文本的偏移量与原文本一致：需要映射回去时请使用 `foldText`。
+ *
+ * 日语浊音与半浊音假名保持不变，因此 `バグ` 会保留其音标，不会变成无关的 `ハク`。
  *
  * @example
  *   import { foldDiacritics } from '@vuepress/search-helper/shared'

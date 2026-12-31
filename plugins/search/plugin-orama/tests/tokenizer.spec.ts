@@ -54,7 +54,7 @@ describe(createTokenizer, () => {
     ).toStrictEqual([42])
   })
 
-  describe('languages handled by the built-in tokenizer', () => {
+  describe('supported languages', () => {
     it('should split on whitespace and punctuation', () => {
       expect(createTokenizer('en-US').tokenize('Hello, World!')).toStrictEqual([
         'hello',
@@ -79,7 +79,7 @@ describe(createTokenizer, () => {
       ).toStrictEqual(['le', 'cafe', 'a', 'paris'])
       expect(createTokenizer('de-DE').tokenize('Die Straße')).toStrictEqual([
         'die',
-        'strase',
+        'straße',
       ])
     })
 
