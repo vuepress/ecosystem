@@ -33,8 +33,8 @@ type SearchIndexStore = BaseSearchIndexStore<SearchIndex>
  *
  * SlimSearch 索引本身即可 JSON 序列化，因此只需压缩后编码。
  *
- * @param index - Live index 实时的索引
- * @returns Encoded index 编码后的索引
+ * @param index - Live index / 实时的索引
+ * @returns Encoded index / 编码后的索引
  */
 export const encodeIndex = (index: SearchIndex): string =>
   encodeData(JSON.stringify(index))
@@ -46,8 +46,8 @@ const prepareOptions = { tempDir: TEMP_DIR, encode: encodeIndex }
  *
  * 将插件的路径存储写入临时文件。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param store - Path store 路径存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param store - Path store / 路径存储
  */
 export const prepareStore = async (
   app: App,
@@ -61,8 +61,8 @@ export const prepareStore = async (
  *
  * 将所有语言环境的搜索索引写入临时分块。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param searchIndexStore - Index store 索引存储
+ * @param app - VuePress app / VuePress 应用实例
+ * @param searchIndexStore - Index store / 索引存储
  */
 export const prepareSearchIndex = async (
   app: App,
@@ -76,8 +76,8 @@ export const prepareSearchIndex = async (
  *
  * 将工作线程选项写入临时文件。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
  */
 export const prepareWorkerOptions = async (
   app: App,
@@ -113,9 +113,9 @@ export interface DevContext {
  *
  * 在开发模式下移除单个页面的搜索索引。
  *
- * @param app - VuePress app VuePress 应用实例
- * @param context - Dev context 开发环境上下文
- * @param page - The page to remove 需要移除的页面
+ * @param app - VuePress app / VuePress 应用实例
+ * @param context - Dev context / 开发环境上下文
+ * @param page - The page to remove / 需要移除的页面
  */
 const removeSearchIndexInternal = async (
   app: App,
@@ -165,12 +165,12 @@ const removeSearchIndexInternal = async (
  * 页面上一版本的文档以该版本自身的路径和语言环境为键，而两者都会随路径一起变化，因此在提供 `oldPage` 时会先移除它们。
  *
  * @default null
- * @param app - VuePress app VuePress 应用实例
- * @param options - Plugin options 插件选项
- * @param context - Dev context 开发环境上下文
- * @param page - The page to update 需要更新的页面
+ * @param app - VuePress app / VuePress 应用实例
+ * @param options - Plugin options / 插件选项
+ * @param context - Dev context / 开发环境上下文
+ * @param page - The page to update / 需要更新的页面
  * @param oldPage - Previous revision of the page, `null` when the page is
- *   created 页面的上一版本，页面被创建时为 `null`
+ *   created / 页面的上一版本，页面被创建时为 `null`
  */
 const updateSearchIndexInternal = async (
   app: App,

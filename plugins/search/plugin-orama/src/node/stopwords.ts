@@ -66,8 +66,8 @@ const loadedStopWords = new Map<string, string[]>()
  *
  *   await getStopWords('zh-CN') // ['的', '了', ...]
  *
- * @param language - Language of the locale (e.g. `zh-CN`) 语言环境的语言（如 `zh-CN`）
- * @returns Stop-words of the language, or `undefined` when it has none
+ * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
+ * @returns Stop-words of the language, or `undefined` when it has none /
  *   该语言的停用词，没有时返回 `undefined`
  */
 export const getStopWords = async (

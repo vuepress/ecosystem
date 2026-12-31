@@ -29,8 +29,10 @@
       ]
     },
     {
+      "description": "Keep vite on patch updates until VuePress SSR supports newer Vite minors.",
       "matchPackageNames": ["vite"],
-      "matchUpdateTypes": ["patch"]
+      "matchUpdateTypes": ["minor", "major"],
+      "enabled": false
     },
     {
       "description": "Patch/minor devDependency updates are safe to merge automatically.",

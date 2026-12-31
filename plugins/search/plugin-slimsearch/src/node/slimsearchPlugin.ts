@@ -9,8 +9,11 @@ import {
   resolveWorkerIdleTimeout,
   searchLocaleInfo,
 } from '@vuepress/search-helper'
-import type { SearchIndexStore } from '@vuepress/search-helper'
-import type { Page, PluginFunction } from 'vuepress/core'
+import type {
+  SearchCustomFieldFormatter,
+  SearchIndexStore,
+} from '@vuepress/search-helper'
+import type { App, Page, PluginFunction } from 'vuepress/core'
 
 import type { SearchIndex } from '../shared/index.js'
 import { getSearchIndexStore } from './generateIndex.js'
@@ -60,7 +63,10 @@ export const slimsearchPlugin =
             ?.map(({ formatter }, index) =>
               formatter ? [index.toString(), formatter] : null,
             )
-            .filter((item): item is [string, string] => item != null) ?? [],
+            .filter(
+              (item): item is [string, SearchCustomFieldFormatter] =>
+                item != null,
+            ) ?? [],
         ),
         __SLIMSEARCH_LOCALES__: getFullLocaleConfig({
           app,
@@ -90,10 +96,16 @@ export const slimsearchPlugin =
           ? `${CLIENT_FOLDER}config.dev.js`
           : `${CLIENT_FOLDER}config.js`,
 
-      extendsBundlerOptions: (bundlerOptions: unknown) => {
-        addViteOptimizeDepsInclude(bundlerOptions, app, 'slimsearch', true)
-        addViteSsrNoExternal(bundlerOptions, app, [
+      extendsBundlerOptions: (bundlerOptions: unknown, bundlerApp: App) => {
+        addViteOptimizeDepsInclude(
+          bundlerOptions,
+          bundlerApp,
+          'slimsearch',
+          true,
+        )
+        addViteSsrNoExternal(bundlerOptions, bundlerApp, [
           '@vuepress/helper',
+          '@vuepress/search-helper',
           'fflate',
         ])
       },

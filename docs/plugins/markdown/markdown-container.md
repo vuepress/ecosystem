@@ -77,7 +77,7 @@ export default {
 }
 ```
 
-See also: [Guide > I18n](https://vuejs.press/guide/i18n.html).
+See also: [Guide > I18n](https://vuepress.dev/guide/i18n.html).
 
 @@`locales.<localePath>.defaultInfo` type=string
 

@@ -1,4 +1,4 @@
-import { entries, fromEntries } from '@vuepress/helper/client'
+import { entries, fromEntries } from '@vuepress/helper/shared'
 import {
   createWorkerResponse,
   getOwnEntry,

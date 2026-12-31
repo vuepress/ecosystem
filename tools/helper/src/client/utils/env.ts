@@ -11,9 +11,12 @@ declare global {
   }
 }
 
+const isSSR = (): boolean =>
+  typeof navigator === 'undefined' || __VUEPRESS_SSR__
+
 const getPlatform = (): string =>
-  navigator.userAgentData?.platform ?? navigator.platform
-const getUA = (): string => navigator.userAgent
+  isSSR() ? '' : (navigator.userAgentData?.platform ?? navigator.platform)
+const getUA = (): string => (isSSR() ? '' : navigator.userAgent)
 
 /**
  * Check if the user device is iPhone or iPod.
@@ -25,7 +28,9 @@ const getUA = (): string => navigator.userAgent
  *
  * @returns Whether it's iPhone or iPod / 是否为 iPhone 或 iPod
  */
-export const isiPhone = (): boolean => /\biPhone\b/iu.test(getPlatform())
+export const isiPhone = (): boolean =>
+  /\b(?:iPhone|iPod)\b/iu.test(getPlatform()) ||
+  /\b(?:iPhone|iPod)\b/iu.test(getUA())
 
 /**
  * Check if the user device is Windows.
@@ -38,7 +43,7 @@ export const isiPhone = (): boolean => /\biPhone\b/iu.test(getPlatform())
  * @returns Whether it's Windows / 是否为 Windows
  */
 export const isWindows = (): boolean =>
-  /\b(?:Windows|Win32)\b/iu.test(getPlatform())
+  /\b(?:Windows|Win(?:16|32|64|CE))\b/iu.test(getPlatform())
 
 /**
  * Check if the user device is iPad.
@@ -50,7 +55,12 @@ export const isWindows = (): boolean =>
  *
  * @returns Whether it's iPad / 是否为 iPad
  */
-export const isiPad = (): boolean => /\biPad\b/iu.test(getPlatform())
+export const isiPad = (): boolean =>
+  /\biPad\b/iu.test(getPlatform()) ||
+  /\biPad\b/iu.test(getUA()) ||
+  (!isSSR() &&
+    navigator.platform === 'MacIntel' &&
+    navigator.maxTouchPoints > 1)
 /**
  * Check if the user device is iOS (iPhone, iPad, or iPod).
  *
@@ -76,6 +86,9 @@ export const isIOS = (): boolean =>
  * @returns Whether it's macOS / 是否为 macOS
  */
 export const isMacOS = (): boolean => {
+  // iPadOS desktop mode reports a Mac platform, but it is still an iPad
+  if (isiPad()) return false
+
   const platform = getPlatform()
 
   if (platform) return /mac/iu.test(platform)
@@ -95,6 +108,8 @@ export const isMacOS = (): boolean => {
  * @returns Whether it's a mobile device / 是否为移动设备
  */
 export const isMobile = (): boolean => {
+  if (isSSR()) return false
+
   // Use UA-CH first if available
   const uaDataMobile = navigator.userAgentData?.mobile
 

@@ -3,7 +3,8 @@ import type {
   RendererRichOptions,
   TransformerTwoslashOptions,
 } from '@shikijs/twoslash/core'
-import type { VueSpecificOptions } from 'twoslash-vue'
+
+import type { VueSpecificOptions } from './createVueTwoslasher.js'
 
 /**
  * Options for FloatingVue specific configurations

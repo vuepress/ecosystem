@@ -1,7 +1,7 @@
 // oxlint-disable vitest/no-conditional-in-test
 // oxlint-disable vitest/max-expects
 import { getPageExcerpt } from '@vuepress/helper'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Bundler, Page } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
 import { path } from 'vuepress/utils'
@@ -150,6 +150,42 @@ describe(generatePageIndex, () => {
     ])
   })
 
+  it('should not collect text after an excerpt marker', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/excerpt-marker-skip.html',
+      title: 'Excerpt marker skip',
+      contentRendered:
+        '<p>Indexed lead.</p><!-- more --><p>Hidden tail.</p><h2 id="tail">Tail heading</h2><p>Nested hidden tail.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    // Normalizing a text node is the first step of collecting it, so `trim`
+    // acts as a canary for text nodes that must not be collected at all.
+    const trimSpy = vi.spyOn(String.prototype, 'trim')
+    let result: IndexItem[]
+    let trimmedValues: string[]
+
+    try {
+      result = generatePageIndex(page, store)
+      trimmedValues = trimSpy.mock.contexts.map(String)
+    } finally {
+      trimSpy.mockRestore()
+    }
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Excerpt marker skip',
+        text: ['Indexed lead.'],
+      },
+      { id: '0<nul>#tail', heading: 'Tail heading' },
+    ])
+    expect(trimmedValues).toContain('Indexed lead.')
+    expect(trimmedValues).not.toContain('Hidden tail.')
+    expect(trimmedValues).not.toContain('Nested hidden tail.')
+  })
+
   it('should index only the auto-generated excerpt when indexContent is disabled', () => {
     const store = new PathStore()
     const page = {
@@ -168,6 +204,133 @@ describe(generatePageIndex, () => {
       },
       { id: '0<nul>#details', heading: 'Details' },
     ])
+  })
+
+  it('should merge an excerpt heading with the same heading in the page content', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/auto-excerpt-heading.html',
+      title: 'Auto excerpt heading',
+      contentRendered:
+        '<p>Main lead.</p><h2 id="intro">Intro</h2><p>Main body.</p><h2 id="after">After</h2><p>After body.</p>',
+      data: {
+        excerpt:
+          '<p>Excerpt lead.</p><h2 id="intro" tabindex="-1">Intro</h2><p>Excerpt body.</p>',
+      },
+    } as unknown as Page<{ excerpt?: string }>
+
+    const items = generatePageIndex(page, store)
+
+    expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
+    expect(normalizeIndexIds(items)).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Auto excerpt heading',
+        text: ['Excerpt lead.'],
+      },
+      {
+        id: '0<nul>#intro',
+        heading: 'Intro',
+        text: ['Excerpt body.'],
+      },
+      {
+        id: '0<nul>#after',
+        heading: 'After',
+      },
+    ])
+
+    const fullItems = generatePageIndex(page, store, { indexContent: true })
+
+    expect(fullItems.find(({ id }) => id.endsWith('#intro'))).toStrictEqual({
+      id: '0\u0000#intro',
+      heading: 'Intro',
+      text: ['Main body.'],
+    })
+    expect(fullItems.find(({ id }) => id.endsWith('#after'))).toStrictEqual({
+      id: '0\u0000#after',
+      heading: 'After',
+      text: ['After body.'],
+    })
+  })
+
+  it('should merge sections sharing the same heading id and keep the first heading', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/duplicate-heading-ids.html',
+      title: 'Duplicate heading ids',
+      contentRendered:
+        '<p>Lead.</p><h2 id="demo">First demo</h2><p>First body.</p><h2 id="demo">Second demo</h2><p>Second body.</p><h3>No id heading</h3><p>After no id.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const items = generatePageIndex(page, store, { indexContent: true })
+
+    expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
+    expect(normalizeIndexIds(items)).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Duplicate heading ids',
+        text: ['Lead.'],
+      },
+      {
+        id: '0<nul>#demo',
+        heading: 'First demo',
+        text: ['First body.', 'Second body.', 'No id heading', 'After no id.'],
+      },
+    ])
+  })
+
+  it('should keep repeated headings without ids in the page content', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/repeated-headings.html',
+      title: 'Repeated headings',
+      contentRendered:
+        '<h2>Repeated</h2><p>First</p><h2>Repeated</h2><p>Second</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(
+      normalizeIndexIds(generatePageIndex(page, store, { indexContent: true })),
+    ).toStrictEqual([
+      {
+        id: '0',
+        heading: 'Repeated headings',
+        text: ['Repeated', 'First', 'Repeated', 'Second'],
+      },
+    ])
+  })
+
+  it('should not collect text nodes when content indexing is disabled', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/skip-body.html',
+      title: 'Skip body',
+      contentRendered:
+        '<div class="wrapper"><p>Unindexed body paragraph.</p><h2 id="nested">Nested heading</h2></div><p>Another unindexed paragraph.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const trimSpy = vi.spyOn(String.prototype, 'trim')
+    let result: IndexItem[]
+    let trimmedValues: string[]
+
+    try {
+      result = generatePageIndex(page, store, {
+        customFields: [{ getter: (): string => 'tag' }],
+      })
+      trimmedValues = trimSpy.mock.contexts.map(String)
+    } finally {
+      trimSpy.mockRestore()
+    }
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      { id: '0', heading: 'Skip body' },
+      { id: '0<nul>#nested', heading: 'Nested heading' },
+      { id: '0<nul>@0', customFields: ['tag'] },
+    ])
+    expect(trimmedValues).not.toContain('Unindexed body paragraph.')
+    expect(trimmedValues).not.toContain('Another unindexed paragraph.')
   })
 
   it('should index the tags of every tag table', () => {
@@ -216,6 +379,64 @@ describe(generatePageIndex, () => {
         ),
       ).toMatchSnapshot()
     })
+  })
+
+  it('should skip custom fields whose getter returns only empty values', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/empty-custom-fields.html',
+      title: 'Empty custom fields',
+      contentRendered: '',
+      data: {},
+      frontmatter: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    expect(
+      generatePageIndex(page, store, {
+        customFields: [
+          {
+            getter: ({ frontmatter }: Page): string[] =>
+              (frontmatter.tags as string[] | undefined) ?? [],
+          },
+        ],
+      }),
+    ).toStrictEqual([])
+  })
+
+  it('should filter empty custom field values without shifting field ids', () => {
+    const store = new PathStore()
+    const page = {
+      path: '/mixed-custom-fields.html',
+      title: 'Mixed custom fields',
+      contentRendered: '<p>Page content.</p>',
+      data: {},
+    } as unknown as Page<{ excerpt?: string }>
+
+    const result = generatePageIndex(page, store, {
+      customFields: [
+        { getter: (): string[] => [] },
+        { getter: (): string[] => ['', 'first'] },
+        { getter: (): string[] => [''] },
+        { getter: (): string[] => ['a', '', 'b'] },
+        { getter: (): string | null => null },
+        { getter: (): string => 'scalar' },
+        {
+          getter: (): string[] =>
+            ['', false, null, undefined, 0, 'kept', ' '] as unknown as string[],
+        },
+        { getter: (): string => '' },
+        { getter: (): string => ' ' },
+      ],
+    })
+
+    expect(normalizeIndexIds(result)).toStrictEqual([
+      { id: '0', heading: 'Mixed custom fields' },
+      { id: '0<nul>@1', customFields: ['first'] },
+      { id: '0<nul>@3', customFields: ['a', 'b'] },
+      { id: '0<nul>@5', customFields: ['scalar'] },
+      { id: '0<nul>@6', customFields: ['kept', ' '] },
+      { id: '0<nul>@8', customFields: [' '] },
+    ])
   })
 
   it('should support customFields with full index', () => {

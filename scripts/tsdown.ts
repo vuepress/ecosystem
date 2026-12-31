@@ -159,6 +159,27 @@ const resolveCopyPath = (from: string | string[]): string | string[] =>
     ? from.map((fromItem) => resolveCopyFrom(fromItem))
     : resolveCopyFrom(from)
 
+const resolveDts = (
+  dts: TsdownOptions['dts'],
+  isolatedDeclarations: boolean,
+): TsdownOptions['dts'] => {
+  if (dts === false) return false
+
+  const options = typeof dts === 'object' && dts != null ? dts : {}
+
+  return {
+    ...options,
+    compilerOptions: {
+      ...(isolatedDeclarations ? { isolatedDeclarations: true } : {}),
+      ...options.compilerOptions,
+    },
+    tsgo: {
+      runExternalCode: true,
+      ...options.tsgo,
+    },
+  }
+}
+
 const resolveCopyItem = (item: CopyItem): CopyEntry => {
   if (typeof item === 'string')
     return { from: resolveCopyFrom(item), flatten: false }
@@ -201,6 +222,7 @@ export const tsdownConfig = (
     copy = [],
     publint = isProduction,
     isolatedDeclarations = false,
+    dts,
     ...rest
   }: TsdownOptions = {},
 ): UserConfig => {
@@ -216,10 +238,6 @@ export const tsdownConfig = (
               typeof item === 'string' ? { [item]: resolveEntry(item) } : item,
             )
         : entryOptions
-
-  const dts = isolatedDeclarations
-    ? { compilerOptions: { isolatedDeclarations: true } }
-    : undefined
 
   return defineConfig({
     entry,
@@ -258,7 +276,7 @@ export const tsdownConfig = (
     fixedExtension: false,
     logLevel: 'warn',
     publint,
-    ...(dts ? { dts } : {}),
+    dts: resolveDts(dts, isolatedDeclarations),
     ...rest,
   })
 }

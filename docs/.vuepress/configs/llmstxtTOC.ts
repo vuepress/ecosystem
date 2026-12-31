@@ -15,8 +15,6 @@ import { ensureEndingSlash, isLinkHttp } from 'vuepress/shared'
 
 import { sidebarEn as sidebarConfig } from './sidebar/en.js'
 
-const externalLinks: { link: string; text: string }[] = []
-
 const normalizePath = (prefix: string, path = ''): string => {
   if (path.startsWith('/')) return path
 
@@ -26,6 +24,7 @@ const normalizePath = (prefix: string, path = ''): string => {
 const flattenSidebar = (
   items: (SidebarItemOptions | string)[],
   prefix: string,
+  externalLinks: Map<string, string>,
 ): string[] => {
   const result: string[] = []
   items.forEach((item) => {
@@ -34,7 +33,7 @@ const flattenSidebar = (
     } else {
       if (item.link) {
         if (isLinkHttp(item.link)) {
-          externalLinks.push({ link: item.link, text: item.text ?? item.link })
+          externalLinks.set(item.link, item.text ?? item.link)
           result.push(item.link)
         } else {
           result.push(normalizePath(prefix, item.link))
@@ -46,7 +45,11 @@ const flattenSidebar = (
         item.children.length > 0
       ) {
         result.push(
-          ...flattenSidebar(item.children, normalizePath(prefix, item.prefix)),
+          ...flattenSidebar(
+            item.children,
+            normalizePath(prefix, item.prefix),
+            externalLinks,
+          ),
         )
       }
     }
@@ -56,17 +59,20 @@ const flattenSidebar = (
 
 export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   let tableOfContent = ''
-  const usagePages: LLMPage[] = []
+  const usagePages = new Set<LLMPage>()
+  const externalLinks = new Map<string, string>()
 
   const generateTOCLink = (path: string): string => {
     if (isLinkHttp(path)) {
-      const item = externalLinks.find((external) => external.link === path)!
-      return `- [${item.text}](${item.link})\n`
+      const text = externalLinks.get(path) ?? path
+      return `- [${text}](${path})\n`
     }
-    const link = path.endsWith('/') ? `${path}index.html` : `${path}.html`
+    // `README.md` pages are routed with a trailing slash, other pages with
+    // `.html`.
+    const link = path.endsWith('/') ? path : `${path}.html`
     const page = llmPages.find((item) => item.path === link)
-    if (page) {
-      usagePages.push(page)
+    if (page && !usagePages.has(page)) {
+      usagePages.add(page)
       return rawGenerateTOCLink(page, llmState)
     }
     return ''
@@ -80,6 +86,7 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
         | string
       )[],
       key,
+      externalLinks,
     )
       .map((path) => generateTOCLink(path))
       .filter(Boolean)
@@ -101,7 +108,7 @@ export const tocGetter = (llmPages: LLMPage[], llmState: LLMState): string => {
   // Tools
   appendTOC('Tools', '/tools/')
   // Others
-  const unUsagePages = llmPages.filter((page) => !usagePages.includes(page))
+  const unUsagePages = llmPages.filter((page) => !usagePages.has(page))
   if (unUsagePages.length > 0) {
     tableOfContent += '### Others\n\n'
     tableOfContent += unUsagePages

@@ -204,6 +204,64 @@ describe('createIndex and its search helpers', () => {
     )
   })
 
+  it('should only build matched items for the searched properties', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Hello world',
+      text: ['Hello page content'],
+    })
+    index.add({
+      id: `0${INDEX_ID_SEPARATOR}#install`,
+      heading: 'Hello install',
+      text: ['Hello section content'],
+    })
+    index.add({
+      id: `0${INDEX_ID_SEPARATOR}@0`,
+      customFields: ['author: Hello'],
+    })
+
+    const headingResults = getSearchResults('hello', index, {
+      properties: ['heading'],
+    })
+
+    expect(headingResults).toHaveLength(1)
+    expect(headingResults[0].title).toBe('Hello world')
+    expect(
+      headingResults[0].contents.map(({ type }) => type).sort(),
+    ).toStrictEqual(['heading', 'title'])
+
+    const textResults = getSearchResults('hello', index, {
+      properties: ['text'],
+    })
+
+    expect(textResults).toHaveLength(1)
+    expect(textResults[0].title).toBe('Hello world')
+    expect(textResults[0].contents.map(({ type }) => type)).toStrictEqual([
+      'text',
+      'text',
+    ])
+
+    const customFieldResults = getSearchResults('hello', index, {
+      properties: ['customFields'],
+    })
+
+    expect(customFieldResults).toStrictEqual([
+      {
+        title: 'Hello world',
+        contents: [
+          {
+            type: 'customField',
+            id: 0,
+            index: '0',
+            display: [{ text: 'author: Hello', highlights: [8, 13] }],
+          },
+        ],
+      },
+    ])
+  })
+
   it('should return a document once when several of its fields match', () => {
     const index = createTestIndex()
 
@@ -246,6 +304,135 @@ describe('createIndex and its search helpers', () => {
 
     expect(getSuggestions('vuep', index)).toContain('VuePress')
     expect(getSuggestions('nowhere', index)).toHaveLength(0)
+  })
+
+  it('should preserve the prefix of a multi-word query', () => {
+    const index = createTestIndex()
+
+    const suggestions = getSuggestions('VuePress plu', index)
+
+    expect(suggestions).toContain('VuePress plugin')
+    expect(suggestions).not.toContain('plugin')
+    expect(
+      suggestions.every((suggestion) => suggestion.startsWith('VuePress ')),
+    ).toBe(true)
+  })
+
+  it('should deduplicate suggestions that only differ by case', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Plugin guide',
+      text: ['plugin details'],
+    })
+
+    expect(getSuggestions('plu', index)).toStrictEqual(['Plugin'])
+  })
+
+  it('should only collect suggestion tokens from the searched properties', () => {
+    const index = createIndex('en')
+
+    index.add({
+      id: '0',
+      heading: 'Alpha heading',
+      text: ['Alphabet text'],
+      customFields: ['Alpine custom'],
+    })
+
+    expect(getSuggestions('alp', index, { properties: '*' })).toStrictEqual([
+      'Alpha',
+      'Alphabet',
+      'Alpine',
+    ])
+    expect(
+      getSuggestions('alp', index, { properties: ['heading'] }),
+    ).toStrictEqual(['Alpha'])
+    expect(
+      getSuggestions('alp', index, { properties: ['text'] }),
+    ).toStrictEqual(['Alphabet'])
+    expect(
+      getSuggestions('alp', index, { properties: ['customFields'] }),
+    ).toStrictEqual(['Alpine'])
+  })
+
+  it('should preserve a prefix whose lowercase changes length', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İstanbul plugin' })
+
+    expect(getSuggestions('İstanbul plu', index)).toStrictEqual([
+      'İstanbul plugin',
+    ])
+  })
+
+  it('should preserve spacing before the final token', () => {
+    const index = createTestIndex()
+
+    expect(getSuggestions('  VuePress   plu  ', index)).toStrictEqual([
+      '  VuePress   plugin',
+    ])
+  })
+
+  it('should preserve diacritics before the final token', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Café plugin' })
+
+    expect(getSuggestions('Café plu', index)).toStrictEqual(['Café plugin'])
+  })
+
+  it('should preserve punctuation before the final token', () => {
+    const index = createIndex('en')
+
+    index.add({ id: '0', heading: 'VuePress/plugin' })
+
+    expect(getSuggestions('VuePress/plu', index)).toStrictEqual([
+      'VuePress/plugin',
+    ])
+  })
+
+  it('should preserve CJK text before the final token', () => {
+    const index = createIndex('zh-CN')
+
+    index.add({ id: '0', heading: 'İstanbul 你好世界' })
+
+    expect(getSuggestions('İstanbul 你好世', index)).toStrictEqual([
+      'İstanbul 你好世界',
+    ])
+  })
+
+  it('should match Turkish dotted capital I', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'İptal İşlemi' })
+
+    expect(getSearchResults('iptal', index)).toHaveLength(1)
+  })
+
+  it('should match decomposed words like precomposed ones', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Cafe\u0301s' })
+    index.add({ id: '1', heading: 'Cafés' })
+
+    expect(getSearchResults('cafes', index)).toHaveLength(2)
+  })
+
+  it('should preserve the original Turkish token of suggestions', () => {
+    const index = createIndex('tr-TR')
+
+    index.add({ id: '0', heading: 'Go İptal now' })
+
+    expect(getSuggestions('i', index)).toContain('İptal')
+  })
+
+  it('should preserve the original decomposed token of suggestions', () => {
+    const index = createIndex('fr-FR')
+
+    index.add({ id: '0', heading: 'Cafe\u0301stic chaud' })
+
+    expect(getSuggestions('cafés', index)).toContain('Cafe\u0301stic')
   })
 
   it('should roundtrip through serialization', () => {

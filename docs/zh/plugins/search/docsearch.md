@@ -229,7 +229,7 @@ DocSearch 团队提供的，或者你自己生成的搜索 API 密钥 (Search AP
 
 如果你将站点部署到多个域名（例如不同的版本或镜像站），你不需要将所有域名都提交给 DocSearch 并分别为其生成索引。你可以选择其中一个域名作为**索引域名** (Index Domain)，仅提交该域名给 DocSearch 进行爬取。之后，你可以在所有部署中复用同一个搜索索引。
 
-但是，如果你的不同部署使用了不同的 [base](https://vuejs.press/zh/reference/config.html#base) 路径，你需要将此选项设置为索引域名的 `base`，以确保在当前站点生成的搜索结果链接是正确的。
+但是，如果你的不同部署使用了不同的 [base](https://vuepress.dev/zh/reference/config.html#base) 路径，你需要将此选项设置为索引域名的 `base`，以确保在当前站点生成的搜索结果链接是正确的。
 
 @`injectStyles` type=boolean default=`true`
 

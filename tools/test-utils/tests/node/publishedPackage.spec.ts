@@ -157,6 +157,19 @@ const getDeclaredNames = (types: string): Set<string> => {
   ))
     if (groups?.name) names.add(groups.name)
 
+  for (const { groups } of types.matchAll(
+    /^export declare const \{(?<body>[^}]*)\}/gmu,
+  )) {
+    for (const part of (groups?.body ?? '').split(',')) {
+      const name = part
+        .trim()
+        .split(/\s+as\s+/u)
+        .pop()
+
+      if (name) names.add(name)
+    }
+  }
+
   return names
 }
 

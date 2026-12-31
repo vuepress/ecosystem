@@ -1,3 +1,4 @@
+import type { SearchCustomFieldFormatter } from '@vuepress/search-helper'
 import { describe, expect, it } from 'vitest'
 import type { Bundler } from 'vuepress/core'
 import { createBuildApp } from 'vuepress/core'
@@ -33,5 +34,23 @@ describe(flexsearchPlugin, () => {
     // The search box is shared by every search plugin, so the flag has to be
     // injected by each of them instead of being a compile-time global
     expect(getClientOptions({ suggestion: false }).suggestion).toBe(false)
+  })
+
+  it('should preserve string and object custom field formatters', () => {
+    const labelFormatter: SearchCustomFieldFormatter = 'Author: $content'
+    const mapFormatter: SearchCustomFieldFormatter = { author: 'Author' }
+    const plugin = flexsearchPlugin({
+      customFields: [
+        { formatter: labelFormatter, getter: (): string => 'author' },
+        { formatter: mapFormatter, getter: (): string => 'author' },
+      ],
+    })(app)
+
+    expect(
+      (plugin.define as Record<string, unknown>).__FLEXSEARCH_CUSTOM_FIELDS__,
+    ).toStrictEqual({
+      0: 'Author: $content',
+      1: { author: 'Author' },
+    })
   })
 })

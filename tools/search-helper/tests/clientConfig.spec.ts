@@ -78,4 +78,42 @@ describe(getResultPath, () => {
 
     expect(getResultPath(item)).toBe('/other.html#bar')
   })
+
+  it('should not append an anchor for a content item without one', () => {
+    setSearchClientConfig(config)
+
+    const item: MatchedItem = {
+      type: 'text',
+      id: 3,
+      display: [],
+    }
+
+    expect(getResultPath(item)).toBe('/other.html')
+  })
+
+  it('should not append an anchor for a content item with an undefined anchor', () => {
+    setSearchClientConfig(config)
+
+    const item: MatchedItem = {
+      type: 'text',
+      id: 3,
+      anchor: undefined,
+      display: [],
+    }
+
+    expect(getResultPath(item)).toBe('/other.html')
+  })
+
+  it('should not append an anchor for a content item with an empty anchor', () => {
+    setSearchClientConfig(config)
+
+    const item: MatchedItem = {
+      type: 'text',
+      id: 3,
+      anchor: '',
+      display: [],
+    }
+
+    expect(getResultPath(item)).toBe('/other.html')
+  })
 })

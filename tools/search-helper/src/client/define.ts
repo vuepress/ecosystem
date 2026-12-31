@@ -114,6 +114,23 @@ let clientConfig: SearchClientConfig | null = null
  *
  * 它必须在任何搜索组件被使用前调用，插件的客户端配置会完成这件事。
  *
+ * @example
+ *   import { setSearchClientConfig } from '@vuepress/search-helper/client'
+ *
+ *   setSearchClientConfig({
+ *     options: {
+ *       searchDelay: 150,
+ *       suggestDelay: 0,
+ *       queryHistoryCount: 5,
+ *       resultHistoryCount: 5,
+ *       hotKeys: [],
+ *       worker: 'search.worker.js',
+ *       workerIdleTimeout: 60_000,
+ *     },
+ *     locales: {},
+ *     store: { 0: '/guide/' },
+ *   })
+ *
  * @param config - Config of the search client / 搜索客户端的配置
  */
 export const setSearchClientConfig = (config: SearchClientConfig): void => {
@@ -124,6 +141,11 @@ export const setSearchClientConfig = (config: SearchClientConfig): void => {
  * Get the config of the search client.
  *
  * 获取搜索客户端的配置。
+ *
+ * @example
+ *   import { getSearchClientConfig } from '@vuepress/search-helper/client'
+ *
+ *   const { options, store } = getSearchClientConfig()
  *
  * @returns Config of the search client / 搜索客户端的配置
  */

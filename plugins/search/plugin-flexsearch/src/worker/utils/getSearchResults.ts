@@ -33,5 +33,6 @@ export const getSearchResults = (
     // Search the store to get the title when the page-level document did not
     // match the query
     getPageTitle: (pageId) => localeIndex.get(String(pageId))?.heading,
+    properties: searchOptions.properties,
     sortStrategy,
   })

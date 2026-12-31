@@ -22,23 +22,24 @@ scripts/      # Shared build scripts (tsdown config, release helpers)
 ## Requirements
 
 - **Node.js** `^22.24.0 || ^24.24.0 || ^26.15.1` (`devEngines.runtime` in `package.json`)
-- **pnpm** `12.30.1` (pinned by `devEngines.packageManager` in `package.json`)
+- **pnpm** `12.31.0` (pinned by `devEngines.packageManager` in `package.json`)
 
 ## Essential Commands
 
-| Command               | What it does                                                  |
-| --------------------- | ------------------------------------------------------------- |
-| `pnpm run bundle`     | Build every package with `tsdown` (required before e2e tests) |
-| `pnpm run test:unit`  | Run Vitest unit tests                                         |
-| `pnpm run test:cov`   | Run Vitest unit tests with coverage (enforces the thresholds) |
-| `pnpm run test:e2e`   | Run Playwright e2e tests                                      |
-| `pnpm run test`       | Run `test:unit` + `test:e2e`                                  |
-| `pnpm run lint`       | OxLint + Oxfmt + Stylelint (auto-fix)                         |
-| `pnpm run lint:check` | Same checks without auto-fix                                  |
-| `pnpm run format`     | Format all files with Oxfmt                                   |
-| `pnpm run clean`      | Delete all `dist/` outputs                                    |
+| Command                | What it does                                                  |
+| ---------------------- | ------------------------------------------------------------- |
+| `pnpm run bundle`      | Build every package with `tsdown` (required before e2e tests) |
+| `pnpm run check-types` | Type-check the workspace with `tsc`                           |
+| `pnpm run test:unit`   | Run Vitest unit tests                                         |
+| `pnpm run test:cov`    | Run Vitest unit tests with coverage (enforces the thresholds) |
+| `pnpm run test:e2e`    | Run Playwright e2e tests                                      |
+| `pnpm run test`        | Run `test:unit` + `test:e2e`                                  |
+| `pnpm run lint`        | OxLint + Oxfmt + Stylelint (auto-fix)                         |
+| `pnpm run lint:check`  | Same checks without auto-fix                                  |
+| `pnpm run format`      | Format all files with Oxfmt                                   |
+| `pnpm run clean`       | Delete all `dist/` outputs                                    |
 
-> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases and do **not** require a build step.
+> **Important:** All packages compile TypeScript to `./dist/` via `tsdown`. The `dist/` directories are git-ignored. Run `pnpm bundle` before running e2e tests or working with the docs site. Unit tests (`pnpm test:unit`) run Vitest directly against TypeScript sources via aliases, but tests that depend on built-only exports need those packages built first (see [Testing](#testing)).
 
 ## Directory Structure
 
@@ -163,7 +164,7 @@ Plugins that must inject client-side styles or register components **conditional
 
 ### Commit Messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `e2e` and `release`. Examples:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The allowed scopes are the package directory names (e.g. `plugin-shiki`, `theme-default`, `helper`) plus `docs`, `e2e`, `deps`, and `release`. Examples:
 
 ```plain
 feat(plugin-shiki): add line number toggle
@@ -195,7 +196,7 @@ All packages use a shared `tsdownConfig` factory defined in `scripts/tsdown.ts`:
 
 - **Unit tests**: located at `<package>/tests/**/*.spec.ts`, run with Vitest (`pnpm test:unit`).
 - **E2e tests**: located in `e2e/`, run with Playwright (`pnpm test:e2e`).
-- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source so you do not need to build before unit testing an individual package.
+- Vitest aliases resolve `@vuepress/<plugin-name>` directly to the TypeScript source, so most tests do not need a build. Tests that import CSS subpath exports from `@vuepress/helper` (such as `colors.css`, `normalize.css`, `message.css`, or `transition/*.css`) require `pnpm --filter @vuepress/helper build` on a clean checkout. Tests that import `@vuepress/plugin-shiki` require `pnpm --filter @vuepress/plugin-shiki build` because its highlighter resolves `@vuepress/plugin-shiki/resolveLang` from `dist/` at module scope.
 - Time-sensitive tests should be run with `TZ=Etc/UTC` (already set by the `test:unit` script).
 
 ### Writing a unit test

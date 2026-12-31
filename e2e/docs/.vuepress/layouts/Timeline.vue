@@ -4,8 +4,9 @@ import { useBlogType } from '@vuepress/plugin-blog/client'
 import ParentLayout from '@vuepress/theme-classic/layouts/Layout.vue'
 
 import ArticleList from '../components/ArticleList.vue'
+import type { ArticleInfo } from '../components/ArticleList.vue'
 
-const timelines = useBlogType('timeline')
+const timelines = useBlogType<ArticleInfo>('timeline')
 </script>
 
 <template>

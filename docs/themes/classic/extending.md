@@ -82,11 +82,18 @@ Every component also ships with a generated type declaration, so importing a com
         "./node_modules/@vuepress/theme-classic/dist/client/components/*"
       ]
     }
-  }
+  },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["**/.vuepress/**/*"]
+    }
+  ]
 }
 ```
 
-Use vue-tsc v3 or later, so that its `@vue/language-core` and `@volar/typescript` dependencies resolve the Vue SFC declarations.
+Use TypeScript 7.1 or later with `@vue/content-mapper` configured in the top-level `contentMappers` option of `tsconfig.json` (with `include` covering only your own Vue files), so that the generated Vue SFC declarations resolve.
 
 Then, if you want to replace the `HomeFooter.vue` component, just override the alias in your config file `.vuepress/config.ts`:
 

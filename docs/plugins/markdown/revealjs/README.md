@@ -227,4 +227,4 @@ You can customize the style via CSS variables:
 
 @[code](@vuepress/plugin-revealjs/src/client/styles/vars.css)
 
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
+[client-config]: https://vuepress.dev/guide/configuration.html#client-config-file

@@ -30,6 +30,11 @@ const DEFAULT_WORKER_IDLE_TIMEOUT = 60_000
  * Cancel a pending termination of the shared search worker
  *
  * 取消共享搜索工作线程待执行的终止
+ *
+ * @example
+ *   import { cancelWorkerIdleTermination } from '@vuepress/search-helper/client'
+ *
+ *   cancelWorkerIdleTermination()
  */
 export const cancelWorkerIdleTermination = (): void => {
   if (idleTimer == null) return
@@ -47,6 +52,11 @@ export const cancelWorkerIdleTermination = (): void => {
  * termination is canceled.
  *
  * 下一次调用 `getSearchWorker` 时会创建新的工作线程，待执行的空闲终止会被取消。
+ *
+ * @example
+ *   import { terminateSearchWorker } from '@vuepress/search-helper/client'
+ *
+ *   terminateSearchWorker()
  */
 export const terminateSearchWorker = (): void => {
   cancelWorkerIdleTermination()
@@ -70,6 +80,12 @@ export const terminateSearchWorker = (): void => {
  *
  * 待执行的计时器会被替换。`0` 表示立即终止工作线程，正数表示等待搜索弹窗关闭相应毫秒数，超过计时器最大延时的值（`Infinity`
  * 在客户端入口中以此形式注入）表示工作线程永不终止。
+ *
+ * @example
+ *   import { scheduleWorkerIdleTermination } from '@vuepress/search-helper/client'
+ *
+ *   scheduleWorkerIdleTermination(5_000)
+ *   scheduleWorkerIdleTermination(0) // terminates the worker immediately
  *
  * @param timeout - Idle timeout in milliseconds / 空闲超时（毫秒）
  */

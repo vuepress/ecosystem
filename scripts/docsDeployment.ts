@@ -279,7 +279,7 @@ const checkManifest = async (
  * Check a docs build for deployment regressions.
  *
  * The docs are published twice: the production site is served by
- * `ecosystem.vuejs.press` at `/`, while the GitHub Pages mirror is served by
+ * `ecosystem.vuepress.dev` at `/`, while the GitHub Pages mirror is served by
  * the `vuepress.github.io` origin at `/ecosystem/`. A build is only deployable
  * when every site-local URL of the HTML, the sitemap and the web app manifest
  * lives under the base of that deployment, when every absolute URL either

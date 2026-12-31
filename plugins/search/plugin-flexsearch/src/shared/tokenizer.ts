@@ -37,8 +37,8 @@ export type SearchTokenizer = WordTokenizer
  *
  *   createTokenizer('en-US')('Hello, World!') // ['hello', 'world']
  *
- * @param language - Language of the locale (e.g. `zh-CN`) 语言环境的语言（如 `zh-CN`）
- * @returns Tokenizer of the language 该语言的分词器
+ * @param language - Language of the locale (e.g. `zh-CN`) / 语言环境的语言（如 `zh-CN`）
+ * @returns Tokenizer of the language / 该语言的分词器
  */
 export const createTokenizer = (language: string): SearchTokenizer => {
   const tokenize = createWordTokenizer(language)

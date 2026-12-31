@@ -47,7 +47,7 @@ console.log(a + b)
 ```
 ````
 
-转换器只处理 `ts`、`tsx`、`js`、`jsx`、`json` 与 `vue` 代码块。Vue 代码块会先由 `twoslash-vue` 编译，因此单文件组件中的脚本同样可以被检查。
+转换器只处理 `ts`、`tsx`、`js`、`jsx`、`json` 与 `vue` 代码块。Vue 代码块会先被编译为 TypeScript，因此单文件组件中的脚本同样可以被检查。
 
 转换器会关闭这些代码块的 `v-pre` 处理，因为弹窗的标记需要由 Vue 编译，所以不要为 Twoslash 代码块添加 `:v-pre` 标记。生成的标记中的花括号会被转义，以免 Vue 把它们当作插值。
 

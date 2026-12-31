@@ -9,7 +9,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/features/catalog.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/features/catalog.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

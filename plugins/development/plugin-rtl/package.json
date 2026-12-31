@@ -8,7 +8,7 @@
     "vuepress",
     "vuepress-plugin"
   ],
-  "homepage": "https://ecosystem.vuejs.press/plugins/development/rtl.html",
+  "homepage": "https://ecosystem.vuepress.dev/plugins/development/rtl.html",
   "bugs": {
     "url": "https://github.com/vuepress/ecosystem/issues"
   },

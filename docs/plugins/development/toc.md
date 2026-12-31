@@ -28,7 +28,7 @@ export default {
 
 ## Differences with Markdown TOC Syntax
 
-Similar to the [Table of Contents Markdown Syntax](https://vuejs.press/guide/markdown.html#table-of-contents), the TOC component provided by this plugin can be used in your markdown content directly:
+Similar to the [Table of Contents Markdown Syntax](https://vuepress.dev/guide/markdown.html#table-of-contents), the TOC component provided by this plugin can be used in your markdown content directly:
 
 ```md
 <!-- markdown toc syntax -->
