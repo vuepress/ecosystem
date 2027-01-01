@@ -648,7 +648,7 @@ importers:
         version: 15.2.2
       unified:
         specifier: ^11.0.5
-        version: 11.0.5
+        version: 11.0.6
 
   plugins/analytics/plugin-baidu-analytics:
     dependencies:
@@ -785,7 +785,7 @@ importers:
         version: 10.0.1
       unified:
         specifier: ^11.0.5
-        version: 11.0.5
+        version: 11.0.6
       vue:
         specifier: 'catalog:'
         version: 3.5.48(typescript@7.1.2)
@@ -10755,8 +10755,8 @@ packages:
     resolution: {integrity: sha512-hpbDzxUY9BFwX+UeBnxv3Sh1q7HFxj48DTmXchNgRa46lO8uj3/1iEn3MiNUYTg1g9ctIqXCCERn8gYZhHC5lQ==}
     engines: {node: '>=4'}
 
-  unified@11.0.5:
-    resolution: {integrity: sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==}
+  unified@11.0.6:
+    resolution: {integrity: sha512-lOd0yuWW8+Z9XBZBARv6Oy2ShiE6vno8aGMpDHZpoaTaaWlX1DvtkaE8y3bgxmeZQ4RBPMpN5vLNFvyO60MaaQ==}
 
   unique-string@2.0.0:
     resolution: {integrity: sha512-uNaeirEPvpZWSgzwsPGtU2zVSTrn/8L5q/IexZmH0eH6SA73CmAA5U4GwORTxQAZs95TAXLNqeLoPPNO5gZfWg==}
@@ -13324,7 +13324,7 @@ snapshots:
       remark-frontmatter: 5.0.0(supports-color@8.1.1)
       remark-gfm: 4.0.1(supports-color@8.1.1)
       remark-parse: 11.0.0(supports-color@8.1.1)
-      unified: 11.0.5
+      unified: 11.0.6
       yaml: 2.9.1
     transitivePeerDependencies:
       - supports-color
@@ -19164,7 +19164,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       hast-util-from-html: 2.1.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   rehype-sanitize@6.0.0:
     dependencies:
@@ -19175,7 +19175,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.7
-      unified: 11.0.5
+      unified: 11.0.6
 
   relateurl@0.2.7: {}
 
@@ -19184,7 +19184,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-frontmatter: 2.0.1(supports-color@8.1.1)
       micromark-extension-frontmatter: 2.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -19195,7 +19195,7 @@ snapshots:
       micromark-extension-gfm: 3.0.0
       remark-parse: 11.0.0(supports-color@8.1.1)
       remark-stringify: 11.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -19204,7 +19204,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-math: 3.0.0(supports-color@8.1.1)
       micromark-extension-math: 3.1.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -19213,7 +19213,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
       micromark-util-types: 2.0.3
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -19221,14 +19221,14 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.2.6
-      unified: 11.0.5
+      unified: 11.0.6
 
   remark@15.0.1(supports-color@8.1.1):
     dependencies:
       '@types/mdast': 4.0.4
       remark-parse: 11.0.0(supports-color@8.1.1)
       remark-stringify: 11.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -20272,7 +20272,7 @@ snapshots:
 
   unicode-property-aliases-ecmascript@2.2.0: {}
 
-  unified@11.0.5:
+  unified@11.0.6:
     dependencies:
       '@types/unist': 3.0.3
       bail: 2.0.2
