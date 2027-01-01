@@ -1631,7 +1631,7 @@ importers:
         version: 4.8.2
       synckit:
         specifier: ^0.12.5
-        version: 0.12.5
+        version: 0.12.6
       vuepress:
         specifier: 'catalog:'
         version: 2.0.0-rc.33(2673511d6638f99df4b76da72f54799f)
@@ -10513,8 +10513,8 @@ packages:
     resolution: {integrity: sha512-gAQ9qrUN/UCypHtGFbbe7Rc/f9bzO88IwrG8TDo/aMKAApKyD6E3W4Cm0EfhfBb6Z6SKt59tTCTfD+n1xmAvMg==}
     engines: {node: '>=16.0.0'}
 
-  synckit@0.12.5:
-    resolution: {integrity: sha512-2OzFh+skG6WSFgMyTZQJk0POi7SBzsf4mCj3zPzxNrpMg/bDVg3d0bnq6w4P+UNg7WKbGufevjg9eqwcpRQphA==}
+  synckit@0.12.6:
+    resolution: {integrity: sha512-Z1YecCftKMEqT0teqsrVHY7NmPbpzf9kS5Jtxg+iVsCvf7QEXAZV26kEeiH5XWx4bmUwnHyN3mBEy8IDTq7h8g==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
   tailwind-merge@3.7.3:
@@ -13547,7 +13547,7 @@ snapshots:
   '@mdit/plugin-mathjax-slim@2.1.1(@mathjax/mathjax-newcm-font@4.1.3)(@mathjax/src@4.1.3)(markdown-it@15.2.2)':
     dependencies:
       '@mdit/plugin-tex': 1.3.0(markdown-it@15.2.2)
-      synckit: 0.12.5
+      synckit: 0.12.6
     optionalDependencies:
       '@mathjax/mathjax-newcm-font': 4.1.3
       '@mathjax/src': 4.1.3
@@ -20025,7 +20025,7 @@ snapshots:
 
   sync-message-port@1.2.0: {}
 
-  synckit@0.12.5:
+  synckit@0.12.6:
     dependencies:
       '@pkgr/core': 0.3.6
 
