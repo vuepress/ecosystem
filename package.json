@@ -30,7 +30,7 @@
     "@types/webpack-env": "^1.18.8",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-istanbul": "^5.1.2",
-    "@vue/content-mapper": "4.0.0-alpha.20",
+    "@vue/content-mapper": "4.0.0-alpha.22",
     "@vue/test-utils": "^2.6.0",
     "@vuepress/test-utils": "workspace:*",
     "conventional-changelog-conventionalcommits": "^10.4.3",
