@@ -481,7 +481,7 @@ importers:
         version: 2.1.0(echarts@6.1.0)
       katex:
         specifier: ^0.19.3
-        version: 0.19.3
+        version: 0.19.8
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -1420,7 +1420,7 @@ importers:
         version: 4.1.3
       '@mdit/plugin-katex-slim':
         specifier: ^1.2.1
-        version: 1.2.1(katex@0.19.3)(markdown-it@15.2.2)
+        version: 1.2.1(katex@0.19.8)(markdown-it@15.2.2)
       '@mdit/plugin-mathjax-slim':
         specifier: ^2.1.1
         version: 2.1.1(@mathjax/mathjax-newcm-font@4.1.3)(@mathjax/src@4.1.3)(markdown-it@15.2.2)
@@ -1429,7 +1429,7 @@ importers:
         version: link:../../../tools/helper
       katex:
         specifier: ^0.19.1
-        version: 0.19.3
+        version: 0.19.8
       vue:
         specifier: 'catalog:'
         version: 3.5.48(typescript@7.1.2)
@@ -8491,8 +8491,8 @@ packages:
   just-diff@6.0.2:
     resolution: {integrity: sha512-S59eriX5u3/QhMNq3v/gm8Kd0w8OS6Tz2FS1NG4blv+z0MuQcBRJyFWjdovM0Rad4/P4aUPFtnkNjMjyMlMSYA==}
 
-  katex@0.19.3:
-    resolution: {integrity: sha512-4iKRB0YN9h4gtFxOWZWS/Xhsn3+H7ltGNOcba6xU+TJVpqPmW3F8ExZtfJHiAZsbXUonadt9JNXRxxf6cvExzA==}
+  katex@0.19.8:
+    resolution: {integrity: sha512-LxT5l41WxAVoEok9I95H12lVeGjuij85b074nPZBCSM4oHrRjPI/XELAq6PcjaAIIYPcl1skt9IvHSHxsUuh8A==}
     hasBin: true
 
   kind-of@6.0.3:
@@ -13524,11 +13524,11 @@ snapshots:
     optionalDependencies:
       markdown-it: 15.2.2
 
-  '@mdit/plugin-katex-slim@1.2.1(katex@0.19.3)(markdown-it@15.2.2)':
+  '@mdit/plugin-katex-slim@1.2.1(katex@0.19.8)(markdown-it@15.2.2)':
     dependencies:
       '@mdit/plugin-tex': 1.3.0(markdown-it@15.2.2)
     optionalDependencies:
-      katex: 0.19.3
+      katex: 0.19.8
       markdown-it: 15.2.2
 
   '@mdit/plugin-layout@2.0.1(markdown-it@15.2.2)':
@@ -17635,7 +17635,7 @@ snapshots:
 
   just-diff@6.0.2: {}
 
-  katex@0.19.3:
+  katex@0.19.8:
     dependencies:
       commander: 15.1.0
 
@@ -18163,7 +18163,7 @@ snapshots:
     dependencies:
       '@types/katex': 0.16.8
       devlop: 1.1.0
-      katex: 0.19.3
+      katex: 0.19.8
       micromark-factory-space: 2.1.0
       micromark-util-character: 2.1.1
       micromark-util-symbol: 2.0.1
